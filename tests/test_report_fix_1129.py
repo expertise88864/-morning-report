@@ -41,3 +41,17 @@ def test_weekly_stats_use_the_same_week_as_the_recap_table():
     html = mr._render_weekly_recap_html(hist, sunday)
     assert "11-19" not in html and "11-23" in html and "11-27" in html
     assert "本週(週一至週五)" in mr._format_weekly_review(stats)
+
+
+def test_mma_does_not_match_inside_english_names():
+    """外審 PR #72:EMMA RADUCANU 的「MMA」不是格鬥;MMA賽事、UFC 仍排除。"""
+    assert news_allowed({"title": "網球》EMMA RADUCANU 晉級次輪 - 自由體育"})
+    assert not news_allowed({"title": "MMA賽事爆冷 台灣選手奪冠 - 自由體育"})
+    assert not news_allowed({"title": "UFC 320 主賽結果 - 運動視界"})
+
+
+def test_the_sunday_prompt_refers_to_the_same_week(monkeypatch):
+    """外審 PR #72:寫稿指令也要指向「本週」統計,不能留著「最近 7 個」。"""
+    import inspect
+    src = inspect.getsource(week_review)
+    assert "最近 7 個已結算" not in src and "【本週(週一至週五)已結算預測回顧】" in src

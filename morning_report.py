@@ -10869,7 +10869,7 @@ def _format_weekly_review(stats: Optional[dict]) -> str:
         return (f"{name}:樣本 {s['n']} 日、平均絕對誤差 {s['mae_pct']:.2f}%、"
                 f"持續偏誤 {s['bias_pct']:+.2f}%(正=實際高於預測=模型偏低估){hit}")
 
-    lines = ["【最近 7 個已結算預測回顧(Python 統計,數字僅能引用此處;非日曆週,遇假日/缺資料時間跨度可能超過一週)】",
+    lines = ["【本週(週一至週五)已結算預測回顧(Python 統計,數字僅能引用此處;與信中「本週預測回顧」表同一批)】",
              _line("加權指數開盤", stats.get("taiex")),
              _line("2330 開盤", stats.get("tw2330"))]
     crit = stats.get("critical_events") or []
@@ -15695,9 +15695,8 @@ def _render_weekly_recap_html(history: list[dict], sunday: Optional[dt.date] = N
     rows = []
     recs = [r for r in (history or []) if isinstance(r, dict)]
     if sunday is not None:
-        monday = sunday - dt.timedelta(days=sunday.weekday())
-        week = {(monday + dt.timedelta(days=k)).isoformat() for k in range(5)}
-        recs = [r for r in recs if str(r.get("target_session_date", ""))[:10] in week]
+        import week_review
+        recs = week_review.this_week(recs, sunday)   # 與預測檢討統計同一週(11-29)
     for rec in recs[-5:]:
         tgt = rec.get("target_session_date", "")
         pt, at = rec.get("pred_taiex"), rec.get("actual_open_taiex")
@@ -16794,7 +16793,7 @@ def fetch_local_news(now_tpe: Optional[dt.datetime] = None,
                     continue
                 if dt.datetime(*pub[:6], tzinfo=dt.timezone.utc) < cutoff:
                     continue
-                title = str(entry.get("title", ""))[:90]
+                title = __import__("re").sub(r"\[([^\]\n]+)\]\(https?://[^)\s]*\)", r"\1", str(entry.get("title", "")))[:90]   # markdown 來源只留文字(11-29)
                 # 批#15 地區過濾:標題須含中彰投雲地名或追蹤實體詞
                 from local_news_routing import region_relevant
                 from local_news_event_dates import event_date_relevant
@@ -23975,8 +23974,8 @@ def _build_week_review_prompt(now_tpe) -> str:
     import week_review
     # 2026-11-02 使用者:「近期預測檢討」從週一七之五改到週日信(統計照舊由 Python 算)
     try:
-        forecast = _format_weekly_review(_compute_weekly_review_stats(
-            load_history_state(), today=now_tpe.strftime("%Y-%m-%d")))
+        forecast = _format_weekly_review(_compute_weekly_review_stats(   # 與上方「本週預測回顧」表同一週(11-29 實信)
+            week_review.this_week(load_history_state(), now_tpe.date()), today=now_tpe.strftime("%Y-%m-%d")))
     except Exception as e:                  # noqa: BLE001 - 少一段不擋回顧
         print(f"[weekend] 預測檢討統計略過: {type(e).__name__}", file=sys.stderr)
         forecast = ""

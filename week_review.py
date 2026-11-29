@@ -252,3 +252,9 @@ def readable(markdown: str) -> str:
     text = re.sub(r"[ \t]*(未定期觀察條件[:：])[ \t]*", "\n\n" if omitted else r"\n\n\1\n\n", text)
     lines = [_NUMBERED.sub("- ", line) for line in text.splitlines() if line.strip() not in ("---", "***", "___")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+
+
+def this_week(history, day: dt.date) -> list:
+    """`day` 所在那週週一至週五的預測紀錄(週日信的表格與統計共用,11-29 實信:兩者窗口不同而對不上)。"""
+    week = {(day - dt.timedelta(days=day.weekday() - k)).isoformat() for k in range(5)}
+    return [r for r in (history or []) if isinstance(r, dict) and str(r.get("target_session_date", ""))[:10] in week]

@@ -63,3 +63,5 @@ def test_post_election_thanks_and_victory_news_go_to_elections():
     assert lnr.destination("建設", "彰化縣長當選人陳素月展開謝票行程 感謝鄉親支持 - 中華日報") == "選情"
     assert lnr.destination("建商動態", "台中彰化翻轉成綠地 何欣純、陳素月宣布勝選 - 公視新聞") == "選情"
     assert lnr.destination("建設", "台中捷運綠線延伸彰化有進展？陳素月曝與何欣純共識：4年內拚動工 - 翻爆") == "建設"
+    assert lnr.destination("建設", "台中捷運綠線延伸彰化，市府公開票價試算 - 自由時報") == "建設"
+    assert lnr.destination("建設", "彰化縣長開票結果出爐 - 中央社") == "選情"

@@ -55,3 +55,11 @@ def test_the_sunday_prompt_refers_to_the_same_week(monkeypatch):
     import inspect
     src = inspect.getsource(week_review)
     assert "最近 7 個已結算" not in src and "【本週(週一至週五)已結算預測回顧】" in src
+
+
+def test_post_election_thanks_and_victory_news_go_to_elections():
+    """11-30 實信:謝票、宣布勝選的新聞被放進「建設」「建商動態」。"""
+    import local_news_routing as lnr
+    assert lnr.destination("建設", "彰化縣長當選人陳素月展開謝票行程 感謝鄉親支持 - 中華日報") == "選情"
+    assert lnr.destination("建商動態", "台中彰化翻轉成綠地 何欣純、陳素月宣布勝選 - 公視新聞") == "選情"
+    assert lnr.destination("建設", "台中捷運綠線延伸彰化有進展？陳素月曝與何欣純共識：4年內拚動工 - 翻爆") == "建設"

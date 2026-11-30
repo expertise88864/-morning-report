@@ -1579,6 +1579,51 @@
     "name": "財報狗",
     "episodes": [
       {
+        "guid": "cmx20teo508pu01xkcso6gous",
+        "title": "583.【達人聊產業】長照產業輪廓，如何導入 AI 解決缺工現況 ft. Jubo 智齡科技創辦人暨執行長康仕仲",
+        "published": "Sun, 29 Nov 2026 23:02:05 GMT",
+        "processed_at": "2026-11-30T21:52:30Z",
+        "digest": {
+          "summary_points": [
+            "來賓認為長照是高管制、特許、現金流穩定且不易倒帳的市場，台灣產值將從3500億增至6500億，但淨利率低，須靠規模取勝。",
+            "來賓指出長照SaaS導入門檻極高，前三年不到100家客戶，後期靠信任與口碑擴張至53%市占，產品本身容易但讓機構持續付費使用才是關鍵。",
+            "來賓分享AI對SaaS公司的組織衝擊：不裁工程師而是讓其做三倍事，並推行NAID（Navigator+Driver）開發模式，預測未來軟體工程師可能只剩1%。",
+            "來賓判斷北美長照軟體市場缺乏有規模的新創，矽谷公司不願做1億美元以下營收，台灣公司適合切入1-10億美元營收的利基賽道；策略是先自售打入重要客戶，吸引當地最大distributor合作。",
+            "來賓預測護理師短缺將惡化，長照機構人力比將從1:4降至1:1，驅動機器人與coordinator軟體需求，Jubo定位為整合硬體的作業系統。"
+          ],
+          "tickers": [
+            {
+              "name": "仁寶",
+              "code": "2324",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "來賓討論Jubo併購仁寶健康，認為軟體公司應主導併購，但未對仁寶股價表達看法。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "長照是一個很好的機會。因為長照大家都以為長照是很老的產業。它其實是新興產業。幼稚園才是老產業。",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "長照是一個很好的機會。因為長照大家都以為長照是很老的產業。它其實是新興產業。幼稚園才是老產業。"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 1,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "cmwxnfkd600ny01uthvi80akr",
         "title": "582.【財經時事放大鏡】太空Data Center要不要課關稅？",
         "published": "Thu, 26 Nov 2026 23:02:05 GMT",
@@ -2378,51 +2423,6 @@
           }
         },
         "shown_at": "2026-10-28T22:40:39Z"
-      },
-      {
-        "guid": "cmvjoqc5800xr01ut9l5i0n91",
-        "title": "571.【財經時事放大鏡】TPCA x SpaceX",
-        "published": "Thu, 22 Oct 2026 23:02:08 GMT",
-        "processed_at": "2026-10-23T07:26:54Z",
-        "digest": {
-          "summary_points": [
-            "主持人 Sky 認為 SpaceX 法說中 AI 資料中心出租業務（SI 部門）單季營收 75.6 億美元、年增 830%，且 Musk 宣稱算力投資 6 個月即可回本、明年 ARR 上看 5,000 億至 1 兆美元，證明 AI 資本支出仍能快速回收，緩解市場對 Neo Cloud 融資與 AI 泡沫的疑慮。",
-            "主持人 Sky 從 TPCA 展觀察到 AI 需求成長速度超過 PCB 供應鏈擴產速度，關鍵材料缺 20-40%、部分 PCB 設備交期拉長至 30 個月，全產業進入大缺貨；他提醒 PCB 本身報價並未上漲，投資邏輯應由材料升級轉向外溢到二線廠與高階設備升級，並注意交期反轉風險。",
-            "主持人 Sky 認為 PCB 族群整體估值偏高（「投一塊錢賺十塊錢營收」），設備股相對本益比較低但需確認在手訂單；若設備交期從 30 個月縮短至 25 個月，股價會劇烈修正，不宜因長交期就安心持有。",
-            "主持人 Sky 對聯發科（2454）受惠於 Broadcom 延遲的市場題材持保留態度，認為高速產品延遲才是正常、ERBT 尚未驗證，市場預期過於樂觀，容易因出貨或設計問題導致股價回檔。"
-          ],
-          "tickers": [
-            {
-              "name": "聯發科",
-              "code": "2454",
-              "market": "TW",
-              "direction": "bearish",
-              "reason": "主持人認為市場對聯發科受惠於 Broadcom 延遲的預期過於樂觀，相關高速產品延遲正常且尚未驗證，容易因出貨或設計問題導致股價修正。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "之前聯發哥他看起來好像跟伯通那邊比起來大家會說喔伯通就是因為delay所以變成聯發哥會比較受惠好像變成聯發哥也要delay了嗯對所以我覺得我要怎麼說就是這種東西delay才是正常的對我是這麼覺得啦因為ERBT的這個東西到還沒有驗證過吧",
-                "direction": "bearish"
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "主持人對 PCB 族群的操作思路：不追高已大幅上漲的材料股，偏向從估值角度尋找外溢機會，例如設備股（需確認在手訂單）或二線廠；對聯發科等過度樂觀的題材保持觀望、不宜追高。",
-          "notable_quote": "反正就是重點是還是要注意這些過於樂觀的這種預期就對了很容易出現一些奇妙的事件把它打回來",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "反正就是重點是還是要注意這些過於樂觀的這種預期就對了很容易出現一些奇妙的事件把它打回來"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-23T22:34:30Z"
       }
     ]
   },

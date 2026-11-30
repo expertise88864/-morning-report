@@ -281,30 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -103,182 口能否在 5 個交易日內回補至 9 萬口以內，且現貨市值前 10 大由買超 1,873 張轉為連續買超（觀察期：5 天內）。",
-   "trigger_full": "外資台指期淨空 -103,182 口能否在 5 個交易日內回補至 9 萬口以內，且現貨市值前 10 大由買超 1,873 張轉為連續買超（觀察期：5 天內）。",
-   "trigger_key": "t4027113759600c69",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w159",
-   "status": "open",
-   "created": "2026-11-25",
-   "last_reviewed": "2026-11-30",
-   "deadline": "2026-11-30"
-  },
-  {
-   "trigger": "10 年期美債殖利率是否站上 5.0%，以及 FedWatch 12 月升息 1 碼機率能否維持 97% 上方（觀察期：5 天內）。",
-   "trigger_full": "10 年期美債殖利率是否站上 5.0%，以及 FedWatch 12 月升息 1 碼機率能否維持 97% 上方（觀察期：5 天內）。",
-   "trigger_key": "t621b7f61ac5b3492",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w161",
-   "status": "open",
-   "created": "2026-11-25",
-   "last_reviewed": "2026-11-30",
-   "deadline": "2026-11-30"
-  },
-  {
    "trigger": "外資台指期淨空 -105,709 口能否在 5 個交易日內回補至 9 萬口以內，同時現貨市值前 10 大由賣超轉為買超（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空 -105,709 口能否在 5 個交易日內回補至 9 萬口以內，同時現貨市值前 10 大由賣超轉為買超（觀察期：5 天內）",
    "trigger_key": "t8a65904223f6b197",
@@ -313,7 +289,7 @@
    "watch_id": "w162",
    "status": "open",
    "created": "2026-11-26",
-   "last_reviewed": "2026-11-30",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-01"
   },
   {
@@ -325,20 +301,8 @@
    "watch_id": "w166",
    "status": "open",
    "created": "2026-11-27",
-   "last_reviewed": "2026-11-30",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-02"
-  },
-  {
-   "trigger": "加權指數週一開盤後能否守住 39,719 點附近，且上漲家數佔比回升至 60% 以上（觀察期：5 天內）",
-   "trigger_full": "加權指數週一開盤後能否守住 39,719 點附近，且上漲家數佔比回升至 60% 以上（觀察期：5 天內）",
-   "trigger_key": "t88b0380db04b242b",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w168",
-   "status": "open",
-   "created": "2026-11-30",
-   "last_reviewed": "",
-   "deadline": "2026-12-05"
   },
   {
    "trigger": "外資台指期淨空 -106,275 口能否在 5 個交易日內回補至 9 萬口以內（觀察期：5 天內）",
@@ -349,7 +313,7 @@
    "watch_id": "w169",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-05"
   },
   {
@@ -361,7 +325,7 @@
    "watch_id": "w170",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-28"
   },
   {
@@ -373,7 +337,7 @@
    "watch_id": "w171",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-05"
   },
   {
@@ -385,63 +349,83 @@
    "watch_id": "w172",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-01",
    "deadline": "2026-12-05"
   },
   {
-   "trigger": "2330 上週五收 2,180 元、5 日累積 +9.0%，今日開盤後能否站穩模型中樞 2,223 元附近，而非開高走低（觀察期：今日）。",
-   "trigger_full": "2330 上週五收 2,180 元、5 日累積 +9.0%，今日開盤後能否站穩模型中樞 2,223 元附近，而非開高走低（觀察期：今日）。",
-   "trigger_key": "tc66882ecbdb15864",
+   "trigger": "外資台指期淨空 -109,983 口能否在 5 個交易日內收斂到 -9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空 -109,983 口能否在 5 個交易日內收斂到 -9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
+   "trigger_key": "t73e2f84f71ac4b14",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w174",
+   "status": "open",
+   "created": "2026-12-01",
+   "last_reviewed": "",
+   "deadline": "2026-12-06"
+  },
+  {
+   "trigger": "2330 開盤後能否維持在模型中樞 2,326 元附近而非開高走低，成交量是否放大是判別關鍵（觀察期：今日）",
+   "trigger_full": "2330 開盤後能否維持在模型中樞 2,326 元附近而非開高走低，成交量是否放大是判別關鍵（觀察期：今日）",
+   "trigger_key": "td935dcf58c763889",
    "why": "",
    "horizon": "intraday",
-   "watch_id": "w173",
+   "watch_id": "w175",
    "status": "open",
-   "created": "2026-11-30",
+   "created": "2026-12-01",
    "last_reviewed": "",
-   "deadline": "2026-12-01"
+   "deadline": "2026-12-02"
+  },
+  {
+   "trigger": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，經濟學家預估新增 8.6 萬人；明顯高於預期會推升升息預期、壓抑台股科技評價（觀察期：5 天內）",
+   "trigger_full": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，經濟學家預估新增 8.6 萬人；明顯高於預期會推升升息預期、壓抑台股科技評價（觀察期：5 天內）",
+   "trigger_key": "t205a2482c8ef765c",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w176",
+   "status": "open",
+   "created": "2026-12-01",
+   "last_reviewed": "",
+   "deadline": "2026-12-06"
   }
  ],
- "watch_seq": 173,
+ "watch_seq": 176,
  "legacy_report": {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程與 CoWoS 封裝為 AI 晶片必經環節）**：延續法人連番上修這條線——11 月 20 日大摩估今年 EPS 112.1 元、11 月 27 日投顧估明年台股獲利成長 30%，今日再看到年營收三年內挑戰 9.9 兆元的推估。這條傳導走的是先進製程與封裝的產能利用率，不是報價；以 9.9 兆元年營收對比目前規模，隱含的是 N2 與 CoWoS 產能必須逐年開出。目前沒有分年度的資本支出與毛利率假設，還看不出對 EPS 的量級貢獻。**[B 級・信心:中-低，資訊有限]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE5taXVNR0dfOUJhYlIzbjFOaS12TUUzNk83QzFKa0wxUEJnT3NUSmdYcUlxeUxWZTdXSnFOSVFQV3BjMEVSQ1RNcEhzcHNWZVc3XzV6a2M3R3AyZ9IBX0FVX3lxTE03X2ZRTlRrZVFnNHRwdGZsQUI4WEptanVGWFZpRTlpY1BkYUNIbDRYOWtvWVJGdTB0eHc2UGlRVU9RUUxOUW5wWGFSNnFmaWdzSVdmZ3B3c1U2X0JScXNF?oc=5)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程與 CoWoS 先進封裝為 AI 晶片必經環節）**：三星把 11 萬片晶圓代工的預定產能轉往 DRAM，先進製程產能往台積電集中的態勢加劇。這代表三星在晶圓代工的供給收縮，成熟與先進製程訂單有機會往 2330 傾斜。不過目前沒有對應的新增訂單金額與時程，還看不出這 11 萬片會轉成多少台積電營收。方向上強化 2330 的議價能力與產能利用率，幅度判斷不出來。**[B 級・信心:中-低，資訊有限]**　[DIGITIMES](https://news.google.com/rss/articles/CBMifEFVX3lxTFBzQkl2ZHhySzhhQTloQk5DaWxqSm1CWEdaTDBHR1NaVXlkNnpvWHpyUDlIVWVRNlY2d0o1M1NZTk50TVpNOWJfWEtnNHlVeDlnamhtQ0pIYjVGUzBja01fVGdsR2wwVzRJVW8yT21pV1F6S1RzWExMa0hyWE4?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5taXVNR0dfOUJhYlIzbjFOaS12TUUzNk83QzFKa0wxUEJnT3NUSmdYcUlxeUxWZTdXSnFOSVFQV3BjMEVSQ1RNcEhzcHNWZVc3XzV6a2M3R3AyZ9IBX0FVX3lxTE03X2ZRTlRrZVFnNHRwdGZsQUI4WEptanVGWFZpRTlpY1BkYUNIbDRYOWtvWVJGdTB0eHc2UGlRVU9RUUxOUW5wWGFSNnFmaWdzSVdmZ3B3c1U2X0JScXNF?oc=5"
+     "https://news.google.com/rss/articles/CBMifEFVX3lxTFBzQkl2ZHhySzhhQTloQk5DaWxqSm1CWEdaTDBHR1NaVXlkNnpvWHpyUDlIVWVRNlY2d0o1M1NZTk50TVpNOWJfWEtnNHlVeDlnamhtQ0pIYjVGUzBja01fVGdsR2wwVzRJVW8yT21pV1F6S1RzWExMa0hyWE4?oc=5"
     ]
    },
    {
-    "statement": "**台積電（2330）**：11 月 24 日慕尼黑開放創新平台研討會展示 AI 設計套件，讓 AI 代理程式搭配既有 EDA 工具，為 1.4 奈米級 A14 製程產生布局布線參考流程。機制的重點在生態系綁定：設計工具愈早圍繞 A14 建立流程，客戶轉進 A14 的轉換成本就愈低，這是 2027 年試產、2028 年量產之前的先行布局。目前沒有客戶導入家數或設計定案數量，量級判斷不出來，但這是先進製程採用率的早期指標。**[B 級・信心:中]**　[優分析](https://news.cnyes.com/news/id/6674827)",
+    "statement": "**博通（AVGO，全球前三大半導體設計商，主導客製化 AI ASIC）**：摩根士丹利把博通列為半導體類股首選、取代輝達，目標價 505 美元，並指其 Google TPU 業務與聯發科的競爭並非零和。ASIC 出貨同樣要吃台積電的先進製程與先進封裝，這條消息把需求從 GPU 延伸到客製晶片。對 2454 聯發科是題材面支撐，對 2330 是同一段封裝產能的第二個需求來源。沒有新增訂單金額，所以只能當方向；這與上一條欣興指向的是同一個先進封裝瓶頸，兩者是排擠而非相加。**[B 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6676314)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6674827"
+     "https://news.cnyes.com/news/id/6676314"
     ]
    },
    {
-    "statement": "**聯電（2303，全球第三大晶圓代工廠，以成熟製程為主）與亞翔（6139，無塵室與廠務工程統包）**：聯電新加坡矽光子擴產推進，亞翔集團承接 367.64 億元廠務工程及設備。這是少見附金額的具體合約，對亞翔屬在手訂單的直接挹注，認列會依工程進度分攤到未來幾季。機制的另一頭是技術路線：矽光子與 CPO 是目前 AI 資料中心「由電轉光」的替代方案之一，聯電在此擴產，代表成熟製程廠想在先進封裝之外切出一條自己的賽道，與 2330 的 CoWoS 是互補也是競爭。**[A 級・信心:中]**　[鉅亨](https://news.google.com/rss/articles/CBMiT0FVX3lxTE41bmpMUC1naW96TTVVZkNoYUN5aVlFMnJPaC02UGtRX25BczBLOVBNMnRKQklHRVhKUTJGLXRRTnNnYUxmRFF1SWdhV1djZDg?oc=5)",
+    "statement": "**台達電（2308，電源供應與散熱模組廠，AI 資料中心電源為成長主軸）**：子公司台達電子（東莞）董事會通過興建廠房，暫估工程總價約人民幣 2.86 億元、折合新台幣約 14 億元。公司今年資本支出預估接近 700 億元，高於去年的 466 億元。擴產對應的是 AI 資料中心電源的拉貨，但廠房從興建到投產通常要一到兩年，對今年營收貢獻為零。這條與 2330 沒有直接關聯，它影響的是電源與散熱族群的產能競賽。**[A 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6675993)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE41bmpMUC1naW96TTVVZkNoYUN5aVlFMnJPaC02UGtRX25BczBLOVBNMnRKQklHRVhKUTJGLXRRTnNnYUxmRFF1SWdhV1djZDg?oc=5"
+     "https://news.cnyes.com/news/id/6675993"
     ]
    },
    {
-    "statement": "**技嘉（2376，主機板與 AI 伺服器組裝廠）**：針對彭博報導 GB300 流入中國，公司 29 日晚間發布重訊澄清，指涉產品序號為 2025 年底出貨至馬來西亞客戶的樣本機，出口前已取得許可證，並稱美方對東南亞 4 國的新管制對庫存與業績並無影響。這件事的重要性不在單一機台，而在整機櫃的流向查核正在成為常態。對台股 AI 伺服器組裝鏈的傳導是合規成本與交期拉長，不是訂單消失；對 2330 則是終端流向查核若趨嚴，拉貨節奏會被行政程序干擾，但沒有金額或數量能估算影響幅度。**[A 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6674944)",
+    "statement": "**南亞科（2408，台灣 DRAM 製造商）與記憶體族群**：美光表示廣島工廠滿載生產，並預期 2027 年 DRAM 供需更吃緊。昨日南亞科攻上漲停、華邦電漲 9.62%，南亞科五日累積 20.5%。DRAM 報價走揚直接推升南亞科毛利，HBM 排擠標準型 DDR 產能則是背後機制。不過南亞科 30 日外資仍賣超 8.25 萬張（未核實），籌碼與價格背離，短線過熱的風險高於基本面風險。**[B 級・信心:中-低]**　[MoneyDJ](https://news.google.com/rss/articles/CBMikgFBVV95cUxNQThKOUNUMlA3aFBqSEw2a3o2SzhtZ0VhSlg5ZzFRWVFoMHlOZHdSVHlFdzBXdF84M2Y1SlIzN20zNEg5TTA1d2syV3hPbjdsVjZRZWdkREJEYWpqcXVmRWZyUy1nVGFRWUJMSGt3bGFNQ2NPTWJSY0o0VXFlRVpWb25RM0ItbUxUMGFaNzh3TzJ6UQ?oc=5) [CMoney](https://news.google.com/rss/articles/CBMijgFBVV95cUxPakZRS3E4ZzF5dlRyWjNCS1hfU0VfTHVweXhMRGpOMENfMTRib3RrUk5kYUtJX1dtakZkeDVCNFE1YjYwMTNwc1R2Mnl3MWFLanRKcGVFSDdsc3hPMjN5RTJkT256SnFIZG80Mko2b0d6ZE1oQ19CUmliM2pVY3hTaFl4cGh3VkVhR0RoZDBB?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6674944"
+     "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQThKOUNUMlA3aFBqSEw2a3o2SzhtZ0VhSlg5ZzFRWVFoMHlOZHdSVHlFdzBXdF84M2Y1SlIzN20zNEg5TTA1d2syV3hPbjdsVjZRZWdkREJEYWpqcXVmRWZyUy1nVGFRWUJMSGt3bGFNQ2NPTWJSY0o0VXFlRVpWb25RM0ItbUxUMGFaNzh3TzJ6UQ?oc=5",
+     "https://news.google.com/rss/articles/CBMijgFBVV95cUxPakZRS3E4ZzF5dlRyWjNCS1hfU0VfTHVweXhMRGpOMENfMTRib3RrUk5kYUtJX1dtakZkeDVCNFE1YjYwMTNwc1R2Mnl3MWFLanRKcGVFSDdsc3hPMjN5RTJkT256SnFIZG80Mko2b0d6ZE1oQ19CUmliM2pVY3hTaFl4cGh3VkVhR0RoZDBB?oc=5"
     ]
    },
    {
-    "statement": "**華通（2313，印刷電路板廠，衛星板與光模組板為成長主軸）**：泰國二廠已在興建、預計 2027 年完工，並在建設期就明確鎖定衛星用 PCB；公司表示下一代衛星板採五階 HDI，既有技術可支援。上週五股價漲 9.82%、5 日累積逾 20%，正是市場在提前定價這條產能線。傳導機制是衛星板層數與階數提升，帶動單位面積產值而非單純出貨量；但 2027 年才完工，對今年與明年的營收貢獻是零，現在反映的是題材而非獲利。**[B 級・信心:中-低]**　[優分析](https://news.cnyes.com/news/id/6674736)",
+    "statement": "**【金融｜台灣】中信金（2891，大型金控，銀行加壽險）**：前 3 季稅後純益 632.37 億元、EPS 3.18 元，續創同期新高；總經理高麗雪說今年現金股利「肯定可以超越前一年」的 2.5 元，配發率有機會突破 65%。公司同時揭露對資料中心授信曝險僅 122 億元、占全行 0.24%。股利題材直接影響殖利率預期，低曝險則讓 AI 泡沫論對其資產品質的衝擊有限。昨日股價小跌 0.15%，外資買超 1.76 萬張（未核實）、投信賣超 1.49 萬張（未核實），籌碼是對作的。**[A 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6674179) [原文](https://news.cnyes.com/news/id/6676111) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9WaExqNWFCT19oOWs3OFlMUUF5aEpENktEM1JhT1lIQldPZTNxMGhsSWFpTEZydGJyN2phQkVhREdqb1ZXa1BBc0V6YlcxVWlIYmZrOVlTYWFXSXhUMW9N?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6674736"
-    ]
-   },
-   {
-    "statement": "**【金融｜台灣】國泰金（2882，大型金控，壽險與銀行為核心）**：延續上週法說這條線，公司前九月累計稅後純益破千億、EPS 6.94 元，財務長表示明年配發率挑戰 35% 至 53%，市場推估配息有望挑戰 5 元。機制的關鍵在子公司國壽 9、10 月已提前逢高減碼股票，股市修正下淨值比仍穩守 11.2% 以上。提前減碼意味著 11 月這波急跌對淨值的殺傷已被部分規避，配息能力的能見度因此提高；但壽險的債券評價利益會在利率續揚時回吐，這是配息估算最大的變數。**[A 級・信心:中]**　[FTNN](https://news.google.com/rss/articles/CBMiS0FVX3lxTE1xb2ZuSlR0X25EblJYLUtndHpWQ0lnV2hEUVVjYkt3bTNTVmppajkzTEVRXzBsVjR1ckFobVNxQ1BtVG5GS2xvZzhLcw?oc=5) [鉅亨](https://news.cnyes.com/news/id/6674946)",
-    "source_urls": [
-     "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1xb2ZuSlR0X25EblJYLUtndHpWQ0lnV2hEUVVjYkt3bTNTVmppajkzTEVRXzBsVjR1ckFobVNxQ1BtVG5GS2xvZzhLcw?oc=5",
-     "https://news.cnyes.com/news/id/6674946"
+     "https://news.cnyes.com/news/id/6674179",
+     "https://news.cnyes.com/news/id/6676111",
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9WaExqNWFCT19oOWs3OFlMUUF5aEpENktEM1JhT1lIQldPZTNxMGhsSWFpTEZydGJyN2phQkVhREdqb1ZXa1BBc0V6YlcxVWlIYmZrOVlTYWFXSXhUMW9N?oc=5"
     ]
    }
   ]

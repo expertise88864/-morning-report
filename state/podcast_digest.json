@@ -744,6 +744,79 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2447845545",
+        "title": "2026/12/1(二)美股止跌了!12月能解套嗎?老黃闖國會 AI能翻身?【早晨財經速解讀】",
+        "published": "Tue, 01 Dec 2026 01:10:20 +0000",
+        "processed_at": "2026-12-01T04:17:44Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為11月美股大跌由AI與半導體權值股修正而非全面走空，標普等權指數已收復跌幅，資金輪動劇烈，整體屬漲多後的校正回歸。",
+            "主持人指出本週輝達同時面對國會聽證、出口管制與財報申報三重考驗，並認為從新聞稿看輝達已向國安鷹派妥協，後續看黃仁勳如何重建AI訂單信心。",
+            "主持人預估輝達中國AI晶片市占率將在2026年底至2027年初被華為超越（目前34%對28%），純因出口管制而非技術競爭。",
+            "主持人以CoreWeave取得43億美元、利率約7.6%的Meta擔保貸款為例，認為大型雲端業者信用能降低AI新創融資成本，但市場真正擔憂是供應鏈長鞭效應造成的重複下單與產能過剩。",
+            "主持人操作思路：左側不悲觀、右側不追高，操作謹慎而看法樂觀；股價止跌不代表風險消除，應依總跌幅決定部位大小。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為輝達已向國安鷹派妥協，且中國市占可能被華為超越，但黃仁勳喊話仍有助緩解AI過度投資疑慮。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "輝達其實在上半年,還是以34%的市占率排行第一名,在中國市場,華為大概已經追到28%,雙方的差距大概縮小到6個百分點,我們預估在今年年底到明年年初,會直接被華為給超越",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人提到Meta為CoreWeave貸款提供擔保，使其殖利率從約16%降至7.6%，顯示其算力合約的信用支撐。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人以CoreWeave取得43億美元、利率約7.6%的Meta擔保貸款為例，說明大型雲端業者信用可降低AI新創融資成本。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為11月美股大跌只是AI與半導體權值股漲多修正，並非全面走空；標普等權指數收復跌幅，長期仍應留在市場，但短期波動仍大。",
+          "action_view": "操作上，主持人主張左側不悲觀、右側不追高；短期資金配置應依總跌幅決定部位大小，不要因單日漲跌被洗出場。",
+          "notable_quote": "我跟你講買股票就像跳舞,跳得不對就會互相踩腳,好的股票你要在對的時間買,所以左側時我們不悲觀,右側時不追高,這是我們的態度",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我跟你講買股票就像跳舞,跳得不對就會互相踩腳,好的股票你要在對的時間買,所以左側時我們不悲觀,右側時不追高,這是我們的態度"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2447131083",
         "title": "2026/11/30(一)台韓國家隊大護盤 誰能擋外資?恐慌退潮!低點已浮現?【早晨財經速解讀】",
         "published": "Mon, 30 Nov 2026 01:03:46 +0000",
@@ -1499,80 +1572,6 @@
           }
         },
         "shown_at": "2026-11-16T22:17:44Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2437188945",
-        "title": "2026/11/13(五)黃仁勳退位 輝達下一步?輝達股價最壞 時刻過了嗎?【早晨財經速解讀】",
-        "published": "Fri, 13 Nov 2026 01:11:11 +0000",
-        "processed_at": "2026-11-13T09:13:42Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為輝達股價已嚴重超跌：從高點回檔約三成、今年跌15%，同期費半仍漲47%，本益比僅約12倍，因此他近日少量買進輝達個股；但強調政治調查與新團隊投資意願仍是變數。",
-            "主持人認為最大變數在新管理團隊能否維持黃仁勳原有的投資與最後擔保人角色：輝達過去一年承諾或未完成投資高達1,240億美元、一年超過120筆新創投資；若以CFO為首的團隊不願承接風險，AI融資循環與客戶信任可能重估。",
-            "主持人判斷台灣供應鏈是這波最大輸家：黃仁勳過去把台廠毛利率從蘋果時代的「毛三道四」拉到AI伺服器約13-14%，少了這位潤滑劑後，新任執行長若無相同協調力，高溢價地位可能鬆動；加上美國鷹派施壓、出口管制法案與H200取消只是時間問題。",
-            "主持人提醒「最壞已過」仍待驗證：共和黨鷹派先出招後，民主黨明年掌握國會調查權可能續打出口管制，川普點名庫克接任被他視為比黃仁勳辭職更大的利空；短線市場反彈不必然代表政治風險結束。",
-            "主持人認為輝達事件的可能受惠者是Google TPU與超微，並以2023年Sam Altman五天回歸為例，推測黃仁勳不排除重返；股價若跌更深反而可能加速其回鍋。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達（NVIDIA）",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為股價從高點回檔約三成、本益比僅約12倍，有嚴重超跌味道，近期逢跌買進，長期仍偏樂觀。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我對於輝達的長期未來。還是有信心的啦。重點就是他本益比已經創下。幾乎是本世紀以來的新低了。",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "超微（AMD）",
-              "code": "AMD",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為輝達不確定性下，超微做為直接競爭對手有機會受惠。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "那另外一個就是超偉,他的直接性的競爭對手。",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "Alphabet（Google）",
-              "code": "GOOGL",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為輝達不確定性下，Google自研TPU有機會取得更多客戶與供應鏈信任，成為市場焦點。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "那真正因此而受惠的是誰呢?其實就是Google的TPU。",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人仍以結構性樂觀看待後市，認為市場對輝達事件有過度悲觀、超跌機會；但他也提醒美國政治風險未除，台股短線大漲逾千點是否利空出盡仍待觀察。",
-          "action_view": "主持人表示自己多數部位在科技型ETF，近日逢輝達下跌小量買進輝達個股；心態上認為股價超跌後可視為中長期布局，但短線仍須觀察國會聽證、財報與新任執行長決策。",
-          "notable_quote": "樂觀者獲利,但悲觀者正確。",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "樂觀者獲利,但悲觀者正確。"
-          },
-          "direction_quality": {
-            "attributed": 3,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-13T22:16:19Z"
       }
     ]
   },

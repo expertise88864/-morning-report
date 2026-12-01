@@ -9251,6 +9251,11 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-11-10"
+   },
+   "20": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-01"
    }
   },
   "entry": {
@@ -11134,7 +11139,13 @@
   ],
   "excluded": [],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-01"
+   }
+  },
   "entry": {
    "2609": 58.0,
    "8046": 737.0,
@@ -11751,8 +11762,16 @@
    "2603"
   ],
   "excluded": [],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "3653": 5200.0,
+   "2408": 332.0,
+   "2404": 951.0,
+   "2344": 110.5,
+   "2603": 249.0
+  },
+  "taiex_entry": 39904.07
  },
  {
   "question": "2330_open_up",
@@ -11900,7 +11919,12 @@
    "ledger_schema": 2,
    "git_sha": "d7b8514384a9"
   },
-  "git_sha": "d7b8514384a9"
+  "git_sha": "d7b8514384a9",
+  "resolved": "2026-12-02",
+  "outcome": false,
+  "actual": 2270.0,
+  "brier_model": 0.9025,
+  "brier_base": 0.1936
  },
  {
   "question": "taiex_open_up",
@@ -11925,7 +11949,12 @@
    "ledger_schema": 2,
    "git_sha": "d7b8514384a9"
   },
-  "git_sha": "d7b8514384a9"
+  "git_sha": "d7b8514384a9",
+  "resolved": "2026-12-02",
+  "outcome": false,
+  "actual": 41118.57,
+  "brier_model": 0.9025,
+  "brier_base": 0.3576
  },
  {
   "type": "mz_shadow",
@@ -11950,6 +11979,115 @@
    "ledger_schema": 2,
    "git_sha": "d7b8514384a9"
   },
-  "git_sha": "d7b8514384a9"
+  "git_sha": "d7b8514384a9",
+  "resolved": "2026-12-02",
+  "actual": 2270.0,
+  "err_raw": 55.96,
+  "err_shadow": 48.48
+ },
+ {
+  "type": "top5",
+  "created": "2026-12-02",
+  "ledger_schema_version": 2,
+  "created_at": "2026-12-02T00:15:46.845304+08:00",
+  "target_session": "2026-12-02",
+  "base_session": "2026-12-01",
+  "codes": [
+   "2404",
+   "6139",
+   "2345",
+   "3653",
+   "1326"
+  ],
+  "raw_codes": [
+   "2404",
+   "6139",
+   "2408",
+   "2345",
+   "3653"
+  ],
+  "excluded": [
+   [
+    "2408",
+    "漲停鎖死"
+   ]
+  ],
+  "status": "awaiting_entry",
+  "res": {}
+ },
+ {
+  "question": "2330_open_up",
+  "label": "2330 開盤高於昨收",
+  "created": "2026-12-02",
+  "created_at": "2026-12-02T00:15:46.845304+08:00",
+  "target": "2026-12-02",
+  "threshold": 2280.0,
+  "pred_pct": 1.026,
+  "prob": 0.85,
+  "sigma": 1.521,
+  "sigma_n": 60,
+  "base_rate": 0.435,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "6d88af59e764"
+  },
+  "git_sha": "6d88af59e764"
+ },
+ {
+  "question": "taiex_open_up",
+  "label": "加權指數開盤高於昨收",
+  "created": "2026-12-02",
+  "created_at": "2026-12-02T00:15:46.845304+08:00",
+  "target": "2026-12-02",
+  "threshold": 41119.55,
+  "pred_pct": 0.603,
+  "prob": 0.883,
+  "sigma": 0.85,
+  "sigma_n": 60,
+  "base_rate": 0.591,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "6d88af59e764"
+  },
+  "git_sha": "6d88af59e764"
+ },
+ {
+  "type": "mz_shadow",
+  "created": "2026-12-02",
+  "created_at": "2026-12-02T00:15:46.845304+08:00",
+  "target": "2026-12-02",
+  "raw": 2303.39,
+  "shadow": 2300.16,
+  "base": 2280.0,
+  "a": 1.015,
+  "b": 0.8184,
+  "n_train": 130,
+  "forecast_version": "prob-v2",
+  "mz_rule": "delta-mz-hac-v1",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "6d88af59e764"
+  },
+  "git_sha": "6d88af59e764"
  }
 ]

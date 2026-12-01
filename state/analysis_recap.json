@@ -281,18 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -105,709 口能否在 5 個交易日內回補至 9 萬口以內，同時現貨市值前 10 大由賣超轉為買超（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -105,709 口能否在 5 個交易日內回補至 9 萬口以內，同時現貨市值前 10 大由賣超轉為買超（觀察期：5 天內）",
-   "trigger_key": "t8a65904223f6b197",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w162",
-   "status": "open",
-   "created": "2026-11-26",
-   "last_reviewed": "2026-12-01",
-   "deadline": "2026-12-01"
-  },
-  {
    "trigger": "外資台指期淨空 -106,275 口能否在 5 個交易日內回補至 9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空 -106,275 口能否在 5 個交易日內回補至 9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
    "trigger_key": "t801ffed0aa5ef1bf",
@@ -301,7 +289,7 @@
    "watch_id": "w166",
    "status": "open",
    "created": "2026-11-27",
-   "last_reviewed": "2026-12-01",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-02"
   },
   {
@@ -313,20 +301,8 @@
    "watch_id": "w169",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "2026-12-01",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-05"
-  },
-  {
-   "trigger": "10 年期美債殖利率能否維持在 5.0% 之下，一旦突破，成長股折現壓力會重新回來（觀察期：4 週內）",
-   "trigger_full": "10 年期美債殖利率能否維持在 5.0% 之下，一旦突破，成長股折現壓力會重新回來（觀察期：4 週內）",
-   "trigger_key": "t9f058c78a9a3d9e1",
-   "why": "",
-   "horizon": "1-4w",
-   "watch_id": "w170",
-   "status": "open",
-   "created": "2026-11-30",
-   "last_reviewed": "2026-12-01",
-   "deadline": "2026-12-28"
   },
   {
    "trigger": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，市場預估新增 9 萬人、失業率 4.1%；若明顯高於 9 萬，升息預期升溫將壓抑台股科技類股評價（觀察期：5 天內）。",
@@ -337,7 +313,7 @@
    "watch_id": "w171",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "2026-12-01",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-05"
   },
   {
@@ -349,7 +325,7 @@
    "watch_id": "w172",
    "status": "open",
    "created": "2026-11-30",
-   "last_reviewed": "2026-12-01",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-05"
   },
   {
@@ -361,7 +337,7 @@
    "watch_id": "w174",
    "status": "open",
    "created": "2026-12-01",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-06"
   },
   {
@@ -373,7 +349,7 @@
    "watch_id": "w175",
    "status": "open",
    "created": "2026-12-01",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-02"
   },
   {
@@ -385,47 +361,86 @@
    "watch_id": "w176",
    "status": "open",
    "created": "2026-12-01",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-02",
    "deadline": "2026-12-06"
+  },
+  {
+   "trigger": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "tdb1e67a396d87534",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w177",
+   "status": "open",
+   "created": "2026-12-02",
+   "last_reviewed": "",
+   "deadline": "2026-12-07"
+  },
+  {
+   "trigger": "2330 今日開盤後能否維持在模型估計的 2,303 元附近，且成交金額是否高於昨日 10,444 億元（觀察期：今日）",
+   "trigger_full": "2330 今日開盤後能否維持在模型估計的 2,303 元附近，且成交金額是否高於昨日 10,444 億元（觀察期：今日）",
+   "trigger_key": "t4a4d819fc9314975",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w178",
+   "status": "open",
+   "created": "2026-12-02",
+   "last_reviewed": "",
+   "deadline": "2026-12-03"
+  },
+  {
+   "trigger": "10 年期美債殖利率能否回落至 5.0% 之下（觀察期：4 週內）",
+   "trigger_full": "10 年期美債殖利率能否回落至 5.0% 之下（觀察期：4 週內）",
+   "trigger_key": "t5d61605b9089c1f7",
+   "why": "",
+   "horizon": "1-4w",
+   "watch_id": "w179",
+   "status": "open",
+   "created": "2026-12-02",
+   "last_reviewed": "",
+   "deadline": "2026-12-30"
   }
  ],
- "watch_seq": 176,
+ "watch_seq": 179,
  "legacy_report": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程與 CoWoS 先進封裝為 AI 晶片必經環節）**：三星把 11 萬片晶圓代工的預定產能轉往 DRAM，先進製程產能往台積電集中的態勢加劇。這代表三星在晶圓代工的供給收縮，成熟與先進製程訂單有機會往 2330 傾斜。不過目前沒有對應的新增訂單金額與時程，還看不出這 11 萬片會轉成多少台積電營收。方向上強化 2330 的議價能力與產能利用率，幅度判斷不出來。**[B 級・信心:中-低，資訊有限]**　[DIGITIMES](https://news.google.com/rss/articles/CBMifEFVX3lxTFBzQkl2ZHhySzhhQTloQk5DaWxqSm1CWEdaTDBHR1NaVXlkNnpvWHpyUDlIVWVRNlY2d0o1M1NZTk50TVpNOWJfWEtnNHlVeDlnamhtQ0pIYjVGUzBja01fVGdsR2wwVzRJVW8yT21pV1F6S1RzWExMa0hyWE4?oc=5)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程與 CoWoS 先進封裝為 AI 晶片必經環節）**：台積電與 ASML 開發大型化光罩，30 年來首度更新規格，目標 2033 年商用化。大型光罩可提升單次曝光面積與先進製程效率，但商用時程在 2033 年，對 2027 年前營收與 CoWoS 產能沒有直接貢獻。目前沒有金額與產能數字，還看不出對 2330 稼動率的影響；今天先當技術路線的長期訊號。**[A 級・信心:中]**　[TechNews 科技新報](https://news.google.com/rss/articles/CBMiWEFVX3lxTFBFWi12Ui1JcDE1bFlfaFk3OUwxRUZxa1VocUd6Mno3X2t0bjhSdHhpUUktZ3V5RjNmSDU5bkIyem44enJoY2xxSXZ3U1U5RHRrQ1k0QlNmbmk?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMifEFVX3lxTFBzQkl2ZHhySzhhQTloQk5DaWxqSm1CWEdaTDBHR1NaVXlkNnpvWHpyUDlIVWVRNlY2d0o1M1NZTk50TVpNOWJfWEtnNHlVeDlnamhtQ0pIYjVGUzBja01fVGdsR2wwVzRJVW8yT21pV1F6S1RzWExMa0hyWE4?oc=5"
+     "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBFWi12Ui1JcDE1bFlfaFk3OUwxRUZxa1VocUd6Mno3X2t0bjhSdHhpUUktZ3V5RjNmSDU5bkIyem44enJoY2xxSXZ3U1U5RHRrQ1k0QlNmbmk?oc=5"
     ]
    },
    {
-    "statement": "**博通（AVGO，全球前三大半導體設計商，主導客製化 AI ASIC）**：摩根士丹利把博通列為半導體類股首選、取代輝達，目標價 505 美元，並指其 Google TPU 業務與聯發科的競爭並非零和。ASIC 出貨同樣要吃台積電的先進製程與先進封裝，這條消息把需求從 GPU 延伸到客製晶片。對 2454 聯發科是題材面支撐，對 2330 是同一段封裝產能的第二個需求來源。沒有新增訂單金額，所以只能當方向；這與上一條欣興指向的是同一個先進封裝瓶頸，兩者是排擠而非相加。**[B 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6676314)",
+    "statement": "**輝達（NVDA，GPU 與 AI 加速器龍頭）**：輝達宣布與美光、台積電、鴻海、緯創等夥伴擴大美國 AI 製造規模，估計創造 30 萬個（未核實）就業機會。台積電美國廠與鴻海伺服器組裝在地化，可貼近雲端客戶並分散地緣風險；但海外製造成本較高，對 2330 毛利率是長期稀釋項。目前沒有投資金額與產能時程，量級判斷不出來，短線先反映「AI 供應鏈不在台灣單點」的風險折價。**[B 級・信心:中-低，資訊有限]**　[經濟日報](https://news.google.com/rss/articles/CBMie0FVX3lxTE05Y1I4dDMtSm5zcUtnb1BPQ0VlUmpEbFMwOXI5MXVpbVJHV29hdGhBejNTeUlsZGdKMWFVdndBeHFlS2JSOHZPQkNMTzYzNWEydmRXYm52WENMbl9mTWFTanNvTDQwNEJhMUFHR2xqWnpMTDNIa0dwbllBSdIBX0FVX3lxTE82Tk5pZjg4bVVjZGM0VjQzR1lOUUJfQ3dUZnJ1SHBHMXlMcmNabS1IRTV5VG9KWnBKWGpnSW1KRHBVWHJqNXBVenp2eV9meWdnRzhzZjFIc1cxNlRMUWNJ?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6676314"
+     "https://news.google.com/rss/articles/CBMie0FVX3lxTE05Y1I4dDMtSm5zcUtnb1BPQ0VlUmpEbFMwOXI5MXVpbVJHV29hdGhBejNTeUlsZGdKMWFVdndBeHFlS2JSOHZPQkNMTzYzNWEydmRXYm52WENMbl9mTWFTanNvTDQwNEJhMUFHR2xqWnpMTDNIa0dwbllBSdIBX0FVX3lxTE82Tk5pZjg4bVVjZGM0VjQzR1lOUUJfQ3dUZnJ1SHBHMXlMcmNabS1IRTV5VG9KWnBKWGpnSW1KRHBVWHJqNXBVenp2eV9meWdnRzhzZjFIc1cxNlRMUWNJ?oc=5"
     ]
    },
    {
-    "statement": "**台達電（2308，電源供應與散熱模組廠，AI 資料中心電源為成長主軸）**：子公司台達電子（東莞）董事會通過興建廠房，暫估工程總價約人民幣 2.86 億元、折合新台幣約 14 億元。公司今年資本支出預估接近 700 億元，高於去年的 466 億元。擴產對應的是 AI 資料中心電源的拉貨，但廠房從興建到投產通常要一到兩年，對今年營收貢獻為零。這條與 2330 沒有直接關聯，它影響的是電源與散熱族群的產能競賽。**[A 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6675993)",
+    "statement": "**輝達（NVDA，GPU 與 AI 加速器龍頭）**：高階 GPU 租賃合約價格數週內下跌 30% 至 40%，供應商急售 B200、B300 與 Vera Rubin 伺服器，交貨期從明年 7 月提前到 2 月。租金下跌代表算力供給鬆動，若雲端商延後資料中心興建，會先影響 GPU 拉貨，再經 CoWoS 與 HBM 傳導到 2330 先進封裝稼動率。目前還沒有台積電訂單下修證據，時間差約一至兩季；今天對 AI 供應鏈是評價面降溫，不是已實現的獲利下修。這與上一條的擴大美國製造方向相反，顯示供給增加快於需求。**[A 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6677406)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6675993"
+     "https://news.cnyes.com/news/id/6677406"
     ]
    },
    {
-    "statement": "**南亞科（2408，台灣 DRAM 製造商）與記憶體族群**：美光表示廣島工廠滿載生產，並預期 2027 年 DRAM 供需更吃緊。昨日南亞科攻上漲停、華邦電漲 9.62%，南亞科五日累積 20.5%。DRAM 報價走揚直接推升南亞科毛利，HBM 排擠標準型 DDR 產能則是背後機制。不過南亞科 30 日外資仍賣超 8.25 萬張（未核實），籌碼與價格背離，短線過熱的風險高於基本面風險。**[B 級・信心:中-低]**　[MoneyDJ](https://news.google.com/rss/articles/CBMikgFBVV95cUxNQThKOUNUMlA3aFBqSEw2a3o2SzhtZ0VhSlg5ZzFRWVFoMHlOZHdSVHlFdzBXdF84M2Y1SlIzN20zNEg5TTA1d2syV3hPbjdsVjZRZWdkREJEYWpqcXVmRWZyUy1nVGFRWUJMSGt3bGFNQ2NPTWJSY0o0VXFlRVpWb25RM0ItbUxUMGFaNzh3TzJ6UQ?oc=5) [CMoney](https://news.google.com/rss/articles/CBMijgFBVV95cUxPakZRS3E4ZzF5dlRyWjNCS1hfU0VfTHVweXhMRGpOMENfMTRib3RrUk5kYUtJX1dtakZkeDVCNFE1YjYwMTNwc1R2Mnl3MWFLanRKcGVFSDdsc3hPMjN5RTJkT256SnFIZG80Mko2b0d6ZE1oQ19CUmliM2pVY3hTaFl4cGh3VkVhR0RoZDBB?oc=5)",
+    "statement": "**馬來西亞與美國出口管制（東南亞資料中心節點）**：馬來西亞要求美國提供輝達晶片買家名單，以協助落實出口管制。這代表美國管制正往東南亞資料中心節點延伸，若通關與終端用戶審查趨嚴，AI 伺服器轉運成本會上升。對 2330 的 AI 晶片需求總量影響不大，但對伺服器代工與通路商的作業風險增加。目前沒有具體執行時間與適用範圍，量級判斷不出來。**[B 級・信心:中-低，資訊有限]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE9tZnJZMUYzRnliQmJFc0YxSXdqRmhzZE83TkdVcDZzazFpMFQyeGplUEtjdjd1MlBUVlRoRUVlVWNVNExxTEpianNQOHVSTk1IOWRjYk1CRHhVZw?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQThKOUNUMlA3aFBqSEw2a3o2SzhtZ0VhSlg5ZzFRWVFoMHlOZHdSVHlFdzBXdF84M2Y1SlIzN20zNEg5TTA1d2syV3hPbjdsVjZRZWdkREJEYWpqcXVmRWZyUy1nVGFRWUJMSGt3bGFNQ2NPTWJSY0o0VXFlRVpWb25RM0ItbUxUMGFaNzh3TzJ6UQ?oc=5",
-     "https://news.google.com/rss/articles/CBMijgFBVV95cUxPakZRS3E4ZzF5dlRyWjNCS1hfU0VfTHVweXhMRGpOMENfMTRib3RrUk5kYUtJX1dtakZkeDVCNFE1YjYwMTNwc1R2Mnl3MWFLanRKcGVFSDdsc3hPMjN5RTJkT256SnFIZG80Mko2b0d6ZE1oQ19CUmliM2pVY3hTaFl4cGh3VkVhR0RoZDBB?oc=5"
+     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9tZnJZMUYzRnliQmJFc0YxSXdqRmhzZE83TkdVcDZzazFpMFQyeGplUEtjdjd1MlBUVlRoRUVlVWNVNExxTEpianNQOHVSTk1IOWRjYk1CRHhVZw?oc=5"
     ]
    },
    {
-    "statement": "**【金融｜台灣】中信金（2891，大型金控，銀行加壽險）**：前 3 季稅後純益 632.37 億元、EPS 3.18 元，續創同期新高；總經理高麗雪說今年現金股利「肯定可以超越前一年」的 2.5 元，配發率有機會突破 65%。公司同時揭露對資料中心授信曝險僅 122 億元、占全行 0.24%。股利題材直接影響殖利率預期，低曝險則讓 AI 泡沫論對其資產品質的衝擊有限。昨日股價小跌 0.15%，外資買超 1.76 萬張（未核實）、投信賣超 1.49 萬張（未核實），籌碼是對作的。**[A 級・信心:中]**　[鉅亨](https://news.cnyes.com/news/id/6674179) [原文](https://news.cnyes.com/news/id/6676111) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9WaExqNWFCT19oOWs3OFlMUUF5aEpENktEM1JhT1lIQldPZTNxMGhsSWFpTEZydGJyN2phQkVhREdqb1ZXa1BBc0V6YlcxVWlIYmZrOVlTYWFXSXhUMW9N?oc=5)",
+    "statement": "**【金融｜台灣】壽險業（國泰金、富邦金等大型壽險）**：惠譽把台灣壽險業展望調升至「中性」，認為獲利與資本水準改善，但幣別錯配仍是挑戰。展望改善降低增資壓力，對壽險金控的評價偏多；不過幣別錯配意味台幣急升時仍會侵蝕淨值，利多幅度有限。**[A 級・信心:中]**　[台視全球資訊網](https://news.google.com/rss/articles/CBMikgFBVV95cUxQMjdEaE5ZdnhqbUpKSVNVMU1vZXFiVS1nR3M0STYtRThQQjRLNEdsRFk0YVpDZEdvSEM0dExRcHJQbzNHTHA0ODV1MlpxeXA5Tzh3X3NCb1AxVWV1Z2xKQi0zN0VOeU1melE0amx3eXdWQmM1NmZaZHhiT0JRNXI2OFNRdE1TYXd2aHR6RFdFcV9pQQ?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6674179",
-     "https://news.cnyes.com/news/id/6676111",
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9WaExqNWFCT19oOWs3OFlMUUF5aEpENktEM1JhT1lIQldPZTNxMGhsSWFpTEZydGJyN2phQkVhREdqb1ZXa1BBc0V6YlcxVWlIYmZrOVlTYWFXSXhUMW9N?oc=5"
+     "https://news.google.com/rss/articles/CBMikgFBVV95cUxQMjdEaE5ZdnhqbUpKSVNVMU1vZXFiVS1nR3M0STYtRThQQjRLNEdsRFk0YVpDZEdvSEM0dExRcHJQbzNHTHA0ODV1MlpxeXA5Tzh3X3NCb1AxVWV1Z2xKQi0zN0VOeU1melE0amx3eXdWQmM1NmZaZHhiT0JRNXI2OFNRdE1TYXd2aHR6RFdFcV9pQQ?oc=5"
+    ]
+   },
+   {
+    "statement": "**【航運｜台灣】長榮航（2618，台灣主要國際航空公司）**：長榮航開航桃園－印度德里直飛，每周 5 班，睽違 6 年復飛印度。印度航線可分散兩岸與東北亞客運風險，但 WTI 單日漲 4.95% 會提高燃油成本，對剛開航的獲利是拉扯。**[A 級・信心:中]**　[Yahoo股市](https://news.google.com/rss/articles/CBMizwJBVV95cUxPb2F3Z3pRT1hBbWVlc3ZUWExsa3dIUFZERmk5ZC0xMF9PWHRnVkRPQm9scTIybmszVFlrQzlTUzVmeXZqbWFwc0ktSUh3TVBnQUFPcHpRZHNiUHZJTUl4ZlA4Q0YzMDY5TXd5NDROSzZGbklPTW9FNWo3dHlwMWtRSW1Da3pEVmRSQlZManVNUkFHZXI2emc3WDQxZ25oalVldWxwU3c3aHN1bTBEQ2dpamFOdUtTdVpXdEx4RW1yUkNBYkpVUGo2ZkRMb2pGWEo2dEYzUDhHQ2M5OExGcGxDQVpscUVpVFZOSXNFWG1uRHZBV2dlUmtNNzVhZkFONnF5WGNYbU9VODFCdXU4R29KZjRxWE9oVWltaGlEUVZCdFppblJBVWhRbFV3Uklaek1lZGtDRGFISndSZXBMaTVjUzU0bU1QOHRxUFR5N2xJUQ?oc=5)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMizwJBVV95cUxPb2F3Z3pRT1hBbWVlc3ZUWExsa3dIUFZERmk5ZC0xMF9PWHRnVkRPQm9scTIybmszVFlrQzlTUzVmeXZqbWFwc0ktSUh3TVBnQUFPcHpRZHNiUHZJTUl4ZlA4Q0YzMDY5TXd5NDROSzZGbklPTW9FNWo3dHlwMWtRSW1Da3pEVmRSQlZManVNUkFHZXI2emc3WDQxZ25oalVldWxwU3c3aHN1bTBEQ2dpamFOdUtTdVpXdEx4RW1yUkNBYkpVUGo2ZkRMb2pGWEo2dEYzUDhHQ2M5OExGcGxDQVpscUVpVFZOSXNFWG1uRHZBV2dlUmtNNzVhZkFONnF5WGNYbU9VODFCdXU4R29KZjRxWE9oVWltaGlEUVZCdFppblJBVWhRbFV3Uklaek1lZGtDRGFISndSZXBMaTVjUzU0bU1QOHRxUFR5N2xJUQ?oc=5"
     ]
    }
   ]

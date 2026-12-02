@@ -94,7 +94,16 @@ def test_dl1_a_crashing_watchdog_exits_7_not_1(tmp_path):
                      "delivered_at": dt.datetime.now(mr.TPE).isoformat(timespec="seconds")},
     }), encoding="utf-8")
     script = (
-        "import sys, types, runpy\n"
+        "import sys, types, runpy, datetime as _d\n"
+        # 12-03:看門狗台北 07:00 前不判定(PR #74);固定在今天 08:30,
+        # 否則這條在夜間跑會先走「不判定」早退,測不到崩潰路徑。
+        "from zoneinfo import ZoneInfo\n"
+        "_n = _d.datetime.now(ZoneInfo('Asia/Taipei')).replace(hour=8, minute=30)\n"
+        "class _C(_d.datetime):\n"
+        "    @classmethod\n"
+        "    def now(cls, tz=None):\n"
+        "        return _n.astimezone(tz) if tz else _n.replace(tzinfo=None)\n"
+        "_d.datetime = _C\n"
         "fake = types.ModuleType('run_quality')\n"
         "def _boom(name): raise TypeError('manifest 型別壞掉:' + name)\n"
         "fake.__getattr__ = _boom\n"

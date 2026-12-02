@@ -68,6 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
+import schedule_window as _sw
 import market_fresh as _fresh
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -26162,6 +26163,9 @@ def main() -> int:
     # 而三班排程裡有兩班每天都是 no-op,那是常態不是例外)。
     # 預設 false,真的寫了 state 才翻成 true。
     _gha_output("state_dirty", "false")
+    if _stale := _sw.stale_schedule_note(now_tpe):   # 12-03 事故:前一天的排程被拖過午夜
+        print(f"[main] {_stale}")
+        return _publish_terminal_outcome("stale_schedule", state_dirty=False) or 0
     _done = already_delivered_today(now_tpe)
     if _done:
         print(f"[main] {_done} —— 本班是備援觸發,不重複寄送")

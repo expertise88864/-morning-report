@@ -3,6 +3,65 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "e195a355-fec5-4ef8-a96d-f959a6277d93",
+        "title": "EP719 | garmin run 21k 02:08:28",
+        "published": "Wed, 02 Dec 2026 07:07:37 GMT",
+        "processed_at": "2026-12-02T12:48:58Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為本波反彈極強但變數未除，純AI硬體後續變數放大，他趁反彈「人道走廊」持續減碼，目標保留15-20%現金，部位從1.3-1.6倍降到80-100%。",
+            "主持人提醒衛星/太空算力題材已從傳聞轉為官方訊息（NVIDIA Space Computing），但市場小作文把FCC核准SpaceX星艦發射數過度線性外推，預期過高，短線人氣過熱應踩煞車，不宜將長線故事無限上綱。",
+            "主持人指出供應鏈缺料與股價背離：光通、被動元件、記憶體等需求仍強但股價已噴出，基本面具已反應特徵，不應再用缺料說服自己追價，需以價值股角度重新評估。",
+            "主持人解讀算力價格傳聞：市調傳Legacy算力降價，但馬斯克公開稱算力價格仍在上漲；主持人傾向相信有skin in the game的老闆，認為AI需求尚未反轉，但強調這是「下好離手」、給投資人調整的機會。",
+            "主持人提出台積電相對估值動態觀點：先前中小型股未重挫時台積電便宜，現在中小股本益比5-7倍、台積電相對變貴，關鍵不是「能不能買」而是「價格」。"
+          ],
+          "tickers": [
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人認為台積電已從一兩個月前的便宜評價轉為相對中小股本益比偏貴，現在關鍵是進場價格而非標的好壞，未明確喊多或喊空。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "元大台灣50",
+              "code": "0050",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "主持人表示自己為孩子定期買進0050會繼續買，且認為被動長期投資不應因短期利空或總經預期而隨意切換，越有自己的想法通常越慘。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "像我幫孩子買050,他會不會繼續買,就肯定是繼續買的",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為本波反彈極強，股債已完全收復先前回檔，但對後市轉趨防守：AI硬體變數放大、衛星題材人氣過熱，他趁反彈減碼保留現金，等站穩季線再重新評估。",
+          "action_view": "操作上，主持人趁反彈「人道走廊」持續減碼，目標保留15-20%現金，部位水位從1.3-1.6倍降至80-100%；在指數未站穩季線前偏保守，不追高已噴出族群，等待確認突破再調整策略。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "dd46aac0-dc98-49c4-b467-7799fb9abce6",
         "title": "EP718 | 🦝",
         "published": "Sat, 28 Nov 2026 08:31:25 GMT",
@@ -692,51 +751,6 @@
           }
         },
         "shown_at": "2026-10-24T22:09:51Z"
-      },
-      {
-        "guid": "9e8ff549-d6ec-4abd-a7d2-e2a65c44fac0",
-        "title": "EP707 | 🦋",
-        "published": "Wed, 21 Oct 2026 07:49:16 GMT",
-        "processed_at": "2026-10-21T13:56:40Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為SpaceX財報電話會議中馬斯克表示不簽長約、算力價格續漲、預期六個月回本，顯示AI算力需求仍供不應求，fundamental短期無虞，但盤前漲幅不到10%讓他感覺盤面氣氛不佳。",
-            "主持人觀察到NAND需求出現微幅下修（EB數下修），雖供需失衡仍在，但可能導致記憶體漲價趨於持平或微增，他對此轉為謹慎，認為這可能是修正主力之一。",
-            "主持人認為載板/PCB基本面極佳但股價反應不一、部分破底，主因是資金集中、無塵室擴產瓶頸以及載板良率偏低（EB land 50-60、新興20-30），市場會先挑選營收實現快的公司。",
-            "主持人對整體盤面轉保守：雖然基本面好，但越來越多股票轉弱、籌碼不穩，他依肌肉記憶認為「覺得怪怪可能就是真的怪怪的」，因此進行部位調節、換股，保留現金等待加碼，但強調非看空。"
-          ],
-          "tickers": [
-            {
-              "name": "SpaceX",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為其財報強勁、算力需求供不應求、六個月回本，對基本面樂觀，但對盤前漲幅不滿意可能反映盤面氣氛。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "他提到說,就是每watt所產出來的token的價格都會越來越高,那實際的表現也都越來越好,所以是一個非常bullish,非常好的一個面向",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為基本面仍強勁，但開始有越來越多股票轉弱、籌碼不穩，他轉為保守，雖未看空但進行調節，認為短期可能偏向sentiment變化。",
-          "action_view": "主持人進行部位調節與換股，將資金從漲不動的股票轉向下一波題材，並保留現金以備加碼。",
-          "notable_quote": "可是因為我們的肌肉記憶告訴我們是,就是有時候當然覺得怪怪,就有可能真的是怪怪的,所以我自己會稍微保守一點點",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "可是因為我們的肌肉記憶告訴我們是,就是有時候當然覺得怪怪,就有可能真的是怪怪的,所以我自己會稍微保守一點點"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-21T22:39:59Z"
       }
     ]
   },

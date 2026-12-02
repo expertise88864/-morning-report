@@ -15295,7 +15295,7 @@ def _render_summary_bar(summary: str, stance_detail: str, htmllib) -> str:
     def _fmt(text: str) -> str:
         safe = htmllib.escape(text)
         safe = _re.sub(r"\*\*([^*\n]+?)\*\*", r"<b>\1</b>", safe)
-        safe = _re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" style="color:#92400e;">\1</a>', safe)  # 12-01 實信:來源連結外露
+        safe = _re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)", r"\1", safe)  # 12-01 實信:來源連結外露;只留名稱,網址未經採集驗證(外審 PR #74)
         lines = [ln.strip().lstrip("&gt;").strip() for ln in safe.split("\n")]
         return "<br>".join(ln for ln in lines if ln)
 

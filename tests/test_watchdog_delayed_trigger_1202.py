@@ -37,13 +37,14 @@ def test_a_delayed_midnight_trigger_does_not_raise_a_false_incident(monkeypatch)
     assert w.main() == w.RC_OK
 
 
-def test_conclusion_source_markdown_link_renders_as_a_link():
-    """12-01 實信:今日結論尾端出現 markdown 來源連結原始碼。"""
+def test_conclusion_source_markdown_link_keeps_only_the_name():
+    """12-01 實信:今日結論尾端出現 markdown 來源連結原始碼。
+    外審 PR #74:結論卡沒有採集網址驗證,不可做成可點擊連結。"""
     import html
     import morning_report as mr
-    url = "https://news.example.com/news/id/6676089"
+    url = "https://uncollected.example/story"
     out = mr._render_summary_bar("中性", f"外資買超。　[鉅亨]({url})", html)
-    assert "](" not in out and f'<a href="{url}"' in out and ">鉅亨</a>" in out
+    assert "](" not in out and url not in out and "<a " not in out and "鉅亨" in out
 
 
 def test_live_stream_listing_pages_are_not_tennis_news():

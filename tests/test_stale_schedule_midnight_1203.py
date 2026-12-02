@@ -14,6 +14,7 @@ def _at(h, m=0):
 def test_a_schedule_run_before_the_earliest_cron_is_stale():
     assert "延遲過午夜" in sw.stale_schedule_note(_at(0, 41), "schedule")
     assert sw.stale_schedule_note(_at(4, 59), "schedule")
+    assert sw.stale_schedule_note(_at(5, 6), "schedule")    # 外審 PR #75:05:00–05:06 也必定是舊觸發點
     assert sw.stale_schedule_note(_at(5, 7), "schedule") == ""
     assert sw.stale_schedule_note(_at(8, 30), "schedule") == ""
 
@@ -51,3 +52,14 @@ def test_the_guard_sits_before_mode_and_weekend_paths():
     i = src.index("stale_schedule_note(now_tpe)")
     assert i < src.index("already_delivered_today(now_tpe)")
     assert i < src.index("run_weekend_digest(") and i < src.index("determine_mode(")
+
+
+def test_the_window_tracks_the_earliest_cron_in_the_workflow():
+    """cron 前移而這裡沒跟,守衛就會擋掉真正的主班。"""
+    import re
+    from pathlib import Path
+    yml = (Path(__file__).resolve().parent.parent / ".github/workflows/morning-report-b.yml").read_text(encoding="utf-8")
+    crons = [(int(h), int(m)) for m, h in re.findall(r'cron:\s*"(\d+) (\d+) \* \* \*"', yml)]
+    assert crons, "workflow 裡找不到 cron"
+    earliest = min(((h + 8) % 24, m) for h, m in crons)   # UTC → 台北
+    assert earliest == sw.EARLIEST_SCHEDULE, (earliest, crons)

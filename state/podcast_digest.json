@@ -59,7 +59,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-02T16:52:15Z"
       },
       {
         "guid": "dd46aac0-dc98-49c4-b467-7799fb9abce6",
@@ -842,7 +843,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-02T16:52:15Z"
       },
       {
         "guid": "tag:soundcloud,2010:tracks/2447845545",

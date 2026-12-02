@@ -708,5 +708,198 @@
   "event_type": "geopolitical",
   "action": "",
   "identity_schema": 14
+ },
+ "cybersecurity:cyberattack:鴻海:2026-12": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "鴻海：部分資訊系統遭受攻擊 已完相關資安漏洞修補 - 鉅亨網",
+  "latest_summary": "",
+  "object": "鴻海",
+  "incident_tokens": [
+   "修補",
+   "分資",
+   "受攻",
+   "安漏",
+   "完相",
+   "已完",
+   "攻擊",
+   "洞修",
+   "漏洞",
+   "相關",
+   "系統",
+   "統遭",
+   "訊系",
+   "資安",
+   "資訊",
+   "遭受",
+   "部分",
+   "關資"
+  ],
+  "entity": "鴻海",
+  "subject_basis": "alias",
+  "subjects": [
+   "鴻海"
+  ],
+  "event_type": "cybersecurity",
+  "action": "cyberattack",
+  "identity_schema": 14
+ },
+ "export_controls:輝達:2026-12": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "魯比歐：輝達晶片若「送中」 必須追究到底",
+  "latest_summary": "",
+  "object": "",
+  "incident_tokens": [
+   "到底",
+   "必須",
+   "晶片",
+   "比歐",
+   "片若",
+   "究到",
+   "追究",
+   "送中",
+   "須追",
+   "魯比"
+  ],
+  "entity": "輝達",
+  "subject_basis": "alias",
+  "subjects": [
+   "輝達"
+  ],
+  "event_type": "export_controls",
+  "action": "",
+  "identity_schema": 14
+ },
+ "cybersecurity:cyberattack:鴻海:2026-12#3c54fc": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "鴻海驚傳遭駭客勒索4.9億！「55GB敏感資料」恐外流 公司急發重訊回應了 - Yahoo股市",
+  "latest_summary": "",
+  "object": "鴻海",
+  "incident_tokens": [
+   "55gb",
+   "勒索",
+   "司急",
+   "外流",
+   "客勒",
+   "急發",
+   "恐外",
+   "感資",
+   "敏感",
+   "發重",
+   "資料",
+   "遭駭",
+   "重訊",
+   "駭客"
+  ],
+  "entity": "鴻海",
+  "subject_basis": "alias",
+  "subjects": [
+   "鴻海"
+  ],
+  "event_type": "cybersecurity",
+  "action": "cyberattack",
+  "identity_schema": 14
+ },
+ "cybersecurity:cyberattack:鴻海:2026-12#c15cbc": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "駭客宣稱取得55GB資料 鴻海證實遭受網路攻擊 - 自由財經",
+  "latest_summary": "",
+  "object": "鴻海",
+  "incident_tokens": [
+   "55gb",
+   "取得",
+   "受網",
+   "客宣",
+   "宣稱",
+   "攻擊",
+   "稱取",
+   "網路",
+   "資料",
+   "路攻",
+   "遭受",
+   "駭客"
+  ],
+  "entity": "鴻海",
+  "subject_basis": "alias",
+  "subjects": [
+   "鴻海"
+  ],
+  "event_type": "cybersecurity",
+  "action": "cyberattack",
+  "identity_schema": 14
+ },
+ "export_controls:export_control:輝達:2026-12#2078eb": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "黃仁勳認輝達晶片流入中國，盧比歐稱若違反出口管制必須追責",
+  "latest_summary": "",
+  "object": "輝達",
+  "incident_tokens": [
+   "中國",
+   "仁勳",
+   "入中",
+   "出口",
+   "制必",
+   "勳認",
+   "反出",
+   "口管",
+   "必須",
+   "晶片",
+   "歐稱",
+   "比歐",
+   "流入",
+   "片流",
+   "盧比",
+   "稱若",
+   "管制",
+   "若違",
+   "追責",
+   "違反",
+   "須追",
+   "黃仁"
+  ],
+  "entity": "輝達",
+  "subject_basis": "alias",
+  "subjects": [
+   "輝達"
+  ],
+  "event_type": "export_controls",
+  "action": "export_control",
+  "identity_schema": 14
+ },
+ "export_controls:輝達:2026-12#eb47f8": {
+  "first_seen": "2026-12-03",
+  "days": 1,
+  "last_seen": "2026-12-03",
+  "latest_title": "Rubio says NVIDIA chip diversion to China must be held accountable",
+  "latest_summary": "",
+  "object": "",
+  "incident_tokens": [
+   "accountable",
+   "be",
+   "china",
+   "chip",
+   "diversion",
+   "held",
+   "must",
+   "rubio",
+   "to"
+  ],
+  "entity": "輝達",
+  "subject_basis": "alias",
+  "subjects": [
+   "輝達"
+  ],
+  "event_type": "export_controls",
+  "action": "",
+  "identity_schema": 14
  }
 }

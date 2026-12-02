@@ -744,6 +744,93 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2448478410",
+        "title": "2026/12/2(三)巴菲特辭世 老黃新起點?股神落幕 AI盛世能否延續?【早晨財經速解讀】",
+        "published": "Wed, 02 Dec 2026 01:06:58 +0000",
+        "processed_at": "2026-12-02T05:07:23Z",
+        "digest": {
+          "summary_points": [
+            "邱廷浩認為巴菲特指標偏高不代表美股泡沫，因外國資金湧入推高美股總市值、GDP為屬地主義，不能單用一個指標判定所有市場；應同時看本益比（輝達8–9倍、七巨頭16–17倍）理解獲利成長快於股價。",
+            "他分析波克夏長期股價跑贏大盤的關鍵不是選股，而是約1.71倍的低成本槓桿（保險浮存金、AAA發債、日本低利融資），使約10%投資績效放大至17%左右。",
+            "他認為黃仁勳聽證會焦點不是晶片違規流入中國，而是外國勢力是否透過私人或商業關係接觸美國科技業決策核心；他判斷私人關係離違反禁運令仍遠，市場可能把聽證會當成「聽證會行情」。",
+            "邱廷浩對12月美股看法：期中選舉年10、11月沒漲，12月理應補漲，但今年上半年漲多壓抑漲幅，因此12月可能「不會太難看、也不會漲太誇張」。",
+            "他建議一般投資人可學巴菲特以被動選股、主動擇時操作：市場恐慌時改為貪婪加碼，並把價值投資觀念套用在ETF基金上。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人以輝達本益比一度掉到8–9倍為例，認為AI龍頭獲利成長快於股價，估值合理，不必單以巴菲特指標視為泡沫。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "本益比輝達都已經來到八倍九倍了結果巴菲特指標還是這麼高呢我認為這就是對於2026年現在投資人的第一個啟示",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "蘋果",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人提到蘋果今年成為七巨頭中表現最亮麗的股票，但巴菲特一路減碼持股至24%，顯示其錯失部分漲勢。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "今年蘋果已經變成7巨頭當中表現最為亮麗的股票了",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Alphabet",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出波克夏持有Alphabet比例達11.96%高於可口可樂，但買進成本偏高。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "Google母公司Alphabet,這一次因為他佈建以後,他買的比大多數人都還要來得貴喔因為後來Google股價摔下來嘛大概持有Google整體比例大概11.96%甚至比可口可樂都還要來得高喔",
+                "direction": ""
+              }
+            },
+            {
+              "name": "波克夏",
+              "code": "BRK.B",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人分析波克夏股價長期超越大盤的關鍵是低成本槓桿，而非單純選股。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "波克夏作為一間保險公司本身所使用的資金的槓桿比率大概是多少呢大概是1.71倍",
+                "direction": "neutral"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2447845545",
         "title": "2026/12/1(二)美股止跌了!12月能解套嗎?老黃闖國會 AI能翻身?【早晨財經速解讀】",
         "published": "Tue, 01 Dec 2026 01:10:20 +0000",
@@ -1527,52 +1614,6 @@
           }
         },
         "shown_at": "2026-11-17T22:17:20Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2438934672",
-        "title": "2026/11/16(一)輝達崩跌 散戶狂抄底 誰是贏家?矽谷對決華府!老黃復甦 華府大封殺?【早晨財經速解讀】",
-        "published": "Mon, 16 Nov 2026 01:07:26 +0000",
-        "processed_at": "2026-11-16T17:50:09Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為本週輝達財報的真正關鍵不是營收或 EPS 能否再超預期，而是代理執行長克雷斯（CFO）對黃仁勳建立的 AI 融資循環採取何種態度：若收縮就是危機，若維持既有方向，股價才有機會成功打底。",
-            "主持人研判黃仁勳立即回任可能性不高，因美國財長貝申特公開要求輝達整頓管理層、從外部找執行長並質疑中國轉運；對中鷹派已在美國內部取得主導權，後續晶片與載板、光通訊等供應鏈管制可能進一步加速，形成科技股新評價風險。",
-            "主持人指出輝達已自高點跌逾三成、一週蒸發約兩兆美元，但散戶過去五個交易日仍買入約 19 億美元、承接力道極強，與華爾街調降目標價形成多空對決；主持人自述已忍不住買進輝達，但坦言風險很高，建議分散風險、不要單押個股。",
-            "主持人認為 2026 年資金明顯由大型成長股輪動至價值股與景氣循環資產：年初至今大宗商品漲 37.3%、美國價值股漲 26.5%、中小型股跑贏標普；能源、醫療保健、金融轉強，科技股賣壓最重，但費半年內仍漲逾四成。",
-            "主持人認為比特幣是 2026 年至今唯一進入熊市的資產，受利率預期回升、AI 股避險、幣安遭駭與民主黨明年可能取得國會控制權等利空影響，單日曾流出約 30 億美元現貨 ETF 資金、價格重挫 22%，後續不樂觀。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人雖已買進輝達，但坦言國安鷹派與接班不確定性高，本週財報關鍵在代理執行長克雷斯是否維持黃仁勳的融資循環；若維持既有方向才有機會打底。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "如果維持黃仁勳的既有方向不變,我認為應該就能夠安然度過,股價能夠成功打底喔",
-                "direction": "neutral"
-              }
-            }
-          ],
-          "market_view": "主持人認為美股兩大指數仍在高位震盪，但市場再度反映流動性預期不足；下半年資金明顯從大型成長股轉向價值股與景氣循環資產，本週輝達財報可能決定其跌勢是否進一步造成系統性調節壓力。",
-          "action_view": "主持人表示自己已買進輝達但風險偏高；他建議避免單押個股、分散風險，並靜待財報確認代理執行長是否維持黃仁勳的融資循環方向，若維持才有機會打底，否則可能形成危機。",
-          "notable_quote": "如果維持黃仁勳的既有方向不變,我認為應該就能夠安然度過,股價能夠成功打底喔",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "如果維持黃仁勳的既有方向不變,我認為應該就能夠安然度過,股價能夠成功打底喔"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-16T22:17:44Z"
       }
     ]
   },

@@ -341,6 +341,7 @@ def test_an_intentional_skip_still_checks_the_control_plane(tmp_path,
                      encoding="utf-8")
     monkeypatch.setenv("WATCHDOG_FRESH_MANIFEST", str(fresh))
     monkeypatch.delenv("WATCHDOG_FRESH_RECEIPT", raising=False)
+    monkeypatch.setattr(w, "JUDGE_FROM_HOUR", 0)
     assert w.main() == w.RC_QUALITY_DEFECT, (
         "刻意不寄的日子,控制面缺陷又變成一行綠色的 job log")
 

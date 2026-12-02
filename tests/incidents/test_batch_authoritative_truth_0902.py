@@ -53,6 +53,7 @@ def wired(tmp_path, monkeypatch):
     """把看門狗的三個證據來源都指向暫存目錄(不碰真實 state)。"""
     checkout = tmp_path / "run_manifest.json"
     monkeypatch.setattr(w, "MANIFEST", checkout)
+    monkeypatch.setattr(w, "JUDGE_FROM_HOUR", 0)   # 判斷時窗另有測試;這裡用真實時鐘
     monkeypatch.setattr(w, "quality_findings", lambda *a, **k: [])
     monkeypatch.delenv(w.FRESH_RECEIPT_ENV, raising=False)
     monkeypatch.delenv(w.FRESH_MANIFEST_ENV, raising=False)

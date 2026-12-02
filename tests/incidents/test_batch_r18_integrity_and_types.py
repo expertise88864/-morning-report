@@ -334,6 +334,7 @@ def test_a_future_schema_is_not_judged_by_an_older_validator(tmp_path,
         monkeypatch.setattr(w, "quality_findings", lambda *a, **k: [])
         monkeypatch.setattr(w, "_default_get_json",
                             lambda: lambda url: {"status": "completed"})
+        monkeypatch.setattr(w, "JUDGE_FROM_HOUR", 0)
         return w.main()
 
     assert _put(rm.MANIFEST_SCHEMA) == w.RC_OK          # 同版:照常判

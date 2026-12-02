@@ -75,6 +75,24 @@ FRESH_MANIFEST_ENV = "WATCHDOG_FRESH_MANIFEST"
 SOURCE_FRESH, SOURCE_CHECKOUT = "origin/main", "checkout"
 
 
+#: **判斷時窗**(2026-12-02 事故):GitHub 排程延遲 16 小時,08:17 那班看門狗
+#: 拖到隔天台北 00:15 才跑。「今天」已經換日,今天的晨報(05:07 起跑)根本
+#: 還沒到時間,看門狗卻判成「今天沒跑起來」並自動補寄 —— 半夜用美股盤中
+#: 價、未更新的台股資料寄出一封「明天」的晨報,而真正的排程隨後因為
+#: 「今天已寄過」全部空轉。今天的班最早 05:07 起跑,07:00 前不下結論。
+JUDGE_FROM_HOUR = 7
+
+
+def in_judgement_window(now: dt.datetime) -> bool:
+    """延遲觸發落在今天的晨報還沒輪到的時段時,不判定、不補寄。"""
+    return now.astimezone(TPE).hour >= JUDGE_FROM_HOUR
+
+
+def _too_early_note(now: dt.datetime) -> str:
+    return (f"本班在台北 {now.astimezone(TPE):%m-%d %H:%M} 才被觸發(排程延遲),"
+            f"今天的晨報還沒到時間 —— 不判定、不補寄")
+
+
 def _read_fresh_json(env: str):
     """讀一份新鮮證據(讀不到/不是物件回 None)。**只有一個解析器。**"""
     path = (os.environ.get(env) or "").strip()
@@ -267,6 +285,9 @@ def quality_findings(path: Path = MANIFEST, *, raw=None) -> list:
 
 def main() -> int:
     now = dt.datetime.now(TPE)
+    if not in_judgement_window(now):
+        print(f"[watchdog] {_too_early_note(now)}", file=sys.stderr)
+        return RC_OK
     rc = _assess(now)
     if rc != RC_NOT_DELIVERED:
         return rc
@@ -928,6 +949,8 @@ def rescue(now: dt.datetime, rc: int, *, get_json=None, post=None) -> tuple:
     # **先問一次不需要網路的部分**。用 `0`(唯一可能回 True 的計數)去問:
     # 它都說不補的話,任何計數都不會補 —— 判準單調,所以這個提前退出
     # 不可能與下面那次的結論相反(判準仍然只有 `rescue_decision` 一份)。
+    if not in_judgement_window(now):
+        return False, _too_early_note(now)
     fresh = fresh_conclusion(now)
     pre = rescue_decision(rc, 0, active_runs=0, fresh_verdict=fresh,
                           enabled=AUTO_RESCUE)

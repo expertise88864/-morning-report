@@ -2432,6 +2432,107 @@
     "name": "M觀點",
     "episodes": [
       {
+        "guid": "5db76f7b-b9d4-4068-b9e2-1f0f5e338cf6",
+        "title": "EP359. 少年 AI 股神投資信、亞馬遜加大 AI 戰力、股神巴菲特 RIP | M觀點",
+        "published": "Thu, 03 Dec 2026 17:02:31 GMT",
+        "processed_at": "2026-12-03T21:28:22Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為 Situational Awareness 的 Leopold 大方向正確但過度極端，他預估 Anthropic 與 OpenAI 到 2027 年底合計 ARR 約 5000–6000 億美元，介於華爾街的 2000–3000 億與 Leopold 的 1 兆之間，主因多數企業無法從 HPNA 持續獲益且預算有限。",
+            "主持人因亞馬遜 re:Invent 發表 Ergo 開源模型、Trainium 3 SR／4 晶片及與 Anthropic 私有雲合作，認為亞馬遜 AI 佈局更完整，決定加碼亞馬遜部位。",
+            "主持人已開始出清加密貨幣部位，理由是 AI 加密破解風險與持有比特幣的極端上行理由已被 Anthropic 等 AI 公司取代，但他承認尚未完全想清楚。",
+            "主持人提到上週四討論表後發電後買進 Bloom Energy 與 INIO，兩檔短線大漲；週一講 Google 後 Google 漲 7%，他自嘲變成短線股神，但強調自己的投資看法是長線。",
+            "主持人分享巴菲特的五堂投資課（買股票是買企業一部分、好公司比便宜公司重要、只投資看得懂的、用複利累積財富、多數人難打敗大盤），並說自己風格與巴菲特類似但更偏向尋找未來會變好的成長股，受 Howard Marks 與科斯托蘭尼影響更深。"
+          ],
+          "tickers": [
+            {
+              "name": "亞馬遜",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為 re:Invent 的 AI 佈局更完整，決定加碼亞馬遜部位。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我看完這次亞馬遜的這個Reinvent活動之後我自己決定要加碼我的亞馬遜部位喔",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Alphabet/Google",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為 Google 股價被低估，日前講完即上漲，他仍看好。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Bloom Energy",
+              "code": "BE",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人表後發電研究中買進，短線大漲。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我其實在研究表後發電我就看兩家,一家叫B.E.Bloom Energy,另外一家叫I.N.I.O",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "INIO",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人上週四表後發電主題後買進這檔，做燃氣引擎，但未提供進一步分析。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "另外一家叫I.N.I.O",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人視為極端上行部位，可取代比特幣，並預估其與 OpenAI 2027 年底 ARR 合計 5000–6000 億美元。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "主持人具體操作：加碼亞馬遜、開始出清加密貨幣；長期策略仍是找到好公司並持有，認為市場犯錯是買進機會。",
+          "notable_quote": "他有點像是說,有一個小孩,然後他,他考上建中,考上台大,就說,這個人未來要成為諾貝爾獎",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "他有點像是說,有一個小孩,然後他,他考上建中,考上台大,就說,這個人未來要成為諾貝爾獎"
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "dcb9f173-b156-4103-af5c-5e176b5bf7af",
         "title": "EP358. SPCX 算力降價傳言、谷歌最近很厲害、巨頭要收 Agent 過路費 | M觀點",
         "published": "Mon, 30 Nov 2026 06:40:47 GMT",
@@ -3216,66 +3317,6 @@
           }
         },
         "shown_at": "2026-10-22T22:36:35Z"
-      },
-      {
-        "guid": "c7c515a4-9537-4e14-a43e-f83def808471",
-        "title": "EP346. 特斯拉的飛天跑車、微軟 AI 加速跟上、八十億分之一的人生 | M觀點",
-        "published": "Mon, 19 Oct 2026 06:15:31 GMT",
-        "processed_at": "2026-10-19T15:38:44Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為特斯拉 Roadster 飛行展示是「技術火力展示」與價值數億美元的形象廣告，Rocket 版估價 500-1000 萬美元且限量約 10-30 台，買不到的富豪會轉買 Performance/Surge 版，並可能帶動一般人買 Model Y，因此不應低估其商業外溢效果。",
-            "主持人判斷微軟 Maya300 自研 ASIC 以高記憶體頻寬、原生 FP4、每瓦效能宣稱超越 Vera Rubin 40%，已逼近 Google TPU 與 Amazon Trainium；用 100 萬顆取代內部 Copilot 的 GB200 後可釋出算力出租，是重要利多。",
-            "主持人認為微軟 NAI Base2 模型（2.8 兆參數、僅用 1.6 萬張 GB200 訓練 38 天）雖非最前沿，但可達後前沿等級，足以防守大型企業 AI 需求，微軟在 AI 競爭地位穩固。",
-            "主持人從 Anthropic 次順位貸款利率拉高到 10% 判斷 AI 資金緊張尚未解除，AI Infra 股可能還沒跌完，但三大公有雲因 AI 成本下降反而獲利改善，整體指數不一定大跌。",
-            "主持人以一人用 AI 快速開發的遊戲為例，認為 AI 壓低製作門檻會使創意大爆發但競爭加劇，開發者不一定賺更多，生產力果實可能轉為消費者剩餘，因此對 AI 投資回收仍應保守。"
-          ],
-          "tickers": [
-            {
-              "name": "特斯拉",
-              "code": "TSLA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為 Roadster 飛行展示雖直接銷量有限，但具強力形象廣告效益，且 Performance/Surge 版會因買不到 Rocket 版而熱賣。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "微軟",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為 Maya300 晶片與 NAI Base2 模型讓微軟在 AI 競爭中站穩防守地位，軟硬體均為利多。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "他這樣其實就夠了,所以我想,我想這個大概就是微軟他的一個,對他來講,他已經可以穩穩站在這個地位,那這個確保他們在AI時代競爭,應該至少可以,有很,就算進攻的部分未必能夠搶下多少,但防守的部分應該是可以,綽綽有餘啦",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為 AI Infra 股賣壓可能未止，但平台型公有雲受惠、整體指數不至於大跌，資金面是主要變數。",
-          "action_view": "操作上對 AI Infra 維持觀望、不追高，對 AI 長線仍看好但需留意資金與估值風險。",
-          "notable_quote": "AI提升了生產力,可是它提升了生產力,這個經濟果實,到底會流向哪邊呢?",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "AI提升了生產力,可是它提升了生產力,這個經濟果實,到底會流向哪邊呢?"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-19T22:28:44Z"
       }
     ]
   },

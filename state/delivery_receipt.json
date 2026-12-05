@@ -1,13 +1,13 @@
 {
- "date": "2026-12-05 10:51",
+ "date": "2026-12-06 06:06",
  "delivery": {
   "attempted": true,
   "success": true,
-  "delivered_at": "2026-12-05T11:03:30+08:00",
-  "first_delivered_at": "2026-12-05T11:03:30+08:00",
-  "run_kind": "schedule",
+  "delivered_at": "2026-12-06T06:09:09+08:00",
+  "first_delivered_at": "2026-12-06T06:09:09+08:00",
+  "run_kind": "workflow_dispatch",
   "receipt_publish": "deferred"
  },
- "github_run_id": "47469903240",
+ "github_run_id": "47574898616",
  "github_run_attempt": "1"
 }

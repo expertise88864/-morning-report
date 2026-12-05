@@ -281,66 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -106,275 口能否在 5 個交易日內回補至 9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -106,275 口能否在 5 個交易日內回補至 9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "t3c0b44a6e91462c6",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w169",
-   "status": "open",
-   "created": "2026-11-30",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-05"
-  },
-  {
-   "trigger": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，市場預估新增 9 萬人、失業率 4.1%；若明顯高於 9 萬，升息預期升溫將壓抑台股科技類股評價（觀察期：5 天內）。",
-   "trigger_full": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，市場預估新增 9 萬人、失業率 4.1%；若明顯高於 9 萬，升息預期升溫將壓抑台股科技類股評價（觀察期：5 天內）。",
-   "trigger_key": "t95576c4670e278c7",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w171",
-   "status": "open",
-   "created": "2026-11-30",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-05"
-  },
-  {
-   "trigger": "外資台指期淨未平倉 -107,503 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
-   "trigger_full": "外資台指期淨未平倉 -107,503 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
-   "trigger_key": "td4d6e84676f5adde",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w172",
-   "status": "open",
-   "created": "2026-11-30",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-05"
-  },
-  {
-   "trigger": "外資台指期淨空 -109,983 口能否在 5 個交易日內收斂到 -9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -109,983 口能否在 5 個交易日內收斂到 -9 萬口以內，同時對市值前 10 大維持買超（觀察期：5 天內）",
-   "trigger_key": "t73e2f84f71ac4b14",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w174",
-   "status": "open",
-   "created": "2026-12-01",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-06"
-  },
-  {
-   "trigger": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，經濟學家預估新增 8.6 萬人；明顯高於預期會推升升息預期、壓抑台股科技評價（觀察期：5 天內）",
-   "trigger_full": "12 月 4 日台北時間 21:30 公布的美國 11 月非農，經濟學家預估新增 8.6 萬人；明顯高於預期會推升升息預期、壓抑台股科技評價（觀察期：5 天內）",
-   "trigger_key": "t205a2482c8ef765c",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w176",
-   "status": "open",
-   "created": "2026-12-01",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-06"
-  },
-  {
    "trigger": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_key": "tdb1e67a396d87534",
@@ -349,20 +289,8 @@
    "watch_id": "w177",
    "status": "open",
    "created": "2026-12-02",
-   "last_reviewed": "2026-12-03",
+   "last_reviewed": "2026-12-07",
    "deadline": "2026-12-07"
-  },
-  {
-   "trigger": "2330 今日開盤後能否維持在模型估計的 2,303 元附近，且成交金額是否高於昨日 10,444 億元（觀察期：今日）",
-   "trigger_full": "2330 今日開盤後能否維持在模型估計的 2,303 元附近，且成交金額是否高於昨日 10,444 億元（觀察期：今日）",
-   "trigger_key": "t4a4d819fc9314975",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w178",
-   "status": "open",
-   "created": "2026-12-02",
-   "last_reviewed": "2026-12-03",
-   "deadline": "2026-12-03"
   },
   {
    "trigger": "10 年期美債殖利率能否回落至 5.0% 之下（觀察期：4 週內）",
@@ -373,51 +301,90 @@
    "watch_id": "w179",
    "status": "open",
    "created": "2026-12-02",
-   "last_reviewed": "2026-12-03",
+   "last_reviewed": "2026-12-07",
    "deadline": "2026-12-30"
+  },
+  {
+   "trigger": "加權指數週一開盤是否跌破 40,000 點（觀察期：今日／週一）",
+   "trigger_full": "加權指數週一開盤是否跌破 40,000 點（觀察期：今日／週一）",
+   "trigger_key": "t77de14bd2552fbaf",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w180",
+   "status": "open",
+   "created": "2026-12-07",
+   "last_reviewed": "",
+   "deadline": "2026-12-08"
+  },
+  {
+   "trigger": "2330 週一開盤是否守住 2,150 元附近（觀察期：今日／週一）",
+   "trigger_full": "2330 週一開盤是否守住 2,150 元附近（觀察期：今日／週一）",
+   "trigger_key": "t5b4e990031b5a143",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w181",
+   "status": "open",
+   "created": "2026-12-07",
+   "last_reviewed": "",
+   "deadline": "2026-12-08"
+  },
+  {
+   "trigger": "輝達是否在 5 個日曆日展延期限內補交 10-Q（觀察期：5 天內）",
+   "trigger_full": "輝達是否在 5 個日曆日展延期限內補交 10-Q（觀察期：5 天內）",
+   "trigger_key": "t24978e440d9b4dab",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w182",
+   "status": "open",
+   "created": "2026-12-07",
+   "last_reviewed": "",
+   "deadline": "2026-12-12"
   }
  ],
- "watch_seq": 179,
+ "watch_seq": 182,
  "legacy_report": {
-  "date": "2026-12-04",
+  "date": "2026-12-07",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠）**：行政院正式核定龍潭科學園區三期擴建計畫，選定約 104.65 公頃土地，目標 2028 年底陸續取得用地，終期每年可創造約 5,500 億元營業額。這是先進製程與研發的長期用地布局，直接影響 2330 未來 N2 之後節點的產能天花板。土地取得與環評都還有多年程序，量級上無法換算成近期營收，今天是能見度而非訂單。**[A 級・信心:中]**　[科技新報](https://finance.technews.tw/2026/12/03/phase-3-of-longtan-science-park-approved/)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠）**：延續赴美擴產，4 日亞利桑那第五座晶圓廠動土，蘋果 2026 年將由此廠取得逾 1 億顆晶片，超微、博通、高通高層同台要產能。魏哲家表示現有晶圓產能已無餘裕。CoWoS 與先進封裝仍是瓶頸，客戶搶產能的意義在於 N2 與 A16 訂單能見度延續，但 2,650 億美元是既有承諾、川普喊的 3,650 億未經公司確認，不列入估算。**[A 級・信心:中-高]**　[中央社](https://www.cna.com.tw/news/aopl/202612050012.aspx) [CNBC](https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html)",
     "source_urls": [
-     "https://finance.technews.tw/2026/12/03/phase-3-of-longtan-science-park-approved/"
+     "https://www.cna.com.tw/news/aopl/202612050012.aspx",
+     "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html"
     ]
    },
    {
-    "statement": "**台積電（2330）供應鏈**：Ayar Labs 與聯發科（2454，台灣 IC 設計龍頭）合作，在台積電 COUPE 平台上完成多款光學引擎設計定案。COUPE 是台積電把矽光子整合進先進封裝的平台，光學引擎定案代表「用光取代部分電訊號傳輸」的規格開始落地。這條路若走通，會增加 2330 在先進封裝的單位價值，但產品仍在設計定案階段，沒有量產時程與金額，目前看不出對營收的貢獻。**[B 級・信心:中-低]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE4xVThjSVYyYVk1NWdPRmVMVFA0YXdIQkxsUmYwMWkyY3d2RnhqSnNXTlpaWkVodXAwT3AxSjJjQkpsSm1lZ0xlb2Z6ODZ0OEk?oc=5)",
+    "statement": "**台積電（2330）供應鏈**：另一條線是資本支出與訂單能見度，報導指台積資本支出上看 900 億美元、AI 訂單看到 2028 年。資本支出擴大意味設備與材料採購先行，對漢唐（廠務工程）、中砂（研磨耗材）等鏈條是中期訂單。不過 900 億美元是媒體推估、不是公司財測，量級要看 2027 年 1 月法說會的正式指引，現在只能當方向。**[B 級・信心:低-中，資訊有限]**　[Yahoo 新聞](https://news.google.com/rss/articles/CBMi3gJBVV95cUxPT3NRZGZHdzg4N0NBekR0UjRVajhtQmJlM2pxOEdnczhfNE9WR0RjZ2ZMR3B2NHpxMWxBVnV2eE01eE1abGp1U2o5OW9iTERzWVE2cGQ5dGYyNVF0eDkxMWl3NGhka19CZXlyeTdnVXQtWGpIX3g5cV80eUpXWl9za2JjaHM0VEtvdmlDRjUtbUU2a1RBRzBHMGlzaHVmdkxnYWRFa1ZKdTBmNU9uLW9GbW0wNnpSZnFEWHhwUWZseVhJcFpUdlVhRzV4aEV6MnJyVVpsWEtVRzZjMFU1TTdKS0J2Ykw5V1ZvdWtDZ3lkOGJKeEZieWhweEFTeUxlOVY1OTFsTk5kaVFTLVI3QjJRTF83MEtQbl9DWDc5VHhIUXNkVFEzSFFMcWx0dkxkYVpwb3AzcDlMZEppdHFIZEpCWjRYSDJDcWhrTHJQa2VBZWxDSDJlZ1VIbkxjU29xQQ?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE4xVThjSVYyYVk1NWdPRmVMVFA0YXdIQkxsUmYwMWkyY3d2RnhqSnNXTlpaWkVodXAwT3AxSjJjQkpsSm1lZ0xlb2Z6ODZ0OEk?oc=5"
+     "https://news.google.com/rss/articles/CBMi3gJBVV95cUxPT3NRZGZHdzg4N0NBekR0UjRVajhtQmJlM2pxOEdnczhfNE9WR0RjZ2ZMR3B2NHpxMWxBVnV2eE01eE1abGp1U2o5OW9iTERzWVE2cGQ5dGYyNVF0eDkxMWl3NGhka19CZXlyeTdnVXQtWGpIX3g5cV80eUpXWl9za2JjaHM0VEtvdmlDRjUtbUU2a1RBRzBHMGlzaHVmdkxnYWRFa1ZKdTBmNU9uLW9GbW0wNnpSZnFEWHhwUWZseVhJcFpUdlVhRzV4aEV6MnJyVVpsWEtVRzZjMFU1TTdKS0J2Ykw5V1ZvdWtDZ3lkOGJKeEZieWhweEFTeUxlOVY1OTFsTk5kaVFTLVI3QjJRTF83MEtQbl9DWDc5VHhIUXNkVFEzSFFMcWx0dkxkYVpwb3AzcDlMZEppdHFIZEpCWjRYSDJDcWhrTHJQa2VBZWxDSDJlZ1VIbkxjU29xQQ?oc=5"
     ]
    },
    {
-    "statement": "**南亞科（2408，台系 DRAM 廠）**：11 月營收 473.28 億元，續創歷史單月新高，月增 1.8%、年增 365%，累計前 11 月年增 558%。公司同時宣布承租屏東科學園區 18.6 公頃新廠用地、已動土，將布局 3D 晶圓級先進封裝。這是 AI 伺服器對 HBM 與高階 DRAM 拉貨的具體反映，但南亞科是記憶體廠、不是 2330 的邏輯代工客戶鏈，對 2330 只有「AI 總需求強」的間接支撐，沒有直接訂單傳導。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6679783)",
+    "statement": "**聯茂（6213，高階銅箔基板 CCL 廠）**：延續 AI 伺服器與低軌衛星材料拉貨，11 月營收 63.9 億元、年增 113.24%，連兩月站上 60 億元。高階 CCL 是 AI 伺服器與 800G 交換機的上游，聯茂擴泰國、江西、無錫產能。但股價一週已漲 40.87%、距月線 +24.1%，短線過熱風險高於基本面新增量，追高的風險報酬轉差——這與第一條台積電的需求方向同向，但節奏明顯超前。**[A 級・信心:中]**　[TradingView](https://news.google.com/rss/articles/CBMiZEFVX3lxTE41cnZZY2xpa0Vud2dCQzZqYmVIOXpDY2NaV1RkWXhrM3NOMnhRRm5DQnJYcWZVMmJORTRKWDY5cTVMSjVNZnptWEpfcGtHOGdTTW5od3E0MFV6eE5GTkJfbjlOZXQ?oc=5) [鉅亨台股](https://news.cnyes.com/news/id/6681370)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6679783"
+     "https://news.google.com/rss/articles/CBMiZEFVX3lxTE41cnZZY2xpa0Vud2dCQzZqYmVIOXpDY2NaV1RkWXhrM3NOMnhRRm5DQnJYcWZVMmJORTRKWDY5cTVMSjVNZnptWEpfcGtHOGdTTW5od3E0MFV6eE5GTkJfbjlOZXQ?oc=5",
+     "https://news.cnyes.com/news/id/6681370"
     ]
    },
    {
-    "statement": "**美光（MU，全球第三大 DRAM 廠）**：高盛將評等由中立升到買進，看好 DRAM 供需吃緊延續至 2027 年。這與上一條南亞科的營收創高指向同一件事：記憶體供給端擴產落後、AI 拉貨仍緊。對台股的傳導在於 DRAM 報價與南亞科、華邦電的毛利，對 2330 同樣只是 AI 需求的旁證。需注意 2028 年供過於求的長線風險已被部分法人點名。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6679542)",
+    "statement": "**大立光（3008，高階手機鏡頭龍頭）**：11 月營收 49.79 億元、月減 14.83%、年減 6.28%，公司估 12 月出貨動能再降。這是消費電子進入淡季的正常季節性，與 AI 伺服器鏈的需求方向相反。對光學族群是短空，不影響台積電的 AI 邏輯；反而凸顯手機換機需求才是大立光的觀察重點。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6681347)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6679542"
+     "https://news.cnyes.com/news/id/6681347"
     ]
    },
    {
-    "statement": "**台達電（2308，電源管理與散熱龍頭）**：股價攻上漲停 1,235 元，法人看好 AI 電源與液冷雙引擎。AI 機櫃功耗往上，電源架構與液冷規格同步升級，台達電是這條升級鏈卡位最深的台廠。這條與前面南亞科、美光同屬「AI 伺服器拉貨」主題，但傳導的是電源與散熱的單位價值，與 2330 的先進封裝是兩條平行供應鏈，不是同一筆訂單。**[B 級・信心:中-低]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5)",
+    "statement": "**台積電（2330）與成熟製程廠**：矽中介層（CoWoS 生態裡承載 GPU 與 HBM 的矽地板）需求過大，台積電 10 月與格羅方德簽 5 年、20 億美元協議，首度委託生產。這是台積電產能吃緊的外溢，受惠的是聯電、力積電、世界先進；分析師估至 2028 年底矽中介層占世界先進營收可望突破一成。量級上，中介層至多占成熟製程廠營收一成出頭，是加分項不是主力，2027 年後產能才開出。**[B 級・信心:中-低]**　[科技新報](https://finance.technews.tw/2026/12/05/tsmc-former-rival-foundry-silicon-interposer-benefits/) [TechNews 科技新報](https://news.google.com/rss/articles/CBMimAFBVV95cUxNejFFbzQ5YTZ6a0JYczVCMDZ6R2stX2x4M2xKR2luZ3hJRmVpQ3ZpY2VrV2RZZk9WMnRhQnpHZUljaFk5WnpoUnNmYUthVGUyS2xPRXp0VENpLWNNcklKazBiYkpMeEtTaWFUZ3ZSQ2RsSC01X0lfQVZJRXVNRS15SktxMVRqeU1NenBMT216TFlFdG40S3YzMw?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5"
+     "https://finance.technews.tw/2026/12/05/tsmc-former-rival-foundry-silicon-interposer-benefits/",
+     "https://news.google.com/rss/articles/CBMimAFBVV95cUxNejFFbzQ5YTZ6a0JYczVCMDZ6R2stX2x4M2xKR2luZ3hJRmVpQ3ZpY2VrV2RZZk9WMnRhQnpHZUljaFk5WnpoUnNmYUthVGUyS2xPRXp0VENpLWNNcklKazBiYkpMeEtTaWFUZ3ZSQ2RsSC01X0lfQVZJRXVNRS15SktxMVRqeU1NenBMT216TFlFdG40S3YzMw?oc=5"
     ]
    },
    {
-    "statement": "**【金融｜台灣】凱基金（2883，金控含凱基人壽）**：法說會揭露凱基人壽前三季稅後純益 134.5 億元，加計 FVOCI 股票處分利益後合計 678.6 億元，台股投報率達 36.41%。管理層預期 Fed 12 月升息 1 碼、台灣央行升半碼，並估明年台灣經濟成長率逾 6%。壽險實現資本利得墊高金控獲利與配息能力，但這筆收益建立在已實現價差上，若第四季股市回檔，明年配息基期會下修。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6679783) [中央社](https://www.cna.com.tw/news/afe/202612030321.aspx)",
+    "statement": "**【航運｜全球】貨櫃運價**：上海出口集裝箱運價指數 SCFI 連 2 漲、本週小漲 1.03%，歐洲線漲 7.7%、美國線續跌。歐洲線走強來自議約與塞港，對長榮、陽明歐洲航線營收是邊際利多；但美國線耶誕備貨結束後續跌，兩大航線方向分歧。WTI 83.07 美元回落對燃油成本是減壓，航商第四季毛利有撐。**[A 級・信心:中]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1jb0c1S2Zvc0hfVFc5TFhWekM5QXNNRWVxRXdtQmFXcTY0NWRsci1qRDJjYjU5RW1Lc19YM2tULWVOOUFSOWZ0YUVTWnZWOVE?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE1ScUd5VExBWUhsWGJ6SHFkWWUxZ2VvaW4xWUFIWC1KSzlFSkJBVG44Z2swTktZMGlnc2JUNDNJWGxuNnhFdEFkTlljXy1ldVJRVGhDT2tyWHRUS0dRb2FZ?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6679783",
-     "https://www.cna.com.tw/news/afe/202612030321.aspx"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1jb0c1S2Zvc0hfVFc5TFhWekM5QXNNRWVxRXdtQmFXcTY0NWRsci1qRDJjYjU5RW1Lc19YM2tULWVOOUFSOWZ0YUVTWnZWOVE?oc=5",
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1ScUd5VExBWUhsWGJ6SHFkWWUxZ2VvaW4xWUFIWC1KSzlFSkJBVG44Z2swTktZMGlnc2JUNDNJWGxuNnhFdEFkTlljXy1ldVJRVGhDT2tyWHRUS0dRb2FZ?oc=5"
     ]
    }
   ]

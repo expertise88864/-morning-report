@@ -7954,6 +7954,51 @@
     "name": "All-In Podcast",
     "episodes": [
       {
+        "guid": "72ae24ca-c363-47c7-bd64-0c6e7239605a",
+        "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
+        "published": "Sat, 05 Dec 2026 00:24:00 +0000",
+        "processed_at": "2026-12-05T02:07:12Z",
+        "digest": {
+          "summary_points": [
+            "Chamath 指出信用市場與股市已經脫鉤：黃仁勳離任後信用利差走寬，回任後也沒回落。他解讀成「聰明錢」正在為 AI 交易的單一供應商風險重新定價，並預測 Dell、SK 海力士、三星等供應鏈在事發那兩週做出的備援計畫不會就此擱回抽屜，之後會轉向分散與避險，認為這件事的代價「不是零」。",
+            "Chamath 形容黃仁勳離任的那個週末是「雷曼式週末」，信用市場原本準備在週日爆掉，是總統與副總統介入才穩住股市，他認為這個功勞應該記在他們頭上。",
+            "Sacks 認為「降規晶片可賣中國」的兩黨共識已經死掉：川普政府先把 H20 改成許可制、加徵費用並納管 H200，上月又關掉遠端算力（cloud）漏洞，如今實質政策是先進晶片與降規晶片都不賣。他並補充，中國自己也拒收 H20／H200（外電稱有 60 萬顆 H200 卡在香港），是為了扶植華為，華為 Ascend 今年基本情境約 150 萬顆。",
+            "Freeberg 舉 AI 在數學上的突破為例：矩陣乘法的指數由三次降到 2.25 次、AI 以 17.5 萬頁證明黎曼假設；再加上 Anthropic 刊出針對後量子標準的量子演算法論文、NSA 發出警告，他的推論是未來所有軟體都會變成資安問題，軟體會被 AI 持續動態重寫，所以該假設加密封不住。",
+            "Chamath 說他長期納悶比特幣為何沒被駭，如今認為被攻破的可能性已升到「中等」，並從比特幣價格行為推論聰明錢已在押「早晚會發生」，而不是「會不會發生」。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達 Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為黃仁勳回任只能消除一部分疑慮，供應鏈已被迫啟動備援與分散風險，市場不會再回到單一供應商獨大的定價。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "Chamath 認為信用市場傳遞的是風險趨避訊號，與主要由散戶與動能驅動的股市脫鉤；Sacks 則認為美國在 AI 競賽各層面仍居領先，中國占全球算力比重已由 12% 降到 8%。",
+          "action_view": "Chamath 主張操作上直接假設加密已被攻破、P=NP 終將成立，並據此調整風險部位；他認為與其假裝安全，不如假設已經不安全。",
+          "notable_quote": "behaving as if it is broken is probably the better risk adjusted position than pretending that we're safe.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "behaving as if it is broken is probably the better risk adjusted position than pretending that we're safe."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "0211081a-5243-4c18-ac57-e7ece5cac75d",
         "title": "CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, & The Patching Problem",
         "published": "Tue, 24 Nov 2026 02:30:00 +0000",
@@ -8717,27 +8762,6 @@
           "notable_quote": "If you see the 30 year at 6%, it is the beginning of a death spiral."
         },
         "shown_at": "2026-08-30T00:18:35Z"
-      },
-      {
-        "guid": "83789c12-210d-431c-9b7e-8796293414a7",
-        "title": "Eric Weinstein: The State of American Science, Breakthrough Coverups, and the Danger of Physics",
-        "published": "Wed, 26 Aug 2026 23:00:00 +0000",
-        "processed_at": "2026-08-27T23:15:02Z",
-        "digest": {
-          "summary_points": [
-            "Eric Weinstein 主張美國科學自 1960-70 年代以來因《曼斯菲爾德修正案》和同儕審查等政策而陷入停滯，聯邦研究經費的報酬率下降 80 倍，這威脅到長期的創新與經濟成長。",
-            "他批評政府的風險規避型資助模式——把「現代投資組合理論」套用到科學上——主張應資助高 Beta 的個人（例如 Stewart Butterfield 的 Slack 轉型），而非低風險的漸進式專案。",
-            "他預測 AI 很快就會開始閱讀「垃圾桶語料」——被主流科學界嘲笑的異端理論——可能帶來重大科學突破和新一波技術創新。",
-            "他警告現在就將 AI 商業化是危險且過早的，把 Anthropic 的部署比喻為「雇用漢尼拔」——這凸顯了 AI 產業的尾部風險。",
-            "他強調中國正在以金錢和自由吸引頂尖科學家，並建立自己的私人 AI 模型，認為這對美國的科技與科學領導地位構成戰略威脅。",
-            "他稱讚 Elon Musk 是太空探索中「唯一的成年人」，隱含對其火星/月球願景的看好，並強調離開地球是人類生存的必經之路。"
-          ],
-          "tickers": [],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "The AIs are going to start reading all of the things that our leading physicists have laughed at. Look out."
-        },
-        "shown_at": "2026-08-27T23:56:23Z"
       }
     ]
   },

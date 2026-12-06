@@ -339,52 +339,62 @@
    "created": "2026-12-07",
    "last_reviewed": "",
    "deadline": "2026-12-12"
+  },
+  {
+   "trigger": "外資台指期淨空 -103,586 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空 -103,586 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "tafacb2233e223ae4",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w183",
+   "status": "open",
+   "created": "2026-12-07",
+   "last_reviewed": "",
+   "deadline": "2026-12-12"
+  },
+  {
+   "trigger": "費半單日跌幅能否收斂在 2% 以內，代表上週五的恐慌沒有延伸成趨勢（觀察期：今日）",
+   "trigger_full": "費半單日跌幅能否收斂在 2% 以內，代表上週五的恐慌沒有延伸成趨勢（觀察期：今日）",
+   "trigger_key": "t708362750dd5fe28",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w184",
+   "status": "open",
+   "created": "2026-12-07",
+   "last_reviewed": "",
+   "deadline": "2026-12-08"
   }
  ],
- "watch_seq": 182,
+ "watch_seq": 184,
  "legacy_report": {
   "date": "2026-12-07",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠）**：延續赴美擴產，4 日亞利桑那第五座晶圓廠動土，蘋果 2026 年將由此廠取得逾 1 億顆晶片，超微、博通、高通高層同台要產能。魏哲家表示現有晶圓產能已無餘裕。CoWoS 與先進封裝仍是瓶頸，客戶搶產能的意義在於 N2 與 A16 訂單能見度延續，但 2,650 億美元是既有承諾、川普喊的 3,650 億未經公司確認，不列入估算。**[A 級・信心:中-高]**　[中央社](https://www.cna.com.tw/news/aopl/202612050012.aspx) [CNBC](https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠）**：延續上週「沒有多餘晶圓」的供給緊俏說法，董事長魏哲家再度表示產能已被預訂，並幽默點名 ASML 與應材「給足設備」；同期野村報告預期 2027 年代工費有望二度調漲。代工價與稼動率同步走揚，直接支撐毛利率。不過今日盤面要先反映 ADR：模型估 2330 合理參考 2,216 元，低於上週五收盤 2,260 元。**[A 級・信心:中]**　[經濟日報](https://news.google.com/rss/articles/CBMidEFVX3lxTE9fYXFSWW5CS0Q4emdaQzMwVFlkMWotbll2clRvTzRJbml6ZWpTaU0zbDQ2aG0wUzk1VE81T2tuMXpjenFmVDEzbmdSWjcwa0lxM2lVVUU1MGVlbnYzQzgwQTZ3bklPeVE5UzZsaGUydUxLUEFk?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9FY2tBejJmbWNSZ3hGeXNvSzRRMk02NFdrRG9PYTJidEt4MGtVZkJSeWdvNXN0QUhITzhuaDVHc2JpTzRib2tEOWxybFRyUF9obmF0TnJlVjRzc2laV1pZ?oc=5)",
     "source_urls": [
-     "https://www.cna.com.tw/news/aopl/202612050012.aspx",
-     "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html"
+     "https://news.google.com/rss/articles/CBMidEFVX3lxTE9fYXFSWW5CS0Q4emdaQzMwVFlkMWotbll2clRvTzRJbml6ZWpTaU0zbDQ2aG0wUzk1VE81T2tuMXpjenFmVDEzbmdSWjcwa0lxM2lVVUU1MGVlbnYzQzgwQTZ3bklPeVE5UzZsaGUydUxLUEFk?oc=5",
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9FY2tBejJmbWNSZ3hGeXNvSzRRMk02NFdrRG9PYTJidEt4MGtVZkJSeWdvNXN0QUhITzhuaDVHc2JpTzRib2tEOWxybFRyUF9obmF0TnJlVjRzc2laV1pZ?oc=5"
     ]
    },
    {
-    "statement": "**台積電（2330）供應鏈**：另一條線是資本支出與訂單能見度，報導指台積資本支出上看 900 億美元、AI 訂單看到 2028 年。資本支出擴大意味設備與材料採購先行，對漢唐（廠務工程）、中砂（研磨耗材）等鏈條是中期訂單。不過 900 億美元是媒體推估、不是公司財測，量級要看 2027 年 1 月法說會的正式指引，現在只能當方向。**[B 級・信心:低-中，資訊有限]**　[Yahoo 新聞](https://news.google.com/rss/articles/CBMi3gJBVV95cUxPT3NRZGZHdzg4N0NBekR0UjRVajhtQmJlM2pxOEdnczhfNE9WR0RjZ2ZMR3B2NHpxMWxBVnV2eE01eE1abGp1U2o5OW9iTERzWVE2cGQ5dGYyNVF0eDkxMWl3NGhka19CZXlyeTdnVXQtWGpIX3g5cV80eUpXWl9za2JjaHM0VEtvdmlDRjUtbUU2a1RBRzBHMGlzaHVmdkxnYWRFa1ZKdTBmNU9uLW9GbW0wNnpSZnFEWHhwUWZseVhJcFpUdlVhRzV4aEV6MnJyVVpsWEtVRzZjMFU1TTdKS0J2Ykw5V1ZvdWtDZ3lkOGJKeEZieWhweEFTeUxlOVY1OTFsTk5kaVFTLVI3QjJRTF83MEtQbl9DWDc5VHhIUXNkVFEzSFFMcWx0dkxkYVpwb3AzcDlMZEppdHFIZEpCWjRYSDJDcWhrTHJQa2VBZWxDSDJlZ1VIbkxjU29xQQ?oc=5)",
+    "statement": "**台積電（2330）**：高盛最新半導體報告指出，2028 年後 AI 的投資機會從單純微縮轉向先進封裝與背面供電，點名台積電 A16 的 Super Power Rail 與 3D Fabric 產能，並稱 A16 在同功耗下可提速 8% 至 10%。這是 2027 年之後的節點，對今年營收貢獻為零，作用在維持長期敘事而非今日催化。**目前沒有金額或時程可量化，還看不出對短期獲利影響多大。****[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6681596)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMi3gJBVV95cUxPT3NRZGZHdzg4N0NBekR0UjRVajhtQmJlM2pxOEdnczhfNE9WR0RjZ2ZMR3B2NHpxMWxBVnV2eE01eE1abGp1U2o5OW9iTERzWVE2cGQ5dGYyNVF0eDkxMWl3NGhka19CZXlyeTdnVXQtWGpIX3g5cV80eUpXWl9za2JjaHM0VEtvdmlDRjUtbUU2a1RBRzBHMGlzaHVmdkxnYWRFa1ZKdTBmNU9uLW9GbW0wNnpSZnFEWHhwUWZseVhJcFpUdlVhRzV4aEV6MnJyVVpsWEtVRzZjMFU1TTdKS0J2Ykw5V1ZvdWtDZ3lkOGJKeEZieWhweEFTeUxlOVY1OTFsTk5kaVFTLVI3QjJRTF83MEtQbl9DWDc5VHhIUXNkVFEzSFFMcWx0dkxkYVpwb3AzcDlMZEppdHFIZEpCWjRYSDJDcWhrTHJQa2VBZWxDSDJlZ1VIbkxjU29xQQ?oc=5"
+     "https://news.cnyes.com/news/id/6681596"
     ]
    },
    {
-    "statement": "**聯茂（6213，高階銅箔基板 CCL 廠）**：延續 AI 伺服器與低軌衛星材料拉貨，11 月營收 63.9 億元、年增 113.24%，連兩月站上 60 億元。高階 CCL 是 AI 伺服器與 800G 交換機的上游，聯茂擴泰國、江西、無錫產能。但股價一週已漲 40.87%、距月線 +24.1%，短線過熱風險高於基本面新增量，追高的風險報酬轉差——這與第一條台積電的需求方向同向，但節奏明顯超前。**[A 級・信心:中]**　[TradingView](https://news.google.com/rss/articles/CBMiZEFVX3lxTE41cnZZY2xpa0Vud2dCQzZqYmVIOXpDY2NaV1RkWXhrM3NOMnhRRm5DQnJYcWZVMmJORTRKWDY5cTVMSjVNZnptWEpfcGtHOGdTTW5od3E0MFV6eE5GTkJfbjlOZXQ?oc=5) [鉅亨台股](https://news.cnyes.com/news/id/6681370)",
+    "statement": "**台積電（2330）客戶集中度**：金融時報報導，輝達占台積電與 SK 海力士各約五分之一營收。這與上一條的出口審查是同一風險的兩端：客戶越集中，單一客戶的治理或監管事件就越容易傳導到台積電營收。緩解因素是 N2 與 A16 的客戶群正在擴大，但沒有具體比重數字可以驗證。**這條與本段第一條的定價權形成拉扯，一個講漲價能力、一個講客戶結構風險。****[B 級・信心:中]**　[中央社](https://www.cna.com.tw/news/aopl/202612060102.aspx)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiZEFVX3lxTE41cnZZY2xpa0Vud2dCQzZqYmVIOXpDY2NaV1RkWXhrM3NOMnhRRm5DQnJYcWZVMmJORTRKWDY5cTVMSjVNZnptWEpfcGtHOGdTTW5od3E0MFV6eE5GTkJfbjlOZXQ?oc=5",
-     "https://news.cnyes.com/news/id/6681370"
+     "https://www.cna.com.tw/news/aopl/202612060102.aspx"
     ]
    },
    {
-    "statement": "**大立光（3008，高階手機鏡頭龍頭）**：11 月營收 49.79 億元、月減 14.83%、年減 6.28%，公司估 12 月出貨動能再降。這是消費電子進入淡季的正常季節性，與 AI 伺服器鏈的需求方向相反。對光學族群是短空，不影響台積電的 AI 邏輯；反而凸顯手機換機需求才是大立光的觀察重點。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6681347)",
+    "statement": "**元大台灣50（0050，台股市值前 50 大 ETF）**：富時羅素公布最新審核，0050 新增台塑、刪除京元電；0056 新增緯穎、聯茂、神達等 5 檔。調整於 12 月 18 日收盤後生效，被動資金會在生效前後完成換手。對被刪除的京元電是被動賣壓、對台塑是被動買盤，量級取決於追蹤 0050 的資產規模，這個數字新聞未提供。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6682102) [聯合報](https://news.google.com/rss/articles/CBMiU0FVX3lxTE9udTkxZDVuR1dUeG9vT3B3ek40SU5qZmprVGJVU2VuWXFQd29RcGNFX0h0bExCUTJNODRaTkw0b2p5RWZEdVlXRVdSdlBuUkIwOXFV0gFYQVVfeXFMTWRlWTBMVmFyZ3UwQVBLU0dFeVNRcFlvcm43aF9zOFNMb1ctMjFWZnViSWJPYTFuUmlIazNJaEVQQ1FXazdtTUdvSThaS0Y1bWdrZFZ2Z3B3Nw?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6681347"
-    ]
-   },
-   {
-    "statement": "**台積電（2330）與成熟製程廠**：矽中介層（CoWoS 生態裡承載 GPU 與 HBM 的矽地板）需求過大，台積電 10 月與格羅方德簽 5 年、20 億美元協議，首度委託生產。這是台積電產能吃緊的外溢，受惠的是聯電、力積電、世界先進；分析師估至 2028 年底矽中介層占世界先進營收可望突破一成。量級上，中介層至多占成熟製程廠營收一成出頭，是加分項不是主力，2027 年後產能才開出。**[B 級・信心:中-低]**　[科技新報](https://finance.technews.tw/2026/12/05/tsmc-former-rival-foundry-silicon-interposer-benefits/) [TechNews 科技新報](https://news.google.com/rss/articles/CBMimAFBVV95cUxNejFFbzQ5YTZ6a0JYczVCMDZ6R2stX2x4M2xKR2luZ3hJRmVpQ3ZpY2VrV2RZZk9WMnRhQnpHZUljaFk5WnpoUnNmYUthVGUyS2xPRXp0VENpLWNNcklKazBiYkpMeEtTaWFUZ3ZSQ2RsSC01X0lfQVZJRXVNRS15SktxMVRqeU1NenBMT216TFlFdG40S3YzMw?oc=5)",
-    "source_urls": [
-     "https://finance.technews.tw/2026/12/05/tsmc-former-rival-foundry-silicon-interposer-benefits/",
-     "https://news.google.com/rss/articles/CBMimAFBVV95cUxNejFFbzQ5YTZ6a0JYczVCMDZ6R2stX2x4M2xKR2luZ3hJRmVpQ3ZpY2VrV2RZZk9WMnRhQnpHZUljaFk5WnpoUnNmYUthVGUyS2xPRXp0VENpLWNNcklKazBiYkpMeEtTaWFUZ3ZSQ2RsSC01X0lfQVZJRXVNRS15SktxMVRqeU1NenBMT216TFlFdG40S3YzMw?oc=5"
-    ]
-   },
-   {
-    "statement": "**【航運｜全球】貨櫃運價**：上海出口集裝箱運價指數 SCFI 連 2 漲、本週小漲 1.03%，歐洲線漲 7.7%、美國線續跌。歐洲線走強來自議約與塞港，對長榮、陽明歐洲航線營收是邊際利多；但美國線耶誕備貨結束後續跌，兩大航線方向分歧。WTI 83.07 美元回落對燃油成本是減壓，航商第四季毛利有撐。**[A 級・信心:中]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1jb0c1S2Zvc0hfVFc5TFhWekM5QXNNRWVxRXdtQmFXcTY0NWRsci1qRDJjYjU5RW1Lc19YM2tULWVOOUFSOWZ0YUVTWnZWOVE?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE1ScUd5VExBWUhsWGJ6SHFkWWUxZ2VvaW4xWUFIWC1KSzlFSkJBVG44Z2swTktZMGlnc2JUNDNJWGxuNnhFdEFkTlljXy1ldVJRVGhDT2tyWHRUS0dRb2FZ?oc=5)",
-    "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1jb0c1S2Zvc0hfVFc5TFhWekM5QXNNRWVxRXdtQmFXcTY0NWRsci1qRDJjYjU5RW1Lc19YM2tULWVOOUFSOWZ0YUVTWnZWOVE?oc=5",
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1ScUd5VExBWUhsWGJ6SHFkWWUxZ2VvaW4xWUFIWC1KSzlFSkJBVG44Z2swTktZMGlnc2JUNDNJWGxuNnhFdEFkTlljXy1ldVJRVGhDT2tyWHRUS0dRb2FZ?oc=5"
+     "https://news.cnyes.com/news/id/6682102",
+     "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9udTkxZDVuR1dUeG9vT3B3ek40SU5qZmprVGJVU2VuWXFQd29RcGNFX0h0bExCUTJNODRaTkw0b2p5RWZEdVlXRVdSdlBuUkIwOXFV0gFYQVVfeXFMTWRlWTBMVmFyZ3UwQVBLU0dFeVNRcFlvcm43aF9zOFNMb1ctMjFWZnViSWJPYTFuUmlIazNJaEVQQ1FXazdtTUdvSThaS0Y1bWdrZFZ2Z3B3Nw?oc=5"
     ]
    }
   ]

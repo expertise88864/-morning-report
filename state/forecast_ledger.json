@@ -12297,8 +12297,16 @@
    "2603"
   ],
   "excluded": [],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "2395": 638.0,
+   "6415": 363.0,
+   "3653": 5660.0,
+   "6526": 741.0,
+   "2603": 270.0
+  },
+  "taiex_entry": 42348.64
  },
  {
   "question": "2330_open_up",
@@ -12391,9 +12399,9 @@
  },
  {
   "type": "top5",
-  "created": "2026-12-05",
+  "created": "2026-12-07",
   "ledger_schema_version": 2,
-  "created_at": "2026-12-05T10:51:20.960659+08:00",
+  "created_at": "2026-12-07T06:06:25.432670+08:00",
   "target_session": "2026-12-07",
   "base_session": "2026-12-04",
   "codes": [
@@ -12417,8 +12425,8 @@
  {
   "question": "2330_open_up",
   "label": "2330 開盤高於昨收",
-  "created": "2026-12-05",
-  "created_at": "2026-12-05T10:51:20.960659+08:00",
+  "created": "2026-12-07",
+  "created_at": "2026-12-07T06:06:25.432670+08:00",
   "target": "2026-12-07",
   "threshold": 2260.0,
   "pred_pct": -1.949,
@@ -12435,15 +12443,15 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d1a9a2b3a76c"
+   "git_sha": "ab698dd10bd1"
   },
-  "git_sha": "d1a9a2b3a76c"
+  "git_sha": "ab698dd10bd1"
  },
  {
   "question": "taiex_open_up",
   "label": "加權指數開盤高於昨收",
-  "created": "2026-12-05",
-  "created_at": "2026-12-05T10:51:20.960659+08:00",
+  "created": "2026-12-07",
+  "created_at": "2026-12-07T06:06:25.432670+08:00",
   "target": "2026-12-07",
   "threshold": 40963.46,
   "pred_pct": -0.576,
@@ -12460,21 +12468,21 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d1a9a2b3a76c"
+   "git_sha": "ab698dd10bd1"
   },
-  "git_sha": "d1a9a2b3a76c"
+  "git_sha": "ab698dd10bd1"
  },
  {
   "type": "mz_shadow",
-  "created": "2026-12-05",
-  "created_at": "2026-12-05T10:51:20.960659+08:00",
+  "created": "2026-12-07",
+  "created_at": "2026-12-07T06:06:25.432670+08:00",
   "target": "2026-12-07",
   "raw": 2215.96,
-  "shadow": 2225.98,
+  "shadow": 2225.97,
   "base": 2260.0,
-  "a": 0.641,
-  "b": 0.7871,
-  "n_train": 133,
+  "a": 0.62,
+  "b": 0.7867,
+  "n_train": 134,
   "forecast_version": "prob-v2",
   "mz_rule": "delta-mz-hac-v1",
   "versions": {
@@ -12485,8 +12493,8 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d1a9a2b3a76c"
+   "git_sha": "ab698dd10bd1"
   },
-  "git_sha": "d1a9a2b3a76c"
+  "git_sha": "ab698dd10bd1"
  }
 ]

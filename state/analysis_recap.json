@@ -281,18 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -110,584 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "tdb1e67a396d87534",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w177",
-   "status": "open",
-   "created": "2026-12-02",
-   "last_reviewed": "2026-12-07",
-   "deadline": "2026-12-07"
-  },
-  {
    "trigger": "10 年期美債殖利率能否回落至 5.0% 之下（觀察期：4 週內）",
    "trigger_full": "10 年期美債殖利率能否回落至 5.0% 之下（觀察期：4 週內）",
    "trigger_key": "t5d61605b9089c1f7",
@@ -301,20 +289,8 @@
    "watch_id": "w179",
    "status": "open",
    "created": "2026-12-02",
-   "last_reviewed": "2026-12-07",
+   "last_reviewed": "2026-12-08",
    "deadline": "2026-12-30"
-  },
-  {
-   "trigger": "加權指數週一開盤是否跌破 40,000 點（觀察期：今日／週一）",
-   "trigger_full": "加權指數週一開盤是否跌破 40,000 點（觀察期：今日／週一）",
-   "trigger_key": "t77de14bd2552fbaf",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w180",
-   "status": "open",
-   "created": "2026-12-07",
-   "last_reviewed": "",
-   "deadline": "2026-12-08"
   },
   {
    "trigger": "2330 週一開盤是否守住 2,150 元附近（觀察期：今日／週一）",
@@ -325,7 +301,7 @@
    "watch_id": "w181",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-08",
    "deadline": "2026-12-08"
   },
   {
@@ -337,7 +313,7 @@
    "watch_id": "w182",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-08",
    "deadline": "2026-12-12"
   },
   {
@@ -349,7 +325,7 @@
    "watch_id": "w183",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-08",
    "deadline": "2026-12-12"
   },
   {
@@ -361,40 +337,88 @@
    "watch_id": "w184",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-08",
    "deadline": "2026-12-08"
+  },
+  {
+   "trigger": "加權指數開盤若落在 38,516 點附近或以下，且成交金額未見萎縮，代表賣壓尚未消化完畢（觀察期：今日）",
+   "trigger_full": "加權指數開盤若落在 38,516 點附近或以下，且成交金額未見萎縮，代表賣壓尚未消化完畢（觀察期：今日）",
+   "trigger_key": "td768ba7150306544",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w185",
+   "status": "open",
+   "created": "2026-12-08",
+   "last_reviewed": "",
+   "deadline": "2026-12-09"
+  },
+  {
+   "trigger": "外資台指期淨空能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道是否遞減的驗證（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道是否遞減的驗證（觀察期：5 天內）",
+   "trigger_key": "t0ba5184757336137",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w186",
+   "status": "open",
+   "created": "2026-12-08",
+   "last_reviewed": "",
+   "deadline": "2026-12-13"
+  },
+  {
+   "trigger": "VIX9D/VIX 能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
+   "trigger_full": "VIX9D/VIX 能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
+   "trigger_key": "tc117c3dc037591a8",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w187",
+   "status": "open",
+   "created": "2026-12-08",
+   "last_reviewed": "",
+   "deadline": "2026-12-13"
   }
  ],
- "watch_seq": 184,
+ "watch_seq": 187,
  "legacy_report": {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠）**：延續上週「沒有多餘晶圓」的供給緊俏說法，董事長魏哲家再度表示產能已被預訂，並幽默點名 ASML 與應材「給足設備」；同期野村報告預期 2027 年代工費有望二度調漲。代工價與稼動率同步走揚，直接支撐毛利率。不過今日盤面要先反映 ADR：模型估 2330 合理參考 2,216 元，低於上週五收盤 2,260 元。**[A 級・信心:中]**　[經濟日報](https://news.google.com/rss/articles/CBMidEFVX3lxTE9fYXFSWW5CS0Q4emdaQzMwVFlkMWotbll2clRvTzRJbml6ZWpTaU0zbDQ2aG0wUzk1VE81T2tuMXpjenFmVDEzbmdSWjcwa0lxM2lVVUU1MGVlbnYzQzgwQTZ3bklPeVE5UzZsaGUydUxLUEFk?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE9FY2tBejJmbWNSZ3hGeXNvSzRRMk02NFdrRG9PYTJidEt4MGtVZkJSeWdvNXN0QUhITzhuaDVHc2JpTzRib2tEOWxybFRyUF9obmF0TnJlVjRzc2laV1pZ?oc=5)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程市佔逾九成）**：延續日前加碼美國投資至總額 3,650 億美元（未核實）的布局，川普稱台積電將在美國生產全球首顆 1.4 奈米晶片。1.4 奈米屬 A14 世代，若海外首發落在亞利桑那，意味最先進節點的海外產能配置提前。對 2330 而言，海外廠折舊與人力成本高於台灣廠，毛利率會先承壓、技術領先紅利則往後延。目前沒有公布產能規模與量產時程，還看不出對整體毛利率的影響幅度。**[B 級・信心:低-中，資訊有限]**　[鉅亨號](https://news.google.com/rss/articles/CBMiSEFVX3lxTE9EYm5QUHZUSVRYSHpwTmF4eE9RaUFRSG9HT29kbklYTHBsMnhRN2hHNjNFRkZzSk5KLXdobW9TSG5DMzBCRXdzaw?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMidEFVX3lxTE9fYXFSWW5CS0Q4emdaQzMwVFlkMWotbll2clRvTzRJbml6ZWpTaU0zbDQ2aG0wUzk1VE81T2tuMXpjenFmVDEzbmdSWjcwa0lxM2lVVUU1MGVlbnYzQzgwQTZ3bklPeVE5UzZsaGUydUxLUEFk?oc=5",
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9FY2tBejJmbWNSZ3hGeXNvSzRRMk02NFdrRG9PYTJidEt4MGtVZkJSeWdvNXN0QUhITzhuaDVHc2JpTzRib2tEOWxybFRyUF9obmF0TnJlVjRzc2laV1pZ?oc=5"
+     "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9EYm5QUHZUSVRYSHpwTmF4eE9RaUFRSG9HT29kbklYTHBsMnhRN2hHNjNFRkZzSk5KLXdobW9TSG5DMzBCRXdzaw?oc=5"
     ]
    },
    {
-    "statement": "**台積電（2330）**：高盛最新半導體報告指出，2028 年後 AI 的投資機會從單純微縮轉向先進封裝與背面供電，點名台積電 A16 的 Super Power Rail 與 3D Fabric 產能，並稱 A16 在同功耗下可提速 8% 至 10%。這是 2027 年之後的節點，對今年營收貢獻為零，作用在維持長期敘事而非今日催化。**目前沒有金額或時程可量化，還看不出對短期獲利影響多大。****[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6681596)",
+    "statement": "**智邦（2345，高階交換器與網通設備廠，AI 資料中心 800G 交換器受惠者）**：11 月營收 465.99 億元，月年雙增並連續三個月創新高，累計前 11 月營收 3,776.6 億元、年增近七成。交換器規格升級與擴產直接推升營收，但要注意這條線的客戶是雲端業者，而彭博剛把新雲端 2027 至 2030 年資本支出預測下修約 40%，兩者方向相反。營收創高是已發生的事實，資本支出下修是未來的風險，因此短線看營收、中線要看訂單能見度是否鬆動。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6683529) [鉅亨美股](https://news.cnyes.com/news/id/6683776)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6681596"
+     "https://news.cnyes.com/news/id/6683529",
+     "https://news.cnyes.com/news/id/6683776"
     ]
    },
    {
-    "statement": "**台積電（2330）客戶集中度**：金融時報報導，輝達占台積電與 SK 海力士各約五分之一營收。這與上一條的出口審查是同一風險的兩端：客戶越集中，單一客戶的治理或監管事件就越容易傳導到台積電營收。緩解因素是 N2 與 A16 的客戶群正在擴大，但沒有具體比重數字可以驗證。**這條與本段第一條的定價權形成拉扯，一個講漲價能力、一個講客戶結構風險。****[B 級・信心:中]**　[中央社](https://www.cna.com.tw/news/aopl/202612060102.aspx)",
+    "statement": "**研華（2395，全球工業電腦龍頭，AI 邊緣運算應用）**：11 月營收 116.94 億元創單月新高，年增 97.5%，累計前 11 月首度突破千億元。工業電腦的終端需求分散在製造、醫療與零售，與消費性電子連動低，這在半導體全面回檔時提供相對抗跌的基本面。不過邊緣 AI 的換機週期通常落後資料中心資本支出兩到三季，若雲端投資真如彭博所述降溫，研華的受惠時點會往後推。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6683529)",
     "source_urls": [
-     "https://www.cna.com.tw/news/aopl/202612060102.aspx"
+     "https://news.cnyes.com/news/id/6683529"
     ]
    },
    {
-    "statement": "**元大台灣50（0050，台股市值前 50 大 ETF）**：富時羅素公布最新審核，0050 新增台塑、刪除京元電；0056 新增緯穎、聯茂、神達等 5 檔。調整於 12 月 18 日收盤後生效，被動資金會在生效前後完成換手。對被刪除的京元電是被動賣壓、對台塑是被動買盤，量級取決於追蹤 0050 的資產規模，這個數字新聞未提供。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6682102) [聯合報](https://news.google.com/rss/articles/CBMiU0FVX3lxTE9udTkxZDVuR1dUeG9vT3B3ek40SU5qZmprVGJVU2VuWXFQd29RcGNFX0h0bExCUTJNODRaTkw0b2p5RWZEdVlXRVdSdlBuUkIwOXFV0gFYQVVfeXFMTWRlWTBMVmFyZ3UwQVBLU0dFeVNRcFlvcm43aF9zOFNMb1ctMjFWZnViSWJPYTFuUmlIazNJaEVQQ1FXazdtTUdvSThaS0Y1bWdrZFZ2Z3B3Nw?oc=5)",
+    "statement": "**AI 新雲端業者（Neocloud，為微軟、Meta 等提供 AI 算力的租賃商）**：彭博把這批業者 2027 至 2030 年資本支出預測從 1.27 兆美元下調至 7,548 億美元，砍幅約 40%，微軟與亞馬遜的預測也分別被下修 11% 與 2%。這是預測值修正、不是已執行的支出縮減，但方向很清楚：高利率、電力供應與交貨周期正在拉長建置時程。傳導到台股的路徑是先進封裝與伺服器組裝訂單的能見度，最慢一至兩季會反映在 CoWoS 與 ODM 拉貨節奏上。這也是今日半導體與零組件族群同步重挫的基本面背景。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6683776)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6682102",
-     "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9udTkxZDVuR1dUeG9vT3B3ek40SU5qZmprVGJVU2VuWXFQd29RcGNFX0h0bExCUTJNODRaTkw0b2p5RWZEdVlXRVdSdlBuUkIwOXFV0gFYQVVfeXFMTWRlWTBMVmFyZ3UwQVBLU0dFeVNRcFlvcm43aF9zOFNMb1ctMjFWZnViSWJPYTFuUmlIazNJaEVQQ1FXazdtTUdvSThaS0Y1bWdrZFZ2Z3B3Nw?oc=5"
+     "https://news.cnyes.com/news/id/6683776"
+    ]
+   },
+   {
+    "statement": "**ASML（全球唯一 EUV 曝光機供應商，台積電先進製程關鍵設備來源）**：荷蘭貿易部長改變行程轉赴華府，力阻美國擴大對 ASML 的管制範圍。若美方把管制從設備延伸到維護服務與零組件，台積電海外廠的設備調度彈性會下降。這條與上一條資本支出下修形成夾擊：一邊是需求端的預測被砍，一邊是供給端的設備取得門檻可能墊高。目前沒有具體管制清單，還看不出對 2330 稼動率的量化影響。**[B 級・信心:中-低]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1VYThQSVhKMlE3OHpSRWI1ME1XWklnWF9DUHRaRC1SY0RjOWZWQnhWbGQtVkJXUlhnSFcxazhrMkRPcjI2aTduVjIta1NKNWs?oc=5)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1VYThQSVhKMlE3OHpSRWI1ME1XWklnWF9DUHRaRC1SY0RjOWZWQnhWbGQtVkJXUlhnSFcxazhrMkRPcjI2aTduVjIta1NKNWs?oc=5"
+    ]
+   },
+   {
+    "statement": "**【航運｜全球】貨櫃航運**：遠東至北歐線運價週漲 24%，美西線同期下跌約一成，第四季淡季 SCFI 仍比第三季高 7.4%。歐洲線走強主因是繞行好望角與艙位調配，美西線走弱則反映跨太平洋貨量偏淡。對長榮（全球第七大貨櫃航商）而言，歐洲線權重較高，運價結構改善對營收的支撐大於同業；法人估貨櫃三雄獲利將明顯跳升。幅度取決於 12 月歐洲線能否守住漲勢，目前只有一週數據，還不足以下結論。**[B 級・信心:中]**　[鉅亨](https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UNTJNQnVhWlhIcnR3TTVrd0pPdXQ5UjE1bldnckE4WGtMWVhSeUtvZXN6aEtjekpDZzk4VDVjSVlsLXQ1NGxKYW9wRnNjdmc?oc=5) [ETtoday](https://news.google.com/rss/articles/CBMiUkFVX3lxTE0ycVFQcVpOaC1kVXlWS3g5VG9qcWJmT0JISGJOZ1VjU2dTSUpsVS1QV0t4WTZ4SGEyTkE1ZER6RThxekpDNlpzWFhvVWt2Tzd5WHfSAVBBVV95cUxOTUtLNWVaRUMyWjk4Q0hVQTZXOFpkQ3R2c2ZyV21lUUZvb1hURTNfNmNFNFoxVkJQQXBGMkp3bGJQYzUxemVYNXBrYXl2ZHJyTA?oc=5)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9UNTJNQnVhWlhIcnR3TTVrd0pPdXQ5UjE1bldnckE4WGtMWVhSeUtvZXN6aEtjekpDZzk4VDVjSVlsLXQ1NGxKYW9wRnNjdmc?oc=5",
+     "https://news.google.com/rss/articles/CBMiUkFVX3lxTE0ycVFQcVpOaC1kVXlWS3g5VG9qcWJmT0JISGJOZ1VjU2dTSUpsVS1QV0t4WTZ4SGEyTkE1ZER6RThxekpDNlpzWFhvVWt2Tzd5WHfSAVBBVV95cUxOTUtLNWVaRUMyWjk4Q0hVQTZXOFpkQ3R2c2ZyV21lUUZvb1hURTNfNmNFNFoxVkJQQXBGMkp3bGJQYzUxemVYNXBrYXl2ZHJyTA?oc=5"
     ]
    }
   ]

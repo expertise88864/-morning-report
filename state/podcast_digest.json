@@ -8811,6 +8811,121 @@
     "name": "The Circuit",
     "episodes": [
       {
+        "guid": "4db23174-3999-466b-bb9e-d46dd1cb6e13",
+        "title": "AWS re:Invent, AI diffusion, and more AI compute and adoption trends.",
+        "published": "Mon, 07 Dec 2026 09:06:16 -0800",
+        "processed_at": "2026-12-07T21:06:02Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為 AWS 是這輪 AI 推論擴散的最佳推論雲：企業資料大多放在 AWS，Bedrock 已嵌在資料環境與合規、SLA 中，企業從試點走向生產時最可能把推論工作負載留在 AWS，他甚至預期 AWS 可拿下企業推論工作負載的多數。",
+            "主持人認為亞馬遜自研開放權重模型由小團隊做出、成本效益佳且可跑在 Trainium 上，能降低對 Anthropic 的依賴；他把這套做法比作 Graviton 策略，強調實用模型不必是前沿最強，對 AWS 與美國開放權重生態都有利。",
+            "主持人預測明年可能出現 GPU 供過於求的風險，原因是供給大量開出、模型效率提升（尤其中國實驗室）與客製推論晶片；但他不確定，並認為長期仍需要多 GW 電力，二、三線 neocloud 多數難生存，hyperscaler 可能只需外部容量互補。",
+            "主持人認為企業採用 AI 的真正瓶頸是安全、合規與可稽核，而不是模型強弱；Nitro 隔離、Bedrock 合約與 OpenAI、Anthropic 企業授權可 on-prem 讓企業更願意，且企業不信任前沿實驗室會拿資料競爭，因此開放權重模型與 AWS 受惠，token 價格不是唯一因素。",
+            "主持人認為資料中心互連用量長期只增不減，Marvell 收購 Lumentum 的垂直整合邏輯說得通但溝通不佳、短期不確定性壓抑股價，Credo 的銅與主動銅方案也不像市場擔心的會被光纖取代。"
+          ],
+          "tickers": [
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為 AWS 是最佳推論雲，企業資料、Bedrock 合規與 SLA 黏著將使它在 AI 擴散期拿下多數企業推論工作負載，因此更看多。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I just think Amazon is remarkably well positioned as an inference cloud.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Marvell",
+              "code": "MRVL",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人接受 Marvell 垂直整合 Lumentum 的邏輯，並認為資料中心互連需求長期向上，但批評公司溝通不清、短期交易不確定性壓抑評價。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I'm willing to accept the Marvell's Marvell's logic around the deal.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Credo",
+              "code": "CRDO",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為銅與主動銅在機櫃與短距互連不會消失，Credo 的 ALC 產品有客戶黏著與成本優勢，且開始有光學故事，市場對其被取代的擔憂過度。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Copper doesn't go away anytime soon.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Lumentum",
+              "code": "LITE",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為 Lumentum 與 Marvell 高度互補，收購在邏輯上是好交易，但交易複雜且市場不喜歡，短期股價承壓。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "CRWV",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人質疑 neocloud 的長期競爭力，認為它們難以成為 hyperscaler 的競爭者，只能取得部分互補工作負載，對 CoreWeave 所屬模式悲觀。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I don't see how they survive.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Nebius",
+              "code": "NBIS",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人把 Nebius 與 CoreWeave 同列為 neocloud，質疑其能否取得核心推論工作負載，認為多數二、三線雲難生存。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為 AI 正從試點轉向生產擴散，明年可能因供給大量開出與模型效率提升而出現 GPU 供過於求的風險，但長期仍需要更多電力與算力；他對 AWS 在推論週期的相對優勢最為樂觀。",
+          "action_view": "操作思路偏重 AWS 推論生態與資料中心互連受惠者，對 neocloud 與二、三線雲保持懷疑；Marvell、Credo 的長期互連需求獲正面看待，但 Marvell 短期有收購不確定性。",
+          "notable_quote": "I just think Amazon is remarkably well positioned as an inference cloud.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I just think Amazon is remarkably well positioned as an inference cloud."
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "f84656ef-8e60-46e7-8de9-78e9f91b8dec",
         "title": "NVDA Earnings, Ecosystem Analysis, Anthropic IPO",
         "published": "Mon, 23 Nov 2026 09:44:04 -0800",
@@ -9999,58 +10114,6 @@
           }
         },
         "shown_at": "2026-09-16T00:00:09Z"
-      },
-      {
-        "guid": "6d6d6ac1-d72c-46be-993e-4c6703720a4d",
-        "title": "Ep 191: Agents Gone Wild: Broadcom’s ASICs and the AI Frontier",
-        "published": "Mon, 07 Sep 2026 08:05:04 -0700",
-        "processed_at": "2026-09-07T18:27:49Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為博通本季財報雖缺乏驚喜、股價週跌約 4%，但經營層給的 2027 財年 1,150 億美元與 2028 財年 2,300 億美元 AI 客製化晶片相關營收目標應是地板而非天花板，他相信最終會超標。",
-            "博通首度公開承認 Google 專案有聯發科競爭，反映客製化 ASIC 訂單已從『整包獨拿』變成運算晶片、網路、I/O 等多供應商混搭，主持人認為這會讓相關營收模型變得複雜、更難估算。",
-            "主持人認為管理層用『別看毛利率、要看營業利益率』來回應毛利率下滑雖有道理，但與先前強調毛利率會因規模擴大的說法互相矛盾，這種反覆是市場失望的原因之一。",
-            "主持人提出『2027 年是最大瓶頸年、2028 年才開始紓解』的論點：供應鏈大約要到 2025 年底至 2026 年初才因長約取得擴大產能的信心，按半導體建廠時程，新增產能不可能在 2027 年前上線。",
-            "到了 2028 年，台積電、記憶體等大規模新產能陸續開出後，即使供需缺口收斂，價格談判方向也可能從賣方市場轉變；主持人提醒市場尚未把 2028-2029 年的紓解情境充分計入模型。",
-            "主持人實算輝達與博通的營運槓桿後認為兩者目前是平手：營收都遠比費用成長更快，都是 AI 基礎建設的贏家，不該簡化成非此即彼的零和對決。",
-            "主持人認為輝達以約 130 億美元收購 Hugging Face，直接經濟效益有限，但戰略上是為了留在 AI 軟體生態的中心並維持開放模型生態；他相信五年後封閉與開放模型會並存，企業會依任務自動選擇。",
-            "即使開放模型普及，主持人仍認為邊疆模型（frontier models）會持續存在並獲得投資，因為國家安全與『用最先進防禦次先進』的邏輯，會讓政府和關鍵任務客戶繼續支持 OpenAI、Anthropic 這類最前緣的模型開發。"
-          ],
-          "tickers": [
-            {
-              "name": "博通（Broadcom）",
-              "code": "AVGO",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為博通給出的 AI 客製化晶片營收目標是下限，實際有望超標；即使有聯發科競爭與毛利率疑慮，它仍擁有最大 gigawatt 級客製化運算客戶群。"
-            },
-            {
-              "name": "輝達（Nvidia）",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人比較後認為輝達與博通的營運槓桿目前是平手，都是 AI 基建贏家；收購 Hugging Face 屬戰略布局，直接財務貢獻有限。"
-            },
-            {
-              "name": "邁威爾（Marvell）",
-              "code": "MRVL",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人觀察 Marvell 在 Google 與 Amazon 的機會被描述得很精確，可能來自網路/I/O 等附屬產品而非完整的運算晶片，使其潛在營收更難估算。"
-            },
-            {
-              "name": "聯發科",
-              "code": "2454",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人認為聯發科在客製化 ASIC 的執行力優於預期，已打入 Google 供應鏈，是博通不可忽視的競爭者。"
-            }
-          ],
-          "market_view": "主持人認為整體 AI 供應鏈仍嚴重供不應求，『供給受限』是各家財報的共同基調；瓶頸交易已被充分挖掘，2027 年將是供給最吃緊的一年，2028 年起產能紓解才會陸續出現，但供需仍難完全平衡。",
-          "action_view": "主持人認為瓶頸交易已結束，接下來的操作要回到更挑剔、更講究個別公司的分析，不能像去年一樣亂買都會漲；同時他提醒 2028 年產能紓解後，供應鏈價格談判方向可能改變，現在做模型就要把這層納入。",
-          "notable_quote": "We've turned over every rock. We've searched under every cushion couch and we know where all the bottlenecks are. So then what, what do we do now?"
-        },
-        "shown_at": "2026-09-07T23:53:51Z"
       }
     ]
   },

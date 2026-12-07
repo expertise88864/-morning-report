@@ -759,6 +759,65 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2451317637",
+        "title": "2026/12/7(一)輝達跌出價值 還是跌出危機?反彈遇阻 年底行情還有戲?【早晨財經速解讀】",
+        "published": "Mon, 07 Dec 2026 01:06:51 +0000",
+        "processed_at": "2026-12-07T01:51:16Z",
+        "digest": {
+          "summary_points": [
+            "主持人判斷本輪美股下跌的根本原因不是 AI 需求改變，而是「全球超額流動性消失」：市場資金大量投入資料中心，已無足夠流動性買股票；後續需靠 AI 生產力回饋與 FOMC 轉寬鬆才能創造新一波預期流動性。",
+            "主持人認為輝達真正的利空不是政治調查或司法部無罪說，而是延後提交財報與內控重大缺失，可能衍生營收認列錯誤與更嚴格出口管制，台廠伺服器組裝是潛在破口；但輝達本益比已剩 8 倍、較大盤折價約 56%，若需求未消失則估值不算貴。",
+            "主持人以估值數據反駁 2000 年網路泡沫類比：標普前瞻本益比從 23 倍降至 17.1 倍，科技股相對本益比約 0.9 倍，遠低於泡沫時期 2.1 倍，且今年基本面獲利上升速度遠大於股價。",
+            "主持人對比特幣的看法是雖從高點重挫約六成、四周跌 45%，但歷史暴跌後一年平均反彈 156%，不宜在此時離開；長期壓力在於年輕世代新鮮感消退，以及與黃金避險屬性脫鉤。",
+            "主持人從資金流觀察，上週半導體 ETF 雖承受賣壓仍吸引近 10 億美元流入，標普最強 20 檔中 14 檔是科技股，顯示市場是資產輪動而非系統性撤退，仍有抄底意願。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為輝達本益比只剩 8 倍、較大盤折價約 56%，但財報延後與內控缺失是真正利空，需觀察是否演變成營收認列與出口管制風險。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "這個是一個很大的壓力喔,因為我們不確定他到底是,因為出口管制的問題,沒有把產地的問題給理清楚,還是在融資循環當中,其實充滿了極大的變因,這個是我認為,真正比較大的利空,相對於那些政治的分佬喔,那些都是作秀而已,也沒有真實形式上的指控喔,那都是去推測黃仁勳的想法,但是這個根本上喔,對於財務的衝擊,我認為壓力是比較大的喔",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "主持人指出外資持有台積電 67%，股價跌到一定程度後外資因成本考量也不願再賣，對台積電股價有支撐。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "台積電有67%的持股是外資持有,你跌到一定程度以後,那畢竟是他自己的部位,他也不會想賣了喔",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "主持人提醒美股 23 小時交易等於把煞車片拿掉，市場波動會放大，不要因單日暴漲暴跌把現金水位打光；資產配置要保留現金餘裕，不要誤以為同時持有比特幣、黃金、美股、輝達就是分散風險。",
+          "notable_quote": "投資最難克服的喔,從來不是說你的報酬率不夠高,是你的慾望成長速度",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "投資最難克服的喔,從來不是說你的報酬率不夠高,是你的慾望成長速度"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2449791912",
         "title": "2026/12/4(五)老黃闖關 美股脫險了?幣圈重挫 流動性告急?美股漲勢能持續?【早晨財經速解讀】",
         "published": "Fri, 04 Dec 2026 01:10:22 +0000",
@@ -1485,29 +1544,33 @@
           }
         },
         "shown_at": "2026-11-20T22:16:50Z"
-      },
+      }
+    ]
+  },
+  "statementdog": {
+    "name": "財報狗",
+    "episodes": [
       {
-        "guid": "tag:soundcloud,2010:tracks/2440843368",
-        "title": "2026/11/19(四)AI股災遇上 史上最大IPO?輝達對中政策轉彎 美股這波 夠恐慌了嗎?【早晨財經速解讀】",
-        "published": "Thu, 19 Nov 2026 01:06:49 +0000",
-        "processed_at": "2026-11-19T01:51:48Z",
+        "guid": "cmxc1e2kx068i01xqf4nc0t2o",
+        "title": "585.【台股美股提款機】DRAM 產業：2027 年仍供不應求，2028 年風險上升",
+        "published": "Sun, 06 Dec 2026 23:02:09 GMT",
+        "processed_at": "2026-12-07T02:24:05Z",
         "digest": {
           "summary_points": [
-            "主持人認為輝達財報與庫藏股利多無法止跌，反映市場對領導層交接、SEC調查與監管風險的疑慮仍高；技術面若跌破平台可能形成兩層套牢賣壓，但因前瞻本益比已降至約12倍，做空誘因也下降。",
-            "主持人解讀美銀經理人調查：科技股配置出現2006年以來最大單月降幅、38%經理人認為企業過度投資，高成長預期正在鬆動，但整體情緒僅從高度樂觀退潮至戒慎恐懼，未到全面恐慌或熊市投降。",
-            "主持人認為Anthropic（ANT）以83美元定價、1.49兆美元估值掛牌，募資規模超越SpaceX，可能成為市場轉折點；但其仍在虧損、資本支出極高，加上今年大型IPO普遍破發，市場謹慎，能否帶動下一輪明星股待觀察。",
-            "輝達宣布停止向中國出貨H系列AI晶片，主持人視為公司對美國國安派交代、中國業務態度重大轉變；新管制可能針對中國海外資料中心算力，東南亞（尤其馬來西亞）資料中心與相關基建受衝擊風險高。",
-            "資金明顯輪動至防禦與資安：HACK單日漲6.1%、XLU自10月低點反彈約13%，主持人指出防禦股估值溢價已高於輝達，是否該回看科技成長股是當前取捨。",
-            "台股修正幅度較美股深（台股約兩成、櫃買平均跌40-45%，美股尚未兩成），主持人認為恐慌感主要集中在費半與硬體，而非大盤系統性崩跌；短線交易易被雙巴，不如冷靜以投資角度看待。"
+            "小鎮認為記憶體股價下跌一部分是估值收縮，非實際獲利等幅下滑；但高估值下市場對負面訊息敏感也有其道理。",
+            "小鎮估算美中管制對2027年DRAM需求負面影響約0.8%–1.7%，2027年仍供不應求但缺口縮小。",
+            "小鎮預估2028年美國資料中心建置若因民主黨管制延後，最悲觀可能再扣4.5%需求，導致DRAM供過於求風險；重心應放在美國政策而非供給面。",
+            "小鎮認為明年HBM合約價將大漲（HBM3E約+75–100%，HBM4/4E可能+100–150%），單靠HBM即可拉動整體DRAM合約價上漲12–18%，但漲幅較今年趨緩。",
+            "小鎮認為長鑫存儲跳代推進製程是以犧牲良率換取，短期1–2年對全球DRAM供給衝擊低於市場擔憂；NAND供需更差留待下集。"
           ],
           "tickers": [
             {
-              "name": "輝達",
-              "code": "NVDA",
+              "name": "美光",
+              "code": "MU",
               "market": "US",
               "direction": "unknown",
-              "reason": "主持人認為輝達估值已大幅修正、做空誘因降低，但領導層交接、SEC調查與技術面雙重套牢風險仍高，傾向觀望不買個股。",
-              "stance_basis": "investment_view",
+              "reason": "主持人認為美光第三季報價季增幅約兩成，受長約價格上限壓抑，但明年HBM合約價大漲可望帶動整體DRAM合約價。",
+              "stance_basis": "unclear",
               "direction_evidence": {
                 "version": 1,
                 "status": "unverified",
@@ -1516,70 +1579,50 @@
               }
             },
             {
-              "name": "Anthropic",
-              "code": "ANT",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為ANT定價83美元、估值1.49兆美元，基期低但仍在虧損，市場態度謹慎，觀察是否成為下一輪明星股轉折。",
-              "stance_basis": "investment_view",
+              "name": "南亞科",
+              "code": "2408",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人指出南亞科第三季報價季增6–7成，優於國際大廠，但主因是長約價格上限尚未普及，並非競爭力超越。",
+              "stance_basis": "unclear",
               "direction_evidence": {
                 "version": 1,
-                "status": "attributed",
-                "quote": "那能不能這種低基期的布局為未來的拉伸來做更多空間,可是你也要知道Anzor Peak是7巨頭當中少數目前還在虧損的,前9個月還是虧損13億美元",
-                "direction": "neutral"
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
               }
             },
             {
-              "name": "網路安全ETF HACK",
-              "code": "HACK",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人視資安股上漲為AI風險擔憂下的資金避風港，屬市場情緒觀察，未明確喊買。",
-              "stance_basis": "investment_view",
+              "name": "華邦電",
+              "code": "2344",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人指出華邦電第三季報價季增6–7成，同樣受惠於長約價格上限尚未影響，但未來可能引進價格限制合約。",
+              "stance_basis": "unclear",
               "direction_evidence": {
                 "version": 1,
-                "status": "attributed",
-                "quote": "昨天像是網路安全類股還是逆勢大漲的,我們看網路安全的ETF-HACK上漲了6.1%,這說明短期內大家對於AI的風險擔憂還是真的,累積來看今年年初到現在,網路安全類股也上漲了48.8%",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "公用事業ETF XLU",
-              "code": "XLU",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人指出防禦性類股反彈、估值溢價高於輝達，作為資金輪動觀察，未明確喊買。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我們看在最近美國公用事業板塊ETF-XLU從10月初這樣子低點反彈也談了13%,目前大概已經接近回年線了",
-                "direction": "neutral"
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
               }
             }
           ],
-          "market_view": "主持人認為目前美股/歐股只是從高度樂觀退潮、風險意識升溫，尚未到極度悲觀或熊市投降；重災區集中在半導體/硬體，資金仍在資安、公用事業等防禦板塊輪動，大盤未全面崩跌。",
-          "action_view": "主持人認為短線交易容易被急拉急殺雙巴，不如冷靜以投資角度看待；並提問是否該在防禦股溢價高、科技股基期低時重新關注科技成長股。",
-          "notable_quote": "投資最難的地方,也不是說,誰看見了更遠的機會,你要在抵達之前,先承受沿途的恐懼和不確定性",
+          "market_view": "小鎮認為2027年DRAM仍供不應求，但缺口因美中管制縮小；2028年最大風險是美國資料中心建置管制，最悲觀可能供過於求，需密切追蹤政策。",
+          "action_view": "小鎮認為後續應重點追蹤美中管制是否收緊與美國本土資料中心審批實際嚴厲程度，而非過度擔憂長鑫供給；2027年供不應求，2028年最悲觀才有供過於求風險。",
+          "notable_quote": "2027年明確就是供不應求2028年有沒有風險有對 就是我們說這個民主黨就是上來就是資料中心的限制管控趨延那這個就是最大風險",
           "quote_evidence": {
             "version": 1,
             "status": "verbatim",
-            "quote": "投資最難的地方,也不是說,誰看見了更遠的機會,你要在抵達之前,先承受沿途的恐懼和不確定性"
+            "quote": "2027年明確就是供不應求2028年有沒有風險有對 就是我們說這個民主黨就是上來就是資料中心的限制管控趨延那這個就是最大風險"
           },
           "direction_quality": {
-            "attributed": 3,
+            "attributed": 0,
             "non_investment": 0,
-            "unverified": 1,
+            "unverified": 3,
             "invalid": 0
           }
-        },
-        "shown_at": "2026-11-19T22:57:17Z"
-      }
-    ]
-  },
-  "statementdog": {
-    "name": "財報狗",
-    "episodes": [
+        }
+      },
       {
         "guid": "cmx7map1i071001xj4vz5hv45",
         "title": "584.【財經時事放大鏡】華倫巴菲特實踐價值投資穿越股災泡沫魔改波克夏 RIP",
@@ -2351,95 +2394,6 @@
           }
         },
         "shown_at": "2026-11-03T22:18:25Z"
-      },
-      {
-        "guid": "cmvtlfew903nz01074rwjf1jy",
-        "title": "573.【財經時事放大鏡】Anthropic & CSP 牽動 AIDC 供需",
-        "published": "Thu, 29 Oct 2026 23:02:00 GMT",
-        "processed_at": "2026-10-31T14:42:34Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為 Anthropic S1 揭露的營收爆發、企業客戶一年從 950 家跳增至 1.2 萬家、NRR 極高，證明 Agentic AI / Code Worker 需求不是泡沫，而是算力可持續變現的領先指標；未來 Anthropic 財報將成為 AI 需求的直接溫度計，波動可能加劇。",
-            "針對 SemiAnalysis 報告，主持人強調原文是講 Data Center「設施/電力」可能多出約 10GW，不是 GPU 晶片過剩；他估算台積電產能換算僅約 20 多 GW，遠低於報告的 50GW，晶片缺貨仍卡在 CoWoS，短期供不應求難解。",
-            "主持人指出美國資料中心營建比台灣難很多：各州對電池、排煙、氣體偵測等安全規範不一，HVDC 提高電壓更放大差異，且發電機、模組化設計尚未成熟，因此實際開出產能可能不如計畫，光看 GPU 供給會高估。",
-            "TPCA 展後主持人實際調研發現 PCB/CCL 設備需求比預期火爆，交期從 12 個月拉長到 20-30 個月，外資也上調展望；玻璃基板進度可能提前，伺服器板重要性已取代消費性蘋果訂單。",
-            "光通訊方面，康寧光纖年增 44%、一邊擴產一邊賺，但主持人認為 scale-up 光通訊題材已被市場算得很清楚、有 price-in 風險；真正還沒反映的是 VCSEL 升級對穩懋、宏捷科等砷化鎵業者的潛在受惠，以及化學耗材、玻璃基板、PCB 設備/耗材等「趴在地上」的環節。",
-            "主持人認為目前 AI 族群評價偏高、對利空敏感，上沖下洗會是常態；操作上應區分利空是短期可解還是結構性，並優先關注尚未 price-in、估值低的耗材與材料股。"
-          ],
-          "tickers": [
-            {
-              "name": "Anthropic",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為 Agentic AI 與 Code Worker 帶動營收爆發、企業客戶大增，長期成長可期，但需留意市場預期過高。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我覺得他最新這一季還真的是蠻厲害的啊。尤其是這兩季的或是說這三季吧。今年他就是給到第二季嘛。所以他如果給到第二季其實整個數字我覺得還蠻漂亮的。就是營收的成長是非常非常可觀的。",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "康寧",
-              "code": "GLW",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為光通訊需求強勁，康寧光纖年增 44% 且一邊擴產一邊賺，但光通訊 scale-up 題材可能已部分 price-in。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "那所以就以光的這個東西來看他其實年增是真的超強的啦那他也是真的一邊擴產一邊賺",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "穩懋",
-              "code": "3105",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人認為若未來 VCSEL 升級成真，對穩懋等砷化鎵代工廠是很好的受惠，但目前規格尚未確定。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "宏捷科",
-              "code": "8086",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人認為 VCSEL 升級對宏捷科等砷化鎵業者是潛在利多，但目前規格尚未確定。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為 AI 長線需求明確、成長無虞，但現階段評價偏高，市場對任何利空都容易上沖下洗；他建議用營收與算力數據分辨長短料與結構性問題，避免把短期地延當成趨勢反轉。",
-          "action_view": "操作上，主持人傾向避開已過度 price-in 的 scale-up 光通訊，轉向估值低、尚未反映台積電擴產的化學耗材、玻璃基板、PCB 設備/耗材，並留意 VCSEL 升級受惠股；對高評價 AI 硬體股不追高，等待利空消化。",
-          "notable_quote": "反面告訴大家評價是相對高。所以在這邊上沖下洗。隨便一個利空就是上沖下洗啊。",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "反面告訴大家評價是相對高。所以在這邊上沖下洗。隨便一個利空就是上沖下洗啊。"
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 2,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-31T22:10:33Z"
       }
     ]
   },

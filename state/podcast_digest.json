@@ -759,6 +759,122 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2452066080",
+        "title": "2026/12/8(二)輝達風暴擴大 台股還要跌多久?散戶人踩人 誰在倒貨?【早晨財經速解讀】",
+        "published": "Tue, 08 Dec 2026 01:10:43 +0000",
+        "processed_at": "2026-12-08T03:24:10Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為費半的50日均線已跌破200日均線形成死亡交叉，統計上訊號後20個交易日有八成下跌、報酬中位數約-8.83%，代表未來上攻需要更長時間，宜以盤代跌。",
+            "主持人解讀輝達延遲10Q與出口管制為中期回調插曲，不是需求泡沫；若黃仁勳在位能穩住大勢，10月就不會先跌，接下來的關鍵是12月FOMC能否釋放流動性改變短線變數。",
+            "主持人指出AI伺服器供應鏈自由現金流轉負、存貨升高是訂單擴大下的備貨，不是資金周轉不靈；需求端AI agent用量比聊天機器人高出10到15倍，因此判斷目前較像供給瓶頸與融資成本問題，而非算力需求消失。",
+            "台股融資單日大減93.4億元至4276億元，較10月高峰約6500億元蒸發2200億元、降幅34%，但外資僅賣超107億元、國安基金與公股未明顯護盤，主持人認為是內資恐慌與信心潰敗，而非外資系統性賣壓。",
+            "主持人引述高盛估算，趨勢追蹤基金過去三個月累計拋售約2000億美元股票，未來一個月量化與ETF定期定額可望貢獻950億美元買盤，若上漲可擴大到1500至1900億美元；目前反彈主要來自賣壓減輕，缺乏主動型基金進場。",
+            "台美AI監管外溢方面，主持人認為台灣本島伺服器出貨未見暫停跡象，但泰國、新加坡、馬來西亞、印尼、巴西等第三地廠需更謹慎；美國製造業復興推升資本支出，但AI資本支出放緩主因是融資收緊而非需求消失。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為股價已回到200週均線附近、技術面過熱消化大半，但延遲10Q與董事會爭議使利空難一次釋放，短線關鍵看均線能否守住及FOMC流動性。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "主持人認為即使市場擔憂AI資本支出放緩，魏哲家仍表示產能非常緊繃，台積電是觀察半導體缺貨是否鬆動的關鍵，需求面短期仍強。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "魏哲家就特別表示,台積電在美國累積投資規模是2650億美元,已經創下了美國單一外商投資金額的最高紀錄,而且即便建了這個廠,產能仍然非常緊繃",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "微軟",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人指出微軟已失去穩盤角色，股價從高點修正近18%接近熊市區間，且大型雲端業者CDS利差擴大，債市疑慮升溫。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "微軟股價從11月的高點555塊一路回測到450塊左右,修正幅度大概也18%,也快要進入到熊市區間了。",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "甲骨文",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人提到甲骨文CDS利差擴張至400個基點、股價從高點跌約70%，市場擔心資料中心投資規模侵蝕現金流。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "甲骨文的信用違約交換利差更是擴張到400個基點,這說明債券市場的疑慮也持續在升溫。",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "博通",
+              "code": "AVGO",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人指出博通因客製化AI晶片需求，過去三年已成為台積電前三大客戶之一，ASIC及非輝達客戶市占快速擴大。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "博通過去三年,已經成為台積電的前三大客戶之一了。",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "廣達",
+              "code": "2382",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人強調在主要AI伺服器供應商中，目前僅廣達自由現金流仍為正值，庫存增加是備貨所致，市場不應與Meta、Google等資本支出直接類比。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為美股目前仍在年線上下徘徊，費半死亡交叉後上攻時間拉長，但連續三個月重挫在歷史上不易發生；台股主要是內資信心疲憊與融資清洗，外資尚未見大規模系統性賣壓，後續關鍵在FOMC流動性與國際股市賣壓是否解除。",
+          "action_view": "操作上主持人偏向以盤代跌、等待估值修復與時間消化，左側投資不宜一次把資金全部投入，需做好資金控管；短線觀察點是12月FOMC能否提供流動性，以及外資是否不再逢高調節。",
+          "notable_quote": "投資最怕的不是學不會啦,是學得有模有樣,結果忘記自己原本達成的目的是什麼",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "投資最怕的不是學不會啦,是學得有模有樣,結果忘記自己原本達成的目的是什麼"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2451317637",
         "title": "2026/12/7(一)輝達跌出價值 還是跌出危機?反彈遇阻 年底行情還有戲?【早晨財經速解讀】",
         "published": "Mon, 07 Dec 2026 01:06:51 +0000",
@@ -1443,108 +1559,6 @@
           }
         },
         "shown_at": "2026-11-23T22:17:11Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2441513526",
-        "title": "2026/11/20(五)四大指數年線全失守 ANT吃飽 美股全倒?台股禁空令 擋得住賣壓?【早晨財經速解讀】",
-        "published": "Fri, 20 Nov 2026 01:13:33 +0000",
-        "processed_at": "2026-11-20T01:55:34Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為美股跌勢雖重但仍在修正範圍（標普一個半月約跌10%），且空方刻意在利多時放出更大利空（如 AMD 遭指控），歷史對照下可能接近落底，他偏好急跌一次到位清洗融資。",
-            "主持人以估值對比指出科技股本益比已降至歷史低檔（美光當前10倍、Alphabet 15倍、台積電24倍），相對於實業股（Costco 54倍、沃爾瑪等）明顯便宜，若 AI 需求未全面泡沫，投資機會仍在科技股。",
-            "主持人觀察台股斷頭潮已出現（融資單日大減236億、整戶維持率降至約128），但強調融資清洗完不代表反彈，關鍵在美股能否止跌；國安基金護盤目的是提供流動性而非止跌。",
-            "主持人指出金管會限空令是極端恐慌的同時訊號，非反轉買進訊號，歷史上有時實施後仍續跌（如2008年再跌三成），但近幾次（2020、2022、2025）多數不久後落底。",
-            "主持人批評主動式ETF在跌勢中並未抗跌（漲跌都放大），建議投資人重新檢視產品；他個人策略是主動擇時、被動選股，下跌時傾向急跌左側交易直接買入。"
-          ],
-          "tickers": [
-            {
-              "name": "超微",
-              "code": "AMD",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人指出超微遭指控違反中國晶片出口管制，對中國營收占比高達22.4%，股價大跌且管制可能趨嚴。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "去年AMD向中國和香港客戶,開立的帳單是77.5億美元,佔總營收有22.4%",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人擔憂輝達若跌破當前支撐，將使市場心理情緒全面鬆動，認為領頭羊倒下可能拖累整個AI產業。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "跌到這個地步,有點恐怖了,因為他跟交易量已經完全黏在一起了,那如果這一波也跌破,那整個市場的心理情緒的提振效果,可能就會做全面鬆動了",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "美光",
-              "code": "MU",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人指出美光本益比僅10倍、前瞻更低、營收成長379%，相對實業股估值便宜，屬於被低估的科技股。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "美光本益比大概當前是10倍,如果看前瞻本益比只剩下2倍了,營收是成長379%",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "Alphabet",
-              "code": "GOOGL",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人以Alphabet本益比15倍、營收成長25%為例，認為科技股估值相對實業股明顯便宜。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "TSM",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為科技股估值便宜，台積電本益比24倍、營收成長51%，相對實業股更有投資機會。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "台積電本益比現在24倍,營收成長51%,從這些數據你把它對照起來看,你都沒有什麼理由在短期內對於道瓊,或者對於這些實業股有特殊的看好",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為美股跌勢已從半導體外溢至道瓊和標普權值股，但主要跌幅仍在修正範圍；川普未護盤與空方刻意壓制增加不確定性，他認為科技股估值已相對實業股便宜，機會在科技股。",
-          "action_view": "主持人偏好急跌一次到位而非緩跌，操作上採取主動擇時、被動選股，下跌時傾向左側交易直接買入。",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 4,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-20T22:16:50Z"
       }
     ]
   },

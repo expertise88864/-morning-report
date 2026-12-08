@@ -9817,6 +9817,11 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-11-16"
+   },
+   "20": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-07"
    }
   },
   "entry": {
@@ -9945,6 +9950,11 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-11-17"
+   },
+   "20": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-08"
    }
   },
   "entry": {
@@ -11796,7 +11806,13 @@
   ],
   "excluded": [],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-07"
+   }
+  },
   "entry": {
    "3653": 5200.0,
    "2408": 332.0,
@@ -11927,7 +11943,13 @@
    ]
   ],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-08"
+   }
+  },
   "entry": {
    "3653": 5200.0,
    "2404": 951.0,
@@ -12419,8 +12441,16 @@
    "2360"
   ],
   "excluded": [],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "3661": 4180.0,
+   "6526": 732.0,
+   "6213": 558.0,
+   "2603": 266.5,
+   "2360": 1300.0
+  },
+  "taiex_entry": 40456.67
  },
  {
   "question": "2330_open_up",
@@ -12564,7 +12594,12 @@
    "ledger_schema": 2,
    "git_sha": "5dd6ac724aa4"
   },
-  "git_sha": "5dd6ac724aa4"
+  "git_sha": "5dd6ac724aa4",
+  "resolved": "2026-12-09",
+  "outcome": false,
+  "actual": 2125.0,
+  "brier_model": 0.0069,
+  "brier_base": 0.2007
  },
  {
   "question": "taiex_open_up",
@@ -12589,7 +12624,12 @@
    "ledger_schema": 2,
    "git_sha": "5dd6ac724aa4"
   },
-  "git_sha": "5dd6ac724aa4"
+  "git_sha": "5dd6ac724aa4",
+  "resolved": "2026-12-09",
+  "outcome": false,
+  "actual": 38663.35,
+  "brier_model": 0.0335,
+  "brier_base": 0.3457
  },
  {
   "type": "mz_shadow",
@@ -12614,6 +12654,110 @@
    "ledger_schema": 2,
    "git_sha": "5dd6ac724aa4"
   },
-  "git_sha": "5dd6ac724aa4"
+  "git_sha": "5dd6ac724aa4",
+  "resolved": "2026-12-09",
+  "actual": 2125.0,
+  "err_raw": 30.65,
+  "err_shadow": 20.3
+ },
+ {
+  "type": "top5",
+  "created": "2026-12-09",
+  "ledger_schema_version": 2,
+  "created_at": "2026-12-09T06:06:22.190908+08:00",
+  "target_session": "2026-12-09",
+  "base_session": "2026-12-08",
+  "codes": [
+   "2404",
+   "3036",
+   "2609",
+   "2059",
+   "6213"
+  ],
+  "raw_codes": [
+   "2404",
+   "3036",
+   "2609",
+   "2059",
+   "6213"
+  ],
+  "excluded": [],
+  "status": "awaiting_entry",
+  "res": {}
+ },
+ {
+  "question": "2330_open_up",
+  "label": "2330 開盤高於昨收",
+  "created": "2026-12-09",
+  "created_at": "2026-12-09T06:06:22.190908+08:00",
+  "target": "2026-12-09",
+  "threshold": 2130.0,
+  "pred_pct": 0.0,
+  "prob": 0.483,
+  "sigma": 1.556,
+  "sigma_n": 60,
+  "base_rate": 0.443,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "02046e22a4b3"
+  },
+  "git_sha": "02046e22a4b3"
+ },
+ {
+  "question": "taiex_open_up",
+  "label": "加權指數開盤高於昨收",
+  "created": "2026-12-09",
+  "created_at": "2026-12-09T06:06:22.190908+08:00",
+  "target": "2026-12-09",
+  "threshold": 38886.28,
+  "pred_pct": 0.0,
+  "prob": 0.55,
+  "sigma": 0.943,
+  "sigma_n": 60,
+  "base_rate": 0.582,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "02046e22a4b3"
+  },
+  "git_sha": "02046e22a4b3"
+ },
+ {
+  "type": "mz_shadow",
+  "created": "2026-12-09",
+  "created_at": "2026-12-09T06:06:22.190908+08:00",
+  "target": "2026-12-09",
+  "raw": 2130.0,
+  "shadow": 2130.54,
+  "base": 2130.0,
+  "a": 0.539,
+  "b": 0.789,
+  "n_train": 135,
+  "forecast_version": "prob-v2",
+  "mz_rule": "delta-mz-hac-v1",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "02046e22a4b3"
+  },
+  "git_sha": "02046e22a4b3"
  }
 ]

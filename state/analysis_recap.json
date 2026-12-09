@@ -289,20 +289,8 @@
    "watch_id": "w179",
    "status": "open",
    "created": "2026-12-02",
-   "last_reviewed": "2026-12-09",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-30"
-  },
-  {
-   "trigger": "輝達是否在 5 個日曆日展延期限內補交 10-Q（觀察期：5 天內）",
-   "trigger_full": "輝達是否在 5 個日曆日展延期限內補交 10-Q（觀察期：5 天內）",
-   "trigger_key": "t24978e440d9b4dab",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w182",
-   "status": "open",
-   "created": "2026-12-07",
-   "last_reviewed": "2026-12-09",
-   "deadline": "2026-12-12"
   },
   {
    "trigger": "外資台指期淨空 -103,586 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
@@ -313,20 +301,8 @@
    "watch_id": "w183",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "2026-12-09",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-12"
-  },
-  {
-   "trigger": "加權指數開盤若落在 38,516 點附近或以下，且成交金額未見萎縮，代表賣壓尚未消化完畢（觀察期：今日）",
-   "trigger_full": "加權指數開盤若落在 38,516 點附近或以下，且成交金額未見萎縮，代表賣壓尚未消化完畢（觀察期：今日）",
-   "trigger_key": "td768ba7150306544",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w185",
-   "status": "open",
-   "created": "2026-12-08",
-   "last_reviewed": "2026-12-09",
-   "deadline": "2026-12-09"
   },
   {
    "trigger": "外資台指期淨空能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道是否遞減的驗證（觀察期：5 天內）",
@@ -337,7 +313,7 @@
    "watch_id": "w186",
    "status": "open",
    "created": "2026-12-08",
-   "last_reviewed": "2026-12-09",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-13"
   },
   {
@@ -349,7 +325,7 @@
    "watch_id": "w187",
    "status": "open",
    "created": "2026-12-08",
-   "last_reviewed": "2026-12-09",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-13"
   },
   {
@@ -361,7 +337,7 @@
    "watch_id": "w188",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-14"
   },
   {
@@ -373,7 +349,7 @@
    "watch_id": "w189",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-14"
   },
   {
@@ -385,46 +361,85 @@
    "watch_id": "w190",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-10",
    "deadline": "2026-12-10"
+  },
+  {
+   "trigger": "台積電除息後能否填息：2330 除息參考價 2,113 元，觀察今日收盤是否回到模型合理價 2,128 元以上（觀察期：今日）",
+   "trigger_full": "台積電除息後能否填息：2330 除息參考價 2,113 元，觀察今日收盤是否回到模型合理價 2,128 元以上（觀察期：今日）",
+   "trigger_key": "tb38d5cf0d2fc861d",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w191",
+   "status": "open",
+   "created": "2026-12-10",
+   "last_reviewed": "",
+   "deadline": "2026-12-11"
+  },
+  {
+   "trigger": "外資台指期淨空能否連續第四個交易日守在 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空能否連續第四個交易日守在 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "t4f97e5f735ab8ccb",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w192",
+   "status": "open",
+   "created": "2026-12-10",
+   "last_reviewed": "",
+   "deadline": "2026-12-15"
+  },
+  {
+   "trigger": "VIX9D/VIX 能否由 1.046 回落至 1.0 以下（觀察期：5 天內）",
+   "trigger_full": "VIX9D/VIX 能否由 1.046 回落至 1.0 以下（觀察期：5 天內）",
+   "trigger_key": "tfb34e54441e18cf6",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w193",
+   "status": "open",
+   "created": "2026-12-10",
+   "last_reviewed": "",
+   "deadline": "2026-12-15"
   }
  ],
- "watch_seq": 190,
+ "watch_seq": 193,
  "legacy_report": {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程市佔逾九成）**：公司規劃 2030 年將台灣在地採購零配件比率提高至 60%，台日半導體材料合作論壇聚焦在地共同開發與驗證。在地採購可降低匯率與跨境物流風險，並縮短新材料從開發到量產的時程。不過目標設在 2030 年，目前沒有年度採購金額與分階段比重，**還看不出對毛利率的量級影響**，短線對 2330 的實質貢獻有限。**[A 級・信心：中]**　[鉅亨台股](https://news.cnyes.com/news/id/6685130)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程市佔逾九成）**：今日除息 7 元，除息參考價 2,113 元，即昨收 2,120 元減去配息；除息缺口不是跌幅。前一日外資賣超約 80 億元、連五個交易日賣超，但 TSM ADR 昨晚 +1.12%，模型推估合理價 2,128.45 元。填息速度取決於外資現貨是否由賣轉買，5 日累積 -8.23% 的短線超賣是柴火，但目前沒有買盤回流的證據。**[A 級・信心：中]**　[TWSE 交易所公告](https://www.twse.com.tw/zh/about/news/news/content.html?8a8216d6a2594e8801a25a2332e3000d) [鉅亨](https://news.cnyes.com/news/id/6687260)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6685130"
+     "https://www.twse.com.tw/zh/about/news/news/content.html?8a8216d6a2594e8801a25a2332e3000d",
+     "https://news.cnyes.com/news/id/6687260"
     ]
    },
    {
-    "statement": "**國巨（2327，全球被動元件大廠，晶片電阻與 MLCC 為主）**：11 月營收 180.31 億元、月增 2.5%、年增 47%，再創單月歷史新高，公司指 AI 相關產品需求持續強勁、客戶庫存水位健康。同業華新科 11 月營收年增 54.25%，顯示被動元件是被 AI 伺服器電源與高速傳輸拉動的整條鏈，而不是單一公司。這條與下一條廣達、緯創的 AI 伺服器出貨指向同一段需求，**兩者同向而非互相排擠**；實際反映在營收的時間已在 11 月看到。**[A 級・信心：中-高]**　[鉅亨台股](https://news.cnyes.com/news/id/6685153)",
+    "statement": "**日月光投控（3711，全球最大半導體封測廠）**：11 月營收連五個月改寫新高，AI 先進封測持續擴產；另發表封裝失效分析技術，可在 1 秒內定位開短路。先進封測是 CoWoS 之外的產能第二來源，擴產對 2330 的 AI 出貨有疏通作用。但報導未揭露月營收金額與新增產能數字，還看不出對毛利率的量級。**[A 級・信心：中]**　[TechNews](https://news.google.com/rss/articles/CBMiYEFVX3lxTE04aHFlSFJkSU9HOS1jU1BuTjRySFpWMVRQeENKS2VrVE1yU0ZaMHZzeHkwbEl4blhXc0lQcUxoZ2E5N2VKRGF0dF9aMFJzUTJSTmc5ZkF1MjFUemZRRm82cg?oc=5) [TechNews](https://news.google.com/rss/articles/CBMiowFBVV95cUxPdkJLWURNeUV0UDUtYUlORUV0RS1MY2ZrTjdldGFZNjhDcWxUNWlLQlJZN3ZfQ3dIYzVhSUhSazFIdU1TTWxLc21oSXRQcEpKRE4tanlnNzNDNjhGX005MzNfOU84cF9ZU1hPNnF0ZHV5amJxS3I3UnlzclFDNDN2SE5HSzI3STFFVGlCNXNvcmdBVDE1MHh2WUpHNlpueWN2WDNR?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6685153"
+     "https://news.google.com/rss/articles/CBMiYEFVX3lxTE04aHFlSFJkSU9HOS1jU1BuTjRySFpWMVRQeENKS2VrVE1yU0ZaMHZzeHkwbEl4blhXc0lQcUxoZ2E5N2VKRGF0dF9aMFJzUTJSTmc5ZkF1MjFUemZRRm82cg?oc=5",
+     "https://news.google.com/rss/articles/CBMiowFBVV95cUxPdkJLWURNeUV0UDUtYUlORUV0RS1MY2ZrTjdldGFZNjhDcWxUNWlLQlJZN3ZfQ3dIYzVhSUhSazFIdU1TTWxLc21oSXRQcEpKRE4tanlnNzNDNjhGX005MzNfOU84cF9ZU1hPNnF0ZHV5amJxS3I3UnlzclFDNDN2SE5HSzI3STFFVGlCNXNvcmdBVDE1MHh2WUpHNlpueWN2WDNR?oc=5"
     ]
    },
    {
-    "statement": "**廣達（2382，全球最大筆電代工廠，兼 AI 伺服器代工龍頭）與緯創（3231，AI 伺服器 ODM）**：廣達 11 月營收月增 4%、前 11 月年增 99%，雙雙刷新同期紀錄；緯創前 11 月營收 3.85 兆元續創高，公司指 AI 伺服器帶動第四季迎高峰。AI 伺服器拉貨會經 CoWoS 先進封裝與 HBM 傳導到 2330 稼動率，但 ODM 營收是組裝段、與晶圓代工的收入認列有時差。**目前只有營收數字、沒有訂單能見度更新**，最快一季後才看得到對上游的拉貨是否同步。**[A 級・信心：中]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE4yR2Y1Yjd4QnVIb3NjcHBjY0FVenItaXJTVW55eHVoeG5FaUhQa055Y3JuR2QyM0ptLXE1R2x3YjFXRUVCRTU1ei1rTkYyVmRjb2VYRTJJYlpOUdIBX0FVX3lxTFBRUTZSdlhnR0NCTjlQNTNNUUhiR1pxNTlTdHNfdzg0a1VPcTlBSU1yYVJINmlFNE1PWldfdTZfWWJOektKNXh5aHlQQmxmXy1CZUFzV0RZRU5Lc1ViVnlr?oc=5) [鉅亨台股](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1oZmpHb1ZjQldJMU5NVEZISHQzVWsxXzNXWjUxdWNNeDc4bEt5NHBycHdyU0pKUkNyVFh1OF82M1E0Qi13UjZ1SC10bjg3WFE?oc=5)",
+    "statement": "**【資訊服務｜台灣】金融身分驗證供應鏈**：金管會擬把刷卡消費與壽險納入 OTP 驗證檢討，並規劃 2027 年第一季底讓網銀非約定轉帳的簡訊驗證退場；新光人壽 11 月底通報電子保單系統遭異常存取。身分驗證採購提前，全景軟體（金融客戶占 2025 年營收 49%）、普鴻 12/9 雙雙漲停。但單案金額小，全景 11 月登入驗證擴充案僅 150 萬元，對獲利的貢獻要看銀行是否連後端支付系統一起換。**[B 級・信心：中]**　[公視](https://news.google.com/rss/articles/CBMiT0FVX3lxTE5lTUVwUUFiTHpmRzVqVnFKdDdOUmI2MEVhOUlWV2JudkR6Qjg2alJJLWZlQkxGU19PdGRkOWF6YXUzY3daUm1Rb2ZDVWxnS00?oc=5) [優分析](https://news.cnyes.com/news/id/6687308)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4yR2Y1Yjd4QnVIb3NjcHBjY0FVenItaXJTVW55eHVoeG5FaUhQa055Y3JuR2QyM0ptLXE1R2x3YjFXRUVCRTU1ei1rTkYyVmRjb2VYRTJJYlpOUdIBX0FVX3lxTFBRUTZSdlhnR0NCTjlQNTNNUUhiR1pxNTlTdHNfdzg0a1VPcTlBSU1yYVJINmlFNE1PWldfdTZfWWJOektKNXh5aHlQQmxmXy1CZUFzV0RZRU5Lc1ViVnlr?oc=5",
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1oZmpHb1ZjQldJMU5NVEZISHQzVWsxXzNXWjUxdWNNeDc4bEt5NHBycHdyU0pKUkNyVFh1OF82M1E0Qi13UjZ1SC10bjg3WFE?oc=5"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5lTUVwUUFiTHpmRzVqVnFKdDdOUmI2MEVhOUlWV2JudkR6Qjg2alJJLWZlQkxGU19PdGRkOWF6YXUzY3daUm1Rb2ZDVWxnS00?oc=5",
+     "https://news.cnyes.com/news/id/6687308"
     ]
    },
    {
-    "statement": "**【金融｜台灣】壽險業資產負債管理**：金管會研議 ALM 獎勵機制，將檢視國內投資、外幣保單占比與利率匯率風險三項指標，改善者給予 15 年過渡期還款彈性，明年 4 月底前提方案。這直接對應壽險業長期幣別錯配問題，對國泰金、富邦金的資本適足率壓力是舒緩方向；但方案未定案，還無法量化對淨值的影響。**[A 級・信心：中]**　[中央社財經](https://www.cna.com.tw/news/afe/202612080320.aspx)",
+    "statement": "**【傳產｜台灣】台塑四寶（台塑集團石化與電子材料）**：11 月營收一升三降，南亞受電子材料帶動月增約 9.1%、創新高，台塑、台化、台塑化則受油價與報價下滑拖累。12/9 南亞漲 2.36%、法人合計買超 5,612 張，是四寶中唯一吃到 AI 載板需求者。WTI 82.37 美元、單日僅 +0.10%，對台塑化成本端屬中性。**[A 級・信心：中]**　[CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxNZVdpQUU4RTRDZzhGcGJ3YUpEaFhUaFRCM3czTG1rU3lycFF4YjFMZkhmQ2prMUhXb0NKV2U1Q2JmMTVCd0oxQjZ6M2NUYkhDUXdSclF4aVBNX2xWNVdhak5pTHRKWWFpMFl4b1FubzhHNUdJRVdUQ2gzYnYwSWJwdG5Mc1lJR2RSUGoyN3A3cWk?oc=5) [自由財經](https://news.google.com/rss/articles/CBMiVkFVX3lxTE5fVnBobVRKcl9LVWtSVTBvY1RWZldIZmRueG9wNnllNnFsUC15MU55aEdRd1BSTmdpNkJPaDluQWNJNDlhdVlkbUJjXy03U1psT2s0ZWRn0gFbQVVfeXFMTXZvdm1CN05hd0VuRUVqYkl2Y2I1YUZKakRnblpfZmZ2Z3E1VFZPY3oxV1J6Q2kyZWF3WGpPNGJvRXkwYlUwLVBlVHd3bUM5Zk9BdE14Zkw4QU1TQQ?oc=5)",
     "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612080320.aspx"
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxNZVdpQUU4RTRDZzhGcGJ3YUpEaFhUaFRCM3czTG1rU3lycFF4YjFMZkhmQ2prMUhXb0NKV2U1Q2JmMTVCd0oxQjZ6M2NUYkhDUXdSclF4aVBNX2xWNVdhak5pTHRKWWFpMFl4b1FubzhHNUdJRVdUQ2gzYnYwSWJwdG5Mc1lJR2RSUGoyN3A3cWk?oc=5",
+     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5fVnBobVRKcl9LVWtSVTBvY1RWZldIZmRueG9wNnllNnFsUC15MU55aEdRd1BSTmdpNkJPaDluQWNJNDlhdVlkbUJjXy03U1psT2s0ZWRn0gFbQVVfeXFMTXZvdm1CN05hd0VuRUVqYkl2Y2I1YUZKakRnblpfZmZ2Z3E1VFZPY3oxV1J6Q2kyZWF3WGpPNGJvRXkwYlUwLVBlVHd3bUM5Zk9BdE14Zkw4QU1TQQ?oc=5"
     ]
    },
    {
-    "statement": "**【傳產｜台灣】南亞（1303，台塑四寶之一，電子材料為主要成長引擎）與台塑四寶**：南亞 11 月營收創歷史新高，電子材料營收占比超過 61%，公司看好 12 月優於 11 月；台塑、台化、台塑化則受國際油價下跌與產品報價下滑，11 月營收均月減。這是同一集團內的分化：南亞吃 AI 伺服器用的銅箔基板與玻纖布需求，台塑化則受制於煉油價差。油價 82 美元附近對台塑化成本端是中性，但對南亞的電子材料需求沒有直接關聯。**[A 級・信心：中]**　[自由財經](https://ec.ltn.com.tw/article/paper/1781576) [信傳媒](https://news.google.com/rss/articles/CBMiWkFVX3lxTE9uZEV0R00yMVg0SDZGalpOcUstNzhJYlNfektPeHJBNTJwMW0tZ2t6T3RqQ21lU3BFWERuVm1Ka1BVaWdPUmoxM3JGcGFRdi1TdGNqY0FVbFBuUQ?oc=5)",
+    "statement": "**【汽車｜全球】特斯拉（TSLA，全球電動車龍頭）**：與 SpaceX 的合併案告吹，市場重新排列低軌衛星、車用與機器人供應鏈的順序；上海廠出口增加 130%。台股車用供應鏈以和大、貿聯-KY 為代表，貿聯-KY 5 日已跌 14.75%、跌幅居前，屬情緒面壓力而非訂單變化。**[B 級・信心：中-低]**　[旺得富](https://news.google.com/rss/articles/CBMiakFVX3lxTE5YeXJpckFsNF9WTU1FTzFCTWpEUGg4c2ZFN2NnZm1scDU4V1VaVE05Rkx0alo0UVVYbElWUDY4WWJ6d3J1eU02V1hZMFFQRVpxOGRtNm5pODRjOHdLNHl1X1hqbjZVVS1WM1E?oc=5) [星島](https://news.google.com/rss/articles/CBMihAFBVV95cUxOVE1maGU5b3lad1dJUDl6NWpCVXdTQU1lT1U2OExiT1pkQzZISmw4allVbm5TQlhmMDg1d0lRa2VBbEo3bzRvU2dxMDFKT2V6US1LM1JETFdPOC1IUU9zZE1YeVdzYjJOeGxQMXZDOVlJdnVqNjhDSmtIbmxsaDhvelJHTWE?oc=5)",
     "source_urls": [
-     "https://ec.ltn.com.tw/article/paper/1781576",
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9uZEV0R00yMVg0SDZGalpOcUstNzhJYlNfektPeHJBNTJwMW0tZ2t6T3RqQ21lU3BFWERuVm1Ka1BVaWdPUmoxM3JGcGFRdi1TdGNqY0FVbFBuUQ?oc=5"
+     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5YeXJpckFsNF9WTU1FTzFCTWpEUGg4c2ZFN2NnZm1scDU4V1VaVE05Rkx0alo0UVVYbElWUDY4WWJ6d3J1eU02V1hZMFFQRVpxOGRtNm5pODRjOHdLNHl1X1hqbjZVVS1WM1E?oc=5",
+     "https://news.google.com/rss/articles/CBMihAFBVV95cUxOVE1maGU5b3lad1dJUDl6NWpCVXdTQU1lT1U2OExiT1pkQzZISmw4allVbm5TQlhmMDg1d0lRa2VBbEo3bzRvU2dxMDFKT2V6US1LM1JETFdPOC1IUU9zZE1YeVdzYjJOeGxQMXZDOVlJdnVqNjhDSmtIbmxsaDhvelJHTWE?oc=5"
     ]
    }
   ]

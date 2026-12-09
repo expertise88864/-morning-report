@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import schedule_window as _sw
+import schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
 import market_fresh as _fresh
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -24787,7 +24787,7 @@ def _phase_taifex_and_chips(ctx) -> None:
         quotes["TAIEX_SESSION_PCT"], quotes["TAIEX_SESSION_VALUE_YI"] = _polish.twse_session(_http_get, twse_taiex_close)
         if twse_taiex_close and taiex_hist is not None and not taiex_hist.empty:
             yahoo_last = safe_float(taiex_hist.iloc[-1]["Close"]) or 0
-            if yahoo_last and abs(twse_taiex_close - yahoo_last) / twse_taiex_close > 0.003:
+            if _taiex_close.use_twse(yahoo_last, twse_taiex_close, taiex_hist.index[-1], getattr(ctx, "target_session_day", None)):   # 12-09:Yahoo 少一天
                 print(f"[main] TAIEX 昨收以 TWSE 為準：Yahoo {yahoo_last:.2f} → TWSE {twse_taiex_close:.2f}",
                       file=sys.stderr)
                 # 用 .loc 覆寫最後一筆 Close（pandas 不喜歡 iloc 賦值）

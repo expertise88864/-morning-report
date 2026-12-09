@@ -3,6 +3,65 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "840da0e7-17d5-4437-a7f4-fbd900c181a7",
+        "title": "EP721 | 🌵",
+        "published": "Wed, 09 Dec 2026 07:40:50 GMT",
+        "processed_at": "2026-12-09T14:23:42Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為大盤現處於「戰場整理」階段，因題材稀少，衛星、資安、IPC等一被點名就被喊到不合理高價；他預期老AI反彈時這些強勢題材會先休息，回檔可能殺人。",
+            "主持人判斷AI為真、訂單為真，但供應鏈有錯配與延遲；選股應避開因缺貨漲價推升的標的，聚焦未來一、兩季能開出營收獲利的公司，不碰兩三年後才貢獻的想像。",
+            "主持人分析若美國政府調查黃仁勳供應鏈並要求暫停出貨，卡關點會從零組件變成台灣；buy-and-sell模式且客戶是Neo Cloud的公司資金壓力最大，consignment模式與現金充足的科技巨頭客戶相對安全，廣達因現金流好或有機會脫穎而出。",
+            "主持人透露自己持有少量AI硬體且被套，但不會攤平弱勢股，寧可等不確定性消除後追價買回；現階段資金停泊在不受AI硬體或供應鏈調查影響的題材及民間消費，並認為Michael Burry放空被炒高的非AI股是合理操作。",
+            "主持人回覆聽眾時表示，台灣資安硬體（新漢、立端等）可望受惠資安資本支出，但目前偏向題材；IPC則可能因供應鏈反轉、料件跌價與供貨轉寬鬆而成績轉好。"
+          ],
+          "tickers": [
+            {
+              "name": "廣達",
+              "code": "2382",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "主持人認為廣達現金流好，若供應鏈調查可能脫穎而出獲得機會；但仍需看客戶、模式與庫存。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "像可能廣達現金流很好,他就不一定會有什麼樣的情形,說不定他會在裡面脫穎而出,會獲得一些機會或什麼的",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "技嘉",
+              "code": "2376",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "彭博記者挖到中國伺服器可能出自技嘉，主持人提醒不一定是直接出貨，但美國政府可能追查流向。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為大盤仍在戰場整理，等待聯準會與黃仁勳事件後續；老AI軟掉會再持續一陣子，目前少數題材輪動快且容易被喊過高，操作難度高。",
+          "action_view": "操作上：不攤平被套的AI硬體，等不確定性消除再考慮買回；現階段避開受供應鏈調查衝擊的AI硬體，資金先停泊在不受影響的題材與民間消費。",
+          "notable_quote": "因為你知道有時候,當一個事件發生之後,是有些東西會就此永遠被淘汰,這個是非常恐怖的,但我們目前如果說我們的前提為真,也就是AI is real的話,它只是一個錯配的話,那可能就是還是在這裡面,會有蠻多的機會跑出來",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "因為你知道有時候,當一個事件發生之後,是有些東西會就此永遠被淘汰,這個是非常恐怖的,但我們目前如果說我們的前提為真,也就是AI is real的話,它只是一個錯配的話,那可能就是還是在這裡面,會有蠻多的機會跑出來"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "34ad139f-8903-488a-9555-bc258aa8d6d6",
         "title": "EP720 | 🌰",
         "published": "Sat, 05 Dec 2026 07:47:13 GMT",
@@ -706,52 +765,6 @@
           }
         },
         "shown_at": "2026-10-31T22:10:33Z"
-      },
-      {
-        "guid": "499a0c9f-1a36-4d5b-b9ca-ee2b2510e0bd",
-        "title": "EP709 | ⭐",
-        "published": "Wed, 28 Oct 2026 08:13:55 GMT",
-        "processed_at": "2026-10-28T14:47:50Z",
-        "digest": {
-          "summary_points": [
-            "台股反彈及格但高度集中製造業/半導體，需新族群或上修題材帶動，否則與美股脫節；後續觀察哪個族群先創新高。",
-            "主持人將避開供應鏈漲價與載板等全市場皆知的好題材，認為估值難再上修、容易踩地雷，即便可能成為Q4最飆也不在意。",
-            "主持人認為Anthropic S1數據超預期（單季營收4億→115億、本業轉盈、帳面虧損主因估值而非現金流出），AI基本面未見大問題，自己會參與IPO；但預期IPO前後資金抽離與內部人賣股雜訊會像SpaceX上市時重演。",
-            "近期操作控制水位、不上槓桿，等待強勢股回站均線或骨池標的表態才加碼，尾盤撿開高走低但曾有人真金白銀進攻的股票。",
-            "主持人提醒資安供應鏈題材：美國資安股噴出，台股供應給Fortinet等資安客戶的硬體/設備廠商可留意。"
-          ],
-          "tickers": [
-            {
-              "name": "Anthropic",
-              "code": "ANT",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為其S1營收成長、本業轉盈等數據優於預期，AI基本面未見大問題，自己會參與IPO；但提醒估值未明且上市後可能因資金抽離與內部人賣股出現雜訊。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為台股反彈及格但結構偏製造/半導體，需新族群或上修題材帶動；AI基本面未見大問題，短期屬正常波動。",
-          "action_view": "",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-28T22:40:39Z"
       }
     ]
   },

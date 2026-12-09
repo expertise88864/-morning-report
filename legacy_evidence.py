@@ -50,7 +50,7 @@ _MONEY = set(_CURRENCY.values())
 _COMPATIBLE = {"pct": {"pct"}, "x": {"x"}, "bp": {"bp"}, "count": {"count"}, "amt": _MONEY | {"amt"},
                **{k: {k, "amt"} for k in _MONEY}}
 #: 只認括號裡的來源標記;正文提到表名不算(PR #64 外審)。
-_HOUSE = re.compile(r"[（(\[]\s*(?:本報(?:類股|行情)統計|類股熱度表)\s*[）)\]]")
+_HOUSE = re.compile(r"[（(\[]\s*(?:本報(?:類股|行情)統計|本報總經(?:表|指標)|類股熱度表)\s*[）)\]]")   # 總經:12-04 實信 WTI
 _META = re.compile(r"\[[A-C] 級[^\]]*\]|\*\*\[[^\]]*\]\*\*|\]\(https?://[^)\s]+\)")
 
 

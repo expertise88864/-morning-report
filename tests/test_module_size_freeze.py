@@ -155,7 +155,7 @@ import pytest
 #: `_int_env` + `_prompt_profile_for` + `_llm_config_resolved` 的對應條目)、
 #: Responses 呼叫與驗證修補迴圈。它們碰 requests/金鑰/`_RUN_MANIFEST`,
 #: 經 refactor_audit 判 BLOCK —— 實質內容都在七個新葉模組裡(各自有上限)。
-MAIN_MODULE_LINE_CEILING = 26_218  # 2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
+MAIN_MODULE_LINE_CEILING = 26_220  # 2026-12-09 bug fix +2:記下證交所加權收盤的交易日(判準在 taiex_close);2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
 #: 先前它從 22,243 一路被調到 26,290 —— 每一次都寫了理由,但方向一直往上,
 #: 而 `AGENTS.md` 早就寫著「新功能請開獨立模組,不要再往 morning_report.py
 #: 疊」。外審說得對:**metric 開始反過來控制行為**(我為了進上限而壓註解,
@@ -205,7 +205,7 @@ MODULE_CEILINGS = {
     "fallback_watch_gap.py": 96,   # +休市日期限的上一交易日回顧(2026-10-24)
     "weather_dedupe.py": 55,
     "schedule_window.py": 30,
-    "taiex_close.py": 35,   # Yahoo 少一天時以證交所昨收為準(2026-12-09)   # 被拖過午夜的前一天排程不寄(2026-12-03)   # 天氣卡片重複訊息(2026-10-24)
+    "taiex_close.py": 45,   # Yahoo 少一天時以證交所昨收為準(2026-12-09)   # 被拖過午夜的前一天排程不寄(2026-12-03)   # 天氣卡片重複訊息(2026-10-24)
     "official_numbers.py": 135,   # 官方營收/財報佐證與更正(2026-11-10)
     "legacy_evidence.py": 315,   # +同一條兩數相除的倍數(2026-11-20,含外審兩輪防呆);前值 285;+查無來源的數字標「未核實」、官方數字佐證(2026-11-10);前值 250   # 備援逐句證據核對(2026-10-30;含英文來源單位)
     "legacy_watch.py": 125,   # 備援觀察點跨日追蹤(2026-10-30)

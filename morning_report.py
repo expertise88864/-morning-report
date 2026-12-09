@@ -4093,6 +4093,7 @@ def fetch_twse_taiex_close() -> Optional[float]:
     失敗回 None（呼叫端 fallback 回 Yahoo）。
     """
     headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    _taiex_close.LAST_TWSE_DATE = None   # 12-09 外審:記下證交所的交易日,少一天的判斷才不會拿更舊的值覆寫
 
     # 嘗試 1: FMTQIK
     try:
@@ -4107,6 +4108,7 @@ def fetch_twse_taiex_close() -> Optional[float]:
                 v = _to_float(latest.get(k))
                 if v and v > 1000:    # TAIEX 點數 > 1000 為合理區間
                     print(f"[twse_taiex] FMTQIK → {v:,.2f}")
+                    _taiex_close.LAST_TWSE_DATE = _parse_twse_date(latest.get("Date") or latest.get("日期"))
                     return round(v, 2)
     except Exception as e:
         print(f"[twse_taiex] FMTQIK 失敗: {e}", file=sys.stderr)

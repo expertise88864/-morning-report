@@ -83,7 +83,7 @@
    "row_count": 19,
    "min_date": "2026-10-01",
    "max_date": "2026-10-30",
-   "sha256": "5b76300f03f84fa229ea0d177a2d8d55aa59d3225005f5f368bae98577191fc9"
+   "sha256": "3213d651bd92a11db301491a288213c1f4eca8653dd6baf801b54c7dff27976d"
   },
   "2026-11.json.gz": {
    "row_count": 21,
@@ -92,10 +92,10 @@
    "sha256": "bf9ff3f2d729796e74e43de95b506a01b5a2f447c65fdab6221caee162cdde8e"
   },
   "2026-12.json.gz": {
-   "row_count": 7,
+   "row_count": 8,
    "min_date": "2026-12-01",
-   "max_date": "2026-12-09",
-   "sha256": "e1de6073f29b44c70748b9c1422a4a74e26c59795849984cd028c4f041ccaeda"
+   "max_date": "2026-12-10",
+   "sha256": "de336b3b45e601ea8dcbf703ae9d2b73cd3e269265e49227027f11d44269236d"
   }
  }
 }

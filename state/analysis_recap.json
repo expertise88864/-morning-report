@@ -301,7 +301,7 @@
    "watch_id": "w183",
    "status": "open",
    "created": "2026-12-07",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-12"
   },
   {
@@ -313,7 +313,7 @@
    "watch_id": "w186",
    "status": "open",
    "created": "2026-12-08",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-13"
   },
   {
@@ -325,7 +325,7 @@
    "watch_id": "w187",
    "status": "open",
    "created": "2026-12-08",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-13"
   },
   {
@@ -337,7 +337,7 @@
    "watch_id": "w188",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-14"
   },
   {
@@ -349,20 +349,8 @@
    "watch_id": "w189",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-14"
-  },
-  {
-   "trigger": "加權指數今日開盤若落在 38,886 點附近、且成交金額維持 6,000 億元以上，代表賣壓已在昨日消化完畢（觀察期：今日）",
-   "trigger_full": "加權指數今日開盤若落在 38,886 點附近、且成交金額維持 6,000 億元以上，代表賣壓已在昨日消化完畢（觀察期：今日）",
-   "trigger_key": "te8d455ae90fc1a84",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w190",
-   "status": "open",
-   "created": "2026-12-09",
-   "last_reviewed": "2026-12-10",
-   "deadline": "2026-12-10"
   },
   {
    "trigger": "台積電除息後能否填息：2330 除息參考價 2,113 元，觀察今日收盤是否回到模型合理價 2,128 元以上（觀察期：今日）",
@@ -373,7 +361,7 @@
    "watch_id": "w191",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-11"
   },
   {
@@ -385,7 +373,7 @@
    "watch_id": "w192",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-15"
   },
   {
@@ -397,49 +385,81 @@
    "watch_id": "w193",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-11",
    "deadline": "2026-12-15"
+  },
+  {
+   "trigger": "外資台指期淨空 -100,001 口，5 天內能否收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空 -100,001 口，5 天內能否收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "t802bd50fb097bbdb",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w194",
+   "status": "open",
+   "created": "2026-12-11",
+   "last_reviewed": "",
+   "deadline": "2026-12-16"
+  },
+  {
+   "trigger": "VIX9D/VIX 1.080，5 天內能否回落至 1.0 以下（觀察期：5 天內）",
+   "trigger_full": "VIX9D/VIX 1.080，5 天內能否回落至 1.0 以下（觀察期：5 天內）",
+   "trigger_key": "te2a992c5cbdf0426",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w195",
+   "status": "open",
+   "created": "2026-12-11",
+   "last_reviewed": "",
+   "deadline": "2026-12-16"
+  },
+  {
+   "trigger": "2330 今日收盤能否回到模型合理價 2,063 元上方（觀察期：今日）",
+   "trigger_full": "2330 今日收盤能否回到模型合理價 2,063 元上方（觀察期：今日）",
+   "trigger_key": "teb7694b0f4630d53",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w196",
+   "status": "open",
+   "created": "2026-12-11",
+   "last_reviewed": "",
+   "deadline": "2026-12-12"
   }
  ],
- "watch_seq": 193,
+ "watch_seq": 196,
  "legacy_report": {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠，先進製程市佔逾九成）**：今日除息 7 元，除息參考價 2,113 元，即昨收 2,120 元減去配息；除息缺口不是跌幅。前一日外資賣超約 80 億元、連五個交易日賣超，但 TSM ADR 昨晚 +1.12%，模型推估合理價 2,128.45 元。填息速度取決於外資現貨是否由賣轉買，5 日累積 -8.23% 的短線超賣是柴火，但目前沒有買盤回流的證據。**[A 級・信心：中]**　[TWSE 交易所公告](https://www.twse.com.tw/zh/about/news/news/content.html?8a8216d6a2594e8801a25a2332e3000d) [鉅亨](https://news.cnyes.com/news/id/6687260)",
+    "statement": "**Nscale（英國 AI 雲端業者，與 Anthropic 簽約建資料中心）**：因建設資金未到位，暫停西維吉尼亞州 Monach 園區工程，該園區是與 Anthropic 約 450 億美元算力合約的核心。AI 資料中心從「搶訂單」進入「搶資金」階段，對台股廣達、緯創、奇鋐、台達電等 AI 伺服器與電源散熱鏈的評價面偏空。單一園區停工還不能推得台廠訂單下修，今天先反映情緒；實際拉貨是否遞延，要看 2027 年第一季融資是否到位。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689826)",
     "source_urls": [
-     "https://www.twse.com.tw/zh/about/news/news/content.html?8a8216d6a2594e8801a25a2332e3000d",
-     "https://news.cnyes.com/news/id/6687260"
+     "https://news.cnyes.com/news/id/6689826"
     ]
    },
    {
-    "statement": "**日月光投控（3711，全球最大半導體封測廠）**：11 月營收連五個月改寫新高，AI 先進封測持續擴產；另發表封裝失效分析技術，可在 1 秒內定位開短路。先進封測是 CoWoS 之外的產能第二來源，擴產對 2330 的 AI 出貨有疏通作用。但報導未揭露月營收金額與新增產能數字，還看不出對毛利率的量級。**[A 級・信心：中]**　[TechNews](https://news.google.com/rss/articles/CBMiYEFVX3lxTE04aHFlSFJkSU9HOS1jU1BuTjRySFpWMVRQeENKS2VrVE1yU0ZaMHZzeHkwbEl4blhXc0lQcUxoZ2E5N2VKRGF0dF9aMFJzUTJSTmc5ZkF1MjFUemZRRm82cg?oc=5) [TechNews](https://news.google.com/rss/articles/CBMiowFBVV95cUxPdkJLWURNeUV0UDUtYUlORUV0RS1MY2ZrTjdldGFZNjhDcWxUNWlLQlJZN3ZfQ3dIYzVhSUhSazFIdU1TTWxLc21oSXRQcEpKRE4tanlnNzNDNjhGX005MzNfOU84cF9ZU1hPNnF0ZHV5amJxS3I3UnlzclFDNDN2SE5HSzI3STFFVGlCNXNvcmdBVDE1MHh2WUpHNlpueWN2WDNR?oc=5)",
+    "statement": "**Broadcom（AVGO，全球前三大半導體 IP 設計商，主導 AI ASIC）**：上修 2027 會計年度 AI 半導體營收預估至 1,250 億美元，2028 年進一步上看 2,300 億美元，股價逆勢上漲 1.99%。ASIC 需求會經台積電 N3 與 CoWoS 先進封裝（把多顆晶片疊在一起、當成一顆用的製程）傳導，對 2330 先進封裝稼動率偏多。但這是博通全公司 AI 半導體營收，不是台積電訂單，無法直接換算貢獻；實際營收要看 CoWoS 產能開出速度。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689825)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiYEFVX3lxTE04aHFlSFJkSU9HOS1jU1BuTjRySFpWMVRQeENKS2VrVE1yU0ZaMHZzeHkwbEl4blhXc0lQcUxoZ2E5N2VKRGF0dF9aMFJzUTJSTmc5ZkF1MjFUemZRRm82cg?oc=5",
-     "https://news.google.com/rss/articles/CBMiowFBVV95cUxPdkJLWURNeUV0UDUtYUlORUV0RS1MY2ZrTjdldGFZNjhDcWxUNWlLQlJZN3ZfQ3dIYzVhSUhSazFIdU1TTWxLc21oSXRQcEpKRE4tanlnNzNDNjhGX005MzNfOU84cF9ZU1hPNnF0ZHV5amJxS3I3UnlzclFDNDN2SE5HSzI3STFFVGlCNXNvcmdBVDE1MHh2WUpHNlpueWN2WDNR?oc=5"
+     "https://news.cnyes.com/news/id/6689825"
     ]
    },
    {
-    "statement": "**【資訊服務｜台灣】金融身分驗證供應鏈**：金管會擬把刷卡消費與壽險納入 OTP 驗證檢討，並規劃 2027 年第一季底讓網銀非約定轉帳的簡訊驗證退場；新光人壽 11 月底通報電子保單系統遭異常存取。身分驗證採購提前，全景軟體（金融客戶占 2025 年營收 49%）、普鴻 12/9 雙雙漲停。但單案金額小，全景 11 月登入驗證擴充案僅 150 萬元，對獲利的貢獻要看銀行是否連後端支付系統一起換。**[B 級・信心：中]**　[公視](https://news.google.com/rss/articles/CBMiT0FVX3lxTE5lTUVwUUFiTHpmRzVqVnFKdDdOUmI2MEVhOUlWV2JudkR6Qjg2alJJLWZlQkxGU19PdGRkOWF6YXUzY3daUm1Rb2ZDVWxnS00?oc=5) [優分析](https://news.cnyes.com/news/id/6687308)",
+    "statement": "**美國半導體族群（AMD、Applied Materials、Qualcomm 等）**：AMD 下跌 6.94%、應用材料下跌 8.92%、高通下跌 5.60%，記憶體與儲存族群也全面收黑。出口管制不確定性與升息壓力同時打擊評價，費半單日下跌 4.69% 屬紅級警戒。這會透過 ADR 與 SOX 連動壓抑 2330 今日開盤，但法案尚未通過，基本面衝擊小於情緒衝擊。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689822)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5lTUVwUUFiTHpmRzVqVnFKdDdOUmI2MEVhOUlWV2JudkR6Qjg2alJJLWZlQkxGU19PdGRkOWF6YXUzY3daUm1Rb2ZDVWxnS00?oc=5",
-     "https://news.cnyes.com/news/id/6687308"
+     "https://news.cnyes.com/news/id/6689822"
     ]
    },
    {
-    "statement": "**【傳產｜台灣】台塑四寶（台塑集團石化與電子材料）**：11 月營收一升三降，南亞受電子材料帶動月增約 9.1%、創新高，台塑、台化、台塑化則受油價與報價下滑拖累。12/9 南亞漲 2.36%、法人合計買超 5,612 張，是四寶中唯一吃到 AI 載板需求者。WTI 82.37 美元、單日僅 +0.10%，對台塑化成本端屬中性。**[A 級・信心：中]**　[CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxNZVdpQUU4RTRDZzhGcGJ3YUpEaFhUaFRCM3czTG1rU3lycFF4YjFMZkhmQ2prMUhXb0NKV2U1Q2JmMTVCd0oxQjZ6M2NUYkhDUXdSclF4aVBNX2xWNVdhak5pTHRKWWFpMFl4b1FubzhHNUdJRVdUQ2gzYnYwSWJwdG5Mc1lJR2RSUGoyN3A3cWk?oc=5) [自由財經](https://news.google.com/rss/articles/CBMiVkFVX3lxTE5fVnBobVRKcl9LVWtSVTBvY1RWZldIZmRueG9wNnllNnFsUC15MU55aEdRd1BSTmdpNkJPaDluQWNJNDlhdVlkbUJjXy03U1psT2s0ZWRn0gFbQVVfeXFMTXZvdm1CN05hd0VuRUVqYkl2Y2I1YUZKakRnblpfZmZ2Z3E1VFZPY3oxV1J6Q2kyZWF3WGpPNGJvRXkwYlUwLVBlVHd3bUM5Zk9BdE14Zkw4QU1TQQ?oc=5)",
+    "statement": "**台積電設備供給與 Rapidus 競爭**：魏哲家點名 ASML、應用材料、科林研發等設備商交付不足，直言「沒有更多晶圓可以分給客戶」；Rapidus 則宣布與 NVIDIA 合作數位孿生晶圓廠，目標以速度對抗規模。設備交期限制台積電擴產上限，對先進製程報價偏有利；Rapidus 短期不構成產能威脅，2 奈米良率仍有瓶頸。目前沒有設備交付數量，還看不出對 2330 營收的量化影響。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689825) [鉅亨美股](https://news.cnyes.com/news/id/6689854)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMikAFBVV95cUxNZVdpQUU4RTRDZzhGcGJ3YUpEaFhUaFRCM3czTG1rU3lycFF4YjFMZkhmQ2prMUhXb0NKV2U1Q2JmMTVCd0oxQjZ6M2NUYkhDUXdSclF4aVBNX2xWNVdhak5pTHRKWWFpMFl4b1FubzhHNUdJRVdUQ2gzYnYwSWJwdG5Mc1lJR2RSUGoyN3A3cWk?oc=5",
-     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5fVnBobVRKcl9LVWtSVTBvY1RWZldIZmRueG9wNnllNnFsUC15MU55aEdRd1BSTmdpNkJPaDluQWNJNDlhdVlkbUJjXy03U1psT2s0ZWRn0gFbQVVfeXFMTXZvdm1CN05hd0VuRUVqYkl2Y2I1YUZKakRnblpfZmZ2Z3E1VFZPY3oxV1J6Q2kyZWF3WGpPNGJvRXkwYlUwLVBlVHd3bUM5Zk9BdE14Zkw4QU1TQQ?oc=5"
+     "https://news.cnyes.com/news/id/6689825",
+     "https://news.cnyes.com/news/id/6689854"
     ]
    },
    {
-    "statement": "**【汽車｜全球】特斯拉（TSLA，全球電動車龍頭）**：與 SpaceX 的合併案告吹，市場重新排列低軌衛星、車用與機器人供應鏈的順序；上海廠出口增加 130%。台股車用供應鏈以和大、貿聯-KY 為代表，貿聯-KY 5 日已跌 14.75%、跌幅居前，屬情緒面壓力而非訂單變化。**[B 級・信心：中-低]**　[旺得富](https://news.google.com/rss/articles/CBMiakFVX3lxTE5YeXJpckFsNF9WTU1FTzFCTWpEUGg4c2ZFN2NnZm1scDU4V1VaVE05Rkx0alo0UVVYbElWUDY4WWJ6d3J1eU02V1hZMFFQRVpxOGRtNm5pODRjOHdLNHl1X1hqbjZVVS1WM1E?oc=5) [星島](https://news.google.com/rss/articles/CBMihAFBVV95cUxOVE1maGU5b3lad1dJUDl6NWpCVXdTQU1lT1U2OExiT1pkQzZISmw4allVbm5TQlhmMDg1d0lRa2VBbEo3bzRvU2dxMDFKT2V6US1LM1JETFdPOC1IUU9zZE1YeVdzYjJOeGxQMXZDOVlJdnVqNjhDSmtIbmxsaDhvelJHTWE?oc=5)",
+    "statement": "**【航運｜台灣】長榮航（2618，航空客貨運）**：11 月合併營收 233.99 億元，月增 1%、年增 26.61%，創單月歷史次高；客運營收 134.36 億元、年增 21.14%，貨運營收 74.21 億元、年增 44.99%。AI 伺服器高價貨運需求與旅運旺季支撐營收，但 WTI 仍在 81.43 美元，燃油成本壓力未解。第四季客貨運能否維持，要看 12 月歐美線載客率與 AI 貨運艙位。**[A 級・信心：中]**　[自由財經](https://ec.ltn.com.tw/article/paper/1781808)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5YeXJpckFsNF9WTU1FTzFCTWpEUGg4c2ZFN2NnZm1scDU4V1VaVE05Rkx0alo0UVVYbElWUDY4WWJ6d3J1eU02V1hZMFFQRVpxOGRtNm5pODRjOHdLNHl1X1hqbjZVVS1WM1E?oc=5",
-     "https://news.google.com/rss/articles/CBMihAFBVV95cUxOVE1maGU5b3lad1dJUDl6NWpCVXdTQU1lT1U2OExiT1pkQzZISmw4allVbm5TQlhmMDg1d0lRa2VBbEo3bzRvU2dxMDFKT2V6US1LM1JETFdPOC1IUU9zZE1YeVdzYjJOeGxQMXZDOVlJdnVqNjhDSmtIbmxsaDhvelJHTWE?oc=5"
+     "https://ec.ltn.com.tw/article/paper/1781808"
     ]
    }
   ]

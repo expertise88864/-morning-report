@@ -1638,6 +1638,79 @@
     "name": "財報狗",
     "episodes": [
       {
+        "guid": "cmxhjrgbn07w801yid01d3ajq",
+        "title": "586.【財經時事放大鏡】AI 長鞭效應 x 資安Y2K x Qday",
+        "published": "Thu, 10 Dec 2026 23:02:06 GMT",
+        "processed_at": "2026-12-11T00:54:06Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為NVIDIA 10Q財報遞交後短期可喘口氣，但真正關鍵已轉向AI資本支出最終能否變現；目前供應商訂單雖未砍單，但Lead Time縮短反映需求端雜音，需警惕順序調整與價格鬆動。",
+            "主持人以巴菲特「利率是資金地心引力」說明高利率對市場的壓力，指出理論上4%聯邦利率下本益比25倍以上有壓力，且升息循環對槓桿與泡沫不利，但偏離可能長期存在。",
+            "主持人指出AI外溢效應使台灣幾乎所有產業都受影響（傳產缺工、薪資拉高、營建掃地），因此想「避開AI」布局傳產的投資策略難以奏效。",
+            "主持人根據財政部進出口數據計算，台灣出口東南亞（星馬泰印尼）及墨西哥電腦設備單月大減54%（新加坡-60%、泰國-63%、印尼-76%、墨西哥-48%），佐證AI禁令已實質衝擊台灣供應鏈，且東南亞訂單幾乎Pending。",
+            "主持人認為資安需求因開源模型Rtex被魔改成攻擊工具、駭客生產力大增而明顯增加，台灣資安廠商透過地推式服務有機會吃到份額，且PQC後量子加密將是下階段重點，但時程較慢。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為財報遞交後短期可喘口氣，但AI資本支出最終能否變現是後續關鍵，訂單無虞但需觀察Lead Time與需求雜音。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你可以發現一件事情就是,欸,大家訂單都沒問題,對,對,大家都可以很firm",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Google",
+              "code": "GOOG",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人指出Google搜尋自然流量下滑但廣告營收持續成長，且正將廣告擴大到AI摘要與AI mode，入口地位穩固。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Google現在是打算,就他們要在那個啦,他們要在AI mode裡面,他們現在也都有這個廣告嘛,可能就要把這個廣告再放大這樣子,把AI摘要、AI mode的廣告搜尋,擴大到更多的搜尋",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "力旺(原轉寫力望)",
+              "code": "3529",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人指出力旺因OTP/PUF技術與後量子密碼(PQC)相關，台灣廠商有機會吃到PQC相關份額，但時程較慢。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為高利率環境對股市仍構成壓力，且AI資本支出最終能否變現是後市關鍵；短期NVIDIA財報遞交與禁令衝擊部分緩解，但供應鏈雜音仍多，需保持警覺。",
+          "action_view": "主持人建議以Lead Time縮短作為供應鏈轉弱前哨指標；若商業合作對方以股票支付需謹慎；並可留意資安支出增加帶動的台灣地推型廠商，但具體營收貢獻需再觀察。",
+          "notable_quote": "AI本身就是一個洞,它是一個很好用的東西,它也是一個洞啦",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "AI本身就是一個洞,它是一個很好用的東西,它也是一個洞啦"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "cmxc1e2kx068i01xqf4nc0t2o",
         "title": "585.【台股美股提款機】DRAM 產業：2027 年仍供不應求，2028 年風險上升",
         "published": "Sun, 06 Dec 2026 23:02:09 GMT",
@@ -2436,58 +2509,71 @@
           }
         },
         "shown_at": "2026-11-04T22:18:05Z"
-      },
-      {
-        "guid": "cmvy0tsbg016c01vh3y2l27cp",
-        "title": "574.【達人聊投資】外資分析師的產業研究方法論 ft. 曼報 Pro 共同創辦人 Vincent",
-        "published": "Sun, 01 Nov 2026 23:02:04 GMT",
-        "processed_at": "2026-11-02T23:41:29Z",
-        "digest": {
-          "summary_points": [
-            "來賓 Vincent 提出企業價值像複利 E(1+R)^N，投資架構重點在報酬率 R（ROIC/ROE）、持續時間 N 與治理；近期報酬高常犧牲續航力，兩者需取捨。",
-            "他認為市場已反映大量 AI 預期，最大風險是應用與生產力提升未在三到五年內加速，可能出現類似循環融資的斷點；企業端導入 AI 比消費端慢，因涉及組織慣性與利益重分配。",
-            "他認為生技股難以單獨長期打敗大盤，因生技融資高度依賴市場流動性；其角色較適合做為資產配置中的 exposure 追求 alpha，而非以打敗大盤為基準。",
-            "他強調選股必須先抓到產業順風；若產業沒起來，好公司營收獲利也難漲，需退後一步看監管等總體變化。",
-            "他認為 AI 在醫療/新藥開發仍在「賣鏟子但沒證明挖到金礦」階段，AI 能提供候選藥物但無法證明能選對；穿戴裝置、保健食品等因法規門檻最終多走消費品模式，行銷成本高。"
-          ],
-          "tickers": [
-            {
-              "name": "Eli Lilly",
-              "code": "LLY",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "來賓認為 Lilly 正把 GLP-1 從單一減重藥打造成代謝管理組合，含口服、肌肉流失等，是產業趨勢觀察。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "GLP-1這裡的類似故事,或者是有趣的東西是,他們想要做一個,你可以說是combination therapy,就是它不是一個單藥,然後就解決所有問題了,它是一個一整個portfolio",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "來賓個人配置約二成多主動、七成多被動以兼顧參與與生活穩定；他給年輕人的建議是：若找到能力強、風格符合且有分潤機會的小型投資公司可賭高風險高報酬，否則選品牌公司當進可攻退可守。",
-          "notable_quote": "見樹不見林,當你一直在看樹長得漂不漂亮的時候,有時候你真的不知道外面的,類似風向的改變",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "見樹不見林,當你一直在看樹長得漂不漂亮的時候,有時候你真的不知道外面的,類似風向的改變"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-03T22:18:25Z"
       }
     ]
   },
   "mviewpoint": {
     "name": "M觀點",
     "episodes": [
+      {
+        "guid": "b6fa7137-ff19-429c-b83c-9e0096c220d6",
+        "title": "EP361. OpenAI 卡關危機、特斯拉 SPCX 談崩了、微軟的 AI 戰略、Muse 終於來台  | M觀點",
+        "published": "Thu, 10 Dec 2026 16:28:36 GMT",
+        "processed_at": "2026-12-11T01:24:53Z",
+        "digest": {
+          "summary_points": [
+            "OpenAI 年營收速率 9 月至 11 月卡在 500 億美元，主持人認為這是單一公司模型競爭力問題（GPT 6.2 不如 Anthropic Opus 5.5 與 Google 新模型），並非 AI 需求趨緩；證據是產業 token 用量、Anthropic 營收與 CoreWeave 算力價格仍在上漲。",
+            "主持人預測 OpenAI 將在聖誕節前推出 GPT 6.3，會因模型實力進而恢復營收成長；但他認為 OpenAI 真正核心問題是走低價 CP 值路線、推論毛利可能遠低於 Anthropic 的 85%，難以自給自足，因此已縮減 ChatGPT 訂閱 token 額度來改善獲利。",
+            "主持人認為特斯拉與 SpaceX 合併談判破局有七成機率只是「過場戲」：兩邊董事會都知道合併最好，但需演出嚴格把關避免股東訴訟，未來一年仍可能重啟；特斯拉當日跌 10% 只是投機溢價退潮。",
+            "主持人解讀微軟 AI 戰略：刻意讓自家模型落後前沿模型 2 至 3 個月，以成本換成果；Copilot Fusion 拿下 coding agent 評測第一名且成本比 Google 組合便宜 40%、比 Anthropic 組合便宜 73%，因此看好微軟策略會穩健成功，只是不會當 MVP。",
+            "主持人認為 Meta Muse 在台灣免費開放將推動 AI agent 普及，他會把私人日常任務從 Groq 移到 Muse 以節省每週 20% 到 30% 的 token，工作任務仍留在 Groq，理由是工作需分開上下文、私人可共享。"
+          ],
+          "tickers": [
+            {
+              "name": "特斯拉",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為特斯拉價值不能只看電動車與能源財報，還包含 Optimus 與 Robotaxi 的未來價值，若 Optimus 成功市值可能翻倍。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我是認可特斯拉是有價值的,你不能只用電動車業務的跟能源業務的財報就覺得說他價值應該沒有SpaceX這麼高,不你要算盡他們手頭有Ottomus這個計畫,有RobotX這些計畫我同意馬斯克所說,未來這間公司大多數價值會到Ottomus那Ottomus這邊一旦成功,特斯拉價值可能會翻一倍",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "微軟",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為微軟跳過最前沿模型、主攻成本與成果的策略適合公司，Copilot Fusion 已證明能用更便宜成本達到更好結果，會穩健成功。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我覺得這個是微軟的策略,我覺得他會成功耶我對他成功是蠻有信心的就是說他不會是進軍明星賽,他不會拿MVP啦可是他應該也會穩穩的拿到他該拿的分數",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "我自己覺得這個破局喔,我心中有七成的把握,這只是個過場戲",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我自己覺得這個破局喔,我心中有七成的把握,這只是個過場戲"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "86230e5d-81ef-48b6-914b-3cf2f0b128fa",
         "title": "激辯黃仁勳！到底 Jensen 聽證會表現如何？參議員真的是胡搞一通嗎？Feat. 美中台戰情室趙君朔 | 大題解剖 EP2",
@@ -3287,65 +3373,6 @@
           }
         },
         "shown_at": "2026-10-29T22:37:47Z"
-      },
-      {
-        "guid": "71aa369b-7ba9-4bd3-81dd-ec041789fc6e",
-        "title": "EP348. 烏克蘭的星鏈羅生門、反蒸餾與中國模型、特斯拉自製地圖 | M觀點",
-        "published": "Mon, 26 Oct 2026 05:54:52 GMT",
-        "processed_at": "2026-10-26T07:41:06Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為 AI 基建股這波修正是合理且幅度可能已不小，不應再用極負面角度看待，但長期不能假設 AI 成長無止盡；記憶體等硬體出貨量雖可年增三成，單價與毛利卻會下滑，獲利不會等幅成長。",
-            "主持人解讀特斯拉財報正面，自研 AI 地圖是用 FSD 車隊影像低成本補足第三方地圖不足，預計從 FSD V15 開始先用在出發地與目的地，改善上下車與停車體驗。",
-            "主持人推測 Cybercab 在奧斯汀已從 40 台增至 300 台以上，11 月進軍達拉斯，今年德州有機會 500 台；他認為特斯拉明年上半年全美有機會破 1 萬台、2027 年 3 至 5 萬台，可能超車 Waymo，但「幾個月內百萬台」不可能。",
-            "主持人認為 Kimi K3.1 分數雖高但與 K3 共用同一 foundation model，只是後訓練強化，反映中國前沿模型追趕遇算力瓶頸；反蒸餾措施不會阻止中國模型進步，只會把落後時間從約 3 個月拉長到 6 個月。"
-          ],
-          "tickers": [
-            {
-              "name": "特斯拉",
-              "code": "TSLA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為特斯拉財報正面，Robotaxi 進度與自研 AI 地圖將提升 FSD 體驗，方向看多。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "特斯拉這次財報我覺得算是正面了啦,所以我不覺得它是一個不好的財報",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "美光",
-              "code": "MU",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為記憶體出貨量可年增三成，但單價與毛利會下滑，獲利無法等幅成長，提醒估值不宜無止盡調高。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我不認為這麼好的展望會發生你知道他們的總記憶體的產出數量每年成長30%我覺得沒有問題可是第一個單價會掉,第二個毛利會掉所以整體而言他的獲利不會那樣子成長的",
-                "direction": "bearish"
-              }
-            }
-          ],
-          "market_view": "主持人認為近期 AI 基建股修正合理且幅度可能已不小，不需再極負面看待；但長期不應假設 AI 獲利無止盡成長，操作心態是漲高小心、跌深後勿過度悲觀。",
-          "action_view": "AI 股漲高時稍微小心，大跌一陣子後不要過度悲觀；特斯拉 Robotaxi 進度看好但勿追多「百萬台」樂觀敘事。",
-          "notable_quote": "我覺得大家就抱著一個大概的一個心態叫做一旦長高我們就稍微小心一點但是一旦大跌了一陣子之後你也不要太悲觀我覺得用這種角度來看會相對是比較好的",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "我覺得大家就抱著一個大概的一個心態叫做一旦長高我們就稍微小心一點但是一旦大跌了一陣子之後你也不要太悲觀我覺得用這種角度來看會相對是比較好的"
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-26T22:35:46Z"
       }
     ]
   },

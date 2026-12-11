@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
+import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
 import market_fresh as _fresh
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -20385,7 +20385,7 @@ def fetch_tennis_digest(now_tpe: Optional[dt.datetime] = None) -> dict:
                         if keep is None:
                             continue
                         keep.append({
-                            "finish_note": tennis_note(comp),
+                            "finish_note": tennis_note(comp, name),
                             "tour": label, "score": score,
                             "winner": _an(win), "loser": _an(lose),
                             "event": _cut_word(name, 30), "event_key": name,
@@ -21273,14 +21273,14 @@ PODCAST_DIGEST_FILE = STATE_ROOT / "podcast_digest.json"
 # (位置改 Podcast 卡上方)。排名/回測/state/prompt 素材從未中斷。
 _RENDER_TOP5_CARD = True
 # 現行訂閱節目(2026-07-14 使用者拍板瘦身後)兼「顯示順序」:台灣節目優先、外國殿後。
-# 同時是 load_podcast_digest 的白名單——已刪節目(科技報橘/美股投資學/財經一路發/
+# 同時是 load_podcast_digest 的白名單——已刪節目(美股投資學/財經一路發/科技報橘 12-11 已加回/
 # WSJ What's News 等)的 state 殘留不再進信件。與 podcast_digest.PODCASTS 同步維護。
 _PODCAST_DISPLAY_RANK: dict[str, int] = {name: i for i, name in enumerate([
-    "股癌", "游庭皓的財經皓角", "財報狗", "M觀點", "財經M平方",
+    "科技報橘", "股癌", "游庭皓的財經皓角", "財報狗", "M觀點", "財經M平方", "敏迪選讀", "投資嗨什麼", "下班經濟學",  # 12-11 加
     # 2026-08-29 使用者拍板刪三檔(WSB/Odd Lots/Sharp Tech):
     # 這份白名單同時是 state 殘留的過濾器 —— 已刪節目不再進信。
     "Money Talks (Economist)", "All-In Podcast", "BG2 Pod",
-    "The Circuit", "Forward Guidance",
+    "The Circuit", "Forward Guidance", "Semi Doped", "Prof G Markets", "Big Technology Podcast",
 ])}
 # keep 模式超標時逐步壓「每集重點條數」的階梯(不丟任何一集)。
 # 為何不改砍集數:load_podcast_digest 每節目最多取 2 集未顯示、且丟棄 >96h 的未顯示集,
@@ -21414,7 +21414,7 @@ def load_podcast_digest(max_age_hours: int = 96) -> list[dict]:
         if show.get("name") not in _PODCAST_DISPLAY_RANK:
             continue
         unshown_count = 0
-        for ep in show.get("episodes") or []:
+        for ep in _reup.drop_reuploads(show.get("episodes") or []):   # 12-10/11 實信:同一集重複上傳
             if ep.get("shown_at") or (ep.get("guid") and str(ep["guid"]) in radar_guids):
                 continue   # 已在先前信件顯示過、或已由股癌雷達獨立信寄出 → 不再重複
             try:
@@ -21429,7 +21429,7 @@ def load_podcast_digest(max_age_hours: int = 96) -> list[dict]:
                 if unshown_count >= 2:
                     break
     out.sort(key=lambda e: _PODCAST_DISPLAY_RANK.get(e.get("show", ""), 99))
-    return _dedup_podcast_episodes(out)   # 跨節目/跨集去重(聯名特輯/同事件重貼)
+    return _pick.pick_daily(_dedup_podcast_episodes(out), data)   # 去重後每天挑 4 則(12-11 使用者;見 podcast_pick)
 
 
 def mark_podcast_episodes_shown(episodes: list[dict]) -> None:

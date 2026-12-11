@@ -30,7 +30,14 @@ def mlb_summary(stat: dict, group: str) -> str:
     return ', '.join(parts) if parts else str(stat.get('summary') or '')
 
 
-def tennis_note(comp: dict) -> str:
+def _set_complete(hi: int, lo: int, event: str) -> bool:
+    # 12-10/11 實信:Next Gen ATP Finals 每盤先拿 4 局(3-3 搶七),4-1 是完整的一盤。
+    if re.search(r'next\s*gen', event, re.I):
+        return hi == 4 and lo <= 3
+    return hi >= 6 and hi - lo >= 2 or hi == 7 and lo == 6
+
+
+def tennis_note(comp: dict, event: str = '') -> str:
     status = (comp.get('status') or {}).get('type') or {}
     text = ' '.join(str(status.get(k) or '') for k in ('name', 'description', 'detail', 'shortDetail'))
     if re.search(r'retir', text, re.I):
@@ -50,7 +57,7 @@ def tennis_note(comp: dict) -> str:
     try:
         for a, b in zip(left, right):
             hi, lo = sorted((int(a['value']), int(b['value'])), reverse=True)
-            if not (hi >= 6 and hi - lo >= 2 or hi == 7 and lo == 6):
+            if not _set_complete(hi, lo, str(event or '')):
                 return '非完整盤數，結束方式待確認'
     except (ValueError, TypeError, KeyError):
         return '比分資料不完整'

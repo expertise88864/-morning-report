@@ -1,0 +1,158 @@
+"""2026-12-10/11 實信:游庭皓同一集重複上傳三次都進信;Next Gen 網球誤標;使用者加五檔節目。"""
+import datetime as dt
+import json
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import morning_report as mr
+import podcast_digest as pd
+import podcast_reupload as reup
+import sports_quality
+
+T_Q = "2026/12/9(三)輝達連五跌 台股還有救?升息在即 美股扛得住?【早晨財經速解讀】"
+T_NOQ = "2026/12/9(三)輝達連五跌 台股還有救?升息在即 美股扛得住【早晨財經速解讀】"
+
+
+def _rfc(ts: dt.datetime) -> str:
+    return ts.strftime("%a, %d %b %Y %H:%M:%S GMT")
+
+
+def _ep(guid, title, published, shown=None, processed=None):
+    return {"guid": guid, "title": title, "published": _rfc(published), "shown_at": shown,
+            "processed_at": (processed or published).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "digest": {"summary_points": [f"{guid} 重點一", f"{guid} 重點二"]}}
+
+
+def test_title_key_ignores_punctuation_but_not_short_titles():
+    assert reup.title_key(T_Q) == reup.title_key(T_NOQ) != ""
+    assert reup.title_key("EP721 | 🌵") == ""   # 太短不判定,避免誤砍
+
+
+def test_same_batch_reuploads_keep_only_newest():
+    base = dt.datetime(2026, 12, 9, 4, 39, tzinfo=dt.timezone.utc)
+    eps = [_ep("b", T_Q, base + dt.timedelta(minutes=22)), _ep("a", T_Q, base)]
+    assert [e["guid"] for e in reup.drop_reuploads(eps)] == ["b"]
+
+
+def test_reupload_of_an_already_shown_episode_is_dropped():
+    base = dt.datetime(2026, 12, 9, 4, 39, tzinfo=dt.timezone.utc)
+    eps = [_ep("late", T_NOQ, base + dt.timedelta(hours=18, minutes=30)),
+           _ep("shown", T_Q, base, shown="2026-12-09T22:20:42Z")]
+    kept = reup.drop_reuploads(eps)
+    assert [e["guid"] for e in kept] == ["shown"]   # 已顯示的那集留著讓呼叫端略過
+
+
+def test_same_title_a_week_apart_is_a_new_episode():
+    base = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+    eps = [_ep("w2", "Weekly Market Roundup Special", base + dt.timedelta(days=7)),
+           _ep("w1", "Weekly Market Roundup Special", base, shown="2026-12-01T22:00:00Z")]
+    assert [e["guid"] for e in reup.drop_reuploads(eps)] == ["w2", "w1"]
+
+
+def test_missing_dates_never_dedupe():
+    assert not reup.is_reupload(reup.title_key(T_Q), None, [(reup.title_key(T_Q), None)])
+
+
+def test_morning_report_shows_the_episode_once(tmp_path, monkeypatch):
+    now = dt.datetime.now(dt.timezone.utc)
+    path = tmp_path / "podcast_digest.json"
+    monkeypatch.setattr(mr, "PODCAST_DIGEST_FILE", path)
+    monkeypatch.setattr(mr, "_radar_processed_guids", lambda: set())
+    eps = [_ep("c", T_NOQ, now - dt.timedelta(hours=20)),
+           _ep("b", T_Q, now - dt.timedelta(hours=38)),
+           _ep("a", T_Q, now - dt.timedelta(hours=38, minutes=22))]
+    path.write_text(json.dumps({"haojiao": {"name": "游庭皓的財經皓角", "episodes": eps}}), encoding="utf-8")
+    assert [e["guid"] for e in mr.load_podcast_digest()] == ["c"]
+    mr.mark_podcast_episodes_shown([{"guid": "c"}])
+    assert mr.load_podcast_digest() == []   # 隔天不會再冒出舊版本
+
+
+def _feed_entry(guid, title, hours_ago, minutes=30):
+    pub = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours_ago)
+    return {"id": guid, "title": title, "published": _rfc(pub), "itunes_duration": str(minutes * 60),
+            "enclosures": [{"href": f"https://example.com/{guid}.mp3"}]}
+
+
+def test_producer_does_not_transcribe_reuploads(monkeypatch):
+    entries = [_feed_entry("new", T_NOQ, 2), _feed_entry("b", T_Q, 20), _feed_entry("a", T_Q, 20.4)]
+    cfg = {"key": "haojiao", "name": "游庭皓的財經皓角", "search": "x", "country": "TW"}
+    monkeypatch.setattr(pd, "resolve_feed_url", lambda *a, **k: "https://feed")
+    monkeypatch.setattr(pd, "parse_feed_url", lambda url: SimpleNamespace(entries=entries))
+    assert [f[0]["id"] for f in pd.find_new_episodes(cfg, {}, limit=5)] == ["new"]
+    done = {"haojiao": {"name": "x", "episodes": [_ep("old", T_Q, dt.datetime.now(dt.timezone.utc)
+                                                      - dt.timedelta(hours=20))]}}
+    entries[:] = [_feed_entry("again", T_NOQ, 1)]
+    assert pd.find_new_episodes(cfg, done, limit=5) == []
+
+
+def test_producer_title_filter_and_pinned_feed(monkeypatch):
+    entries = [_feed_entry("h", "【下班經濟學＿健康】糖尿病注意", 2),
+               _feed_entry("s", "【下班經濟學_股票】台股再度失守4萬點", 3),
+               _feed_entry("w", "熱議！華爾街》AI 真的在取代白領工作", 4)]
+    cfg = next(p for p in pd.PODCASTS if p["key"] == "afterwork")
+    monkeypatch.setattr(pd, "resolve_feed_url", lambda *a, **k: "https://feed")
+    monkeypatch.setattr(pd, "parse_feed_url", lambda url: SimpleNamespace(entries=entries))
+    assert [f[0]["id"] for f in pd.find_new_episodes(cfg, {}, limit=5)] == ["s", "w"]
+
+    def boom(*a, **k):
+        raise AssertionError("釘了 feed 就不該再查 iTunes")
+    monkeypatch.setattr(pd, "resolve_feed_url", boom)
+    urls = []
+    monkeypatch.setattr(pd, "parse_feed_url", lambda url: urls.append(url) or SimpleNamespace(entries=[]))
+    pd.find_new_episodes(next(p for p in pd.PODCASTS if p["key"] == "profg"), {})
+    assert urls == ["https://feeds.megaphone.fm/profgmarkets"]
+
+
+def test_new_shows_are_subscribed_and_displayed():
+    names = {p["name"] for p in pd.PODCASTS}
+    for name in ("投資嗨什麼", "下班經濟學", "Semi Doped", "Prof G Markets", "Big Technology Podcast"):
+        assert name in names
+    assert names <= set(mr._PODCAST_DISPLAY_RANK)   # 白名單漏登錄 = 轉錄了卻永遠不進信
+    rank = mr._PODCAST_DISPLAY_RANK
+    assert rank["下班經濟學"] < rank["All-In Podcast"] < rank["Prof G Markets"]   # 台灣節目在前
+
+
+def _show_ep(show, guid):
+    return {"show": show, "guid": guid, "digest": {"summary_points": ["a", "b"]}}
+
+
+def test_daily_pick_four_with_techorange_and_focus_first():
+    import podcast_pick
+    eps = [_show_ep("股癌", "g1"), _show_ep("游庭皓的財經皓角", "h1"), _show_ep("游庭皓的財經皓角", "h2"),
+           _show_ep("財經M平方", "m1"), _show_ep("敏迪選讀", "d1"), _show_ep("Semi Doped", "s1"),
+           _show_ep("Prof G Markets", "p1"), _show_ep("科技報橘", "t1")]
+    state = {"semidoped": {"name": "Semi Doped", "episodes": [{"shown_at": "2026-12-10T22:00:00Z"}]},
+             "profg": {"name": "Prof G Markets", "episodes": [{"shown_at": "2026-12-09T22:00:00Z"}]}}
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps, state)]
+    # 科技報橘必選;其餘三則給總經/科技/國際,最久沒出現的先上(Semi Doped 昨天才出現 → 讓位)
+    assert got == ["m1", "d1", "p1", "t1"]
+    # 非盤勢節目不夠四檔時,盤勢節目補位,而且同一節目只取一則
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps[:3] + eps[-1:], {})]
+    assert got == ["g1", "h1", "t1"]
+
+
+def test_techorange_and_mindi_are_subscribed():
+    by_key = {p["key"]: p for p in pd.PODCASTS}
+    assert by_key["techorange"]["name"] == "科技報橘" and by_key["techorange"]["priority"] == 1
+    inc = by_key["mindiworld"]["title_include"]
+    assert re.search(inc, "敏迪選讀 12/7 外媒如何看台灣選舉") and not re.search(inc, "敏迪專訪｜歡迎進入AI焦慮世代")
+    assert mr._PODCAST_DISPLAY_RANK["科技報橘"] == 0
+
+
+def _comp(left, right, name=""):
+    players = [{"linescores": [{"value": v} for v in side]} for side in (left, right)]
+    return {"status": {"type": {"completed": True, "name": name}}, "competitors": players}
+
+
+def test_next_gen_four_game_sets_are_complete():
+    assert sports_quality.tennis_note(_comp([4, 4, 4], [0, 1, 2]), "Next Gen ATP Finals") == ""
+    assert sports_quality.tennis_note(_comp([2, 4, 4, 4], [4, 2, 2, 3]), "Next Gen ATP Finals") == ""
+    assert "待確認" in sports_quality.tennis_note(_comp([4, 4, 2], [1, 2, 1]), "Next Gen ATP Finals")
+    assert "待確認" in sports_quality.tennis_note(_comp([4, 4, 4], [0, 1, 2]), "Australian Open")
+    assert sports_quality.tennis_note(_comp([6, 7], [4, 6]), "Australian Open") == ""
+
+
+def test_tennis_caller_passes_event_name():
+    src = Path(mr.__file__).read_text(encoding="utf-8")
+    assert re.search(r'"finish_note": tennis_note\(comp, name\)', src)

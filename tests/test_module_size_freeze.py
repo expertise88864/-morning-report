@@ -218,7 +218,9 @@ MODULE_CEILINGS = {
     "local_news_event_dates.py": 30,
     "company_ingress.py": 35,
     "scenario_window.py": 85,
-    "sports_quality.py": 85,
+    "sports_quality.py": 95,   # Next Gen 每盤 4 局不誤標「非完整盤數」(2026-12-11 bug fix);前值 85
+    "podcast_reupload.py": 60,
+    "podcast_pick.py": 50,   # 每天 4 則、科技報橘必選、總經/科技/國際優先(2026-12-11 使用者)   # 同一集重複上傳只轉錄、只顯示一次(2026-12-11)
     "card_curation.py": 270,   # 新聞卡主角/主題去重/產業輪替/影響標的節制(2026-10-27)
     "typhoon_staleness.py": 89,   # 舊颱風現況被重新收錄(2026-11-24)
     "news_staleness.py": 55,   # 資料月份過舊的新聞(2026-11-10)

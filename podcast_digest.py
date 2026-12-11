@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from email.utils import parsedate_to_datetime
@@ -22,6 +23,7 @@ from pathlib import Path
 
 import feedparser
 
+import podcast_reupload as _reup
 import state_store as _ss
 import requests
 from podcast_input import _external_text, fenced
@@ -106,6 +108,28 @@ PODCASTS = [
      "search": "Forward Guidance Blockworks",
      "lang": "en", "country": "US", "priority": 2},
     # 總經/利率/美債,實測 5.0 天/集 —— 對應長天期殖利率這條主線
+    # (2026-12-11 查:iTunes 最新集停在 11/25,節目本身暫停,不是抓取壞掉)
+    # 2026-12-11 使用者:「podcast 能有更多不同的節目嗎,怎麼都只有游庭皓」→ 使用者挑了這五檔。
+    # 2026-12-11 使用者:「主要針對總經、環境、科技(尤其最新科技)幫我加入科技報橘,以及國際新聞分析」
+    # → 科技報橘加回(7-14 曾刪,見上),晨報每天必選(podcast_pick);敏迪選讀只收週日的國際新聞選讀,不收專訪
+    {"key": "techorange", "name": "科技報橘", "search": "科技報橘",
+     "lang": "zh", "country": "TW", "priority": 1},     # 科技早餐每天約 6 分鐘
+    {"key": "mindiworld", "name": "敏迪選讀", "search": "敏迪選讀", "title_include": r"^\s*敏迪選讀",
+     "lang": "zh", "country": "TW", "priority": 2},
+    {"key": "investhigh", "name": "投資嗨什麼", "search": "投資嗨什麼",
+     "lang": "zh", "country": "TW", "priority": 2},     # 每週二一集,ETF/存股/資產配置
+    # 風傳媒的頻道混了健康、旅遊(逍遙看世界)單元,只收股票/商戰/理財/華爾街系列
+    {"key": "afterwork", "name": "下班經濟學", "search": "下班經濟學",
+     "title_include": r"[_＿](?:股票|商戰|理財)|華爾街》",
+     "lang": "zh", "country": "TW", "priority": 2},
+    {"key": "semidoped", "name": "Semi Doped", "search": "Semi Doped",
+     "lang": "en", "country": "US", "priority": 2},     # 半導體產業深度,每週約兩集
+    # iTunes 搜「Prof G Markets」另有一個 spreaker 轉貼的同名節目 → 直接釘 Vox 官方 feed
+    {"key": "profg", "name": "Prof G Markets", "search": "Prof G Markets",
+     "feed": "https://feeds.megaphone.fm/profgmarkets",
+     "lang": "en", "country": "US", "priority": 2},     # 美股/總經,幾乎每天
+    {"key": "bigtech", "name": "Big Technology Podcast", "search": "Big Technology Podcast",
+     "lang": "en", "country": "US", "priority": 2},     # 科技巨頭與 AI,每週約兩集
     # 2026-07-31 依實測移除兩檔(digest 累積至今**各 0 集**,不是抓取壞掉,是節目本身):
     #   BG2 Pod —— iTunes 最新集停在 2026-03-15,停更四個半月
     #   Money Talks (Economist) —— feed 實測 167 天/集,幾乎不更新
@@ -460,7 +484,7 @@ def _duration_minutes(entry) -> float:
 def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
     """Return multiple recent unprocessed episodes so backlog can drain."""
     key, name = cfg["key"], cfg["name"]
-    feed_url = resolve_feed_url(cfg["search"], cfg.get("country", "TW"))
+    feed_url = cfg.get("feed") or resolve_feed_url(cfg["search"], cfg.get("country", "TW"))
     if not feed_url:
         log(f"{name}: iTunes 查無 feed")
         return []
@@ -470,12 +494,20 @@ def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
         return []
     show = state.setdefault(key, {"name": name, "episodes": []})
     found = []
+    # 已轉錄過的集,供辨識「同一集重複上傳」(新 guid、同標題;見 podcast_reupload)
+    seen = [(_reup.title_key(ep.get("title")), _reup.published_at(ep)) for ep in show["episodes"]]
     # 多掃幾集，讓每日多更或前一日預算不足的積壓能在 72 小時內補完。
     for entry in feed.entries[:12]:
         guid = str(entry.get("id") or entry.get("link") or entry.get("title") or "")
         if any(ep.get("guid") == guid for ep in show["episodes"]):
             continue
         if _entry_age_hours(entry) > MAX_EPISODE_AGE_HOURS:
+            continue
+        if cfg.get("title_include") and not re.search(cfg["title_include"], str(entry.get("title") or "")):
+            continue
+        twin = (_reup.title_key(entry.get("title")), _entry_published_at(entry))
+        if _reup.is_reupload(*twin, seen):
+            log(f"{name}: 「{str(entry.get('title', ''))[:40]}」是重複上傳,不再轉錄")
             continue
         dur = _duration_minutes(entry)
         if dur < 3:
@@ -485,6 +517,7 @@ def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
         if not audio_url:
             continue
         found.append((entry, audio_url, dur))
+        seen.append(twin)
         if len(found) >= limit:
             break
     return found

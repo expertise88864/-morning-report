@@ -495,7 +495,7 @@ def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
     show = state.setdefault(key, {"name": name, "episodes": []})
     found = []
     # 已轉錄過的集,供辨識「同一集重複上傳」(新 guid、同標題;見 podcast_reupload)
-    seen = [(_reup.title_key(ep.get("title")), _reup.published_at(ep)) for ep in show["episodes"]]
+    seen = [(_reup.stored_key(ep), _reup.published_at(ep)) for ep in show["episodes"]]
     # 多掃幾集，讓每日多更或前一日預算不足的積壓能在 72 小時內補完。
     # 依發布時間新→舊掃:重複上傳時留下的是最新版,不受 feed 排列順序影響(外審 PR #78)
     newest_first = sorted(feed.entries[:12], reverse=True, key=lambda e: _entry_published_at(e)
@@ -582,8 +582,10 @@ def process_episode(cfg: dict, state: dict, entry, audio_url: str) -> bool:
     show = state.setdefault(key, {"name": name, "episodes": []})
     show["episodes"].append({
         "guid": guid,
-        "title": str(entry.get("title", ""))[:120],
-        "published": str(entry.get("published", "")),
+        "title": str(entry.get("title", ""))[:_reup.STORED_TITLE_CHARS],
+        # 完整標題的比對鍵與實際採用的來源時間(只有 updated 的 feed 也記下),供辨識重複上傳
+        "title_key": _reup.title_key(entry.get("title")),
+        "published": str(entry.get("published") or entry.get("updated") or ""),
         "processed_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "digest": digest,
     })

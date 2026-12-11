@@ -24,8 +24,13 @@ def _last_shown(state: dict) -> dict:
     return out
 
 
-def pick_daily(episodes: list[dict], state: dict, limit: int = DAILY_LIMIT) -> list[dict]:
-    """`episodes` 已依顯示順序排好(每節目新集在前);回傳入選者,保持原本的顯示順序。"""
+def pick_daily(episodes: list[dict], state: dict, limit: int = DAILY_LIMIT, dedup=None) -> list[dict]:
+    """`episodes` 已依顯示順序排好(每節目新集在前);回傳入選者,保持原本的顯示順序。
+
+    `dedup` 是晨報的跨節目去重(聯名特輯整集略過、重複重點刪除)。逐一加入候選時就套用:
+    跟已入選集是同一場聯名特輯的就跳過、由下一檔補位,四個名額不會被重複內容佔掉;
+    重複重點也只在入選集之間刪(外審 PR #78)。"""
+    dedup = dedup or (lambda eps: eps)
     last = _last_shown(state)
     first_of_show = {}
     for i, ep in enumerate(episodes):
@@ -35,6 +40,11 @@ def pick_daily(episodes: list[dict], state: dict, limit: int = DAILY_LIMIT) -> l
         tier = 0 if show == MUST_SHOW else 2 if show in MARKET_SHOWS else 1
         return tier, last.get(show, ""), first_of_show[show]
 
-    chosen = set(sorted(first_of_show, key=rank)[:max(0, limit)])
-    return [ep for i, ep in enumerate(episodes) if first_of_show.get(ep.get("show", "")) == i
-            and ep.get("show", "") in chosen]
+    chosen: list[int] = []
+    for show in sorted(first_of_show, key=rank):
+        if len(chosen) >= max(0, limit):
+            break
+        trial = sorted(chosen + [first_of_show[show]])
+        if len(dedup([episodes[i] for i in trial])) == len(trial):
+            chosen = trial
+    return dedup([episodes[i] for i in chosen])

@@ -86,9 +86,40 @@ def test_producer_does_not_transcribe_reuploads(monkeypatch):
     assert pd.find_new_episodes(cfg, done, limit=5) == []
 
 
-def test_long_titles_match_the_truncated_copy_in_state():
-    long = "很長的標題" * 40
-    assert reup.title_key(long) == reup.title_key(long[:120]) != ""
+def test_long_titles_compare_on_the_full_title():
+    head = "很長的標題" * 30
+    assert reup.title_key(head + "上集") != reup.title_key(head + "下集")   # 前 120 字相同的兩集不誤判
+    assert reup.stored_key({"title": (head + "上集")[:120]}) == ""          # 舊資料標題已截斷 → 不判定
+    assert reup.stored_key({"title": "x", "title_key": reup.title_key(head + "上集")}) == reup.title_key(head + "上集")
+
+
+def test_producer_stores_full_key_and_updated_date(monkeypatch, tmp_path):
+    head = "很長的標題" * 30
+    entry = _feed_entry("one", head + "上集", 2)
+    entry["updated"] = entry.pop("published")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(pd, "download_audio", lambda url, dest: True)
+    monkeypatch.setattr(pd, "transcribe_audio", lambda *a, **k: "字" * 600)
+    monkeypatch.setattr(pd, "deepseek_digest", lambda *a, **k: {"summary_points": []})
+    state = {}
+    assert pd.process_episode({"key": "s", "name": "S"}, state, entry, "https://example.com/a.mp3")
+    saved = state["s"]["episodes"][0]
+    assert saved["title_key"] == reup.title_key(head + "上集") and saved["published"] == entry["updated"]
+    again = _feed_entry("two", head + "上集", 1)   # 換 guid 重貼 → 不再轉錄
+    monkeypatch.setattr(pd, "resolve_feed_url", lambda *a, **k: "https://feed")
+    monkeypatch.setattr(pd, "parse_feed_url", lambda url: SimpleNamespace(entries=[again]))
+    assert pd.find_new_episodes({"key": "s", "name": "S", "search": "S"}, state) == []
+
+
+def test_crossover_twin_does_not_take_a_slot():
+    import podcast_pick
+    eps = [_show_ep("科技報橘", "t"), _show_ep("M觀點", "m"), _show_ep("財經M平方", "x"),
+           _show_ep("敏迪選讀", "d"), _show_ep("Prof G Markets", "p")]
+
+    def dedup(lst):   # 假設 M觀點 與財經M平方 是同一場聯名特輯
+        return [e for e in lst if not (e["guid"] == "x" and any(o["guid"] == "m" for o in lst))]
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps, {}, dedup=dedup)]
+    assert got == ["t", "m", "d", "p"]
 
 
 def test_processed_at_is_not_a_publish_date():

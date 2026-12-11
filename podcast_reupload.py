@@ -16,10 +16,21 @@ WINDOW_HOURS = 72
 _MIN_KEY_CHARS = 12
 
 
+STORED_TITLE_CHARS = 120   # podcast_digest 存進 state 的標題截在這個長度
+
+
 def title_key(title) -> str:
-    # 只看前 120 字:podcast_digest 存進 state 的標題就截在 120 字,兩邊才對得上(外審 PR #78)
-    key = re.sub(r"[\W_]+", "", str(title or "")[:120]).lower()
+    """完整標題的比對鍵(podcast_digest 另存進 state 的 `title_key`,不受顯示用標題截斷影響)。"""
+    key = re.sub(r"[\W_]+", "", str(title or "")).lower()
     return key if len(key) >= _MIN_KEY_CHARS else ""
+
+
+def stored_key(ep: dict) -> str:
+    """state 裡的集:有存 `title_key` 就用;舊資料的標題若已被截斷,不知道完整標題 → 不判定(外審 PR #78)。"""
+    if ep.get("title_key") is not None:
+        return str(ep["title_key"])
+    title = str(ep.get("title") or "")
+    return "" if len(title) >= STORED_TITLE_CHARS else title_key(title)
 
 
 def published_at(ep: dict) -> dt.datetime | None:
@@ -43,11 +54,11 @@ def is_reupload(key: str, at: dt.datetime | None, seen: list[tuple]) -> bool:
 def drop_reuploads(episodes: list[dict]) -> list[dict]:
     """晨報讀 state 用(集數依發布時間新→舊):已顯示過的集保留(呼叫端自己略過),
     它與較新版本的重複上傳不再出現;同一批未顯示的重複上傳只留最新一版。"""
-    seen = [(title_key(ep.get("title")), published_at(ep)) for ep in episodes if ep.get("shown_at")]
+    seen = [(stored_key(ep), published_at(ep)) for ep in episodes if ep.get("shown_at")]
     out = []
     for ep in episodes:
         if not ep.get("shown_at"):
-            twin = (title_key(ep.get("title")), published_at(ep))
+            twin = (stored_key(ep), published_at(ep))
             if is_reupload(*twin, seen):
                 continue
             seen.append(twin)

@@ -217,6 +217,11 @@ def test_daily_pick_quota_four_or_five_with_gooaye():
     assert got == ["f1", "m1", "d1", "t1"]   # 沒股癌:盤勢一則(財報狗) → 共 4 則
     only_haojiao = [e for e in no_gooaye if e["show"] != "財報狗"]
     assert "h1" in [e["guid"] for e in podcast_pick.pick_daily(only_haojiao, state)]   # 再沒有 → 其他盤勢
+    # 股癌唯一候選是科技報橘的聯名重複 → 股癌沒入選,只有 4 則、盤勢一則(外審 PR #78 第 4 輪)
+    def twin_dedup(lst):
+        return [e for e in lst if not (e["guid"] == "g1" and any(o["guid"] == "t1" for o in lst))]
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps, state, dedup=twin_dedup)]
+    assert got == ["f1", "m1", "d1", "t1"]
     # 總經/科技/國際不夠時,盤勢節目補位,而且同一節目只取一則
     got = [e["guid"] for e in podcast_pick.pick_daily(eps[:4] + eps[-1:], {})]
     assert got == ["g1", "h1", "f1", "t1"]

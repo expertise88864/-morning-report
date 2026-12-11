@@ -37,12 +37,10 @@ def pick_daily(episodes: list[dict], state: dict, dedup=None) -> list[dict]:
     for i, ep in enumerate(episodes):
         by_show.setdefault(ep.get("show", ""), []).append(i)
     chosen: list[int] = []
-    market_slots = 2 if MARKET_ORDER[0] in by_show else 1   # 有股癌新集 → 盤勢兩則
-    limit = 1 + market_slots + FOCUS_SLOTS                   # 平常 4 則,有股癌 5 則
 
     def take(shows, cap):
         for show in shows:
-            if len(chosen) >= min(cap, limit) or any(episodes[i].get("show", "") == show for i in chosen):
+            if len(chosen) >= cap or any(episodes[i].get("show", "") == show for i in chosen):
                 continue
             for idx in by_show[show]:
                 trial = sorted(chosen + [idx])
@@ -56,7 +54,11 @@ def pick_daily(episodes: list[dict], state: dict, dedup=None) -> list[dict]:
         MARKET_ORDER.index(s) if s in MARKET_ORDER else len(MARKET_ORDER), *stale(s)))
     focus = sorted((s for s in by_show if s not in MARKET_SHOWS and s != MUST_SHOW), key=stale)
     take([MUST_SHOW] if MUST_SHOW in by_show else [], 1)
-    take(market, len(chosen) + market_slots)
+    take(market, len(chosen) + 1)
+    # 股癌**實際入選**才開盤勢第二則與第五個名額(股癌若是聯名重複被排除,仍是 4 則;外審 PR #78 第 4 輪)
+    gooaye_in = any(episodes[i].get("show") == MARKET_ORDER[0] for i in chosen)
+    limit = 1 + (2 if gooaye_in else 1) + FOCUS_SLOTS        # 平常 4 則,有股癌 5 則
+    take(market, len(chosen) + (1 if gooaye_in else 0))
     take(focus, len(chosen) + FOCUS_SLOTS)
     take(focus, limit)    # 某類不足時,空位由其他類補
     take(market, limit)

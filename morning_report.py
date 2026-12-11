@@ -21280,7 +21280,7 @@ _PODCAST_DISPLAY_RANK: dict[str, int] = {name: i for i, name in enumerate([
     # 2026-08-29 使用者拍板刪三檔(WSB/Odd Lots/Sharp Tech):
     # 這份白名單同時是 state 殘留的過濾器 —— 已刪節目不再進信。
     "Money Talks (Economist)", "All-In Podcast", "BG2 Pod",
-    "The Circuit", "Forward Guidance", "Semi Doped", "Prof G Markets", "Big Technology Podcast",
+    "Semi Doped", "Prof G Markets",   # 12-11 英文只留三檔:刪 The Circuit/Forward Guidance/Big Technology
 ])}
 # keep 模式超標時逐步壓「每集重點條數」的階梯(不丟任何一集)。
 # 為何不改砍集數:load_podcast_digest 每節目最多取 2 集未顯示、且丟棄 >96h 的未顯示集,
@@ -21429,7 +21429,7 @@ def load_podcast_digest(max_age_hours: int = 96) -> list[dict]:
                 if unshown_count >= 2:
                     break
     out.sort(key=lambda e: _PODCAST_DISPLAY_RANK.get(e.get("show", ""), 99))
-    return _pick.pick_daily(out, data, dedup=_dedup_podcast_episodes)   # 每天 4 則、邊挑邊去重(12-11;外審 PR #78)
+    return _pick.pick_daily(out, data, dedup=_dedup_podcast_episodes)   # 平常 4 則、有股癌 5 則,邊挑邊去重(12-11;外審 PR #78)
 
 
 def mark_podcast_episodes_shown(episodes: list[dict]) -> None:

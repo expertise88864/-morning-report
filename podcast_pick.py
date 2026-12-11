@@ -1,17 +1,18 @@
-"""每天 Podcast 只顯示 4 則(使用者 2026-12-11)。
+"""每天 Podcast:平常 4 則,有股癌新集時 5 則(使用者 2026-12-11)。
 
-使用者:「不用很詳細的盤勢解讀,主要針對總經、環境、科技狀況(尤其最新科技)以及國際新聞分析;
-每天顯示 4 則 podcast,一定要有科技報橘」。節目全部保留(使用者選的),挑選順序:
-  1. 科技報橘必定入選(有未顯示的新集時);
-  2. 總經/科技/國際類節目優先,盤勢類(MARKET_SHOWS)在還有空位時才補;
-  3. 同一類裡,最久沒在信中出現的節目先上 → 每天輪替,不會總是同一檔;
-  4. 同一節目一天最多一則。
+使用者:「不用很詳細的盤勢解讀,主要針對總經、環境、科技狀況(尤其最新科技)以及國際新聞分析」,
+並定下配額:「科技報橘 1 則、盤勢類一到兩則(有股癌則 2 則,沒有則 1 則)、其他總經科技國際 2 則」。
+  1. 科技報橘 1 則;
+  2. 盤勢類:有股癌新集 → 股癌 + 再 1 則;沒有 → 1 則。順序 股癌 > 財報狗 > 其他(最久沒出現的先);
+  3. 總經/科技/國際 2 則,最久沒在信中出現的節目先上 → 每天輪替;
+  4. 某類沒有新集時,空位由其他類補,總數仍是 4(有股癌 5);同一節目一天最多一則。
 沒選上的集不標已顯示,隔天仍可入選;超過 load_podcast_digest 的時效就自然過期。
 不 import morning_report。
 """
-DAILY_LIMIT = 4
+FOCUS_SLOTS = 2
 MUST_SHOW = "科技報橘"
-MARKET_SHOWS = frozenset({"游庭皓的財經皓角", "股癌", "財報狗", "下班經濟學", "投資嗨什麼"})
+MARKET_ORDER = ("股癌", "財報狗")   # 盤勢保留名額的優先順序,其餘盤勢節目輪替
+MARKET_SHOWS = frozenset({"游庭皓的財經皓角", "下班經濟學", "投資嗨什麼", *MARKET_ORDER})
 
 
 def _last_shown(state: dict) -> dict:
@@ -24,27 +25,39 @@ def _last_shown(state: dict) -> dict:
     return out
 
 
-def pick_daily(episodes: list[dict], state: dict, limit: int = DAILY_LIMIT, dedup=None) -> list[dict]:
+def pick_daily(episodes: list[dict], state: dict, dedup=None) -> list[dict]:
     """`episodes` 已依顯示順序排好(每節目新集在前);回傳入選者,保持原本的顯示順序。
 
     `dedup` 是晨報的跨節目去重(聯名特輯整集略過、重複重點刪除)。逐一加入候選時就套用:
-    跟已入選集是同一場聯名特輯的就跳過、由下一檔補位,四個名額不會被重複內容佔掉;
+    跟已入選集是同一場聯名特輯的,改試該節目下一集或由下一檔補位,名額不會被重複內容佔掉;
     重複重點也只在入選集之間刪(外審 PR #78)。"""
     dedup = dedup or (lambda eps: eps)
     last = _last_shown(state)
-    first_of_show = {}
+    by_show: dict[str, list[int]] = {}   # 節目 → 候選集(新→舊)
     for i, ep in enumerate(episodes):
-        first_of_show.setdefault(ep.get("show", ""), i)
-
-    def rank(show):
-        tier = 0 if show == MUST_SHOW else 2 if show in MARKET_SHOWS else 1
-        return tier, last.get(show, ""), first_of_show[show]
-
+        by_show.setdefault(ep.get("show", ""), []).append(i)
     chosen: list[int] = []
-    for show in sorted(first_of_show, key=rank):
-        if len(chosen) >= max(0, limit):
-            break
-        trial = sorted(chosen + [first_of_show[show]])
-        if len(dedup([episodes[i] for i in trial])) == len(trial):
-            chosen = trial
+    market_slots = 2 if MARKET_ORDER[0] in by_show else 1   # 有股癌新集 → 盤勢兩則
+    limit = 1 + market_slots + FOCUS_SLOTS                   # 平常 4 則,有股癌 5 則
+
+    def take(shows, cap):
+        for show in shows:
+            if len(chosen) >= min(cap, limit) or any(episodes[i].get("show", "") == show for i in chosen):
+                continue
+            for idx in by_show[show]:
+                trial = sorted(chosen + [idx])
+                if len(dedup([episodes[i] for i in trial])) == len(trial):
+                    chosen[:] = trial
+                    break
+
+    def stale(show):
+        return last.get(show, ""), by_show[show][0]
+    market = sorted((s for s in by_show if s in MARKET_SHOWS), key=lambda s: (
+        MARKET_ORDER.index(s) if s in MARKET_ORDER else len(MARKET_ORDER), *stale(s)))
+    focus = sorted((s for s in by_show if s not in MARKET_SHOWS and s != MUST_SHOW), key=stale)
+    take([MUST_SHOW] if MUST_SHOW in by_show else [], 1)
+    take(market, len(chosen) + market_slots)
+    take(focus, len(chosen) + FOCUS_SLOTS)
+    take(focus, limit)    # 某類不足時,空位由其他類補
+    take(market, limit)
     return dedup([episodes[i] for i in chosen])

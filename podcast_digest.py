@@ -96,20 +96,14 @@ PODCASTS = [
     #   Wall Street Breakfast(美股每日快訊,與信中美股區重複)
     #   Odd Lots(總經深度,與皓角/財經M平方的總經視角重疊)
     #   Sharp Tech(科技評論,與 M觀點/財報狗的科技視角重疊)
-    # All-In / The Circuit / Forward Guidance 留著(使用者未點名)。
+    # All-In 留著;The Circuit / Forward Guidance 於 2026-12-11 刪除(見下)。
     # --- 英文深度 / 科技(預算內輪轉;貼近 2330/00662 半導體與 NASDAQ 曝險) ---
     {"key": "allin", "name": "All-In Podcast", "search": "All-In Podcast",
      "lang": "en", "country": "US", "priority": 2},    # 總經+科技+市場,週更格局大
-    # 2026-07-31 新增(以真實 feed 實測後挑選):
-    {"key": "circuit", "name": "The Circuit", "search": "The Circuit Ben Bajarin",
-     "lang": "en", "country": "US", "priority": 2},
-    # 半導體產業深度,實測 6.6 天/集 —— 原清單最缺這一塊(最貼 2330)
-    {"key": "fwdguidance", "name": "Forward Guidance",
-     "search": "Forward Guidance Blockworks",
-     "lang": "en", "country": "US", "priority": 2},
-    # 總經/利率/美債,實測 5.0 天/集 —— 對應長天期殖利率這條主線
-    # (2026-12-11 查:iTunes 最新集停在 11/25,節目本身暫停,不是抓取壞掉)
-    # 2026-12-11 使用者:「podcast 能有更多不同的節目嗎,怎麼都只有游庭皓」→ 使用者挑了這五檔。
+    # 2026-12-11 使用者同意「英文只留 3 檔、各管一個面向」:All-In(科技/AI 大局與政策)、
+    # Semi Doped(半導體)、Prof G Markets(總經/美股);刪 The Circuit(與 Semi Doped 重疊)、
+    # Forward Guidance(11/25 起停更)、Big Technology(與 All-In 重疊)。
+    # 2026-12-11 使用者:「podcast 能有更多不同的節目嗎,怎麼都只有游庭皓」→ 使用者挑了新節目。
     # 2026-12-11 使用者:「主要針對總經、環境、科技(尤其最新科技)幫我加入科技報橘,以及國際新聞分析」
     # → 科技報橘加回(7-14 曾刪,見上),晨報每天必選(podcast_pick);敏迪選讀只收週日的國際新聞選讀,不收專訪
     {"key": "techorange", "name": "科技報橘", "search": "科技報橘",
@@ -128,8 +122,6 @@ PODCASTS = [
     {"key": "profg", "name": "Prof G Markets", "search": "Prof G Markets",
      "feed": "https://feeds.megaphone.fm/profgmarkets",
      "lang": "en", "country": "US", "priority": 2},     # 美股/總經,幾乎每天
-    {"key": "bigtech", "name": "Big Technology Podcast", "search": "Big Technology Podcast",
-     "lang": "en", "country": "US", "priority": 2},     # 科技巨頭與 AI,每週約兩集
     # 2026-07-31 依實測移除兩檔(digest 累積至今**各 0 集**,不是抓取壞掉,是節目本身):
     #   BG2 Pod —— iTunes 最新集停在 2026-03-15,停更四個半月
     #   Money Talks (Economist) —— feed 實測 167 天/集,幾乎不更新

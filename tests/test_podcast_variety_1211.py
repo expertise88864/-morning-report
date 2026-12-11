@@ -120,6 +120,10 @@ def test_crossover_twin_does_not_take_a_slot():
         return [e for e in lst if not (e["guid"] == "x" and any(o["guid"] == "m" for o in lst))]
     got = [e["guid"] for e in podcast_pick.pick_daily(eps, {}, dedup=dedup)]
     assert got == ["t", "m", "d", "p"]
+    # 只有四檔時:財經M平方最新集是聯名重複 → 改用它的第二集,不會只剩三則
+    eps4 = eps[:3] + [_show_ep("財經M平方", "x2"), eps[3]]
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps4, {}, dedup=dedup)]
+    assert got == ["t", "m", "x2", "d"]
 
 
 def test_processed_at_is_not_a_publish_date():
@@ -145,17 +149,22 @@ def test_unpicked_episodes_do_not_strip_points_from_picked_ones(tmp_path, monkey
         return {"guid": guid, "title": title, "published": _rfc(now - dt.timedelta(hours=3)),
                 "processed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "digest": {"summary_points": pts}}
     state = {k: {"name": n, "episodes": [ep(k, f"{n} 本集", pts)]} for k, n, pts in [
-        ("gooaye", "股癌", [shared, "股癌獨有一"]),
+        ("gooaye", "股癌", ["股癌一", "股癌二"]),
         ("techorange", "科技報橘", ["科技一", "科技二"]),
+        ("mviewpoint", "M觀點", [shared, "M觀點獨有一"]),
         ("mindiworld", "敏迪選讀", [shared, "敏迪獨有一", "敏迪獨有二"]),
-        ("profg", "Prof G Markets", ["p1", "p2"]), ("bigtech", "Big Technology Podcast", ["b1", "b2"])]}
+        ("profg", "Prof G Markets", ["p1", "p2"]), ("semidoped", "Semi Doped", ["b1", "b2"])]}
+    # M觀點昨天剛出現過 → 今天輪不到它;它和敏迪共享一條重點
+    state["mviewpoint"]["episodes"].append(dict(ep("old", "M觀點 上一集標題", ["x", "y"]),
+                                                published=_rfc(now - dt.timedelta(days=4)),
+                                                shown_at=now.strftime("%Y-%m-%dT%H:%M:%SZ")))
     path = tmp_path / "podcast_digest.json"
     path.write_text(json.dumps(state), encoding="utf-8")
     monkeypatch.setattr(mr, "PODCAST_DIGEST_FILE", path)
     monkeypatch.setattr(mr, "_radar_processed_guids", lambda: set())
     got = {e["show"]: e["digest"]["summary_points"] for e in mr.load_podcast_digest()}
-    assert "股癌" not in got and len(got) == 4
-    assert shared in got["敏迪選讀"]   # 沒入選的股癌不能吃掉敏迪的重點
+    assert "M觀點" not in got and len(got) == 5 and "股癌" in got
+    assert shared in got["敏迪選讀"]   # 沒入選的 M觀點不能吃掉敏迪的重點
 
 
 def test_producer_title_filter_and_pinned_feed(monkeypatch):
@@ -178,9 +187,13 @@ def test_producer_title_filter_and_pinned_feed(monkeypatch):
 
 def test_new_shows_are_subscribed_and_displayed():
     names = {p["name"] for p in pd.PODCASTS}
-    for name in ("投資嗨什麼", "下班經濟學", "Semi Doped", "Prof G Markets", "Big Technology Podcast"):
+    for name in ("投資嗨什麼", "下班經濟學", "Semi Doped", "Prof G Markets"):
         assert name in names
     assert names <= set(mr._PODCAST_DISPLAY_RANK)   # 白名單漏登錄 = 轉錄了卻永遠不進信
+    # 使用者同意英文只留三檔(12-11):已刪的不轉錄、state 殘留也不進信
+    english = {p["name"] for p in pd.PODCASTS if p.get("lang") == "en"}
+    assert english == {"All-In Podcast", "Semi Doped", "Prof G Markets"}
+    assert not {"The Circuit", "Forward Guidance", "Big Technology Podcast"} & set(mr._PODCAST_DISPLAY_RANK)
     rank = mr._PODCAST_DISPLAY_RANK
     assert rank["下班經濟學"] < rank["All-In Podcast"] < rank["Prof G Markets"]   # 台灣節目在前
 
@@ -189,19 +202,24 @@ def _show_ep(show, guid):
     return {"show": show, "guid": guid, "digest": {"summary_points": ["a", "b"]}}
 
 
-def test_daily_pick_four_with_techorange_and_focus_first():
+def test_daily_pick_quota_four_or_five_with_gooaye():
     import podcast_pick
     eps = [_show_ep("股癌", "g1"), _show_ep("游庭皓的財經皓角", "h1"), _show_ep("游庭皓的財經皓角", "h2"),
-           _show_ep("財經M平方", "m1"), _show_ep("敏迪選讀", "d1"), _show_ep("Semi Doped", "s1"),
-           _show_ep("Prof G Markets", "p1"), _show_ep("科技報橘", "t1")]
+           _show_ep("財報狗", "f1"), _show_ep("財經M平方", "m1"), _show_ep("敏迪選讀", "d1"),
+           _show_ep("Semi Doped", "s1"), _show_ep("Prof G Markets", "p1"), _show_ep("科技報橘", "t1")]
     state = {"semidoped": {"name": "Semi Doped", "episodes": [{"shown_at": "2026-12-10T22:00:00Z"}]},
              "profg": {"name": "Prof G Markets", "episodes": [{"shown_at": "2026-12-09T22:00:00Z"}]}}
     got = [e["guid"] for e in podcast_pick.pick_daily(eps, state)]
-    # 科技報橘必選;其餘三則給總經/科技/國際,最久沒出現的先上(Semi Doped 昨天才出現 → 讓位)
-    assert got == ["m1", "d1", "p1", "t1"]
-    # 非盤勢節目不夠四檔時,盤勢節目補位,而且同一節目只取一則
-    got = [e["guid"] for e in podcast_pick.pick_daily(eps[:3] + eps[-1:], {})]
-    assert got == ["g1", "h1", "t1"]
+    # 有股癌:科技報橘 + 盤勢兩則(股癌、財報狗) + 總經/科技/國際兩則(最久沒出現的先) = 5 則
+    assert got == ["g1", "f1", "m1", "d1", "t1"]
+    no_gooaye = [e for e in eps if e["show"] != "股癌"]
+    got = [e["guid"] for e in podcast_pick.pick_daily(no_gooaye, state)]
+    assert got == ["f1", "m1", "d1", "t1"]   # 沒股癌:盤勢一則(財報狗) → 共 4 則
+    only_haojiao = [e for e in no_gooaye if e["show"] != "財報狗"]
+    assert "h1" in [e["guid"] for e in podcast_pick.pick_daily(only_haojiao, state)]   # 再沒有 → 其他盤勢
+    # 總經/科技/國際不夠時,盤勢節目補位,而且同一節目只取一則
+    got = [e["guid"] for e in podcast_pick.pick_daily(eps[:4] + eps[-1:], {})]
+    assert got == ["g1", "h1", "f1", "t1"]
 
 
 def test_techorange_and_mindi_are_subscribed():

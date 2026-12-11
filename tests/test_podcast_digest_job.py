@@ -66,7 +66,7 @@ def test_core_podcasts_marked_high_accuracy():
     for gone in ("ft-briefing", "unhedged", "animalspirits", "investlikebest"):
         assert gone not in by_key
     # 2026-08-29 使用者拍板刪 WSB/Odd Lots/Sharp Tech —— sharptech 移進
-    # 「不應存在」那一側;英文節目剩 All-In/The Circuit/Forward Guidance
+    # 「不應存在」那一側;英文節目 2026-12-11 起為 All-In/Semi Doped/Prof G Markets
     for gone in ("ws-breakfast", "oddlots", "sharptech"):
         assert gone not in by_key, gone
     assert "allin" in by_key

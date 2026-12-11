@@ -21429,7 +21429,7 @@ def load_podcast_digest(max_age_hours: int = 96) -> list[dict]:
                 if unshown_count >= 2:
                     break
     out.sort(key=lambda e: _PODCAST_DISPLAY_RANK.get(e.get("show", ""), 99))
-    return _pick.pick_daily(_dedup_podcast_episodes(out), data)   # 去重後每天挑 4 則(12-11 使用者;見 podcast_pick)
+    return _dedup_podcast_episodes(_pick.pick_daily(out, data))   # 先挑 4 則再只在入選集之間去重(12-11;外審 PR #78)
 
 
 def mark_podcast_episodes_shown(episodes: list[dict]) -> None:

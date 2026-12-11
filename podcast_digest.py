@@ -497,7 +497,10 @@ def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
     # 已轉錄過的集,供辨識「同一集重複上傳」(新 guid、同標題;見 podcast_reupload)
     seen = [(_reup.title_key(ep.get("title")), _reup.published_at(ep)) for ep in show["episodes"]]
     # 多掃幾集，讓每日多更或前一日預算不足的積壓能在 72 小時內補完。
-    for entry in feed.entries[:12]:
+    # 依發布時間新→舊掃:重複上傳時留下的是最新版,不受 feed 排列順序影響(外審 PR #78)
+    newest_first = sorted(feed.entries[:12], reverse=True, key=lambda e: _entry_published_at(e)
+                          or dt.datetime.min.replace(tzinfo=dt.timezone.utc))
+    for entry in newest_first:
         guid = str(entry.get("id") or entry.get("link") or entry.get("title") or "")
         if any(ep.get("guid") == guid for ep in show["episodes"]):
             continue

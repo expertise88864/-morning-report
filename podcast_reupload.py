@@ -17,21 +17,18 @@ _MIN_KEY_CHARS = 12
 
 
 def title_key(title) -> str:
-    key = re.sub(r"[\W_]+", "", str(title or "")).lower()
+    # 只看前 120 字:podcast_digest 存進 state 的標題就截在 120 字,兩邊才對得上(外審 PR #78)
+    key = re.sub(r"[\W_]+", "", str(title or "")[:120]).lower()
     return key if len(key) >= _MIN_KEY_CHARS else ""
 
 
 def published_at(ep: dict) -> dt.datetime | None:
-    """state 裡的集:`published`(RFC822)優先,退回 `processed_at`。"""
+    """state 裡的集只認來源的 `published`(RFC822);沒有就不判定。
+    不拿 processed_at 代替:同一批補轉的兩集處理時間相近,實際可能相隔一週(外審 PR #78)。"""
     try:
         d = parsedate_to_datetime(str(ep.get("published") or "").strip())
         return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
     except (TypeError, ValueError, IndexError):
-        pass
-    try:
-        return dt.datetime.strptime(str(ep.get("processed_at") or ""), "%Y-%m-%dT%H:%M:%SZ").replace(
-            tzinfo=dt.timezone.utc)
-    except ValueError:
         return None
 
 

@@ -86,6 +86,47 @@ def test_producer_does_not_transcribe_reuploads(monkeypatch):
     assert pd.find_new_episodes(cfg, done, limit=5) == []
 
 
+def test_long_titles_match_the_truncated_copy_in_state():
+    long = "很長的標題" * 40
+    assert reup.title_key(long) == reup.title_key(long[:120]) != ""
+
+
+def test_processed_at_is_not_a_publish_date():
+    ep = {"title": T_Q, "published": "", "processed_at": "2026-12-10T22:16:33Z"}
+    assert reup.published_at(ep) is None
+    eps = [dict(ep, guid="x"), dict(ep, guid="y")]
+    assert len(reup.drop_reuploads(eps)) == 2   # 缺發布日不判定為同一集
+
+
+def test_producer_keeps_newest_reupload_whatever_the_feed_order(monkeypatch):
+    entries = [_feed_entry("old", T_Q, 20), _feed_entry("new", T_NOQ, 2)]
+    cfg = {"key": "haojiao", "name": "x", "search": "x", "country": "TW"}
+    monkeypatch.setattr(pd, "resolve_feed_url", lambda *a, **k: "https://feed")
+    monkeypatch.setattr(pd, "parse_feed_url", lambda url: SimpleNamespace(entries=entries))
+    assert [f[0]["id"] for f in pd.find_new_episodes(cfg, {}, limit=5)] == ["new"]
+
+
+def test_unpicked_episodes_do_not_strip_points_from_picked_ones(tmp_path, monkeypatch):
+    now = dt.datetime.now(dt.timezone.utc)
+    shared = "主持人認為長天期美債殖利率見頂之前股市修正不會結束"
+
+    def ep(guid, title, pts):
+        return {"guid": guid, "title": title, "published": _rfc(now - dt.timedelta(hours=3)),
+                "processed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "digest": {"summary_points": pts}}
+    state = {k: {"name": n, "episodes": [ep(k, f"{n} 本集", pts)]} for k, n, pts in [
+        ("gooaye", "股癌", [shared, "股癌獨有一"]),
+        ("techorange", "科技報橘", ["科技一", "科技二"]),
+        ("mindiworld", "敏迪選讀", [shared, "敏迪獨有一", "敏迪獨有二"]),
+        ("profg", "Prof G Markets", ["p1", "p2"]), ("bigtech", "Big Technology Podcast", ["b1", "b2"])]}
+    path = tmp_path / "podcast_digest.json"
+    path.write_text(json.dumps(state), encoding="utf-8")
+    monkeypatch.setattr(mr, "PODCAST_DIGEST_FILE", path)
+    monkeypatch.setattr(mr, "_radar_processed_guids", lambda: set())
+    got = {e["show"]: e["digest"]["summary_points"] for e in mr.load_podcast_digest()}
+    assert "股癌" not in got and len(got) == 4
+    assert shared in got["敏迪選讀"]   # 沒入選的股癌不能吃掉敏迪的重點
+
+
 def test_producer_title_filter_and_pinned_feed(monkeypatch):
     entries = [_feed_entry("h", "【下班經濟學＿健康】糖尿病注意", 2),
                _feed_entry("s", "【下班經濟學_股票】台股再度失守4萬點", 3),

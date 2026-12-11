@@ -11293,11 +11293,149 @@
   },
   "semidoped": {
     "name": "Semi Doped",
-    "episodes": []
+    "episodes": [
+      {
+        "guid": "Buzzsprout-20242112",
+        "title": "Why Akash Systems Uses Diamonds to Cool GPUs",
+        "title_key": "whyakashsystemsusesdiamondstocoolgpus",
+        "published": "Tue, 08 Dec 2026 10:00:00 -0800",
+        "processed_at": "2026-12-11T10:10:23Z",
+        "digest": {
+          "summary_points": [
+            "來賓 Felix（Akash Systems）說明其散熱核心：以甲烷電漿在矽基板上長出合成鑽石、再把矽移除，得到游離鑽石片，熱導率約 2000 W/mK、是銅的四到五倍；貼上 GPU 可讓晶片溫度降約 10°C。這是本集最具體、其他節目少見的技術數字。",
+            "商業模式是「不改設計、只換介面」：向 Mitac、Supermicro 等 OEM 取得整機伺服器，拆掉 GPU 上方散熱堆疊，插入鑽石與專有上下導熱接著層後復原出貨，外觀與原機相同、三年保固維持不變；GPU 端並非直接長晶（太空用的氮化鎵功率放大器才是直接長晶）。這決定它能否規模化。",
+            "來賓稱多出的約 10°C 溫度餘裕帶來兩層效益：一是軟體層可更積極搬移 HBM 與 GPU 間資料，部分開源模型實測每秒 token 數提升 2 到 4 倍、支援更長上下文；二是晶片更耐環境熱，曾在約 120°F 室溫、無空調無液冷管線下持續產出 token，因此可用較好的每 GPU 小時價格出租算力。",
+            "鑽石並非氣冷或液冷的替代品：它只負責把熱更快導出晶片，最終排熱仍要靠既有散熱系統；附帶好處是可壓低風扇轉速以降噪，對都會區資料中心是賣點。來賓預測散熱問題未來 50 年都不會消失，等於把這門生意看成長期結構性需求。",
+            "太空資料中心：來賓明確表示 Akash 目前沒有積極投入，坦言地球上的需求已經接不完，並認為太空算力資本門檻極高、要接近兆元級規模才玩得起，公司只會持續觀察。"
+          ],
+          "tickers": [
+            {
+              "name": "Akash Systems",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "未上市的新創，以合成鑽石替 GPU 與衛星射頻功率放大器散熱；節目討論其技術與商業模式，主持人未給出投資評價。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "I would say that Diamond will always have a role as long as there is a heat problem in semiconductors.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I would say that Diamond will always have a role as long as there is a heat problem in semiconductors."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      }
+    ]
   },
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "eaf17688-c3c8-11f0-b1f3-cb4468995516",
+        "title": "George Noble: Nvidia Could Fall Another 75%",
+        "title_key": "georgenoblenvidiacouldfallanother75",
+        "published": "Fri, 11 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-11T09:57:59Z",
+        "digest": {
+          "summary_points": [
+            "來賓 George Noble 一個月前在 170 美元放空輝達，認為合理價約 30 美元：他用簡化損益推估，若中國（直接加間接）占三成營收且歸零、以 75% 毛利率計算，獲利將由 500 掉到 75，等於四到五成利潤消失；再把超常毛利率均值回歸，每股盈餘只剩約 1.25 美元，20 倍本益比即 25 美元。",
+            "他強調重點不在醜聞八卦，而是「輝達銀行」被削弱：整個 AI 生態圈除輝達外現金流為負、必須靠不斷擴大融資才能維持成長，屬反射性循環（股價反過來決定基本面）；並引 Bloomberg 推估，neocloud 未來五年資本支出由 1.2 兆美元下修到 7,000 億美元。",
+            "他把這段比作安隆（Enron）：當年做空安隆的過程就是每週都有新爆料；這次輝達 10-Q 申報延後五天是關鍵，若申報不乾淨「Katie bar the door」，並直言相信其中涉及詐欺、至少是誤導。",
+            "需求端脆弱：主持人 Ed 引 Ramp 資料指出，前 1% 的 AI 支出者貢獻 OpenAI、Anthropic 約八成營收，而這批人八成是創投支持的初創；來賓補充大型企業因安全與合規疑慮不會買單，預測 2027 年矽谷 AI 初創會倒一片、至少一家 neocloud 債務違約。",
+            "歷史類比：2000 年 9 月思科訂單還年增 70%，四個月後變成 -30%，營收下滑 36%、股價崩跌 90%，用來說明「風險來得又快又急」。",
+            "操作配置是空科技、多黃金白銀與能源：他去年初在 188 放空甲骨文、更早也在 107 放空一家 neocloud；看多能源是因每年 4-5% 的自然衰減率需要更高價格才願增產；金銀礦業股「非常便宜、產生大量現金流、回購股票」，一旦市場相信聯準會非寬鬆不可，一年內可能翻倍甚至三倍。",
+            "特斯拉同樣做空：五年股價持平而大盤漲六成，估值 14 倍營收對比同業 1 倍，他估合理價約 30 美元；Tesla 與 SpaceX 合併談判告終後少了「天才溢價」包裝，而 SpaceX 本質是「市場上最貴的 neocloud」，加上閉鎖期解禁的籌碼供給壓力。",
+            "大盤：科技占四成、與 AI 相關合計五到六成，AI 資本支出縮手會抽掉經濟成長動能、甚至造成嚴重衰退；金融股因房貸車貸違約升高而承壓；他引用 Druckenmiller 的資本保全，認為 4.5% 的現金報酬並不差。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達（Nvidia）",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "認為「輝達銀行」式循環融資難以為繼，加上中國營收歸零將使獲利大減，合理價約 30 美元。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "You can get to $1.25, put 20 multiple on that. It's $25. I threw out $30.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "特斯拉（Tesla）",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "五年股價原地踏步、估值 14 倍營收遠高於同業 1 倍，他認為合理價約 30 美元。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "In the case in the case of Tesla, just do the number. Run the math really quickly. 14 times sales. The average auto, the average auto stock is on one times revenues.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "SpaceX（未上市）",
+              "code": "",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "形容它是「市場上最貴的 neocloud」，火箭業務僅值數百億美元，且面臨股票解禁的賣壓。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "SpaceX is not really a space company. It's an AI play. It's the most expensive neocloud on the market.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "甲骨文（Oracle）",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "屬於他認為缺乏 ROI、商業模式受挑戰的 AI 相關標的，去年初已放空。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "We shorted Oracle at the beginning of last year at 188.",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "來賓 George Noble 認為科技占大盤約四成、與 AI 相關合計五到六成，一旦 AI 資本支出縮手，等於抽掉經濟成長動能、甚至引發嚴重衰退，因此不預期指數有好表現；金融股也因違約升高而承壓。",
+          "action_view": "空科技（輝達、特斯拉、甲骨文）、多黃金白銀礦業與能源；並認同資本保全優先，覺得 4.5% 的現金報酬並不差、現在很容易虧錢。",
+          "notable_quote": "I think people are going to be shocked by the extent of the capital destruction that occurs.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I think people are going to be shocked by the extent of the capital destruction that occurs."
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "eaa1bd3c-c3c8-11f0-b1f3-afb50bed9b14",
         "title": "Jensen Huang’s Salary Just Got Reduced To $1",
@@ -11354,6 +11492,80 @@
             "attributed": 0,
             "non_investment": 1,
             "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
+        "guid": "ea41c3aa-c3c8-11f0-b1f3-2f1c028f00e1",
+        "title": "The Smoking Gun That Could Bring Down Jensen Huang",
+        "title_key": "thesmokinggunthatcouldbringdownjensenhuang",
+        "published": "Wed, 09 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-11T10:04:27Z",
+        "digest": {
+          "summary_points": [
+            "主持人與嘉賓Gil Luria認為Nvidia找Jensen Huang回任是錯誤決定，股價自10月高點跌逾45%，因經銷商走私晶片至中國及與中國間諜機構往來的指控，市場情緒極度負面；嘉賓認為後續關鍵在是否有內部電子郵件證明Nvidia知情。",
+            "嘉賓認為Nvidia雖僅8倍前瞻本益比、是Magnificent Seven中最便宜的，且即使完全不賣亞洲，營收仍有6000億美元、每股盈餘14美元，一年後股價可能更高，但過程顛簸；他更偏好Broadcom與Micron，因便宜、成長好且無中國戲劇性風險。",
+            "嘉賓預期Nvidia不會重編財報，較可能是宣布內部控制弱點與更詳細風險段落，若僅如此股價可鬆一口氣；若重編，則股價再跌一段。",
+            "嘉賓預測Jensen Huang明年底前不會仍是Nvidia CEO，因為會出現決定性證據並帶來問責。",
+            "嘉賓Alex Stamos認為現行加密演算法比預期弱，NSA要求加速轉向抗量子加密，但真正緊急的是AI代理攻擊工具讓數百家企業每天被攻擊，他形容網路安全正進入黑暗時代；比特幣一度跌近14%，資安股如CrowdStrike、Cloudflare、Palo Alto Networks五日內分別漲13%、15%、19%。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "嘉賓認為即使完全不賣亞洲晶片，營收仍有6000億美元、每股盈餘14美元，一年後股價可能更高，但過程顛簸且風險高。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "So yeah, NVIDIA is still a buy and will probably go up pretty substantially into next year, but it's gonna be a lot rockier and there's a lot more risk to it.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Broadcom",
+              "code": "AVGO",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "嘉賓認為Broadcom便宜、成長能見度高、沒有Nvidia的中國風險，未來12個月表現可能不輸Nvidia。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "But you can buy Broadcom, you can buy Micron. Those two are also very inexpensive. Those two also have very good growth into next year, both revenue and earnings with pretty decent visibility and a lot of indications they can do that. And they don't have to deal with all this stuff. There is no drama there and those stocks should perform just as well if not better than NVIDIA without you having to get dragged through this news cycle.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Micron",
+              "code": "MU",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "嘉賓認為Micron便宜、成長能見度高、沒有Nvidia的中國風險，未來12個月表現可能不輸Nvidia。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "But you can buy Broadcom, you can buy Micron. Those two are also very inexpensive. Those two also have very good growth into next year, both revenue and earnings with pretty decent visibility and a lot of indications they can do that. And they don't have to deal with all this stuff. There is no drama there and those stocks should perform just as well if not better than NVIDIA without you having to get dragged through this news cycle.",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "主持人強調不要對投資產生情感依附，應保持開放心態、定期重新檢視持股。",
+          "notable_quote": "So yeah, NVIDIA is still a buy and will probably go up pretty substantially into next year, but it's gonna be a lot rockier and there's a lot more risk to it.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "So yeah, NVIDIA is still a buy and will probably go up pretty substantially into next year, but it's gonna be a lot rockier and there's a lot more risk to it."
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 0,
             "invalid": 0
           }
         }

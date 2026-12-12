@@ -116,7 +116,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T22:08:47Z"
       },
       {
         "guid": "840da0e7-17d5-4437-a7f4-fbd900c181a7",
@@ -2570,7 +2571,8 @@
             "unverified": 0,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T22:08:47Z"
       },
       {
         "guid": "86230e5d-81ef-48b6-914b-3cf2f0b128fa",
@@ -7485,7 +7487,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T22:08:47Z"
       },
       {
         "guid": "739699c1-79e5-489f-ab35-4b840d8d3523",
@@ -8261,7 +8264,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T22:08:47Z"
       },
       {
         "guid": "72ae24ca-c363-47c7-bd64-0c6e7239605a",
@@ -11207,7 +11211,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T22:08:47Z"
       }
     ]
   },

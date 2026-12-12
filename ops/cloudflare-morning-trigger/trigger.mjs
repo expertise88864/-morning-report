@@ -2,6 +2,32 @@ export const CRON = "5 22 * * *";
 const ROOT = "https://api.github.com/repos/expertise88864/-morning-report";
 const WORKFLOW = "/actions/workflows/morning-report-b.yml";
 const ACTIVE = ["queued", "in_progress", "waiting", "requested", "pending"];
+// Reads have no side effect, so one short retry covers a transient GitHub blip
+// (2026-12-12: one failed_closed tick, cause unlogged). The dispatch POST is
+// never retried: a lost response may still have started a paid report.
+const READ_RETRY_MS = 2500;
+const RETRY_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+
+function errorName(error) {
+  const name = error?.name;
+  return typeof name === "string" && /^[A-Za-z]{1,40}$/.test(name) ? name : "Error";
+}
+
+// A log-safe failure code: this module's own codes (optionally with an HTTP
+// status or error class), else only the error class. Never a message that
+// could carry a URL, credential or provider response.
+const CODES = new Set([
+  "dispatch_not_confirmed", "github_read_error", "github_read_failed", "invalid_delivery_state",
+  "invalid_delivery_time", "invalid_runs_response", "invalid_state_date", "invalid_state_file",
+  "invalid_tick", "invalid_time", "missing_secret", "outside_dispatch_window",
+]);
+
+export function failureCode(error) {
+  const message = error?.message;
+  const match = typeof message === "string" && /^([a-z_]{1,40})(?::(\d{3}|[A-Za-z]{1,40}))?$/.exec(message);
+  if (match && CODES.has(match[1])) return message;
+  return errorName(error);
+}
 
 export function taipeiDay(ms) {
   if (!Number.isFinite(ms)) throw new Error("invalid_time");
@@ -20,10 +46,9 @@ export function validateTick(tick, now) {
   return taipeiDay(tick.scheduledTime);
 }
 
-function apiClient(token, fetcher) {
+function apiClient(token, fetcher, sleep) {
   if (typeof token !== "string" || !token.trim()) throw new Error("missing_secret");
-  return async (path, body) => {
-    const response = await fetcher(ROOT + path, {
+  const request = (path, body) => fetcher(ROOT + path, {
       method: body === undefined ? "GET" : "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -38,12 +63,24 @@ function apiClient(token, fetcher) {
       redirect: "manual",
       signal: AbortSignal.timeout(15000),
     });
+  return async (path, body) => {
     if (body !== undefined) {
-      if (response.status !== 204) throw new Error("dispatch_not_confirmed");
+      const response = await request(path, body);
+      if (response.status !== 204) throw new Error(`dispatch_not_confirmed:${response.status}`);
       return;
     }
-    if (response.status !== 200) throw new Error("github_read_failed");
-    return response.json();
+    for (let attempt = 0; ; attempt++) {
+      let response;
+      try {
+        response = await request(path);
+      } catch (error) {
+        if (attempt === 0) { await sleep(READ_RETRY_MS); continue; }
+        throw new Error(`github_read_error:${errorName(error)}`);
+      }
+      if (response.status === 200) return response.json();
+      if (attempt === 0 && RETRY_STATUS.has(response.status)) { await sleep(READ_RETRY_MS); continue; }
+      throw new Error(`github_read_failed:${response.status}`);
+    }
   };
 }
 
@@ -113,10 +150,12 @@ export async function preflight(api, day) {
   return "ready";
 }
 
-export async function trigger(tick, env, storage, { fetcher = fetch, now = Date.now } = {}) {
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+export async function trigger(tick, env, storage, { fetcher = fetch, now = Date.now, sleep = wait } = {}) {
   if (env.ENABLED !== "true") return "disabled";
   const day = validateTick(tick, now());
-  const api = apiClient(env.GITHUB_TOKEN, fetcher);
+  const api = apiClient(env.GITHUB_TOKEN, fetcher, sleep);
   if (await storage.get(`dispatch:${day}`)) return "already_reserved";
   const decision = await preflight(api, day);
   if (decision !== "ready") return decision;

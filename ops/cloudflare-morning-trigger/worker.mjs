@@ -1,4 +1,4 @@
-import { trigger } from "./trigger.mjs";
+import { failureCode, trigger } from "./trigger.mjs";
 
 export class MorningTrigger {
   constructor(ctx, env) {
@@ -12,9 +12,13 @@ export class MorningTrigger {
       const result = await trigger(await request.json(), this.env, this.storage);
       console.log(JSON.stringify({ component: "morning-trigger", result }));
       return Response.json({ result });
-    } catch {
-      // Never log provider responses, URLs with credentials, or error bodies.
-      console.error("morning-trigger: failed_closed; inspect GitHub before retrying");
+    } catch (error) {
+      // Never log provider responses, URLs with credentials, or error bodies:
+      // only this module's own code (plus HTTP status) or the error class.
+      console.error(JSON.stringify({
+        component: "morning-trigger", result: "failed_closed", code: failureCode(error),
+        note: "inspect GitHub before retrying",
+      }));
       return Response.json({ result: "failed_closed" }, { status: 503 });
     }
   }

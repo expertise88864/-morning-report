@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker, { MorningTrigger } from "./worker.mjs";
 import * as entry from "./worker.mjs";
-import { CRON, taipeiDay, trigger } from "./trigger.mjs";
+import { CRON, failureCode, taipeiDay, trigger } from "./trigger.mjs";
 
 const TIME = Date.parse("2026-10-13T22:05:00Z");
 const TICK = { cron: CRON, scheduledTime: TIME };
@@ -38,7 +38,8 @@ function fixture(override = () => undefined) {
     if (url.includes("/runs?")) return Response.json({ total_count: 0, workflow_runs: [] });
     return stateResponse();
   };
-  return { calls, fetcher, now: () => TIME + 1000 };
+  const sleeps = [];
+  return { calls, fetcher, now: () => TIME + 1000, sleeps, sleep: async ms => { sleeps.push(ms); } };
 }
 
 function stateResponse(date = "2026-10-13 07:00", delivery = { success: true }) {
@@ -244,4 +245,69 @@ test("deployment stays disabled by default, private, and on the agreed daily cro
 
 test("runtime entry exports only handlers, never test constants", () => {
   assert.deepEqual(Object.keys(entry).sort(), ["MorningTrigger", "default"]);
+});
+
+test("a transient read failure is retried once, then dispatches normally", async () => {
+  for (const failure of [() => new Response(null, { status: 503 }), () => { throw new TypeError("network down"); }]) {
+    let first = true;
+    const io = fixture((url, options) => {
+      if (options.method === "GET" && first) { first = false; return failure(); }
+    });
+    assert.equal(await trigger(TICK, ENV, storage(), io), "dispatch_accepted");
+    assert.deepEqual(io.sleeps, [2500]);
+    assert.equal(io.calls.filter(c => c.options.method === "POST").length, 1);
+  }
+});
+
+for (const [status, calls] of [[503, 2], [429, 2], [401, 1], [404, 1]]) {
+  test(`read ${status} fails closed with a log-safe code after ${calls} attempt(s)`, async () => {
+    const io = fixture(() => new Response(null, { status }));
+    await assert.rejects(trigger(TICK, ENV, storage(), io), new RegExp(`^Error: github_read_failed:${status}$`));
+    assert.equal(io.calls.length, calls);
+    assert.equal(io.calls.filter(c => c.options.method === "POST").length, 0);
+  });
+}
+
+test("a read that keeps throwing reports only the error class", async () => {
+  const io = fixture(() => { throw new TypeError("fetch https://token@example failed"); });
+  await assert.rejects(trigger(TICK, ENV, storage(), io), /^Error: github_read_error:TypeError$/);
+  assert.equal(io.calls.length, 2);
+});
+
+test("dispatch failure code carries the status, and the POST is still sent once", async () => {
+  const db = storage();
+  const io = fixture((url, options) => options.method === "POST" ? new Response(null, { status: 502 }) : undefined);
+  await assert.rejects(trigger(TICK, ENV, db, io), /dispatch_not_confirmed:502/);
+  assert.equal(io.calls.filter(c => c.options.method === "POST").length, 1);
+  assert.deepEqual(io.sleeps, []);
+});
+
+test("failure codes never echo free-form messages", () => {
+  for (const code of ["missing_secret", "invalid_tick", "github_read_failed:503", "github_read_error:TimeoutError"]) {
+    assert.equal(failureCode(new Error(code)), code);
+  }
+  assert.equal(failureCode(new TypeError("https://api.github.com/x?token=abc")), "TypeError");
+  assert.equal(failureCode(new Error("Bearer secret-value")), "Error");
+  assert.equal(failureCode(Object.assign(new Error("x"), { name: "bad name!" })), "Error");
+  assert.equal(failureCode(new Error("secretword")), "Error", "only this module's own codes pass through");
+  assert.equal(failureCode(undefined), "Error");
+});
+
+test("the Durable Object logs the failure code as JSON, never the token", async () => {
+  const lines = [];
+  const original = console.error;
+  console.error = line => lines.push(line);
+  try {
+    const object = new MorningTrigger({ storage: storage() }, { ENABLED: "true", GITHUB_TOKEN: "" });
+    const response = await object.fetch(new Request("https://internal/", {
+      method: "POST", body: JSON.stringify({ cron: CRON, scheduledTime: Date.now() }),
+    }));
+    assert.equal(response.status, 503);
+  } finally {
+    console.error = original;
+  }
+  assert.equal(lines.length, 1);
+  const logged = JSON.parse(lines[0]);
+  assert.equal(logged.result, "failed_closed");
+  assert.match(logged.code, /^(outside_dispatch_window|invalid_tick|missing_secret)$/);
 });

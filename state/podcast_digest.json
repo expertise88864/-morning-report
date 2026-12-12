@@ -8190,6 +8190,80 @@
     "name": "All-In Podcast",
     "episodes": [
       {
+        "guid": "5c7ecbc1-3889-43da-bb5e-ae734bf03240",
+        "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+        "title_key": "anthropiccaptureswashingtonregulatorypanicopensourcetargetedfedhikesrecessionrisk",
+        "published": "Sat, 12 Dec 2026 01:49:00 +0000",
+        "processed_at": "2026-12-12T10:29:48Z",
+        "digest": {
+          "summary_points": [
+            "OpenRouter 報告顯示開源模型 token 佔比已從 20% 翻轉到 80%，Chamath 預測明年開源支出佔比會超過 50%，理由是成本只有前沿模型的一成左右，且企業要的是可控性與不被單一廠商鎖定。",
+            "Sacks 認為 Anthropic 正推動監管俘虜，Trace Act 的 KYC 與 Safe AI Act 的低門檻定義會把新創一併掃入，最終讓開源模型在華盛頓被監管到消失；他預測未來三到五個月是關鍵立法戰。",
+            "Chamath 認為聯準會轉鷹、信用利差擴大與 SoftBank CDS 飆升，顯示太多美國經濟與 AI 綁在高槓桿資產負債表上，AI 交易會先被修正，甚至拖累成長與就業。",
+            "Sacks 批評一邊把算力稱作國安、一邊支持全國資料中心暫停令的參議員偽善，並認為地方分區審查（如亞利桑那核准數 GW）反而較能推進美國算力。",
+            "Sacks 警告中國稀土協議將於 1 月 10 日到期，國會若在國防授權法案堆疊對中限制，可能引發貿易戰與稀土斷供；他主張保留總統談判裁量權。"
+          ],
+          "tickers": [
+            {
+              "name": "Alphabet (Google)",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "Chamath 認為 Google 現金流充沛、完全融資，在 AI 資本支出與信用緊縮環境中相對安全。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "So you've got to look at the folks that are fully financed here. SpaceX is fully financed. The Google is fully financed. Amazon, meta, and the Nios are in a lot of trouble, but the Nios touch everybody.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "SpaceX",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "Chamath 指出 SpaceX 是少數完全融資的公司，市場大跌時仍上漲，資本結構在 AI 緊縮環境中相對穩健。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "The only one that's fully financed is SpaceX.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為 NVIDIA 以保留晶片所有權與端到端合規模式回應開源安控爭議，是政策風險下的反制策略；未明確表態股價多空。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為聯準會轉鷹、信用利差擴大與政策不確定性正在壓抑市場，AI 交易因高槓桿與資本支出疑慮特別脆弱；若政策繼續失誤，衰退與失業上升風險會升高。",
+          "action_view": "Chamath 建議聚焦完全融資、現金流強的公司（如 Google、SpaceX），避開高槓桿的 AI 基礎設施業者；極端情境下若美國封殺開源、自斷競爭力，主持人提到應放空股市。",
+          "notable_quote": "I've said for a while, I think that open models are an endangered species in Washington. I think they will eventually be regulated out of existence.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I've said for a while, I think that open models are an endangered species in Washington. I think they will eventually be regulated out of existence."
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "72ae24ca-c363-47c7-bd64-0c6e7239605a",
         "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
         "published": "Sat, 05 Dec 2026 00:24:00 +0000",
@@ -8955,50 +9029,6 @@
           "notable_quote": "We're at the beginning of the beginning."
         },
         "shown_at": "2026-09-05T22:52:13Z"
-      },
-      {
-        "guid": "6d431e83-eb88-4082-9b0c-aec16b34ea7b",
-        "title": "Nvidia's Historic Quarter, SaaS Comeback, Bessent vs Druck, America's Debt Crisis, Cancer Vaccine",
-        "published": "Sat, 29 Aug 2026 01:19:00 +0000",
-        "processed_at": "2026-08-29T02:35:39Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為 Nvidia 財報證明 AI 資本支出熱潮並未泡沫化：單季營收 962 億美元、年增 106%，且下季財測優於市場預期，但股價僅 12 倍本益比。",
-            "主持人指出 Nvidia 透過收購 Hugging Face 與 Poolside 加速擁抱開源，並與雲端客戶形成既合作又競爭的全面收斂格局，未來大型科技公司都將同時擁有自有的雲端、模型與晶片。",
-            "主持人認為 Salesforce 大漲逾 20% 顯示「SaaS 末日」論過度誇大：像 Salesforce 這類核心系統紀錄平台反而能靠 AI 代理解鎖既有功能，而垂直型 SaaS 才更容易受到衝擊。",
-            "主持人解讀貝森買回長債與 Druckenmiller 投書：這反映財政部長無法真正壓低長天期殖利率，真正的問題在於國會持續擴張支出，未來 12 個月需再融資 10 兆美元債務。",
-            "主持人警告若 30 年期公債殖利率升至 6%，將是「死亡螺旋」的開端，最終必須靠國會削減支出或 AI 帶動的經濟成長才能化解。",
-            "主持人認為烏克蘭情勢對俄羅斯有利，澤倫斯基應接受川普的建議與俄國達成協議，否則烏克蘭的經濟與軍事將持續耗損。",
-            "主持人指 Moderna 的癌症「疫苗」其實是個人化新生抗原免疫療法，核心技術由公共資金長期支持，擔憂藥廠以專利與監管將價格推至 50 萬美元，形成監管俘獲。"
-          ],
-          "tickers": [
-            {
-              "name": "Nvidia",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "財報超預期且下季財測強勁，證明 AI 資本支出持續，本益比僅 12 倍。"
-            },
-            {
-              "name": "Salesforce",
-              "code": "CRM",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "SaaS 末日論過度誇大，平台型系統紀錄公司能與 AI 代理互補，股價大漲逾 20%。"
-            },
-            {
-              "name": "Moderna",
-              "code": "MRNA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "癌症免疫療法技術有效，但定價與專利監管作法令主持人失望，認為應更開放。"
-            }
-          ],
-          "market_view": "主持人認為 AI 熱潮仍有基本面支撐，但長天期公債殖利率攀升反映美國財政紀律失控，若殖利率續升至 6% 將開啟長期的經濟痛苦。",
-          "action_view": "主持人建議關注長債殖利率與國會財政行動，並強調平台型系統紀錄公司（如 Salesforce）相對具有防禦性，而垂直型 SaaS 風險較高。",
-          "notable_quote": "If you see the 30 year at 6%, it is the beginning of a death spiral."
-        },
-        "shown_at": "2026-08-30T00:18:35Z"
       }
     ]
   },
@@ -11406,6 +11436,109 @@
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "bdf99bc0-b8ef-11f1-a392-836ee7d985d5",
+        "title": "Ed Elson’s Market Predictions For 2027",
+        "title_key": "edelsonsmarketpredictionsfor2027",
+        "published": "Sat, 12 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-12T10:17:34Z",
+        "digest": {
+          "summary_points": [
+            "**大型科技股 2027 年將跑贏大盤**：主持人指出，這些公司今年資本支出合計超過 7,000 億美元，因而遭市場懲罰，科技股遠期本益比曾降到 21 倍（三年低點）；他認為若 AI 投資報酬不如預期、公司被迫縮減資本支出，反而會推升股價；若 AI 成功，則是超預期驚喜，等於「兩邊都賺」。",
+            "**2027 年大型科技股首選微軟**：理由不是 AI 故事，而是微軟砸重金做 AI 的同時仍維持正自由現金流、核心業務依舊強勁，他預期投資人會獎勵這種「負責任地下注 AI」的做法。",
+            "**Apple 是大型科技股中的例外，他看空**：Apple 今年漲逾 25%，只因「不押 AI、保留現金」而獲市場獎勵，但以約 37 倍遠期本益比、僅 10% 營收成長指引來看，他認為評價過高、溢價不合理，2027 年將明顯落後其他大型科技股（他自承過去同樣的預測曾失準）。",
+            "**2027 年最佳資產類別是債券**：2026 年投資人把「防禦」等同於買沃爾瑪、可口可樂、寶僑這類無聊股，推升到約 50 倍本益比，他認為已經「無法辯護」；防禦需求將回流固定收益，30 年期美債殖利率目前 5.3%，各類債券都可能創紀錄表現。",
+            "**看空 neocloud 與私募 AI 估值**：公開市場 AI 估值已大幅下修，私募卻還沒重新定價，他預期 AI 新創將出現 down round 與估值腰斬；同時點名多家 neocloud 借錢買晶片、蓋資料中心再低價出租，模式不成立，預測明年將有多家違約甚至破產，直言「想碰這些名字的人我不建議」。",
+            "**OpenAI 2027 年必須再融資或重整**：他稱 OpenAI 單季營業虧損超過 130 億美元，且已出現募資困難，認為明年只有兩條路：以大幅下調的估值重新定價，或徹底改造商業模式（放棄資料中心專案、削減業務單位，甚至被併購，最可能是微軟）。"
+          ],
+          "tickers": [
+            {
+              "name": "微軟 Microsoft",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "砸錢做 AI 仍維持正現金流、核心業務強，是主持人 2027 年大型科技股首選。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "If I had to pick one Big Tech stock for 2027, it would be Microsoft. Despite spending billions on AI, it has remained cash flow positive, and its core businesses are still incredibly strong. I expect investors will reward the company for betting on AI responsibly.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "蘋果 Apple",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "約 37 倍遠期本益比、僅 10% 營收成長指引，主持人認為溢價不合理，2027 年將明顯落後其他大型科技股。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "My exception to the Big Tech rule is Apple, which I believe will significantly underperform in 2027. My reasoning is simple. It's overvalued. The stock rose more than 25% this year, as investors rewarded the company for not betting on AI and preserving its cash instead.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "輝達 NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人預測黃仁勳將在 2027 年底前離職，認為董事會無論護航或換人都將付出代價。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I predict that Jensen is gone by the end of next year.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "被點名為可能違約或破產的 neocloud 之一，主持人明說不建議碰。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I expect that multiple neoclouds will default on their debts next year and likely file for bankruptcy. Contenders include CoreWeave, Nebius, IREN, Applied Digital, Cipher Digital, Terrawolf and Core Scientific. If you were thinking about touching these names, I wouldn't.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Nebius",
+              "code": "",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "同屬主持人看壞的 neocloud 族群，點名可能違約或破產。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I expect that multiple neoclouds will default on their debts next year and likely file for bankruptcy. Contenders include CoreWeave, Nebius, IREN, Applied Digital, Cipher Digital, Terrawolf and Core Scientific.",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "主持人預測 2027 年 S&P 500 又是個位數報酬：防禦股交易已玩完、AI 交易正在鬆動、利率上行是逆風，但大型科技評價已大幅收縮且權重極高，指數進 2027 年「彈簧壓緊」，只要幾則好消息就能明顯彈升，全年震盪但還算過得去。",
+          "action_view": "他建議沒買過債券的人現在是好時機，理由是美國政府給你 5% 年息，就不必為一家賣洗衣精的公司支付溢價；並直言不要碰 neocloud 這類個股。",
+          "notable_quote": "when the US government is offering you 5% a year, you probably shouldn't pay a premium for a company that sells laundry detergent.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "when the US government is offering you 5% a year, you probably shouldn't pay a premium for a company that sells laundry detergent."
+          },
+          "direction_quality": {
+            "attributed": 5,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "eaf17688-c3c8-11f0-b1f3-cb4468995516",
         "title": "George Noble: Nvidia Could Fall Another 75%",

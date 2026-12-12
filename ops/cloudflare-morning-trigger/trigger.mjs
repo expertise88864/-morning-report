@@ -6,7 +6,7 @@ const ACTIVE = ["queued", "in_progress", "waiting", "requested", "pending"];
 // (2026-12-12: one failed_closed tick, cause unlogged). The dispatch POST is
 // never retried: a lost response may still have started a paid report.
 const READ_RETRY_MS = 2500;
-const RETRY_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const retryable = status => status === 408 || status === 429 || (status >= 500 && status < 600);
 
 function errorName(error) {
   const name = error?.name;
@@ -71,14 +71,19 @@ function apiClient(token, fetcher, sleep) {
     }
     for (let attempt = 0; ; attempt++) {
       let response;
+      let text;
       try {
         response = await request(path);
+        // The body is part of the transfer: a dropped connection or timeout while
+        // reading it is retried like a failed request (PR #80 review).
+        if (response.status === 200) text = await response.text();
       } catch (error) {
         if (attempt === 0) { await sleep(READ_RETRY_MS); continue; }
         throw new Error(`github_read_error:${errorName(error)}`);
       }
-      if (response.status === 200) return response.json();
-      if (attempt === 0 && RETRY_STATUS.has(response.status)) { await sleep(READ_RETRY_MS); continue; }
+      // Malformed JSON is not transient: it fails closed without a retry.
+      if (response.status === 200) return JSON.parse(text);
+      if (attempt === 0 && retryable(response.status)) { await sleep(READ_RETRY_MS); continue; }
       throw new Error(`github_read_failed:${response.status}`);
     }
   };

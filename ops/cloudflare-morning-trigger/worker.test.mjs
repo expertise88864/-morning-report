@@ -259,7 +259,7 @@ test("a transient read failure is retried once, then dispatches normally", async
   }
 });
 
-for (const [status, calls] of [[503, 2], [429, 2], [401, 1], [404, 1]]) {
+for (const [status, calls] of [[503, 2], [429, 2], [408, 2], [500, 2], [522, 2], [599, 2], [401, 1], [404, 1], [418, 1]]) {
   test(`read ${status} fails closed with a log-safe code after ${calls} attempt(s)`, async () => {
     const io = fixture(() => new Response(null, { status }));
     await assert.rejects(trigger(TICK, ENV, storage(), io), new RegExp(`^Error: github_read_failed:${status}$`));
@@ -310,4 +310,31 @@ test("the Durable Object logs the failure code as JSON, never the token", async 
   const logged = JSON.parse(lines[0]);
   assert.equal(logged.result, "failed_closed");
   assert.match(logged.code, /^(outside_dispatch_window|invalid_tick|missing_secret)$/);
+});
+
+function brokenBody(error) {
+  return new Response(new ReadableStream({ pull(controller) { controller.error(error); } }), { status: 200 });
+}
+
+test("a body read that drops is retried once, then dispatches normally", async () => {
+  let first = true;
+  const io = fixture((url, options) => {
+    if (options.method === "GET" && first) { first = false; return brokenBody(new TypeError("connection reset")); }
+  });
+  assert.equal(await trigger(TICK, ENV, storage(), io), "dispatch_accepted");
+  assert.deepEqual(io.sleeps, [2500]);
+});
+
+test("a body read that keeps dropping fails closed with the error class only", async () => {
+  const io = fixture(() => brokenBody(new DOMException("timed out", "TimeoutError")));
+  await assert.rejects(trigger(TICK, ENV, storage(), io), /^Error: github_read_error:TimeoutError$/);
+  assert.equal(io.calls.length, 2);
+  assert.equal(io.calls.filter(c => c.options.method === "POST").length, 0);
+});
+
+test("malformed JSON is not retried and fails closed", async () => {
+  const io = fixture(() => new Response("not json", { status: 200 }));
+  await assert.rejects(trigger(TICK, ENV, storage(), io), SyntaxError);
+  assert.equal(io.calls.length, 1);
+  assert.deepEqual(io.sleeps, []);
 });

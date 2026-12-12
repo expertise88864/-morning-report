@@ -54,7 +54,7 @@ one of the Worker's own codes, optionally with an HTTP status or error class
 (e.g. `github_read_failed:503`, `github_read_error:TimeoutError`,
 `dispatch_not_confirmed:502`), never messages, credentials, URLs or provider
 response bodies. Each GitHub read (no side effect) is retried once after 2.5 s
-on a network error or 408/429/5xx; the dispatch POST is never retried
+on a network or body-read error, or HTTP 408/429/500-599; the dispatch POST is never retried
 (2026-12-12: one tick failed closed with no recorded cause). `dispatch_accepted` means GitHub
 accepted the trigger, not that email was delivered. Inspect GitHub run/receipt
 before considering manual recovery; never blindly retry an unknown POST.

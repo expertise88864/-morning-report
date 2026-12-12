@@ -3,6 +3,122 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "8787d9d0-f781-4f17-8260-a4db2c62a89f",
+        "title": "EP722 | 🦦",
+        "title_key": "",
+        "published": "Sat, 12 Dec 2026 06:32:25 GMT",
+        "processed_at": "2026-12-12T07:29:09Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為目前是季線下反彈不過的空方格局，但他因相信 AI 正處於 singularity 起點，未像 2022 年大舉放空，反而把多單視為附帶免費買權，傾向持續站在多方；即使出現類似 2022 破底，也只會降低買進力道，不會大舉放空。",
+            "主持人認為近期修正的一大原因是記憶體在 AI 採購占比已達三成以上、部分零組件漲太兇，迫使 CSP 調整；他已看到 CSP 砍零組件訂單但未下修機櫃數（rack 數），傾向解讀為 double booking 與中國算力缺口可被吸納，屬「戰場整理」，但會避開受衝擊的零組件。",
+            "對 Nscale 融資受阻事件，主持人認為不是泡沫起點的鐵證，反而對馬斯克、Meta 等巨頭是利多（可接手土地與採購），整體產業中性；但對 Dell、Vertiv、Caterpillar 等供應鏈是壞消息，因為採購方變少、議價轉弱。",
+            "主持人提到 NVIDIA 在東南亞改為「只租不賣」以回應美國國會，他擔憂若租賃營收掛在母公司會衝擊毛利率與估值；不過東南亞算力占比估僅 up to 20%，影響有限，需觀察後續認列方式。",
+            "主持人認為下週可觀察 Fed 重啟買短債釋放流動性的操作是否帶動市場反彈；若這類近似官方護盤訊號都失效，盤勢會更可怕。他自述美股部位自 7 月後未再創高，但對長期基本面仍有信心。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "東南亞改為只租不賣可能影響毛利率與估值，但占比有限，先列為觀察。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "那後來了解一下應該是掛在NVIDIA自己本身那這個就會讓我去想說會不會去影響到公司整體的毛利率因為你做租賃生意跟你本來賣東西你的整個財務的架構跟估值全部都要重新做過這對我來講會是一個蠻嚴重的事情不是說不好就是說你很多東西要重新的去讀過但有可能他有去搞一個不知道就在東南亞的某一個子公司吧反正就是應該會稍微的爆一下不會直接掛在公司的本體但這個確實是一個值得關注的對象如果說是掛在自己公司的本體可能就對於毛利率會造成一些影響雖然它就是一個數字遊戲但是在市場的估值一定會有所衝擊",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "元大台灣50",
+              "code": "0050",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人建議一般投資人定期定額，並可五成放保守部位。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Vanguard Total World Stock ETF",
+              "code": "VT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "與0050同樣被主持人列為定期定額的保守選擇。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Dell",
+              "code": "DELL",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "Nscale 融資受阻使其伺服器供應鏈受衝擊，主持人認為採購方變少對供應鏈不好。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "所以我覺得這個對供應鏈來說是不好的消息但是對於整個產業應該是中性的一個事情它應該不是一個不好的消息",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Vertiv",
+              "code": "VRT",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "Nscale 散熱供應商，連帶受到拖累；主持人認為供應鏈議價轉弱。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "所以我覺得這個對供應鏈來說是不好的消息但是對於整個產業應該是中性的一個事情它應該不是一個不好的消息",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Caterpillar",
+              "code": "CAT",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "Nscale 可能使用其產品，事件使其下跌；主持人認為供應鏈利空。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "所以我覺得這個對供應鏈來說是不好的消息但是對於整個產業應該是中性的一個事情它應該不是一個不好的消息",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "主持人認為目前是季線下反彈不過的空方格局，但基於 AI singularity 信念，他選擇留在多方；近期修正來自零組件漲太兇與 CSP 調整，屬整理而非泡沫終結，下週可留意 Fed 流動性訊號是否帶動反彈。",
+          "action_view": "操作上：不因技術面走空就大舉放空，多單力道會放小、避開受衝擊的零組件；若 Fed 訊號無效則需更謹慎。長期仍以做多 AI 為主。",
+          "notable_quote": "如果說你相信現在真的是起點現在真的是singularity的話你在這個地方爆倉是非常好笑的一件事情",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "如果說你相信現在真的是起點現在真的是singularity的話你在這個地方爆倉是非常好笑的一件事情"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "840da0e7-17d5-4437-a7f4-fbd900c181a7",
         "title": "EP721 | 🌵",
         "published": "Wed, 09 Dec 2026 07:40:50 GMT",
@@ -647,125 +763,6 @@
           }
         },
         "shown_at": "2026-11-04T22:18:05Z"
-      },
-      {
-        "guid": "0cee70ae-6178-47d5-8ef1-12225a833dc0",
-        "title": "EP710 | 🍒",
-        "published": "Sat, 31 Oct 2026 07:10:44 GMT",
-        "processed_at": "2026-10-31T08:16:59Z",
-        "digest": {
-          "summary_points": [
-            "主持人坦承上週反彈時因情緒追買過多部位，被迫在週四、五砍倉，承受不必要損失，自我反省應嚴守部位上限並避免情緒化加碼。",
-            "主持人判斷台股已進入「崩壞劇本」，反彈僅一日即失敗，且融資維持率已掉到約130%，下週可能出現融資斷頭賣壓，但認為斷頭清洗浮額後才有機會反彈。",
-            "主持人觀察到微軟因自由現金流強勁而抗跌，Alphabet、Meta、Amazon 則因自由現金流轉負或承壓而股價大跌，解讀市場正從獎勵 AI 資本支出轉向重視財務穩健度，可能偏好保守現金牛公司。",
-            "主持人指出過去最被看衰的 Apple 與 Microsoft 反而成為最強勢股票，顯示市場敘事快速轉變，他因此提醒自己要回歸基本面，不要過度依賴題材，並承認自己未重倉這兩檔而錯失部分漲幅。",
-            "主持人分析 Intel 財報：伺服器 CPU 部門雖強勁（公司稱 15 年最強、供不應求），但市場聚焦 PC 端疲弱及產能瓶頸（Intel 3 晶圓、E-MIB 基板缺貨），導致股價重挫；他認為這是市場情緒主導，而非基本面全面轉差。",
-            "主持人警示近期部分非 AI 半導體股逆勢走強可能是避險基金空單回補所致，並非真正基本面轉強，提醒勿誤解為資金輪動而追高。",
-            "主持人在問答中評論 Marvell 收購 Lumentum：認為策略上垂直整合光通元件是正向發展，且可能有 NVIDIA 居中促成，但短線市場不買單、併購方股價常先跌，他認為長期是利多，並透露兩者皆為其持股。",
-            "主持人表示研究重心開始從純 AI 半導體轉向其他領域，但仍堅持邊走邊看，不因回檔就全面轉空，會等待更明確的產業庫存調整訊號（如 Neo Cloud 爆炸）再調整配置。"
-          ],
-          "tickers": [
-            {
-              "name": "Apple",
-              "code": "AAPL",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為 Apple 股價意外強勢，但自認未重倉而錯失部分漲幅，顯示市場偏好轉變仍需觀察。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "特別Apple在過去一年他的敘事是被說成是完全的跟AI脫節,所以他根本就沒有好好的扮演好在AI裡面要去搶市佔跟獲得一些優勢的角色,就是你有這麼多的資源可是你好像都在浪費,結果Surprise Motherfucker,這個Apple的股價是最猛之一",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Microsoft",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人指出微軟因自由現金流強勁而抗跌，成為市場轉向財務穩健的受惠者，但未明確表示看多。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "微軟是基本上算是沒有跌,那微軟它可能就是在現金流的部分表現是比較好的,因為它是正的180幾億",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Alphabet",
-              "code": "GOOGL",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為 Google 雲端成長強勁但股價因自由現金流轉負與市場情緒而重挫，顯示基本面與股價短期脫鉤。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "當你以為Google這個模型登頂會對他的股價造成影響的時候,他直接重摔十幾趴,摔要爆",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Intel",
-              "code": "INTC",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人分析 Intel 伺服器 CPU 強勁但股價因 PC 疲弱及產能瓶頸下殺，認為是市場情緒主導，方向不明。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "但為什麼Intel也被重罰呢?因為很明顯嘛,就是至少報導都會寫出來跟你講說,它在Client端,就是PC端這邊的表現是不好",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Marvell Technology",
-              "code": "MRVL",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為 Marvell 收購 Lumentum 是策略性利多，垂直整合光通元件，長期看好，儘管短線股價下跌。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我會覺得它算是一個好消息,整體來說",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "Lumentum Holdings",
-              "code": "LITE",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人在 Marvell 收購案中認為被收購方 Lumentum 一定是利多，且透露自己也持有該股。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "被買的一定是利多",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為盤面已進入崩壞劇本，反彈失敗後下週可能出現融資斷頭賣壓，市場情緒使強勁財報也難帶動股價，目前應保守以對，但還不到全面轉空，會觀察清洗浮額後是否有反彈機會。",
-          "action_view": "主持人表示自己因情緒追買導致損失，接下來將更嚴格控制部位上限，砍掉過多部位；操作上回歸基本面，只買保守便宜的股票，避免追逐因空單回補而強勢的個股，且會邊走邊看，等待明確的產業庫存調整訊號再調整。",
-          "notable_quote": "市場很多時候會超出大家的想像",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "市場很多時候會超出大家的想像"
-          },
-          "direction_quality": {
-            "attributed": 6,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-31T22:10:33Z"
       }
     ]
   },

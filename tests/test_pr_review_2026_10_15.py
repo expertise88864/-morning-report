@@ -214,7 +214,8 @@ class RecordRetryTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             unrecorded = Path(tmp) / "u.json"
-            for extra in ({}, {"model": "gpt-6.1-sol", "effort": "xhigh"}, {"model": pr.MODEL, "effort": "xhigh"}):
+            for extra in ({}, {"model": "gpt-6.1-sol", "effort": "xhigh"}, {"model": "gpt-6.2-astra", "effort": "medium"},
+                          {"model": pr.MODEL, "effort": "xhigh"}):
                 unrecorded.write_text(json.dumps({"repo": "owner/repo", "pr": 7, "head": SHA, **extra}),
                                       encoding="utf-8")
                 with self.subTest(extra=extra), self.assertRaisesRegex(pr.Blocked, "configured reviewer"):
@@ -322,7 +323,7 @@ class RebuttalDiffMarkerTests(unittest.TestCase):
 
 
 class LegacyContextTests(unittest.TestCase):
-    """2026-11-18 審查模型改 gpt-6.2-astra:切換前以 gpt-6.1-sol APPROVE 的 PR 不再被列成待審;
+    """2026-11-18 審查模型改 gpt-6.2-astra(2026-12-12 再改 gpt-6.3-astra):切換前以舊模型 APPROVE 的 PR 不再被列成待審;
     舊 context 的 quota-pending 仍要以新模型補審。推 main 只認新 context。"""
 
     def _api(self, statuses):
@@ -363,7 +364,37 @@ class LegacyContextTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         gate = importlib.import_module("_delivery_review")
         self.assertEqual(gate.REVIEW_CONTEXT, pr.CONTEXT)
-        self.assertNotEqual(pr.CONTEXT, pr.LEGACY_CONTEXT)
+        self.assertEqual(pr.CONTEXT, "codex-review/gpt-6.3-astra")
+        self.assertNotIn(pr.CONTEXT, pr.LEGACY_CONTEXTS)
+
+    def test_every_earlier_reviewer_is_legacy(self):
+        """2026-12-12 換 gpt-6.3-astra:gpt-6.2-astra 與更早的 gpt-6.1-sol 都是舊 context ——
+        已合併的舊 APPROVE 不再列成待審,舊 quota-pending 仍要以新模型補審。"""
+        self.assertEqual(pr.LEGACY_CONTEXTS, ("codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol"))
+        owner = {"login": "owner"}
+        older = pr.LEGACY_CONTEXTS[1]
+        api = self._api({
+            "1" * 40: [{"id": 1, "context": older, "state": "success", "creator": owner,
+                        "description": "APPROVE base=" + "a" * 40}],
+            "2" * 40: [{"id": 2, "context": older, "state": "pending", "creator": owner,
+                        "description": "quota-pending base=" + "a" * 40}],
+            "3" * 40: [{"id": 3, "context": pr.LEGACY_CONTEXT, "state": "success", "creator": owner,
+                        "description": "APPROVE base=" + "a" * 40}],
+        })
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pr.list_pending(api)
+        text = out.getvalue()
+        self.assertNotIn("#1 ", text)
+        self.assertNotIn("#3 ", text)
+        self.assertIn("#2 ", text)
+        self.assertIn("#4 ", text)
+        self.assertIn("2 PR(s)", text)
+        legacy = [{"id": 1, "context": older, "creator": owner,
+                   "description": "quota-pending base=" + "c" * 40}]
+        self.assertEqual(pr.reviewed_base(FakeAPI(lambda path: legacy), SHA), "c" * 40)
 
 
 class LegacyBaseTests(unittest.TestCase):

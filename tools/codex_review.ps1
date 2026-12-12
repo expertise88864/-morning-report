@@ -34,7 +34,7 @@ param(
 # 刻意用 Continue 而非 Stop:PS 5.1 對 native exe 做 2>&1 會把每行 stderr 包成 NativeCommandError,
 # 在 Stop 模式下被誤判為終止錯誤。本腳本改以 $LASTEXITCODE 與明確 Die() 控制流程。
 $ErrorActionPreference = 'Continue'
-$Model = 'gpt-6.2-astra'   # 使用者 2026-11-18 定案:任何 review(含續審、補審)一律 gpt-6.2-astra / medium
+$Model = 'gpt-6.3-astra'   # 使用者 2026-12-12 定案:任何 review(含續審、補審)一律 gpt-6.3-astra / medium
 $Harden = if ($env:CODEX_REVIEW_HARDEN) { $env:CODEX_REVIEW_HARDEN } else { '1' }
 $Strict = if ($env:CODEX_REVIEW_STRICT) { $env:CODEX_REVIEW_STRICT } else { '1' }
 
@@ -73,7 +73,7 @@ switch ($Mode) {
     default    { Die "未知 mode '$Mode'(可用:diff | targeted | deep | resume)" }
 }
 
-# CLI 與強制閘門同一個選擇邏輯(gpt-6.2-astra 需要較新的 Codex CLI;不降級)
+# CLI 與強制閘門同一個選擇邏輯(gpt-6.3-astra 需要 Codex CLI 0.177.3 以上;不降級)
 $PyBin = (Get-Command python3, python -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 if (-not $PyBin) { Die '找不到 Python,無法決定要用哪一支 Codex CLI。' }
 # CLI 路徑可能含非 ASCII(中文使用者名稱):Python 以 UTF-8 輸出,這裡也暫時以 UTF-8 解碼

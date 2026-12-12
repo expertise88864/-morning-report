@@ -2,12 +2,12 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Codex wrapper (gpt-6.2-astra / medium since 2026-11-18, identity verified
+read-only Codex wrapper (gpt-6.3-astra / medium since 2026-12-12, identity verified
 by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``codex-review/gpt-6.2-astra`` on the exact head SHA, which
+* a commit status ``codex-review/gpt-6.3-astra`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -36,11 +36,12 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "codex-review/gpt-6.2-astra"   # 使用者 2026-11-18:改 gpt-6.2-astra / medium
-#: 切換前的 context:它的 APPROVE 只代表「當時的規定下已審過」(--pending 不再列出);
-#: 它的 quota-pending 仍要以新模型補審。推 main 只認 CONTEXT(_delivery_review.py)。
-LEGACY_CONTEXT = "codex-review/gpt-6.1-sol"
-MODEL = "gpt-6.2-astra"
+CONTEXT = "codex-review/gpt-6.3-astra"   # 使用者 2026-12-12:改 gpt-6.3-astra / medium
+#: 切換前的 context(新到舊):它們的 APPROVE 只代表「當時的規定下已審過」(--pending 不再列出);
+#: 它們的 quota-pending 仍要以新模型補審。推 main 只認 CONTEXT(_delivery_review.py)。
+LEGACY_CONTEXTS = ("codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+LEGACY_CONTEXT = LEGACY_CONTEXTS[0]
+MODEL = "gpt-6.3-astra"
 EFFORT = "medium"
 MARKER = "<!-- codex-pr-review -->"
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -257,7 +258,7 @@ def reviewed_base(api: API, sha: str) -> str:
     推 main 仍只認目前 context。"""
     owner = api.repo.split("/")[0].lower()
     statuses = api.call("GET", f"/commits/{sha}/statuses?per_page=100") or []
-    for context in (CONTEXT, LEGACY_CONTEXT):
+    for context in (CONTEXT, *LEGACY_CONTEXTS):
         base = _base_in(statuses, context, owner)
         if base:
             return base
@@ -300,9 +301,9 @@ def list_pending(api: API) -> int:
         status = latest_status(api, head)
         if status and status["state"] == "success":
             continue
-        legacy = None if status else latest_status(api, head, LEGACY_CONTEXT)
+        legacy = None if status else next(filter(None, (latest_status(api, head, c) for c in LEGACY_CONTEXTS)), None)
         if legacy and legacy["state"] == "success" and pr.get("merged_at"):
-            continue   # 已合併、切換前依當時規定(gpt-6.1-sol)APPROVE;還開著的仍要新模型審
+            continue   # 已合併、切換前依當時規定(舊模型)APPROVE;還開著的仍要新模型審
         status = status or legacy
         label = status["description"] if status else "never reviewed"
         merged = "merged" if pr.get("merged_at") else pr["state"]
@@ -358,7 +359,7 @@ def finish(api: API, pr: dict, entry: dict, binding: Path, unrecorded: Path) -> 
 
 
 def current_model(entry: dict) -> bool:
-    """未登錄的裁決只有出自目前的審查者(2026-11-18 起 gpt-6.2-astra / medium)才可重送;
+    """未登錄的裁決只有出自目前的審查者(2026-12-12 起 gpt-6.3-astra / medium)才可重送;
     切換前留下的沒有記模型,一律作廢(外審 CMUH PR #25 同一問題)。"""
     return entry.get("model") == MODEL and entry.get("effort") == EFFORT
 

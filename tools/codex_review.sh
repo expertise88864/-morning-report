@@ -10,11 +10,11 @@
 #   targeted  一般非 trivial 實作(預設)                     medium / 額外檔 12 / findings 5
 #   deep      auth、金流、DB migration、併發、資安、大重構    medium / 額外檔 30 / findings 8
 #
-# 模型與 effort(使用者 2026-11-18 定案,取代 2026-10-14 的 gpt-6.1-sol / xhigh):
-# **任何 review(含續審、補審)一律 gpt-6.2-astra / medium**,
+# 模型與 effort(使用者 2026-12-12 定案,取代 2026-11-18 的 gpt-6.2-astra):
+# **任何 review(含續審、補審)一律 gpt-6.3-astra / medium**,
 # 三種模式只差在範圍(額外檔數、finding 上限),不再差在 effort。
-# gpt-6.2-astra 需要較新的 Codex CLI(2026-11-18 實測:桌面版內附 0.163.0-alpha 會被拒,
-# npm 全域 0.169.1 可用);CLI 由 `tools/gpt_diff_review.py which` 決定 —— 與強制閘門
+# gpt-6.3-astra 需要 Codex CLI 0.177.3 以上(2026-12-12 實測:0.169.1 會被拒,
+# npm 全域 0.177.3 可用);CLI 由 `tools/gpt_diff_review.py which` 決定 —— 與強制閘門
 # 同一個選擇邏輯,不在這裡另寫一份。
 #   resume    第二輪(僅限 confirmed P0/P1/material P2 修正後);沿用第一輪 session
 #
@@ -38,7 +38,7 @@
 # (session rollout 驗證失敗,不算一輪)、64 用法錯誤。
 set -uo pipefail
 
-MODEL="gpt-6.2-astra"
+MODEL="gpt-6.3-astra"
 HARDEN="${CODEX_REVIEW_HARDEN:-1}"
 STRICT="${CODEX_REVIEW_STRICT:-1}"
 
@@ -162,7 +162,7 @@ fi
 
 # ---------- 實際身分(證明不了就不算一輪) ----------
 # 逐 commit 閘門(tools/gpt_diff_review.py)不再執行後,PR review 的模型證明在這裡做:
-# 有裁決時,本次 session 的 rollout 每一回合都必須是 gpt-6.2-astra / medium / read-only、
+# 有裁決時,本次 session 的 rollout 每一回合都必須是 gpt-6.3-astra / medium / read-only、
 # 屬於本 repo,且不早於本次呼叫。失敗 → exit 6,pass/session 紀錄不前進,不得當成裁決。
 REVIEW_STARTED_AT=""
 verify_identity() {  # $1 = resume 時預期的 session id(小寫);第一輪留空

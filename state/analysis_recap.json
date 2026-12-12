@@ -289,44 +289,8 @@
    "watch_id": "w179",
    "status": "open",
    "created": "2026-12-02",
-   "last_reviewed": "2026-12-10",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-30"
-  },
-  {
-   "trigger": "外資台指期淨空 -103,586 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -103,586 口能否在 5 個交易日內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "tafacb2233e223ae4",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w183",
-   "status": "open",
-   "created": "2026-12-07",
-   "last_reviewed": "2026-12-11",
-   "deadline": "2026-12-12"
-  },
-  {
-   "trigger": "外資台指期淨空能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道是否遞減的驗證（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道是否遞減的驗證（觀察期：5 天內）",
-   "trigger_key": "t0ba5184757336137",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w186",
-   "status": "open",
-   "created": "2026-12-08",
-   "last_reviewed": "2026-12-11",
-   "deadline": "2026-12-13"
-  },
-  {
-   "trigger": "VIX9D/VIX 能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
-   "trigger_full": "VIX9D/VIX 能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
-   "trigger_key": "tc117c3dc037591a8",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w187",
-   "status": "open",
-   "created": "2026-12-08",
-   "last_reviewed": "2026-12-11",
-   "deadline": "2026-12-13"
   },
   {
    "trigger": "外資台指期淨空 -97,085 口能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道遞減的驗證（觀察期：5 天內）",
@@ -337,7 +301,7 @@
    "watch_id": "w188",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "2026-12-11",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-14"
   },
   {
@@ -349,20 +313,8 @@
    "watch_id": "w189",
    "status": "open",
    "created": "2026-12-09",
-   "last_reviewed": "2026-12-11",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-14"
-  },
-  {
-   "trigger": "台積電除息後能否填息：2330 除息參考價 2,113 元，觀察今日收盤是否回到模型合理價 2,128 元以上（觀察期：今日）",
-   "trigger_full": "台積電除息後能否填息：2330 除息參考價 2,113 元，觀察今日收盤是否回到模型合理價 2,128 元以上（觀察期：今日）",
-   "trigger_key": "tb38d5cf0d2fc861d",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w191",
-   "status": "open",
-   "created": "2026-12-10",
-   "last_reviewed": "2026-12-11",
-   "deadline": "2026-12-11"
   },
   {
    "trigger": "外資台指期淨空能否連續第四個交易日守在 -9 萬口以內（觀察期：5 天內）",
@@ -373,7 +325,7 @@
    "watch_id": "w192",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "2026-12-11",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-15"
   },
   {
@@ -385,7 +337,7 @@
    "watch_id": "w193",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "2026-12-11",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-15"
   },
   {
@@ -397,7 +349,7 @@
    "watch_id": "w194",
    "status": "open",
    "created": "2026-12-11",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-16"
   },
   {
@@ -409,57 +361,83 @@
    "watch_id": "w195",
    "status": "open",
    "created": "2026-12-11",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-14",
    "deadline": "2026-12-16"
   },
   {
-   "trigger": "2330 今日收盤能否回到模型合理價 2,063 元上方（觀察期：今日）",
-   "trigger_full": "2330 今日收盤能否回到模型合理價 2,063 元上方（觀察期：今日）",
-   "trigger_key": "teb7694b0f4630d53",
+   "trigger": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "t82f11dc9488a1aa4",
    "why": "",
-   "horizon": "intraday",
-   "watch_id": "w196",
+   "horizon": "1-5d",
+   "watch_id": "w197",
    "status": "open",
-   "created": "2026-12-11",
+   "created": "2026-12-14",
    "last_reviewed": "",
-   "deadline": "2026-12-12"
+   "deadline": "2026-12-19"
+  },
+  {
+   "trigger": "VIX9D/VIX 目前 1.002，能否回落至 1.0 以下、確認短期恐慌真正降溫（觀察期：5 天內）",
+   "trigger_full": "VIX9D/VIX 目前 1.002，能否回落至 1.0 以下、確認短期恐慌真正降溫（觀察期：5 天內）",
+   "trigger_key": "t5e3895ce57928fd5",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w198",
+   "status": "open",
+   "created": "2026-12-14",
+   "last_reviewed": "",
+   "deadline": "2026-12-19"
+  },
+  {
+   "trigger": "加權能否在反彈中放量站回 37,900 點結算磁吸區（觀察期：5 天內）",
+   "trigger_full": "加權能否在反彈中放量站回 37,900 點結算磁吸區（觀察期：5 天內）",
+   "trigger_key": "t783f8e50ad68742b",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w199",
+   "status": "open",
+   "created": "2026-12-14",
+   "last_reviewed": "",
+   "deadline": "2026-12-19"
   }
  ],
- "watch_seq": 196,
+ "watch_seq": 199,
  "legacy_report": {
-  "date": "2026-12-11",
+  "date": "2026-12-14",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**Nscale（英國 AI 雲端業者，與 Anthropic 簽約建資料中心）**：因建設資金未到位，暫停西維吉尼亞州 Monach 園區工程，該園區是與 Anthropic 約 450 億美元算力合約的核心。AI 資料中心從「搶訂單」進入「搶資金」階段，對台股廣達、緯創、奇鋐、台達電等 AI 伺服器與電源散熱鏈的評價面偏空。單一園區停工還不能推得台廠訂單下修，今天先反映情緒；實際拉貨是否遞延，要看 2027 年第一季融資是否到位。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689826)",
+    "statement": "**博通（AVGO，全球前三大半導體 IP 設計商，主導 AI ASIC）**：財報炸出 245% 成長，台積電、日月光等 6 檔受惠。ASIC 客製晶片放量倚賴台積電 N3 與 CoWoS 先進封裝（把多顆晶片疊在一起、當成一顆用的製程），需求會傳導到先進封裝稼動率。不過這是博通全公司的 AI 半導體成長率，不是台積電訂單，無法直接換算貢獻，量級要看 CoWoS 產能開出速度。**[A 級・信心：中]**　[FTNN](https://news.google.com/rss/articles/CBMiS0FVX3lxTE1HNkVXbTNPNmpmcnFzUjdQQzZLSFRGNGJkVnJxU0F4QlJoYjhZeGduenNPb3FBNEtDRlNjM2RGaE15VGh3M09nbE8wdw?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6689826"
+     "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1HNkVXbTNPNmpmcnFzUjdQQzZLSFRGNGJkVnJxU0F4QlJoYjhZeGduenNPb3FBNEtDRlNjM2RGaE15VGh3M09nbE8wdw?oc=5"
     ]
    },
    {
-    "statement": "**Broadcom（AVGO，全球前三大半導體 IP 設計商，主導 AI ASIC）**：上修 2027 會計年度 AI 半導體營收預估至 1,250 億美元，2028 年進一步上看 2,300 億美元，股價逆勢上漲 1.99%。ASIC 需求會經台積電 N3 與 CoWoS 先進封裝（把多顆晶片疊在一起、當成一顆用的製程）傳導，對 2330 先進封裝稼動率偏多。但這是博通全公司 AI 半導體營收，不是台積電訂單，無法直接換算貢獻；實際營收要看 CoWoS 產能開出速度。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689825)",
+    "statement": "**ASML（全球微影設備龍頭）**：光刻機生產速度趕不上需求，明年將擴產 30% 並與客戶達成漲價協議。設備供給增加理論上鬆綁台積電擴產上限，但漲價也墊高設備成本，兩股力量方向相反。對 2330 是先進製程產能開出更順、單位成本略升的組合，實際影響要等漲價幅度與交機時程明朗，目前判斷不出淨效果。**[B 級・信心：中-低，資訊有限]**　[信傳媒](https://news.google.com/rss/articles/CBMiVkFVX3lxTE5USVliM01NXzdEbjNRemNLSGhXaWI0cllzWGRuVU0tOVJsdUI0NFVMWTBhT01HOGFQQUVTa1NwVlU4MjUtdVpXTWd5OTc1MkhRRDMxQ2tB?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6689825"
+     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5USVliM01NXzdEbjNRemNLSGhXaWI0cllzWGRuVU0tOVJsdUI0NFVMWTBhT01HOGFQQUVTa1NwVlU4MjUtdVpXTWd5OTc1MkhRRDMxQ2tB?oc=5"
     ]
    },
    {
-    "statement": "**美國半導體族群（AMD、Applied Materials、Qualcomm 等）**：AMD 下跌 6.94%、應用材料下跌 8.92%、高通下跌 5.60%，記憶體與儲存族群也全面收黑。出口管制不確定性與升息壓力同時打擊評價，費半單日下跌 4.69% 屬紅級警戒。這會透過 ADR 與 SOX 連動壓抑 2330 今日開盤，但法案尚未通過，基本面衝擊小於情緒衝擊。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689822)",
+    "statement": "**南亞科（2408，DRAM 記憶體廠）**：FactSet 最新調查將目標價由 660 元下修至 640 元、幅度 3.03%，股價盤中重挫 8% 失守 300 元。記憶體報價若因高價抑制 2027 年需求而降溫，會壓抑整個記憶體族群的庫存回補力道。這與上一條博通 ASIC 擴張是反向訊號——AI 邏輯晶片需求強、記憶體卻見雜音，兩者不能一概而論。**[B 級・信心：中]**　[鉅亨台股](https://news.cnyes.com/news/id/6691463) [TVBS](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1DeEl1d2NFUi13NTk3RzBJNFpCU0VNWXpQbEpEVlAxaXQ0dVdhX1g2b2ZUN3VPajlick5mRkJGQ3N3MUZwRGg4dENfVHpIaTg?oc=5) [Investing.com](https://news.google.com/rss/articles/CBMicEFVX3lxTE9RU1lNZEJrajlwdWlCUDJ5cGQ1dXVqUnZvWFNxVThDNDZFUGo3RWF6YVA0dVYzbGpmYmRzOG1lVWtIQ3c0c00ycHowdTI4cEtFaEV5ekg2em13OGVmcWdScHpWQWJnaTV4SjRnYzF0bkE?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6689822"
+     "https://news.cnyes.com/news/id/6691463",
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1DeEl1d2NFUi13NTk3RzBJNFpCU0VNWXpQbEpEVlAxaXQ0dVdhX1g2b2ZUN3VPajlick5mRkJGQ3N3MUZwRGg4dENfVHpIaTg?oc=5",
+     "https://news.google.com/rss/articles/CBMicEFVX3lxTE9RU1lNZEJrajlwdWlCUDJ5cGQ1dXVqUnZvWFNxVThDNDZFUGo3RWF6YVA0dVYzbGpmYmRzOG1lVWtIQ3c0c00ycHowdTI4cEtFaEV5ekg2em13OGVmcWdScHpWQWJnaTV4SjRnYzF0bkE?oc=5"
     ]
    },
    {
-    "statement": "**台積電設備供給與 Rapidus 競爭**：魏哲家點名 ASML、應用材料、科林研發等設備商交付不足，直言「沒有更多晶圓可以分給客戶」；Rapidus 則宣布與 NVIDIA 合作數位孿生晶圓廠，目標以速度對抗規模。設備交期限制台積電擴產上限，對先進製程報價偏有利；Rapidus 短期不構成產能威脅，2 奈米良率仍有瓶頸。目前沒有設備交付數量，還看不出對 2330 營收的量化影響。**[A 級・信心：中]**　[鉅亨美股](https://news.cnyes.com/news/id/6689825) [鉅亨美股](https://news.cnyes.com/news/id/6689854)",
+    "statement": "**【航運｜全球】貨櫃運價**：SCFI 連三漲至 3,715.63、單週漲 3.03%，歐洲線運價彈升約一成。農曆年前備貨需求推升歐美線，陽明看好 12 月下旬運價回升、明年歐美長約價有機會高於今年。對長榮、陽明、萬海是第四季營收的實質支撐，但紅海復航已近七成，供給面壓力使漲勢未必線性延伸。**[A 級・信心：中]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qMElwTVZCZzV3a2ViMGkyM2YxbkdTSUVfdjNJd3EtX3oxcDlHQWdSeWR2WklPa2JDWGRGdVRlWWVrYzdLTk1SVVA4blFqZ1E?oc=5) [ETtoday](https://news.google.com/rss/articles/CBMiUkFVX3lxTE1KYVJTY05CdHVaRzJEbVFiU3NQczdZeko1eGY4eFdSS2xFN2JTYTFQb3JwQURkZ2gyZm9mTFdNcFRaaG4waEI5Nmd6TjFUQ3ZYa2c?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6689825",
-     "https://news.cnyes.com/news/id/6689854"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qMElwTVZCZzV3a2ViMGkyM2YxbkdTSUVfdjNJd3EtX3oxcDlHQWdSeWR2WklPa2JDWGRGdVRlWWVrYzdLTk1SVVA4blFqZ1E?oc=5",
+     "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1KYVJTY05CdHVaRzJEbVFiU3NQczdZeko1eGY4eFdSS2xFN2JTYTFQb3JwQURkZ2gyZm9mTFdNcFRaaG4waEI5Nmd6TjFUQ3ZYa2c?oc=5"
     ]
    },
    {
-    "statement": "**【航運｜台灣】長榮航（2618，航空客貨運）**：11 月合併營收 233.99 億元，月增 1%、年增 26.61%，創單月歷史次高；客運營收 134.36 億元、年增 21.14%，貨運營收 74.21 億元、年增 44.99%。AI 伺服器高價貨運需求與旅運旺季支撐營收，但 WTI 仍在 81.43 美元，燃油成本壓力未解。第四季客貨運能否維持，要看 12 月歐美線載客率與 AI 貨運艙位。**[A 級・信心：中]**　[自由財經](https://ec.ltn.com.tw/article/paper/1781808)",
+    "statement": "**【汽車｜台灣】和泰車（2207，Toyota 台灣總代理）**：11 月營收 310.8 億元創歷史新高，年增逾 36%，轉投資挹注發威。新車交車與電動車布局帶動營收，對和泰車第四季獲利是實質支撐；但車市買氣仍受利率與關稅變數影響，能否延續要看 12 月交車數。**[A 級・信心：中]**　[CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxNY3dQYWNTNDVmZWlRLXpSRjJ4WGpOVUxseUlaWXEtZlZ3eXgzVmZKZlZ2RF91enJWV1JwOUhHS0I1MnhnQlpwZHZlX3l1YUtxQUkxWmpRWUtodWUyc3dGaFdUbHFvUmdHNGdsSG44LUZnREZRSDRPTlZCVUlGMXZTLTRUOGlINWpRLVBkQnQtQWg?oc=5)",
     "source_urls": [
-     "https://ec.ltn.com.tw/article/paper/1781808"
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxNY3dQYWNTNDVmZWlRLXpSRjJ4WGpOVUxseUlaWXEtZlZ3eXgzVmZKZlZ2RF91enJWV1JwOUhHS0I1MnhnQlpwZHZlX3l1YUtxQUkxWmpRWUtodWUyc3dGaFdUbHFvUmdHNGdsSG44LUZnREZRSDRPTlZCVUlGMXZTLTRUOGlINWpRLVBkQnQtQWg?oc=5"
     ]
    }
   ]

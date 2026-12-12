@@ -1708,7 +1708,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "cmxc1e2kx068i01xqf4nc0t2o",
@@ -7426,7 +7427,8 @@
             "unverified": 4,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "487c6766-6663-4b79-9978-dc562bfc9c72",
@@ -11295,6 +11297,67 @@
     "name": "Semi Doped",
     "episodes": [
       {
+        "guid": "Buzzsprout-20261101",
+        "title": "Rivian AI Day Live Stream Reaction: RAP1 Replaces Nvidia in the Car and in Simulation",
+        "title_key": "rivianaidaylivestreamreactionrap1replacesnvidiainthecarandinsimulation",
+        "published": "Fri, 11 Dec 2026 14:00:00 -0800",
+        "processed_at": "2026-12-12T00:59:28Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為 Rivian 把車用自研晶片 RAP1 反過來賣進資料中心，是這集最值得注意的訊號：兩顆 RAP1 做成一張 PCIe Gen5 的 Star 推論卡，用來跑原本在 GPU 上跑的模擬工作，Rivian 宣稱時間不到一半、能耗只要三分之一（對比的是未具名的伺服器 GPU）。這也讓一顆 5 奈米車用晶片的成本，能分攤到整車年銷量（約 6 萬台）之外。",
+            "主持人指出 Rivian 先前已用 RAP1 取代車上的 Nvidia Orin，現在又用 Star 卡取代 Nvidia「三台電腦」架構中的模擬／推論那一台，等於同一家車廠在 Nvidia 自駕方案裡拿走了兩塊；並認為「車廠自己做晶片」比「Nvidia 自己去造車」容易得多，因為重點是把車做自駕，比做神經網路引擎更難。",
+            "主持人拆解 Rivian 的 zonal 架構演進：Gen1 有 17 個 domain ECU，Gen2 只剩 7 個 zonal ECU、走乙太骨幹，一車少了 1.6 英里線束與 44 磅重量。他的判斷是這簡化供應鏈、削掉 Tier 1 的利潤堆疊、加快量產速度，並把省下的能耗留給「車的腦袋」；Volkswagen 採用這套架構與軟體的合資案規模約 58 億美元，但 RAP1 並未包含在內。",
+            "主持人認為物理 AI 的根本限制是延遲：煞車、閃避這類關鍵路徑不可能連回資料中心，必須在地推論，因此功耗預算才是真戰場——推論多吃一瓦就少一瓦續航，並以人腦佔人體靜止能耗 20% 至 30% 類比機器人「大腦 vs 移動」的能源分配難題。",
+            "規模經濟是主持人眼中的關鍵變數：Rivian 一年只賣約 6 萬台車，撐不起先進製程晶片，因此看好它把 RAP1 延伸到工廠用人形機器人（分拆的 Mind Robotics）與對外銷售；不過目前 RAP1 與 Star 卡都還沒宣布賣給外部客戶。",
+            "硬體規格方面：RAP1 採用 TSMC N5A 車用製程，內含 14 顆 Arm Cortex A720AE 核心與安全島，自研神經引擎達 800 sparse INT8 TOPS，封裝內建 LPDDR5，並自研 RivLink 晶片互連；Gen3 自駕電腦用兩顆 RAP1 達 1600 TOPS、每秒處理 50 億像素，算力約為 Gen2 的四倍、功耗效率 2.5 倍。"
+          ],
+          "tickers": [
+            {
+              "name": "Rivian",
+              "code": "RIVN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人肯定其從 zonal 控制器一路垂直整合到自研晶片，認為可削掉供應商利潤堆疊、加快量產，並靠 VW 授權與資料中心用途攤提晶片成本。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出 Rivian 先以 RAP1 取代車上的 Orin，再用 Star 卡取代模擬用 GPU，等於從 Nvidia 的三電腦架構中拿走兩塊，但也提到 Nvidia 的自駕業務規模龐大且較不為人注意。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "So a car company built a chip for its cars and a year later it's putting that same chip in its data center to do work that it used to run on GPUs.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "So a car company built a chip for its cars and a year later it's putting that same chip in its data center to do work that it used to run on GPUs."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "Buzzsprout-20242112",
         "title": "Why Akash Systems Uses Diamonds to Cool GPUs",
         "title_key": "whyakashsystemsusesdiamondstocoolgpus",
@@ -11338,7 +11401,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       }
     ]
   },
@@ -11434,7 +11498,8 @@
             "unverified": 0,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "eaa1bd3c-c3c8-11f0-b1f3-afb50bed9b14",

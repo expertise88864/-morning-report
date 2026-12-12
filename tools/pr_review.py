@@ -61,8 +61,32 @@ class Blocked(RuntimeError):
     pass
 
 
-def git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8").strip()
+#: 補審歷史 PR 時被審的 worktree(--worktree);None = 審這份 checkout 本身。
+TARGET: Path | None = None
+
+
+def git(*args: str, cwd: Path | None = None) -> str:
+    return subprocess.check_output(["git", *args], cwd=cwd or ROOT, text=True, encoding="utf-8").strip()
+
+
+def backfill_target(path: str) -> Path:
+    """補審歷史 PR 的 worktree(外審 PR #79)。審查工具與模型一律用目前這份 checkout:
+    直接 checkout 舊 head 會連 pr_review.py / wrapper 一起退回舊版,用舊模型審、寫舊 context。
+    只接受本 repo 的另一個 worktree,且必須乾淨。"""
+    target = Path(path).resolve()
+    try:
+        top = Path(git("rev-parse", "--show-toplevel", cwd=target)).resolve()
+        same = (Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=target)).resolve()
+                == Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve())
+    except (subprocess.CalledProcessError, OSError) as exc:
+        raise Blocked(f"--worktree is not a git worktree: {path}") from exc
+    if not same:
+        raise Blocked("--worktree must be a worktree of this repository")
+    if top == ROOT.resolve():
+        raise Blocked("--worktree must be a separate worktree; the review tools stay in this checkout")
+    if git("status", "--porcelain", "--untracked-files=all", cwd=top):
+        raise Blocked("--worktree must be clean: the review covers committed history only")
+    return top
 
 
 def repository() -> str:
@@ -195,6 +219,9 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
                rebuttal: str | None = None) -> tuple[str, str, str]:
     """Return (verdict, session_id, last_message)."""
     env = {**os.environ, "CODEX_REVIEW_TIP": head, "CODEX_REVIEW_BASE": base}
+    env.pop("CODEX_REVIEW_TARGET", None)
+    if TARGET is not None:
+        env["CODEX_REVIEW_TARGET"] = str(TARGET)
     env.pop("CODEX_REVIEW_PREV_TIP", None)
     env.pop("CODEX_REVIEW_REBUTTAL_FILE", None)
     if resume_session and previous_head:
@@ -385,6 +412,8 @@ def main() -> int:
                                            "allows one re-examination of an unchanged head")
     parser.add_argument("--pr", type=int, help="PR number (default: open PR of the current branch)")
     parser.add_argument("--pending", action="store_true", help="list PRs whose head lacks APPROVE")
+    parser.add_argument("--worktree", help="backfill: separate clean worktree checked out at the PR head "
+                                           "(review tools and model stay those of this checkout)")
     parser.add_argument("--retry-record", action="store_true",
                         help="re-post a verdict whose GitHub recording failed (no new review)")
     args = parser.parse_args()
@@ -392,14 +421,19 @@ def main() -> int:
         api = API(repository())
         if args.pending:
             return list_pending(api)
-        head = git("rev-parse", "HEAD")
+        global TARGET
+        if args.worktree and not args.pr:
+            raise Blocked("--worktree is for backfills: use it with --pr")
+        TARGET = backfill_target(args.worktree) if args.worktree else None
+        head = git("rev-parse", "HEAD", cwd=TARGET)
         if git("status", "--porcelain", "--untracked-files=all"):
             raise Blocked("Working tree must be clean: the review covers committed history only")
         subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", "main"], cwd=ROOT, check=True)
         if args.pr:
             pr = find_pr(api, "", args.pr)
             if pr["head"]["sha"] != head:
-                raise Blocked(f"Check out the PR head first: git switch --detach {pr['head']['sha']}")
+                raise Blocked("Check out the PR head in a separate worktree first: git worktree add --detach "
+                              f"<path> {pr['head']['sha']}, then pass --worktree <path>")
         else:
             branch = git("branch", "--show-current")
             if not branch.startswith("codex/"):

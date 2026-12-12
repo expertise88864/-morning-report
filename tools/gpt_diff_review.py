@@ -508,6 +508,25 @@ def commit_message(path: str) -> int:
     return queue.commit_message(sys.modules[__name__], path)
 
 
+def review_target(path: str | None) -> Path:
+    """審查者實際所在的 worktree(外審 PR #79:補審歷史 head 時工具留在目前 checkout)。
+    只接受**本 repo** 的 worktree,否則證明不了審查的是這個 repo。"""
+    if not path:
+        return ROOT
+
+    def common(where: Path) -> Path:
+        out = subprocess.run(["git", "-C", str(where), "rev-parse", "--path-format=absolute",
+                              "--git-common-dir"], capture_output=True, text=True, encoding="utf-8")
+        if out.returncode != 0:
+            raise ReviewError(f"cannot prove the review target is a worktree: {where}")
+        return Path(out.stdout.strip()).resolve()
+
+    target = Path(path)
+    if common(target) != common(ROOT):
+        raise ReviewError("cannot prove the review target belongs to this repository")
+    return target
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scope", choices=("worktree", "staged", "push", "commit", "commit-msg", "pending", "which",
@@ -517,6 +536,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--message-file")
     parser.add_argument("--session", help="verify-session: the wrapper's session id")
     parser.add_argument("--since", type=float, help="verify-session: epoch seconds the invocation started")
+    parser.add_argument("--repo", help="verify-session: worktree the reviewer ran in (default: this checkout)")
     return parser
 
 
@@ -526,7 +546,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             if args.since is None:
                 raise ReviewError("--since is required")
-            proof = session_proof(args.session or "", args.since)
+            proof = session_proof(args.session or "", args.since, repo=review_target(args.repo))
         except (ReviewError, OSError) as exc:
             print(f"{LOG_PREFIX} BLOCKED: {exc}", file=sys.stderr)
             return 4

@@ -407,3 +407,97 @@ class LegacyBaseTests(unittest.TestCase):
         both = legacy + [{"id": 2, "context": pr.CONTEXT, "creator": owner,
                           "description": "REQUEST_CHANGES base=" + "d" * 40}]
         self.assertEqual(pr.reviewed_base(FakeAPI(lambda path: both), SHA), "d" * 40)   # 目前 context 優先
+
+
+class BackfillWorktreeTests(unittest.TestCase):
+    """外審 PR #79:補審歷史 PR 不可 checkout 舊 head 再跑 —— 那會連 pr_review.py / wrapper
+    一起退回舊版,用舊模型審、寫舊 status context。工具與模型留在目前 checkout,被審的 exact
+    head 放在同一 repo 的另一個乾淨 worktree(--worktree),wrapper 以 CODEX_REVIEW_TARGET 接收。"""
+
+    def setUp(self):
+        import subprocess
+        import tempfile
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        base = Path(self._tmp.name)
+        self.repo = base / "repo"
+        self.repo.mkdir()
+
+        def run(*args, cwd=self.repo):
+            subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+        self.run_git = run
+        run("init", "-q")
+        run("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "x")
+        self.wt = base / "wt"
+        run("worktree", "add", "-q", "--detach", str(self.wt), "HEAD")
+        self.other = base / "other"
+        self.other.mkdir()
+        run("init", "-q", cwd=self.other)
+
+    def test_accepts_only_a_clean_separate_worktree_of_this_repo(self):
+        from unittest.mock import patch
+        with patch.object(pr, "ROOT", self.repo.resolve()):
+            self.assertEqual(pr.backfill_target(str(self.wt)), self.wt.resolve())
+            with self.assertRaisesRegex(pr.Blocked, "separate worktree"):
+                pr.backfill_target(str(self.repo))
+            with self.assertRaisesRegex(pr.Blocked, "this repository"):
+                pr.backfill_target(str(self.other))
+            (self.wt / "stray.txt").write_text("x", encoding="utf-8")
+            with self.assertRaisesRegex(pr.Blocked, "clean"):
+                pr.backfill_target(str(self.wt))
+
+    def test_review_runs_current_tools_against_the_target(self):
+        import subprocess
+        from unittest.mock import patch
+        seen = {}
+
+        def fake_run(args, cwd=None, env=None, stdin=None):
+            seen.update(cwd=cwd, env=env)
+            return subprocess.CompletedProcess(args, 64)
+        with patch.object(pr, "ROOT", self.repo), patch.object(pr, "TARGET", self.wt), \
+             patch.object(pr, "bash", return_value="bash"), \
+             patch.object(pr, "wrapper", return_value="tools/codex_review.sh"), \
+             patch.object(pr.subprocess, "run", side_effect=fake_run):
+            pr.run_review("targeted", "b" * 40, SHA, None, None)
+        self.assertEqual(seen["cwd"], self.repo, "工具從目前 checkout 執行")
+        self.assertEqual(seen["env"]["CODEX_REVIEW_TARGET"], str(self.wt))
+        with patch.object(pr, "ROOT", self.repo), patch.object(pr, "TARGET", None), \
+             patch.dict(pr.os.environ, {"CODEX_REVIEW_TARGET": "stale"}), \
+             patch.object(pr, "bash", return_value="bash"), \
+             patch.object(pr, "wrapper", return_value="tools/codex_review.sh"), \
+             patch.object(pr.subprocess, "run", side_effect=fake_run):
+            pr.run_review("targeted", "b" * 40, SHA, None, None)
+        self.assertNotIn("CODEX_REVIEW_TARGET", seen["env"], "一般審查不可沿用外部殘留的 target")
+
+    def test_wrapper_reviews_and_proves_the_target_worktree(self):
+        text = (ROOT / "tools" / "codex_review.sh").read_text(encoding="utf-8")
+        self.assertEqual(text.count("--git-common-dir)"), 2, "target 必須與本 repo 共用 git-common-dir")
+        for needle in ('--cd "$TARGET_ROOT"', '( cd "$TARGET_ROOT" && "$CODEX_BIN" exec resume',
+                       '[ "$(git -C "$TARGET_ROOT" rev-parse HEAD)" = "$TIP" ]', '--repo "$TARGET_ROOT"',
+                       '"$REPO_ROOT/tools/gpt_diff_review.py" which'):
+            self.assertIn(needle, text)
+        self.assertNotIn('--cd "$REPO_ROOT"', text)
+
+    def test_wrapper_refuses_a_target_from_another_repository(self):
+        import os
+        import shutil
+        import subprocess
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("bash not available")
+        env = {**os.environ, "CODEX_REVIEW_TARGET": str(self.other)}
+        r = subprocess.run([bash, str(ROOT / "tools" / "codex_review.sh"), "targeted", "HEAD"],
+                           cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 64)
+        self.assertIn("CODEX_REVIEW_TARGET", r.stderr)
+
+    def test_verify_session_only_accepts_worktrees_of_this_repo(self):
+        spec = importlib.util.spec_from_file_location("gpt_diff_review_t", ROOT / "tools" / "gpt_diff_review.py")
+        gpt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gpt)
+        from unittest.mock import patch
+        with patch.object(gpt, "ROOT", self.repo):
+            self.assertEqual(gpt.review_target(None), self.repo)
+            self.assertEqual(gpt.review_target(str(self.wt)), self.wt)
+            with self.assertRaisesRegex(gpt.ReviewError, "this repository"):
+                gpt.review_target(str(self.other))

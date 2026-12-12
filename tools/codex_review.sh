@@ -48,6 +48,17 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" \
   || die "必須在 git repository 內執行。"
 REPO_NAME="$(basename "$REPO_ROOT")"
+# 補審歷史 PR(外審 PR #79):審查工具與模型一律取自目前這份 checkout($REPO_ROOT),
+# 被審的 exact head 放在同一 repo 的另一個 worktree(CODEX_REVIEW_TARGET)。
+# 直接 checkout 舊 head 再跑,會連工具一起退回舊版、用舊模型審。
+TARGET_ROOT="$REPO_ROOT"
+if [ -n "${CODEX_REVIEW_TARGET:-}" ]; then
+  TARGET_ROOT="$(git -C "$CODEX_REVIEW_TARGET" rev-parse --show-toplevel 2>/dev/null)" \
+    || die "CODEX_REVIEW_TARGET 不是 git worktree。"
+  [ "$(git -C "$TARGET_ROOT" rev-parse --path-format=absolute --git-common-dir)" \
+    = "$(git -C "$REPO_ROOT" rev-parse --path-format=absolute --git-common-dir)" ] \
+    || die "CODEX_REVIEW_TARGET 不是本 repo 的 worktree。"
+fi
 STATE_DIR="$REPO_ROOT/.codex-review"
 mkdir -p "$STATE_DIR"
 USAGE_TSV="$STATE_DIR/usage.tsv"
@@ -80,6 +91,10 @@ CODEX_BIN="$("$PY_BIN" -X utf8 "$REPO_ROOT/tools/gpt_diff_review.py" which 2>/de
 # (GIT_CONFIG_PARAMETERS 是命令列層級,git 承認);使用者的全域 gitconfig 不動。
 _safe_root="$(printf '%s' "$REPO_ROOT" | sed "s/'/'\\\\''/g")"
 export GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'safe.directory'='$_safe_root'"
+if [ "$TARGET_ROOT" != "$REPO_ROOT" ]; then
+  _safe_target="$(printf '%s' "$TARGET_ROOT" | sed "s/'/'\\\\''/g")"
+  export GIT_CONFIG_PARAMETERS="$GIT_CONFIG_PARAMETERS 'safe.directory'='$_safe_target'"
+fi
 
 # ---------- codex 旗標(read-only + 隔離) ----------
 build_flags() {   # $1 = effort ; $2 = kind("exec" | "resume",預設 exec)
@@ -92,7 +107,7 @@ build_flags() {   # $1 = effort ; $2 = kind("exec" | "resume",預設 exec)
     # 工作目錄改由呼叫端 cd 進 $REPO_ROOT 解決。
     FLAGS+=(-c "sandbox_mode=read-only")
   else
-    FLAGS+=(--sandbox read-only --cd "$REPO_ROOT")
+    FLAGS+=(--sandbox read-only --cd "$TARGET_ROOT")
   fi
   [ "$STRICT" = "1" ] && FLAGS+=(--strict-config)
   if [ "$HARDEN" = "1" ]; then
@@ -148,7 +163,7 @@ if [ -n "${CODEX_REVIEW_BASE:-}" ]; then
 fi
 if [ "$TIP" != "HEAD" ]; then
   printf '%s' "$TIP" | grep -Eq '^[0-9a-f]{40}$' || die "CODEX_REVIEW_TIP 必須是完整 40 碼 SHA。"
-  [ "$(git -C "$REPO_ROOT" rev-parse HEAD)" = "$TIP" ] \
+  [ "$(git -C "$TARGET_ROOT" rev-parse HEAD)" = "$TIP" ] \
     || die "CODEX_REVIEW_TIP 不是目前 checkout 的 HEAD;請在 exact PR head 上審查。"
 fi
 # 續審時上一次裁決所審的 head(pr_review.py 設定):續審必須涵蓋 PREV..TIP 的**所有**變更,
@@ -157,7 +172,7 @@ PREV_TIP="${CODEX_REVIEW_PREV_TIP:-}"
 if [ -n "$PREV_TIP" ]; then
   printf '%s' "$PREV_TIP" | grep -Eq '^[0-9a-f]{40}$' || die "CODEX_REVIEW_PREV_TIP 必須是完整 40 碼 SHA。"
   [ "$TIP" != "HEAD" ] && [ -n "${CODEX_REVIEW_BASE:-}" ] || die "CODEX_REVIEW_PREV_TIP 只用於 PR 續審(需同時有 CODEX_REVIEW_BASE 與 CODEX_REVIEW_TIP)。"
-  git -C "$REPO_ROOT" merge-base --is-ancestor "$PREV_TIP" "$TIP" 2>/dev/null || die "CODEX_REVIEW_PREV_TIP 不是 CODEX_REVIEW_TIP 的祖先;請重跑第一輪。"
+  git -C "$TARGET_ROOT" merge-base --is-ancestor "$PREV_TIP" "$TIP" 2>/dev/null || die "CODEX_REVIEW_PREV_TIP 不是 CODEX_REVIEW_TIP 的祖先;請重跑第一輪。"
 fi
 
 # ---------- 實際身分(證明不了就不算一輪) ----------
@@ -176,7 +191,7 @@ verify_identity() {  # $1 = resume 時預期的 session id(小寫);第一輪留�
     echo "[codex-review] ERROR: 實際 session($sid)與續審 session($1)不符;不算一輪。" >&2; exit 6
   fi
   if ! "$PY_BIN" -X utf8 "$REPO_ROOT/tools/gpt_diff_review.py" verify-session \
-      --session "$sid" --since "$REVIEW_STARTED_AT" >&2; then
+      --session "$sid" --since "$REVIEW_STARTED_AT" --repo "$TARGET_ROOT" >&2; then
     echo "[codex-review] ERROR: 無法證明本輪是 $MODEL / medium / read-only;不算一輪。" >&2; exit 6
   fi
 }
@@ -293,7 +308,7 @@ $(cat "$REBUTTAL_FILE")"
   : > "$LAST_MSG"
   REVIEW_STARTED_AT="$(date +%s)"
   # resume 無 --cd:改在 subshell 內 cd 進 repo,讓 Codex 在正確目錄跑 git。
-  ( cd "$REPO_ROOT" && "$CODEX_BIN" exec resume "$SID" "${FLAGS[@]}" "$RESUME_PROMPT" ) 2>&1 | tee "$RAW_LOG"
+  ( cd "$TARGET_ROOT" && "$CODEX_BIN" exec resume "$SID" "${FLAGS[@]}" "$RESUME_PROMPT" ) 2>&1 | tee "$RAW_LOG"
   CODEX_RC=${PIPESTATUS[0]}
   # codex 啟動失敗(參數錯誤等)且完全沒產生 review → 不消耗額度、不計為第二輪。
   if [ "$CODEX_RC" -ne 0 ] && [ ! -s "$LAST_MSG" ]; then
@@ -317,7 +332,7 @@ fi
 # ================= 第一輪 =================
 BASE="${2:-}"
 [ -n "$BASE" ] || die "缺少 base-ref。例:$0 $MODE origin/main [task-context-file]"
-git -C "$REPO_ROOT" rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null \
+git -C "$TARGET_ROOT" rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null \
   || die "base-ref '$BASE' 不存在或無法解析為 commit。請提供有效的 base(如 origin/main)。"
 
 CTX_FILE="${3:-}"

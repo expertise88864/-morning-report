@@ -133,8 +133,9 @@
   main 上已要求的 pr_review)除候選 CI 外,還要求本人建立的 APPROVE(或 quota-pending,會警告)
   且審查範圍涵蓋所有要進 main 的 commit。
 - **額度不足**:status 記 quota-pending,可發佈但**不是 APPROVE**;額度恢復後
-  `python tools/pr_review.py --pending` 列出未 APPROVE 的 PR,checkout 其 head 後以
-  `--pr <號碼>` 補審,結果寫在同一 PR。不得 amend 或 force-push 已發佈歷史。
+  `python tools/pr_review.py --pending` 列出未 APPROVE 的 PR;在目前 main 的 checkout 以
+  `git worktree add --detach <路徑> <PR head>` 放出該 head,再 `--pr <號碼> --worktree <路徑>` 補審
+  (工具與模型用目前版本;不可直接 checkout 舊 head 再跑 —— 會退回舊工具、用舊模型審),結果寫在同一 PR。不得 amend 或 force-push 已發佈歷史。
 - **審查意見不照單全收**:finding 必須逐項由主代理對目前程式碼驗證(CONFIRMED / REJECTED /
   UNCERTAIN 附證據);只修 `CONFIRMED`,修正 push 後 `python tools/pr_review.py --resume`
   (同一 session)直到 APPROVE。head 一變,舊 APPROVE 即作廢。

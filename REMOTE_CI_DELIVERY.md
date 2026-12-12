@@ -40,7 +40,8 @@ change medical content, visual baselines, credentials, recipients or scoring.
    until APPROVE. A new head needs a new verdict. A finding REJECTED with evidence may be
    rebutted once per head: python tools/pr_review.py --resume --rebuttal FILE (evidence,
    never a diff); the reviewer re-checks it and keeps or withdraws it. Confirmed quota exhaustion records
-   quota-pending (publishable, not approval); backfill later via --pending.
+   quota-pending (publishable, not approval); backfill later via --pending, then
+   `--pr N --worktree <path>` from the current checkout (never by running old tools at the old head).
 
 ## Promotion
 Fetch main again. It must be an ancestor of the exact successful candidate;

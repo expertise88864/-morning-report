@@ -95,8 +95,9 @@ ruff → `python -m py_compile <改過的檔>` → `python -m pytest`(全套)→
 與本次呼叫,證明不了、未登入或沒有明確裁決一律不算一輪(PR status 記 error)。
 
 **額度不足**:PR status 記 `quota-pending base=<SHA>`,照常可發佈但不是通過;額度恢復後
-`python tools/pr_review.py --pending` 列出未 APPROVE 的 PR,checkout 其 head 後
-`python tools/pr_review.py --pr <號碼>` 補審,結果寫在同一 PR。不得改寫已 push 的歷史,不產生 audit commit。
+`python tools/pr_review.py --pending` 列出未 APPROVE 的 PR;在目前 main 的 checkout 執行
+`git worktree add --detach <路徑> <PR head>`,再 `python tools/pr_review.py --pr <號碼> --worktree <路徑>` 補審
+(工具與模型用目前版本;**不可**直接 checkout 舊 head 再跑,那會退回舊工具、用舊模型審 —— 外審 PR #79),結果寫在同一 PR。不得改寫已 push 的歷史,不產生 audit commit。
 
 **審查意見不照單全收**:逐條對目前程式碼驗證 CONFIRMED / REJECTED / UNCERTAIN,只修 CONFIRMED;
 修正 push 後以 `python tools/pr_review.py --resume` 續審同一 session,直到 APPROVE。REJECTED 的 finding

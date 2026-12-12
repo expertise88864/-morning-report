@@ -1708,7 +1708,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "cmxc1e2kx068i01xqf4nc0t2o",
@@ -7426,7 +7427,8 @@
             "unverified": 4,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "487c6766-6663-4b79-9978-dc562bfc9c72",
@@ -11338,7 +11340,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       }
     ]
   },
@@ -11434,7 +11437,8 @@
             "unverified": 0,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-12T00:51:09Z"
       },
       {
         "guid": "eaa1bd3c-c3c8-11f0-b1f3-afb50bed9b14",

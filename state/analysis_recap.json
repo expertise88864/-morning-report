@@ -399,45 +399,81 @@
    "created": "2026-12-14",
    "last_reviewed": "",
    "deadline": "2026-12-19"
+  },
+  {
+   "trigger": "加權指數今日能否守住上週五收盤 36,814 點，且上漲家數佔比回升至 60% 以上（觀察期：今日）。",
+   "trigger_full": "加權指數今日能否守住上週五收盤 36,814 點，且上漲家數佔比回升至 60% 以上（觀察期：今日）。",
+   "trigger_key": "t657f7601f9514910",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w200",
+   "status": "open",
+   "created": "2026-12-14",
+   "last_reviewed": "",
+   "deadline": "2026-12-15"
+  },
+  {
+   "trigger": "外資台指期淨空 -96,653 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
+   "trigger_full": "外資台指期淨空 -96,653 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
+   "trigger_key": "ta7736196e8c42cee",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w201",
+   "status": "open",
+   "created": "2026-12-14",
+   "last_reviewed": "",
+   "deadline": "2026-12-19"
+  },
+  {
+   "trigger": "VIX9D/VIX 目前 1.002，能否回落至 1.0 以下（觀察期：5 天內）。",
+   "trigger_full": "VIX9D/VIX 目前 1.002，能否回落至 1.0 以下（觀察期：5 天內）。",
+   "trigger_key": "tc652ebba0a3cc8a5",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w202",
+   "status": "open",
+   "created": "2026-12-14",
+   "last_reviewed": "",
+   "deadline": "2026-12-19"
   }
  ],
- "watch_seq": 199,
+ "watch_seq": 202,
  "legacy_report": {
   "date": "2026-12-14",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**博通（AVGO，全球前三大半導體 IP 設計商，主導 AI ASIC）**：財報炸出 245% 成長，台積電、日月光等 6 檔受惠。ASIC 客製晶片放量倚賴台積電 N3 與 CoWoS 先進封裝（把多顆晶片疊在一起、當成一顆用的製程），需求會傳導到先進封裝稼動率。不過這是博通全公司的 AI 半導體成長率，不是台積電訂單，無法直接換算貢獻，量級要看 CoWoS 產能開出速度。**[A 級・信心：中]**　[FTNN](https://news.google.com/rss/articles/CBMiS0FVX3lxTE1HNkVXbTNPNmpmcnFzUjdQQzZLSFRGNGJkVnJxU0F4QlJoYjhZeGduenNPb3FBNEtDRlNjM2RGaE15VGh3M09nbE8wdw?oc=5)",
+    "statement": "**NVIDIA（NVDA，AI 加速器龍頭）**：宣布改採 AI 晶片租賃模式防堵轉運中國，分析師估 2028 年營收恐減 246 億美元。租賃模式把一次性出貨改成按使用收費，對 2330 的晶圓投片是「需求總量不變、節奏遞延」，先進封裝與 HBM 拉貨短期不受衝擊，但明年 AI 伺服器組裝廠訂單能見度可能打折。**量級判斷不出來**，因為租賃合約的實際滲透率與轉換時程沒有公開數字。**[B 級・信心:中-低]**　[鉅亨](https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pZ2JSYkk4RjJIbzFlaS1Wb2NFam9pbkpKTXEySUxNX0U1U21IZVAxYVM1TmNVTlJBTXFuYzhyTHA3bjItMkI2elY3ZERkUUE?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1HNkVXbTNPNmpmcnFzUjdQQzZLSFRGNGJkVnJxU0F4QlJoYjhZeGduenNPb3FBNEtDRlNjM2RGaE15VGh3M09nbE8wdw?oc=5"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pZ2JSYkk4RjJIbzFlaS1Wb2NFam9pbkpKTXEySUxNX0U1U21IZVAxYVM1TmNVTlJBTXFuYzhyTHA3bjItMkI2elY3ZERkUUE?oc=5"
     ]
    },
    {
-    "statement": "**ASML（全球微影設備龍頭）**：光刻機生產速度趕不上需求，明年將擴產 30% 並與客戶達成漲價協議。設備供給增加理論上鬆綁台積電擴產上限，但漲價也墊高設備成本，兩股力量方向相反。對 2330 是先進製程產能開出更順、單位成本略升的組合，實際影響要等漲價幅度與交機時程明朗，目前判斷不出淨效果。**[B 級・信心：中-低，資訊有限]**　[信傳媒](https://news.google.com/rss/articles/CBMiVkFVX3lxTE5USVliM01NXzdEbjNRemNLSGhXaWI0cllzWGRuVU0tOVJsdUI0NFVMWTBhT01HOGFQQUVTa1NwVlU4MjUtdVpXTWd5OTc1MkhRRDMxQ2tB?oc=5)",
+    "statement": "**美光（MU，記憶體大廠）與南亞科（2408）等記憶體族群**：延續記憶體超級周期這條線，美光 12 月 17 日財報成焦點，市場緊盯庫藏股與報價；但南亞科、華邦電股價已腰斬、營收好也沒用。這裡要分流：HBM 屬先進封裝仍緊，傳統 DRAM 才是鬆動那一端——記憶體報價若見頂，直接壓縮南亞科毛利，與 2330 的 HBM 需求是兩條不同的線。**[B 級・信心:中-低]**　[鉅亨](https://news.cnyes.com/news/id/6690956) [今周刊](https://news.google.com/rss/articles/CBMigAFBVV95cUxNV1VQcy14VEpYTkVxdHhaQTJBM3dtdmNKNTJWdnFMOHJTODVSb0dhclFRUktQeVZHSEl3c0ZjU0czM2ZPMjlrTHIzS2xmRGpPdnBOX2VWUzE5OFluTFVvTzZMRlI4ODZzcnczTGtUbTNUU0otOVVobEdMUkt0Uks4MQ?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5USVliM01NXzdEbjNRemNLSGhXaWI0cllzWGRuVU0tOVJsdUI0NFVMWTBhT01HOGFQQUVTa1NwVlU4MjUtdVpXTWd5OTc1MkhRRDMxQ2tB?oc=5"
+     "https://news.cnyes.com/news/id/6690956",
+     "https://news.google.com/rss/articles/CBMigAFBVV95cUxNV1VQcy14VEpYTkVxdHhaQTJBM3dtdmNKNTJWdnFMOHJTODVSb0dhclFRUktQeVZHSEl3c0ZjU0czM2ZPMjlrTHIzS2xmRGpPdnBOX2VWUzE5OFluTFVvTzZMRlI4ODZzcnczTGtUbTNUU0otOVVobEdMUkt0Uks4MQ?oc=5"
     ]
    },
    {
-    "statement": "**南亞科（2408，DRAM 記憶體廠）**：FactSet 最新調查將目標價由 660 元下修至 640 元、幅度 3.03%，股價盤中重挫 8% 失守 300 元。記憶體報價若因高價抑制 2027 年需求而降溫，會壓抑整個記憶體族群的庫存回補力道。這與上一條博通 ASIC 擴張是反向訊號——AI 邏輯晶片需求強、記憶體卻見雜音，兩者不能一概而論。**[B 級・信心：中]**　[鉅亨台股](https://news.cnyes.com/news/id/6691463) [TVBS](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1DeEl1d2NFUi13NTk3RzBJNFpCU0VNWXpQbEpEVlAxaXQ0dVdhX1g2b2ZUN3VPajlick5mRkJGQ3N3MUZwRGg4dENfVHpIaTg?oc=5) [Investing.com](https://news.google.com/rss/articles/CBMicEFVX3lxTE9RU1lNZEJrajlwdWlCUDJ5cGQ1dXVqUnZvWFNxVThDNDZFUGo3RWF6YVA0dVYzbGpmYmRzOG1lVWtIQ3c0c00ycHowdTI4cEtFaEV5ekg2em13OGVmcWdScHpWQWJnaTV4SjRnYzF0bkE?oc=5)",
+    "statement": "**聯發科（2454，手機晶片與 ASIC 廠）**：谷歌 TPU v10 掀起搶單大亂鬥，聯發科、創意承壓，但高通與聯發科旗艦 AP 漲逾 20%。ASIC 訂單能否落袋決定明年成長，與 2330 的 N3/N2 投片量連動——若拿到 TPU 訂單，會追加台積電先進製程投片，是 2330 明年產能利用率的觀察點。**目前訂單歸屬未定，量級判斷不出來。** **[B 級・信心:中-低]**　[中時](https://news.google.com/rss/articles/CBMiTEFVX3lxTE44RUhaUzFrcWptalBUNmRjc3VnU3phNU9vcUdaVUwwdld0VVBjbGNZMnpMbmUtQnBEVjhydEcxZVpxRnYxWDAxbWNWQ3M?oc=5) [DIGITIMES](https://news.google.com/rss/articles/CBMia0FVX3lxTFBnTFNRcE01WC1IdEY4WG9Jclo0UEg0b1RWZTJjcjVkZlExOWJOTzhZNGdGQjQyUk1KMVBuWFJHWksyU0YxSjZYb1pvc2c0aU5NX3NZM21xTHlSbXJvcld0Zmc0NUliUkdUUkFR?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6691463",
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1DeEl1d2NFUi13NTk3RzBJNFpCU0VNWXpQbEpEVlAxaXQ0dVdhX1g2b2ZUN3VPajlick5mRkJGQ3N3MUZwRGg4dENfVHpIaTg?oc=5",
-     "https://news.google.com/rss/articles/CBMicEFVX3lxTE9RU1lNZEJrajlwdWlCUDJ5cGQ1dXVqUnZvWFNxVThDNDZFUGo3RWF6YVA0dVYzbGpmYmRzOG1lVWtIQ3c0c00ycHowdTI4cEtFaEV5ekg2em13OGVmcWdScHpWQWJnaTV4SjRnYzF0bkE?oc=5"
+     "https://news.google.com/rss/articles/CBMiTEFVX3lxTE44RUhaUzFrcWptalBUNmRjc3VnU3phNU9vcUdaVUwwdld0VVBjbGNZMnpMbmUtQnBEVjhydEcxZVpxRnYxWDAxbWNWQ3M?oc=5",
+     "https://news.google.com/rss/articles/CBMia0FVX3lxTFBnTFNRcE01WC1IdEY4WG9Jclo0UEg0b1RWZTJjcjVkZlExOWJOTzhZNGdGQjQyUk1KMVBuWFJHWksyU0YxSjZYb1pvc2c0aU5NX3NZM21xTHlSbXJvcld0Zmc0NUliUkdUUkFR?oc=5"
     ]
    },
    {
-    "statement": "**【航運｜全球】貨櫃運價**：SCFI 連三漲至 3,715.63、單週漲 3.03%，歐洲線運價彈升約一成。農曆年前備貨需求推升歐美線，陽明看好 12 月下旬運價回升、明年歐美長約價有機會高於今年。對長榮、陽明、萬海是第四季營收的實質支撐，但紅海復航已近七成，供給面壓力使漲勢未必線性延伸。**[A 級・信心：中]**　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qMElwTVZCZzV3a2ViMGkyM2YxbkdTSUVfdjNJd3EtX3oxcDlHQWdSeWR2WklPa2JDWGRGdVRlWWVrYzdLTk1SVVA4blFqZ1E?oc=5) [ETtoday](https://news.google.com/rss/articles/CBMiUkFVX3lxTE1KYVJTY05CdHVaRzJEbVFiU3NQczdZeko1eGY4eFdSS2xFN2JTYTFQb3JwQURkZ2gyZm9mTFdNcFRaaG4waEI5Nmd6TjFUQ3ZYa2c?oc=5)",
+    "statement": "**智邦（2345，高階交換器廠）、中磊（5388）等網通廠**：美國國安局推後量子密碼標準，2027 年起新採購須符合規範。設備需升級記憶體與安全晶片，推升單價與毛利，對智邦等交換器廠是換機潮題材，晶片用量增加也間接有利 2330，但傳導較遠。**目前沒有金額，還看不出影響多大。** **[B 級・信心:中-低]**　[集邦](https://news.cnyes.com/news/id/6691309)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qMElwTVZCZzV3a2ViMGkyM2YxbkdTSUVfdjNJd3EtX3oxcDlHQWdSeWR2WklPa2JDWGRGdVRlWWVrYzdLTk1SVVA4blFqZ1E?oc=5",
-     "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1KYVJTY05CdHVaRzJEbVFiU3NQczdZeko1eGY4eFdSS2xFN2JTYTFQb3JwQURkZ2gyZm9mTFdNcFRaaG4waEI5Nmd6TjFUQ3ZYa2c?oc=5"
+     "https://news.cnyes.com/news/id/6691309"
     ]
    },
    {
-    "statement": "**【汽車｜台灣】和泰車（2207，Toyota 台灣總代理）**：11 月營收 310.8 億元創歷史新高，年增逾 36%，轉投資挹注發威。新車交車與電動車布局帶動營收，對和泰車第四季獲利是實質支撐；但車市買氣仍受利率與關稅變數影響，能否延續要看 12 月交車數。**[A 級・信心：中]**　[CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxNY3dQYWNTNDVmZWlRLXpSRjJ4WGpOVUxseUlaWXEtZlZ3eXgzVmZKZlZ2RF91enJWV1JwOUhHS0I1MnhnQlpwZHZlX3l1YUtxQUkxWmpRWUtodWUyc3dGaFdUbHFvUmdHNGdsSG44LUZnREZRSDRPTlZCVUlGMXZTLTRUOGlINWpRLVBkQnQtQWg?oc=5)",
+    "statement": "**【金融｜台灣】央行與金融三業**：延續利率決策這條線，央行 17 日理監事會，學者估升息半碼機率高、房市管制維持審慎；同時金管會統計金融三業 10 月持股部位月減 5,200 億元。這裡要分流：升息半碼墊高銀行淨息差，對第一金、兆豐金偏多；但對壽險債券評價與房貸族偏空，且 10 月持股評價損失已反映 AI 疑慮。綜合對金融權值是中性偏撐，不是全面利多。**[A 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612130032.aspx) [中央社](https://www.cna.com.tw/news/afe/202612130152.aspx)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMikAFBVV95cUxNY3dQYWNTNDVmZWlRLXpSRjJ4WGpOVUxseUlaWXEtZlZ3eXgzVmZKZlZ2RF91enJWV1JwOUhHS0I1MnhnQlpwZHZlX3l1YUtxQUkxWmpRWUtodWUyc3dGaFdUbHFvUmdHNGdsSG44LUZnREZRSDRPTlZCVUlGMXZTLTRUOGlINWpRLVBkQnQtQWg?oc=5"
+     "https://www.cna.com.tw/news/afe/202612130032.aspx",
+     "https://www.cna.com.tw/news/afe/202612130152.aspx"
     ]
    }
   ]

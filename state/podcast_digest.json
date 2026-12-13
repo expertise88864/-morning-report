@@ -4935,7 +4935,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-13T22:15:37Z"
       },
       {
         "guid": "c06b13cb-36b1-4c50-919b-e07615473cf6",
@@ -7326,7 +7327,8 @@
             "unverified": 0,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-13T22:15:37Z"
       },
       {
         "guid": "3a1afd84-bb4d-47c5-ad0e-4c239037eb91",
@@ -11141,7 +11143,8 @@
             "unverified": 1,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-13T22:15:37Z"
       }
     ]
   },
@@ -11300,7 +11303,8 @@
             "unverified": 2,
             "invalid": 0
           }
-        }
+        },
+        "shown_at": "2026-12-13T22:15:37Z"
       },
       {
         "guid": "050010b5-2b7b-493f-bad1-4da6eeac5f71",

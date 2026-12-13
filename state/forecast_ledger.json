@@ -12962,8 +12962,16 @@
    "2412"
   ],
   "excluded": [],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "3661": 3990.0,
+   "2382": 263.0,
+   "2404": 922.0,
+   "6446": 1280.0,
+   "2412": 169.0
+  },
+  "taiex_entry": 37758.85
  },
  {
   "question": "2330_open_up",
@@ -13056,28 +13064,32 @@
  },
  {
   "type": "top5",
-  "created": "2026-12-12",
+  "created": "2026-12-14",
   "ledger_schema_version": 2,
-  "created_at": "2026-12-12T08:38:06.717895+08:00",
+  "created_at": "2026-12-14T06:06:20.209883+08:00",
   "target_session": "2026-12-14",
   "base_session": "2026-12-11",
   "codes": [
+   "3653",
    "2395",
    "2382",
    "2207",
-   "3045",
-   "8996"
+   "2412"
   ],
   "raw_codes": [
+   "3653",
    "2395",
-   "2382",
    "3665",
-   "2207",
-   "3045"
+   "2382",
+   "6515"
   ],
   "excluded": [
    [
     "3665",
+    "跌停"
+   ],
+   [
+    "6515",
     "跌停"
    ]
   ],
@@ -13087,8 +13099,8 @@
  {
   "question": "2330_open_up",
   "label": "2330 開盤高於昨收",
-  "created": "2026-12-12",
-  "created_at": "2026-12-12T08:38:06.717895+08:00",
+  "created": "2026-12-14",
+  "created_at": "2026-12-14T06:06:20.209883+08:00",
   "target": "2026-12-14",
   "threshold": 2010.0,
   "pred_pct": 0.59,
@@ -13105,15 +13117,15 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "2dc3efbc5f4b"
+   "git_sha": "026c4c1a8670"
   },
-  "git_sha": "2dc3efbc5f4b"
+  "git_sha": "026c4c1a8670"
  },
  {
   "question": "taiex_open_up",
   "label": "加權指數開盤高於昨收",
-  "created": "2026-12-12",
-  "created_at": "2026-12-12T08:38:06.717895+08:00",
+  "created": "2026-12-14",
+  "created_at": "2026-12-14T06:06:20.209883+08:00",
   "target": "2026-12-14",
   "threshold": 36814.39,
   "pred_pct": 0.768,
@@ -13130,21 +13142,21 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "2dc3efbc5f4b"
+   "git_sha": "026c4c1a8670"
   },
-  "git_sha": "2dc3efbc5f4b"
+  "git_sha": "026c4c1a8670"
  },
  {
   "type": "mz_shadow",
-  "created": "2026-12-12",
-  "created_at": "2026-12-12T08:38:06.717895+08:00",
+  "created": "2026-12-14",
+  "created_at": "2026-12-14T06:06:20.209883+08:00",
   "target": "2026-12-14",
   "raw": 2021.85,
-  "shadow": 2020.09,
+  "shadow": 2019.8,
   "base": 2010.0,
-  "a": 0.775,
-  "b": 0.786,
-  "n_train": 138,
+  "a": 0.328,
+  "b": 0.7996,
+  "n_train": 139,
   "forecast_version": "prob-v2",
   "mz_rule": "delta-mz-hac-v1",
   "versions": {
@@ -13155,8 +13167,8 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "2dc3efbc5f4b"
+   "git_sha": "026c4c1a8670"
   },
-  "git_sha": "2dc3efbc5f4b"
+  "git_sha": "026c4c1a8670"
  }
 ]

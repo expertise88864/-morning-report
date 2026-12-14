@@ -160,16 +160,39 @@ def _operands(text: str, backed) -> list[tuple]:
     return out
 
 
-def _ratio(claim: tuple, nums: list[tuple]) -> bool:
+#: 約略倍數(12-14 實信:8 美元 ÷ 0.024 美元 = 333 倍,寫成「價差逾 300 倍」被標未核實)。
+#: 範圍刻意窄:「逾 300 倍」不能替 3,000 倍背書,「近 300 倍」不能替 200 倍背書。
+_APPROX = (("ge", r"(?:逾|超過|多於)\s*{n}\s*倍|{n}\s*(?:多倍|倍以上)", 1.0, 1.2),
+           ("le", r"(?:將近|接近|逼近|近)\s*{n}\s*倍", 0.9, 1.0),
+           ("about", r"(?:大約|約)\s*{n}\s*倍", 0.95, 1.05))
+
+
+def _approx_window(raw: str, text: str) -> tuple | None:
+    """文字裡這個倍數前後帶約略用語時,實際比值可接受的範圍 (下限倍率, 上限倍率);沒有就回 None。"""
+    n = r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])"
+    for _, pattern, low, high in _APPROX:
+        if re.search(pattern.format(n=n), text):
+            return low, high
+    return None
+
+
+def _ratio(claim: tuple, nums: list[tuple], text: str = "") -> bool:
     """「差到 2.67 倍」是同一條裡兩個同類數字相除(8 美元 ÷ 3 美元),算得對就算有根據(2026-11-20 使用者)。
-    運算元見 `_operands`;同類(數量要有同一個單位),以十進位相除、依宣稱的小數位四捨五入(PR #62 外審)。"""
+    運算元見 `_operands`;同類(數量要有同一個單位),以十進位相除、依宣稱的小數位四捨五入(PR #62 外審)。
+    寫成「逾/近/約 N 倍」時改看比值是否落在 `_APPROX` 的範圍內(12-14 實信)。"""
     from decimal import ROUND_HALF_UP, Decimal
     raw, value, kind, *_ = claim
     exp = Decimal(1).scaleb(-(len(raw.split(".", 1)[1]) if "." in raw else 0))
     nums = [(Decimal(r.replace(",", "")) * int(_SCALE.get(m, 1)), k, u) for r, _, k, m, u in nums]
+    stated = Decimal(raw.replace(",", ""))
+    window = _approx_window(raw, text) if text else None
+
+    def fits(q: Decimal) -> bool:
+        if q.quantize(exp, ROUND_HALF_UP) == stated:
+            return True
+        return bool(window) and stated * Decimal(str(window[0])) <= q <= stated * Decimal(str(window[1]))
     return kind == "x" and value > 1 and any(
-        a > b and k1 in _COMPATIBLE.get(k2, ()) and (k1 != "count" or (u1 and u1 == u2))
-        and (a / b).quantize(exp, ROUND_HALF_UP) == Decimal(raw.replace(",", ""))
+        a > b and k1 in _COMPATIBLE.get(k2, ()) and (k1 != "count" or (u1 and u1 == u2)) and fits(a / b)
         for a, k1, u1 in nums for b, k2, u2 in nums)
 
 
@@ -237,7 +260,7 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     backed = (_operands(plain, lambda q: _supported(q, cited, market)) + [q[:5] for q in own if q[5] and q[1] > 0 and _supported(q, news)]
               if any(q[2] == "x" for q in own) else [])
     for claim in own:
-        if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed):
+        if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
             continue
         where = "其他新聞" if _supported(claim, everything) else "任何素材"
         if where == "任何素材" and missing is not None:
@@ -280,6 +303,13 @@ def _audit(text: str, quotes, manifest) -> str:
             if fix:   # 同月份的營收與官方不符:附上官方數字
                 report["corrected"] += 1
                 block = block.rstrip() + fix + block[len(block.rstrip()):]
+            if missing and len(report.setdefault("unsourced", [])) < EXAMPLES:
+                # 12-14 實信:目標價 3,300 元的來源標題明明有 3300,卻判成查任何素材,事後無從得知當時
+                # 登錄的內容。記下引用編號登錄的標題(公開新聞標題,不含持股),下次才查得出原因。
+                report["unsourced"].append({
+                    "numbers": [f"{c[0]}{c[3]}{c[4]}" for c in missing][:3],
+                    "cited": [f"{i}:{str(_REGISTRY[i].get('title') or '')[:80]}" if known(i) else f"{i}:(未登錄)"
+                              for i in dict.fromkeys(_ID.findall(block))][:4]})
             if missing:
                 marked = _mark(block, missing)
                 report["marked"] += marked.count(MARK) - block.count(MARK)

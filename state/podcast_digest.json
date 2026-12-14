@@ -1665,6 +1665,80 @@
     "name": "財報狗",
     "episodes": [
       {
+        "guid": "cmxlzo66s01jv01zy7wu8e2do",
+        "title": "587.【達人聊產業】今天不做資安，明天就會後悔 ft.安碁資訊吳乙南總經理",
+        "title_key": "587達人聊產業今天不做資安明天就會後悔ft安碁資訊吳乙南總經理",
+        "published": "Sun, 13 Dec 2026 23:02:22 GMT",
+        "processed_at": "2026-12-14T17:48:14Z",
+        "digest": {
+          "summary_points": [
+            "安碁資訊總經理認為 AI 使駭客攻擊自動化且頻率大增，資安需求已從「剛需」升級為更高價值，未來三到五年產業前景仍正向。",
+            "安碁資訊營收結構以 SOC 監控服務為核心（約占20%），檢測約10-15%，今年 SI 系統整合營收年增50-60%，簽約營收年增40%但分期認列，在手合約提供能見度。",
+            "台灣企業資安投入仍低，製造業與電商普遍輕忽，安碁資訊推出每年10-15萬元的中小企業方案試圖拓展市場，但過去推廣困難，需求是否真正落地仍待觀察。",
+            "安碁資訊發展「天羅地網」整合地端 SOC 與雲端算力，利用每月近4000億筆日誌訓練偵測模型，目標降噪並提升精準度，若成功可望改善毛利。",
+            "主持人質疑市場將所有事件歸因於資安駭客過於廉價，來賓亦稱部分實為內控問題，投資者應審慎區分；且台灣資安服務商成長動能不如國際原廠（如 Palo Alto、CrowdStrike）。"
+          ],
+          "tickers": [
+            {
+              "name": "安碁資訊",
+              "code": "6690",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "總經理對自家公司前景樂觀，表示資安需求長期成長、簽約營收年增40%，且個人持股一張不賣，視為長期投資。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "做到退休。我們都還一張股票不賣。能希望說這些。以後的被動收入是。這個成果是豐碩的。",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Palo Alto Networks",
+              "code": "PANW",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓引述國外資安原廠成長預期高（約230%，數字可能有誤），與台灣服務商形成對比，但未表達個股買賣立場。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "國外廠商。像Paletto。或者是Crosstrike。對。我看他們對於明年。大概都是說230%。這個成長的區間。",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CrowdStrike",
+              "code": "CRWD",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓僅作為比較國外成長動能，未對個股方向表態。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "你不做資安。今天不做。明天就後悔。",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "你不做資安。今天不做。明天就後悔。"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "cmxhjrgbn07w801yid01d3ajq",
         "title": "586.【財經時事放大鏡】AI 長鞭效應 x 資安Y2K x Qday",
         "published": "Thu, 10 Dec 2026 23:02:06 GMT",
@@ -2435,108 +2509,6 @@
           }
         },
         "shown_at": "2026-11-06T22:17:34Z"
-      },
-      {
-        "guid": "cmw0vdrlz04jq01vhaovcfah4",
-        "title": "575.【台股美股提款機】晶圓代工產業：消費性市場疲軟無礙需求上修，2027 持續供不應求",
-        "published": "Tue, 03 Nov 2026 23:02:04 GMT",
-        "processed_at": "2026-11-04T00:32:53Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為台積電先進製程到2027年供不應求，且HBM4 Base Die將從DRAM廠自製轉向台積電代工，若2028年全面採用3奈米，將占台積電3奈米產能超過10%，是全新需求。",
-            "主持人指出成熟製程供不應求至少延續到明年上半年，AI伺服器配套晶片（電源管理、光通訊、類比）需求強勁，足以抵消消費性疲軟，聯電、格羅方德、世界先進等二線廠同步受惠。",
-            "主持人認為三星因HBM4 Base Die直接採用自家4奈米，在NVIDIA驗證領先，HBM市佔可望從第三名追上SK海力士，連帶挹注其4奈米製程需求。",
-            "主持人認為台積電成長性被市場低估，成熟製程二線廠PE雖較高，但台積電成長性不輸二線廠，估值相對低更具機會。",
-            "主持人觀察上半年CPU需求由Agentic AI帶動浮現，AMD採用台積電5/3/2奈米，進一步強化先進製程需求。"
-          ],
-          "tickers": [
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人認為台積電先進製程需求強勁，HBM Base Die未來新需求將推升3奈米產能利用率，且成長性不輸二線廠，估值相對低具機會。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "台積電我覺得就算它目前基期相對是高的可是我覺得展望明年的話我覺得啦就是說成長性依然是很可觀的甚至我並不認為就是說它會比二線的業者還差",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "聯電",
-              "code": "2303",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人認為聯電受惠成熟製程供不應求，並預期2027年矽中介層代工開始貢獻明顯營收。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "聯電它自己是預期就是說它2027年的話矽中介層的代工這個會開始貢獻明顯的營收",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "世界先進",
-              "code": "5347",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人舉例世界先進電源管理IC受惠伺服器需求，產能由驅動IC轉換後仍供不應求，顯示AI外溢效益。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "格羅方德",
-              "code": "GFS",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人提到台積電與格羅方德簽5年20億美元矽中介層合作，成熟製程外溢使格羅方德受惠。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "台積電跟這一個美國的格歐芳取簽下一個5年就是總金額約20億美元的合作協議就是委外交由格歐芳取來協助做矽中介層的這個成熟製程的代工",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "英特爾",
-              "code": "INTC",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為英特爾新製程尚未發酵，自家CPU需求已吃緊，客戶保守選擇台積電或三星，晶圓代工機會較低。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "Intel有沒有機會嗎目前暫時看起來還沒有發酵你說他有沒有機會成為候選者有可是問題是目前就是他自己新製程連自家的CPU都不夠用了然後再來就是說要就是尾外代工還沒有看到就是說有很成功的案例出現所以可能就是說站在就是比較保守的角度說我今天是客戶我如果今天要就是這個要下訂這個製程那當然最加最保守最佳選擇其實是台積電台積電不夠那如果說你說三星跟Intel我應該會選三星",
-                "direction": "bearish"
-              }
-            }
-          ],
-          "market_view": "主持人認為晶圓代工產業先進與成熟製程同步供不應求，AI需求強勁足以抵消消費性疲軟，產業全面受惠至少到明年上半年。",
-          "action_view": "主持人認為台積電成長性被市場低估、PE相對二線廠低，相對具機會；成熟製程二線廠雖受惠但估值較高，操作上可留意台積電。",
-          "notable_quote": "AI的成長已經不是只有台積電或先進製程受惠了它已經慢慢變成是整體都在受惠而這個受惠幅度之大是就算消費性的下滑也足以抵消",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "AI的成長已經不是只有台積電或先進製程受惠了它已經慢慢變成是整體都在受惠而這個受惠幅度之大是就算消費性的下滑也足以抵消"
-          },
-          "direction_quality": {
-            "attributed": 4,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-04T22:18:05Z"
       }
     ]
   },

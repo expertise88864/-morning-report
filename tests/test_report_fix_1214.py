@@ -74,9 +74,10 @@ def test_review_pr81_negated_comparisons_are_not_approximations():
         out, _ = _run(tail)
         assert "倍（未核實）" in out, tail
     assert le._approx_window("340", "不接近 340 倍") is None
-    # 外審第 3 輪:前面不相干的否定(「不小，」)不影響後面的「逾」
-    out, report = _run("價差不小，逾 300 倍")
-    assert "（未核實）" not in out and report["failed"] == 0
+    # 外審第 3、5 輪:前面不相干的否定字(「不小，」「未稅」「非常」)不影響後面的約略用語
+    for tail in ("價差不小，逾 300 倍", "未稅價差逾 300 倍", "價差非常接近 340 倍", "價差沒有再超過 300 倍"):
+        out, report = _run(tail)
+        assert ("（未核實）" in out) == ("沒有再" in tail) and report["failed"] == ("沒有再" in tail), tail
 
 
 def test_review_pr81_each_occurrence_needs_its_own_qualifier():

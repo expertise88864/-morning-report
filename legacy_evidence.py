@@ -166,6 +166,7 @@ def _operands(text: str, backed) -> list[tuple]:
 _APPROX = ((re.compile(r"(?:逾|超過|多於)\s*$"), (1.0, 1.2)),
            (re.compile(r"(?:將近|接近|逼近|近)\s*$"), (0.9, 1.0)),
            (re.compile(r"(?:大約|約)\s*$"), (0.95, 1.05)))
+_NEGATION = re.compile(r"[不未沒非無][曾會再能致太是有]{0,2}\s*$")
 
 
 def _approx_window(raw: str, text: str) -> tuple | None:
@@ -178,10 +179,9 @@ def _approx_window(raw: str, text: str) -> tuple | None:
         for pattern, window in _APPROX:
             q = pattern.search(text, start, m.start())
             if q:
-                # 同一子句(不跨標點)前 4 字內有否定就不放寬:「沒有超過」「未曾超過」「不會超過」;
-                # 「不小，逾」的不是修飾小(外審 PR #81 第 2～4 輪)
-                clause = re.split(r"[，,。；;、：:！？!?（）()]", text[max(0, q.start() - 4):q.start()])[-1]
-                negated = any(c in "不未沒無非" for c in clause)
+                # 緊貼在約略用語前的否定詞型才算:「沒有/未曾/不會/並非/沒有再 超過」;
+                # 「未稅價差逾」「不小，逾」「非常接近」不是否定(外審 PR #81 第 2～5 輪)
+                negated = _NEGATION.search(text, max(0, q.start() - 4), q.start())
                 found = None if negated else window
                 break
         if found is None and text.startswith("以上", m.end()):

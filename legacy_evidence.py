@@ -166,7 +166,7 @@ def _operands(text: str, backed) -> list[tuple]:
 _APPROX = ((re.compile(r"(?:逾|超過|多於)\s*$"), (1.0, 1.2)),
            (re.compile(r"(?:將近|接近|逼近|近)\s*$"), (0.9, 1.0)),
            (re.compile(r"(?:大約|約)\s*$"), (0.95, 1.05)))
-_NEGATION = re.compile(r"[不未沒非無][曾會再能致太是有]{0,2}\s*$")
+_NEGATION = re.compile(r"[不未沒非無][曾會再能可致太是有至於得必應該用見一定大]{0,3}\s*$")   # 「不可能」「沒有再」;「未稅」「非常」不算
 
 
 def _approx_window(raw: str, text: str) -> tuple | None:

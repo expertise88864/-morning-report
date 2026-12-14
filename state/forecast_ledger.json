@@ -10363,6 +10363,11 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-11-23"
+   },
+   "20": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-14"
    }
   },
   "entry": {
@@ -12470,7 +12475,13 @@
   ],
   "excluded": [],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-14"
+   }
+  },
   "entry": {
    "3661": 4180.0,
    "6526": 732.0,
@@ -13119,7 +13130,12 @@
    "ledger_schema": 2,
    "git_sha": "026c4c1a8670"
   },
-  "git_sha": "026c4c1a8670"
+  "git_sha": "026c4c1a8670",
+  "resolved": "2026-12-15",
+  "outcome": true,
+  "actual": 2045.0,
+  "brier_model": 0.0713,
+  "brier_base": 0.3136
  },
  {
   "question": "taiex_open_up",
@@ -13144,7 +13160,12 @@
    "ledger_schema": 2,
    "git_sha": "026c4c1a8670"
   },
-  "git_sha": "026c4c1a8670"
+  "git_sha": "026c4c1a8670",
+  "resolved": "2026-12-15",
+  "outcome": true,
+  "actual": 37321.96,
+  "brier_model": 0.0177,
+  "brier_base": 0.1815
  },
  {
   "type": "mz_shadow",
@@ -13169,6 +13190,110 @@
    "ledger_schema": 2,
    "git_sha": "026c4c1a8670"
   },
-  "git_sha": "026c4c1a8670"
+  "git_sha": "026c4c1a8670",
+  "resolved": "2026-12-15",
+  "actual": 2045.0,
+  "err_raw": 23.15,
+  "err_shadow": 25.2
+ },
+ {
+  "type": "top5",
+  "created": "2026-12-15",
+  "ledger_schema_version": 2,
+  "created_at": "2026-12-15T06:06:23.733283+08:00",
+  "target_session": "2026-12-15",
+  "base_session": "2026-12-14",
+  "codes": [
+   "2382",
+   "3653",
+   "3665",
+   "6415",
+   "2345"
+  ],
+  "raw_codes": [
+   "2382",
+   "3653",
+   "3665",
+   "6415",
+   "2345"
+  ],
+  "excluded": [],
+  "status": "awaiting_entry",
+  "res": {}
+ },
+ {
+  "question": "2330_open_up",
+  "label": "2330 開盤高於昨收",
+  "created": "2026-12-15",
+  "created_at": "2026-12-15T06:06:23.733283+08:00",
+  "target": "2026-12-15",
+  "threshold": 2050.0,
+  "pred_pct": -1.244,
+  "prob": 0.2,
+  "sigma": 1.603,
+  "sigma_n": 60,
+  "base_rate": 0.446,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "2f4719881175"
+  },
+  "git_sha": "2f4719881175"
+ },
+ {
+  "question": "taiex_open_up",
+  "label": "加權指數開盤高於昨收",
+  "created": "2026-12-15",
+  "created_at": "2026-12-15T06:06:23.733283+08:00",
+  "target": "2026-12-15",
+  "threshold": 37028.17,
+  "pred_pct": -0.936,
+  "prob": 0.183,
+  "sigma": 0.955,
+  "sigma_n": 60,
+  "base_rate": 0.578,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "2f4719881175"
+  },
+  "git_sha": "2f4719881175"
+ },
+ {
+  "type": "mz_shadow",
+  "created": "2026-12-15",
+  "created_at": "2026-12-15T06:06:23.733283+08:00",
+  "target": "2026-12-15",
+  "raw": 2024.5,
+  "shadow": 2029.94,
+  "base": 2050.0,
+  "a": 0.328,
+  "b": 0.7996,
+  "n_train": 139,
+  "forecast_version": "prob-v2",
+  "mz_rule": "delta-mz-hac-v1",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v1",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "2f4719881175"
+  },
+  "git_sha": "2f4719881175"
  }
 ]

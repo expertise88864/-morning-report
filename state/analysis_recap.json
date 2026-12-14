@@ -293,30 +293,6 @@
    "deadline": "2026-12-30"
   },
   {
-   "trigger": "外資台指期淨空 -97,085 口能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道遞減的驗證（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -97,085 口能否連續兩個交易日收斂至 -9 萬口以內，作為空方力道遞減的驗證（觀察期：5 天內）",
-   "trigger_key": "t1127b880ff267b51",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w188",
-   "status": "open",
-   "created": "2026-12-09",
-   "last_reviewed": "2026-12-14",
-   "deadline": "2026-12-14"
-  },
-  {
-   "trigger": "VIX9D/VIX 目前 1.071，能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
-   "trigger_full": "VIX9D/VIX 目前 1.071，能否回落至 1.0 以下，代表短期恐慌降溫而非延伸成趨勢（觀察期：5 天內）",
-   "trigger_key": "t43746675aa605abc",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w189",
-   "status": "open",
-   "created": "2026-12-09",
-   "last_reviewed": "2026-12-14",
-   "deadline": "2026-12-14"
-  },
-  {
    "trigger": "外資台指期淨空能否連續第四個交易日守在 -9 萬口以內（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空能否連續第四個交易日守在 -9 萬口以內（觀察期：5 天內）",
    "trigger_key": "t4f97e5f735ab8ccb",
@@ -325,7 +301,7 @@
    "watch_id": "w192",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "2026-12-14",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-15"
   },
   {
@@ -337,7 +313,7 @@
    "watch_id": "w193",
    "status": "open",
    "created": "2026-12-10",
-   "last_reviewed": "2026-12-14",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-15"
   },
   {
@@ -349,7 +325,7 @@
    "watch_id": "w194",
    "status": "open",
    "created": "2026-12-11",
-   "last_reviewed": "2026-12-14",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-16"
   },
   {
@@ -361,7 +337,7 @@
    "watch_id": "w195",
    "status": "open",
    "created": "2026-12-11",
-   "last_reviewed": "2026-12-14",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-16"
   },
   {
@@ -373,7 +349,7 @@
    "watch_id": "w197",
    "status": "open",
    "created": "2026-12-14",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-19"
   },
   {
@@ -385,7 +361,7 @@
    "watch_id": "w198",
    "status": "open",
    "created": "2026-12-14",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-19"
   },
   {
@@ -397,20 +373,8 @@
    "watch_id": "w199",
    "status": "open",
    "created": "2026-12-14",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-15",
    "deadline": "2026-12-19"
-  },
-  {
-   "trigger": "加權指數今日能否守住上週五收盤 36,814 點，且上漲家數佔比回升至 60% 以上（觀察期：今日）。",
-   "trigger_full": "加權指數今日能否守住上週五收盤 36,814 點，且上漲家數佔比回升至 60% 以上（觀察期：今日）。",
-   "trigger_key": "t657f7601f9514910",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w200",
-   "status": "open",
-   "created": "2026-12-14",
-   "last_reviewed": "",
-   "deadline": "2026-12-15"
   },
   {
    "trigger": "外資台指期淨空 -96,653 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
@@ -435,45 +399,86 @@
    "created": "2026-12-14",
    "last_reviewed": "",
    "deadline": "2026-12-19"
+  },
+  {
+   "trigger": "加權指數今日開盤後是否跌破 36,000 點（12/16 到期選擇權的下方支撐參考），且上漲家數佔比未回升至 40% 以上（觀察期：今日）",
+   "trigger_full": "加權指數今日開盤後是否跌破 36,000 點（12/16 到期選擇權的下方支撐參考），且上漲家數佔比未回升至 40% 以上（觀察期：今日）",
+   "trigger_key": "tc0389fce2db2d278",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w203",
+   "status": "open",
+   "created": "2026-12-15",
+   "last_reviewed": "",
+   "deadline": "2026-12-16"
+  },
+  {
+   "trigger": "外資台指期淨空能否由 -91,932 口收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空能否由 -91,932 口收斂至 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "tda2659ef525acedf",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w204",
+   "status": "open",
+   "created": "2026-12-15",
+   "last_reviewed": "",
+   "deadline": "2026-12-20"
+  },
+  {
+   "trigger": "VIX9D/VIX 能否由 1.027 回落至 1.0 以下、確認短期恐慌降溫（觀察期：5 天內）",
+   "trigger_full": "VIX9D/VIX 能否由 1.027 回落至 1.0 以下、確認短期恐慌降溫（觀察期：5 天內）",
+   "trigger_key": "te2474600935b3a9d",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w205",
+   "status": "open",
+   "created": "2026-12-15",
+   "last_reviewed": "",
+   "deadline": "2026-12-20"
   }
  ],
- "watch_seq": 202,
+ "watch_seq": 205,
  "legacy_report": {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**NVIDIA（NVDA，AI 加速器龍頭）**：宣布改採 AI 晶片租賃模式防堵轉運中國，分析師估 2028 年營收恐減 246 億美元。租賃模式把一次性出貨改成按使用收費，對 2330 的晶圓投片是「需求總量不變、節奏遞延」，先進封裝與 HBM 拉貨短期不受衝擊，但明年 AI 伺服器組裝廠訂單能見度可能打折。**量級判斷不出來**，因為租賃合約的實際滲透率與轉換時程沒有公開數字。**[B 級・信心:中-低]**　[鉅亨](https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pZ2JSYkk4RjJIbzFlaS1Wb2NFam9pbkpKTXEySUxNX0U1U21IZVAxYVM1TmNVTlJBTXFuYzhyTHA3bjItMkI2elY3ZERkUUE?oc=5)",
+    "statement": "**【台積電｜台灣】（2330，全球晶圓代工龍頭，3nm 與 5nm 先進製程市佔逾九成）**：國科會主委吳誠文 14 日在立法院證實，台積電已明確表達進駐龍科三期的意願；二期環評啟動後約需 2 年，完工後年產值估 5,500 億元、終期用電需求約 64.5 萬瓩，台電已完成整體供電規劃。這是下一世代先進製程的用地與電力前置作業，完工時點落在兩年後，今日的開盤折價不會因這則消息收斂，真正的量級要等環評時程與建廠公告。[A 級・信心:中]　[鉅亨台股](https://news.cnyes.com/news/id/6693128)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pZ2JSYkk4RjJIbzFlaS1Wb2NFam9pbkpKTXEySUxNX0U1U21IZVAxYVM1TmNVTlJBTXFuYzhyTHA3bjItMkI2elY3ZERkUUE?oc=5"
+     "https://news.cnyes.com/news/id/6693128"
     ]
    },
    {
-    "statement": "**美光（MU，記憶體大廠）與南亞科（2408）等記憶體族群**：延續記憶體超級周期這條線，美光 12 月 17 日財報成焦點，市場緊盯庫藏股與報價；但南亞科、華邦電股價已腰斬、營收好也沒用。這裡要分流：HBM 屬先進封裝仍緊，傳統 DRAM 才是鬆動那一端——記憶體報價若見頂，直接壓縮南亞科毛利，與 2330 的 HBM 需求是兩條不同的線。**[B 級・信心:中-低]**　[鉅亨](https://news.cnyes.com/news/id/6690956) [今周刊](https://news.google.com/rss/articles/CBMigAFBVV95cUxNV1VQcy14VEpYTkVxdHhaQTJBM3dtdmNKNTJWdnFMOHJTODVSb0dhclFRUktQeVZHSEl3c0ZjU0czM2ZPMjlrTHIzS2xmRGpPdnBOX2VWUzE5OFluTFVvTzZMRlI4ODZzcnczTGtUbTNUU0otOVVobEdMUkt0Uks4MQ?oc=5)",
+    "statement": "**【美光｜美國】（MU，全球 DRAM 與 HBM 大廠，12/17 公布財報）**：延續 12/17 財報這條線索，德銀在財報前逆勢看多，指 AI 記憶體超級週期可以延續到 2028 年，市場同時緊盯 351.6 億美元的庫藏股計畫。HBM 與先進封裝仍是供給最緊的一端，傳統 DRAM 報價才是鬆動風險所在；這是兩條不同的線，市場把美光的記憶體循環和 2330 的 HBM 需求混為一談時，反而製造了評價錯殺的機會。目前沒有財報前的訂單數字，量級判斷不出來，且這與 ASML 那條設備管制風險不同向——那是供給受限，這是需求定價。[B 級・信心:中-低，資訊有限]　[科技新報](https://news.google.com/rss/articles/CBMi-gFBVV95cUxOTWh4ODBmcjNPVlB0Q2hhVTN0ZFB0Y2pHQXBRSzQ3R1YxeFowZWhqOXhwUTZhaXlpZGFCVzdaN1NRamVZc01HZjZ1TmN3VkVBS3JudDl1OVlnelZhVTdGQmZKTDZqTkVINTBUTUg5Q2d1VmJ1bEtmeG1LSXFWdHVUYjBWUFprSW1rZ2luNXliVy1OelVxdk5XY2x4RVc5X3ZQeFB5TldkOW1CSzk0YmJSMlR5eDh3Nml6MTNRemNlcGFLQUF2eHQ5dW9WSHlya25GR3pDVzNpbEY1M0FWblJhUzJMU01MOVJQeUItMlZ5Z1k1MndrOUdjUXJB?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6690956",
-     "https://news.google.com/rss/articles/CBMigAFBVV95cUxNV1VQcy14VEpYTkVxdHhaQTJBM3dtdmNKNTJWdnFMOHJTODVSb0dhclFRUktQeVZHSEl3c0ZjU0czM2ZPMjlrTHIzS2xmRGpPdnBOX2VWUzE5OFluTFVvTzZMRlI4ODZzcnczTGtUbTNUU0otOVVobEdMUkt0Uks4MQ?oc=5"
+     "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOTWh4ODBmcjNPVlB0Q2hhVTN0ZFB0Y2pHQXBRSzQ3R1YxeFowZWhqOXhwUTZhaXlpZGFCVzdaN1NRamVZc01HZjZ1TmN3VkVBS3JudDl1OVlnelZhVTdGQmZKTDZqTkVINTBUTUg5Q2d1VmJ1bEtmeG1LSXFWdHVUYjBWUFprSW1rZ2luNXliVy1OelVxdk5XY2x4RVc5X3ZQeFB5TldkOW1CSzk0YmJSMlR5eDh3Nml6MTNRemNlcGFLQUF2eHQ5dW9WSHlya25GR3pDVzNpbEY1M0FWblJhUzJMU01MOVJQeUItMlZ5Z1k1MndrOUdjUXJB?oc=5"
     ]
    },
    {
-    "statement": "**聯發科（2454，手機晶片與 ASIC 廠）**：谷歌 TPU v10 掀起搶單大亂鬥，聯發科、創意承壓，但高通與聯發科旗艦 AP 漲逾 20%。ASIC 訂單能否落袋決定明年成長，與 2330 的 N3/N2 投片量連動——若拿到 TPU 訂單，會追加台積電先進製程投片，是 2330 明年產能利用率的觀察點。**目前訂單歸屬未定，量級判斷不出來。** **[B 級・信心:中-低]**　[中時](https://news.google.com/rss/articles/CBMiTEFVX3lxTE44RUhaUzFrcWptalBUNmRjc3VnU3phNU9vcUdaVUwwdld0VVBjbGNZMnpMbmUtQnBEVjhydEcxZVpxRnYxWDAxbWNWQ3M?oc=5) [DIGITIMES](https://news.google.com/rss/articles/CBMia0FVX3lxTFBnTFNRcE01WC1IdEY4WG9Jclo0UEg0b1RWZTJjcjVkZlExOWJOTzhZNGdGQjQyUk1KMVBuWFJHWksyU0YxSjZYb1pvc2c0aU5NX3NZM21xTHlSbXJvcld0Zmc0NUliUkdUUkFR?oc=5)",
+    "statement": "**【ASML｜荷蘭】（全球微影設備龍頭，先進製程設備的關鍵供應商）**：延續美方擬收緊對華設備管制這條線，荷蘭總理將在 G20 直接向川普遊說，反對 MATCH Act 限制 ASML 對中國的銷售與維修；美國眾議院規則委員會週一重新審議含該條款的國防法案；由於眾院上週四已擋下一次推進，外界看荷蘭政府正從「擋下法案」轉向「管理執行衝擊」。若條款過關，荷蘭、日本等盟友被迫比照美國管制，中國競爭者的設備天花板會被壓低，對 2330 是先進製程結構性偏多的一條路，但不是今天的訂單利多。條款尚未通過，量級判斷不出來；它與美光那條的關係在於同一批出口管制正在擴大資訊設備與記憶體的供應不確定性。[B 級・信心:中-低]　[CNBC Tech](https://www.cnbc.com/2026/12/14/asml-match-act-g20-nvidia.html) [南華早報](https://www.scmp.com/tech/tech-war/article/3377981/us-chip-bill-set-pass-dutch-leader-expected-shift-damage-control-g20)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiTEFVX3lxTE44RUhaUzFrcWptalBUNmRjc3VnU3phNU9vcUdaVUwwdld0VVBjbGNZMnpMbmUtQnBEVjhydEcxZVpxRnYxWDAxbWNWQ3M?oc=5",
-     "https://news.google.com/rss/articles/CBMia0FVX3lxTFBnTFNRcE01WC1IdEY4WG9Jclo0UEg0b1RWZTJjcjVkZlExOWJOTzhZNGdGQjQyUk1KMVBuWFJHWksyU0YxSjZYb1pvc2c0aU5NX3NZM21xTHlSbXJvcld0Zmc0NUliUkdUUkFR?oc=5"
+     "https://www.cnbc.com/2026/12/14/asml-match-act-g20-nvidia.html",
+     "https://www.scmp.com/tech/tech-war/article/3377981/us-chip-bill-set-pass-dutch-leader-expected-shift-damage-control-g20"
     ]
    },
    {
-    "statement": "**智邦（2345，高階交換器廠）、中磊（5388）等網通廠**：美國國安局推後量子密碼標準，2027 年起新採購須符合規範。設備需升級記憶體與安全晶片，推升單價與毛利，對智邦等交換器廠是換機潮題材，晶片用量增加也間接有利 2330，但傳導較遠。**目前沒有金額，還看不出影響多大。** **[B 級・信心:中-低]**　[集邦](https://news.cnyes.com/news/id/6691309)",
+    "statement": "**【緯創｜台灣】（3231，NB 與 AI 伺服器代工廠，AI 機櫃組裝為新動能）**：延續 12/14「緯創和碩抗跌、法人盯 AI 機櫃獲利」這條線索，董事長林憲銘表示 AI 沒有泡沫，公司營收突破 5,000 億元（未核實）並加碼台灣擴廠。AI 機櫃組裝吃的是 GPU 與先進封裝供給，對 2330 而言是需求端訊息；但代工廠自身毛利率取決於機櫃單價與客戶配比。目前沒有擴廠金額與新增產能數字，量級判斷不出來，而且它與美光那條都是需求面訊號，兩者若同時轉弱才是 AI 資本支出放緩的確認。[B 級・信心:中-低，資訊有限]　[Yahoo新聞](https://news.google.com/rss/articles/CBMi1gJBVV95cUxON2pBZVhSRE4yZEFKZlZtR25uUWNoYVFoZjNObTVUc2lHYk1tc2drMlJzbW5HNmZsNWlMcndQYnJTVE91b3JQdUt1eGJWTkZ0U2VsTVcycVUtNVFoV3AzUGVqcjVmWDRIRG5XMzJXWkhNeVV0X0djd0JOMzlHcVRpb3o1UzJ2elJfdDZKTnZxUDJpdWJCS01aWXVIaHVPU19OR2Y0S3FfQnRkRThBd3lXQkxBaXRKaGlvWnQ1MFpoNHQtV3h2d2t6NFQ2djBEQk9ZZVJkcUR3cVB3TDd6WlpLR3BuQ0std2RoVmtWWldBT1lNSHhOLVZndVRhS0dyX1hPYUVwTkdYUEhnRFFZb3AyXy1OOGFQb0RNZTJuc0JhY0FrUl9YRTJ5SzNaOXUwMVpSTVdOYjBxZk1ERXdmRXl3R3BYLXVDeWgyNmx2OWE1bF9wdERfcFE?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6691309"
+     "https://news.google.com/rss/articles/CBMi1gJBVV95cUxON2pBZVhSRE4yZEFKZlZtR25uUWNoYVFoZjNObTVUc2lHYk1tc2drMlJzbW5HNmZsNWlMcndQYnJTVE91b3JQdUt1eGJWTkZ0U2VsTVcycVUtNVFoV3AzUGVqcjVmWDRIRG5XMzJXWkhNeVV0X0djd0JOMzlHcVRpb3o1UzJ2elJfdDZKTnZxUDJpdWJCS01aWXVIaHVPU19OR2Y0S3FfQnRkRThBd3lXQkxBaXRKaGlvWnQ1MFpoNHQtV3h2d2t6NFQ2djBEQk9ZZVJkcUR3cVB3TDd6WlpLR3BuQ0std2RoVmtWWldBT1lNSHhOLVZndVRhS0dyX1hPYUVwTkdYUEhnRFFZb3AyXy1OOGFQb0RNZTJuc0JhY0FrUl9YRTJ5SzNaOXUwMVpSTVdOYjBxZk1ERXdmRXl3R3BYLXVDeWgyNmx2OWE1bF9wdERfcFE?oc=5"
     ]
    },
    {
-    "statement": "**【金融｜台灣】央行與金融三業**：延續利率決策這條線，央行 17 日理監事會，學者估升息半碼機率高、房市管制維持審慎；同時金管會統計金融三業 10 月持股部位月減 5,200 億元。這裡要分流：升息半碼墊高銀行淨息差，對第一金、兆豐金偏多；但對壽險債券評價與房貸族偏空，且 10 月持股評價損失已反映 AI 疑慮。綜合對金融權值是中性偏撐，不是全面利多。**[A 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612130032.aspx) [中央社](https://www.cna.com.tw/news/afe/202612130152.aspx)",
+    "statement": "**【金融｜台灣】金管會公布 10 月底全體金融業資產管理規模 48.24 兆元、月減 0.26 兆元**。主因台股 10 月下跌 5.69%，投信投顧業 AUM 單月減少 0.43 兆元；同期銀行高資產業務月增 0.17 兆元，主動式 ETF 累計 42 檔、規模 1 兆 217 億元仍在成長。AUM 縮水會影響管理費與通路收入的基期，但這是落後一個月的數據，對今日盤面沒有立即傳導。**[A 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612140274.aspx)",
     "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612130032.aspx",
-     "https://www.cna.com.tw/news/afe/202612130152.aspx"
+     "https://www.cna.com.tw/news/afe/202612140274.aspx"
+    ]
+   },
+   {
+    "statement": "**【航運｜台灣】陽明（2609，貨櫃航商）**：延續 12/11 看好 12 月下旬運價回升這條線，SCFI 續揚 3.03%、歐洲與地中海線運價大漲，陽明並宣布明年第一季歐洲線全面復航，塞港仍牽制運力。運價與艙位供給是貨櫃商營收的直接分母，復航等於把先前停航的運力重新投回現貨市場；明年歐美長約價若高於今年，獲利能見度會往後遞延到第一季。注意航空看油價、貨櫃看運價，兩條不可混著推論。**[B 級・信心:中]**　[富聯網](https://news.google.com/rss/articles/CBMiiAFBVV95cUxORDBZYlN4TjZqelZOUU5RQlRlc3R1QVAxaldKQktJUUxFYUMyTnl4U0FBU0Nfc0hrTXRfTVd2Zm8xdGZpS3gtaFFybEJFdDdESDZZT3ZacXU2amhBLUZvbnk5NVZJb1ZKMU9YNFJiU3g1WjB4SFhHV3dXaS1Bd1dNclA5cFdrSXM1?oc=5) [MoneyDJ](https://news.google.com/rss/articles/CBMikgFBVV95cUxQYVk1cmFvVnZQNm51Vkw3YTFHWC1YQzNDemJxVkJQbXBYWE9yRVkwc3ZXbFNJcjljdm0zNWo1RHBWNjBRYTQ1RVIzTzNTQmUxZzlZRDlhNXF3emotZ3JHUmF1T0x2aVdTWUQxRm1fRENhMFdUOS14V1B3OEJWclE1VFdJYzFaRXhlN3dBZ0VHNTEzUQ?oc=5)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxORDBZYlN4TjZqelZOUU5RQlRlc3R1QVAxaldKQktJUUxFYUMyTnl4U0FBU0Nfc0hrTXRfTVd2Zm8xdGZpS3gtaFFybEJFdDdESDZZT3ZacXU2amhBLUZvbnk5NVZJb1ZKMU9YNFJiU3g1WjB4SFhHV3dXaS1Bd1dNclA5cFdrSXM1?oc=5",
+     "https://news.google.com/rss/articles/CBMikgFBVV95cUxQYVk1cmFvVnZQNm51Vkw3YTFHWC1YQzNDemJxVkJQbXBYWE9yRVkwc3ZXbFNJcjljdm0zNWo1RHBWNjBRYTQ1RVIzTzNTQmUxZzlZRDlhNXF3emotZ3JHUmF1T0x2aVdTWUQxRm1fRENhMFdUOS14V1B3OEJWclE1VFdJYzFaRXhlN3dBZ0VHNTEzUQ?oc=5"
     ]
    }
   ]

@@ -162,18 +162,30 @@ def _operands(text: str, backed) -> list[tuple]:
 
 #: 約略倍數(12-14 實信:8 美元 ÷ 0.024 美元 = 333 倍,寫成「價差逾 300 倍」被標未核實)。
 #: 範圍刻意窄:「逾 300 倍」不能替 3,000 倍背書,「近 300 倍」不能替 200 倍背書。
-_APPROX = (("ge", r"(?:逾|超過|多於)\s*{n}\s*倍|{n}\s*(?:多倍|倍以上)", 1.0, 1.2),
-           ("le", r"(?:將近|接近|逼近|近)\s*{n}\s*倍", 0.9, 1.0),
-           ("about", r"(?:大約|約)\s*{n}\s*倍", 0.95, 1.05))
+#: 「N 多倍」不在此列:數字抽取本來就不認「多倍」(PR #81 外審)。
+_APPROX = ((re.compile(r"(?:逾|超過|多於)\s*$"), (1.0, 1.2)),
+           (re.compile(r"(?:將近|接近|逼近|近)\s*$"), (0.9, 1.0)),
+           (re.compile(r"(?:大約|約)\s*$"), (0.95, 1.05)))
 
 
 def _approx_window(raw: str, text: str) -> tuple | None:
-    """文字裡這個倍數前後帶約略用語時,實際比值可接受的範圍 (下限倍率, 上限倍率);沒有就回 None。"""
-    n = r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])"
-    for _, pattern, low, high in _APPROX:
-        if re.search(pattern.format(n=n), text):
-            return low, high
-    return None
+    """這個倍數**每一處**都帶同一類約略用語時,實際比值可接受的範圍 (下限倍率, 上限倍率);否則 None。
+    逐處判定:同一條另有一處寫死「300 倍」就不放寬;「不超過」「未逾」是否定,不算(PR #81 外審)。"""
+    windows = set()
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])\s*倍", text):
+        start = max(0, m.start() - 10)
+        found = None
+        for pattern, window in _APPROX:
+            q = pattern.search(text, start, m.start())
+            if q:
+                found = None if q.start() > 0 and text[q.start() - 1] in "不未沒無非" else window
+                break
+        if found is None and text.startswith("以上", m.end()):
+            found = _APPROX[0][1]
+        if found is None:
+            return None
+        windows.add(found)
+    return windows.pop() if len(windows) == 1 else None
 
 
 def _ratio(claim: tuple, nums: list[tuple], text: str = "") -> bool:

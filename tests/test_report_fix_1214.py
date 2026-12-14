@@ -70,7 +70,7 @@ def test_window_helper_does_not_match_inside_a_longer_number():
 def test_review_pr81_negated_comparisons_are_not_approximations():
     """外審 PR #81:333 倍時「不超過 300 倍」是錯的,不能套「超過」的範圍。"""
     for tail in ("價差不超過 300 倍", "價差未逾 300 倍", "價差並非約 330 倍", "價差不接近 340 倍",
-                 "價差沒有超過 300 倍", "價差並沒有逾 300 倍"):
+                 "價差沒有超過 300 倍", "價差並沒有逾 300 倍", "價差未曾超過 300 倍", "價差不會超過 300 倍"):
         out, _ = _run(tail)
         assert "倍（未核實）" in out, tail
     assert le._approx_window("340", "不接近 340 倍") is None

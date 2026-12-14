@@ -69,7 +69,8 @@ def test_window_helper_does_not_match_inside_a_longer_number():
 
 def test_review_pr81_negated_comparisons_are_not_approximations():
     """外審 PR #81:333 倍時「不超過 300 倍」是錯的,不能套「超過」的範圍。"""
-    for tail in ("價差不超過 300 倍", "價差未逾 300 倍", "價差並非約 330 倍", "價差不接近 340 倍"):
+    for tail in ("價差不超過 300 倍", "價差未逾 300 倍", "價差並非約 330 倍", "價差不接近 340 倍",
+                 "價差沒有超過 300 倍", "價差並沒有逾 300 倍"):
         out, _ = _run(tail)
         assert "倍（未核實）" in out, tail
     assert le._approx_window("340", "不接近 340 倍") is None
@@ -77,8 +78,9 @@ def test_review_pr81_negated_comparisons_are_not_approximations():
 
 def test_review_pr81_each_occurrence_needs_its_own_qualifier():
     """外審 PR #81:同一條「逾 300 倍」與寫死的「300 倍」並存時,寫死的那處不能跟著放寬。"""
-    out, _ = _run("價差逾 300 倍，換算就是 300 倍")
-    assert "300 倍（未核實）" in out
+    out, report = _run("價差逾 300 倍，換算就是 300 倍")
+    # 寫死的「300 倍」一定標;約略那處也一起標是保守退回,與修改前相同(這種混寫不放寬)
+    assert "就是 300 倍（未核實）" in out and report["marked"] == 2
     assert le._approx_window("300", "逾 300 倍,為 300 倍") is None
     assert le._approx_window("300", "逾 300 倍,約 300 倍") is None   # 兩處範圍不同也不放寬
 

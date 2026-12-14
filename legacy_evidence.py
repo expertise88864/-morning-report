@@ -178,7 +178,8 @@ def _approx_window(raw: str, text: str) -> tuple | None:
         for pattern, window in _APPROX:
             q = pattern.search(text, start, m.start())
             if q:
-                found = None if q.start() > 0 and text[q.start() - 1] in "不未沒無非" else window
+                negated = any(c in "不未沒無非" for c in text[max(0, q.start() - 3):q.start()])   # 「沒有超過」(第 2 輪)
+                found = None if negated else window
                 break
         if found is None and text.startswith("以上", m.end()):
             found = _APPROX[0][1]

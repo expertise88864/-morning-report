@@ -771,6 +771,52 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2457173028",
+        "title": "2026/12/15(二)甲骨文止血 AI缺錢不缺訂單?反彈無力!美股再探底?【早晨財經速解讀】",
+        "title_key": "20261215二甲骨文止血ai缺錢不缺訂單反彈無力美股再探底早晨財經速解讀",
+        "published": "Tue, 15 Dec 2026 01:08:35 +0000",
+        "processed_at": "2026-12-15T04:25:22Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為本輪美股下跌核心是流動性，而非科技戰或基本面：聯準會華許可能寧願承受短期資產修正也不提前寬鬆，紐約聯準買短債僅是準備金管理而非 QE，因此反彈與盤整時間可能拉長。",
+            "主持人評估甲骨文財報是「成長代價過於昂貴」：單季資本支出308億美元、自由現金流缺口244億、利息費用年增45%、發債利率8.65%、CDS利差150→396基點，只給65分；他認為市場已把 AI 成長溢價全數抹去，若 EPS 未再下修反而會是利多。",
+            "主持人指出美股資金明顯輪動至防禦性類股：10/6 標普見高後民生必須消費漲11%、醫療保健漲7%、同期科技跌23%；Costco 本益比46倍、Walmart 39倍，顯示市場並非極度悲觀，但陷入防禦資產高估的「尷尬危機」。",
+            "主持人認為美中晶片管制對甲骨文 RPO 造成約460億美元落差，輝達 B300 中國黑市價較5月高點漲約30%至270萬美元；北京反應軟化，短期最大不確定性在明年民主黨上任後的資料中心政策，而非美中科技戰本身。",
+            "主持人提出 AI 生產力落差：先進經濟體全要素生產率僅0.6%，美國 AI token 多用於程式開發，中國則大量用於短劇/影片生成；中國官方已警告過度投資，他認為適度放緩可能把五年行情延長為八年，但融資問題未解也可能提早泡沫。"
+          ],
+          "tickers": [
+            {
+              "name": "甲骨文",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為甲骨文業務強勁但融資風險過高，成長代價昂貴，市場已預期 EPS 下修；股價可能已反應利空，不宜因估值便宜急買，也不宜追殺。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "操作思路上，主持人提醒不要因為甲骨文估值便宜就急著買，因市場已隱含 EPS 下修；若後續 EPS 未下修才是利多。對大盤則認為流動性未打開前以盤代跌，買股票要有浪漫想像力、賣股票要理性和現實。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2456282778",
         "title": "202026/12/14(一)華許升息又放水 聯準會重啟購債 美股迎轉機?AI不缺需求 只缺救命錢?【早晨財經速解讀】",
         "title_key": "2020261214一華許升息又放水聯準會重啟購債美股迎轉機ai不缺需求只缺救命錢早晨財經速解讀",
@@ -1584,80 +1630,6 @@
           }
         },
         "shown_at": "2026-12-02T16:52:15Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2447845545",
-        "title": "2026/12/1(二)美股止跌了!12月能解套嗎?老黃闖國會 AI能翻身?【早晨財經速解讀】",
-        "published": "Tue, 01 Dec 2026 01:10:20 +0000",
-        "processed_at": "2026-12-01T04:17:44Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為11月美股大跌由AI與半導體權值股修正而非全面走空，標普等權指數已收復跌幅，資金輪動劇烈，整體屬漲多後的校正回歸。",
-            "主持人指出本週輝達同時面對國會聽證、出口管制與財報申報三重考驗，並認為從新聞稿看輝達已向國安鷹派妥協，後續看黃仁勳如何重建AI訂單信心。",
-            "主持人預估輝達中國AI晶片市占率將在2026年底至2027年初被華為超越（目前34%對28%），純因出口管制而非技術競爭。",
-            "主持人以CoreWeave取得43億美元、利率約7.6%的Meta擔保貸款為例，認為大型雲端業者信用能降低AI新創融資成本，但市場真正擔憂是供應鏈長鞭效應造成的重複下單與產能過剩。",
-            "主持人操作思路：左側不悲觀、右側不追高，操作謹慎而看法樂觀；股價止跌不代表風險消除，應依總跌幅決定部位大小。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為輝達已向國安鷹派妥協，且中國市占可能被華為超越，但黃仁勳喊話仍有助緩解AI過度投資疑慮。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "輝達其實在上半年,還是以34%的市占率排行第一名,在中國市場,華為大概已經追到28%,雙方的差距大概縮小到6個百分點,我們預估在今年年底到明年年初,會直接被華為給超越",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Meta",
-              "code": "META",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人提到Meta為CoreWeave貸款提供擔保，使其殖利率從約16%降至7.6%，顯示其算力合約的信用支撐。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "CoreWeave",
-              "code": "",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人以CoreWeave取得43億美元、利率約7.6%的Meta擔保貸款為例，說明大型雲端業者信用可降低AI新創融資成本。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為11月美股大跌只是AI與半導體權值股漲多修正，並非全面走空；標普等權指數收復跌幅，長期仍應留在市場，但短期波動仍大。",
-          "action_view": "操作上，主持人主張左側不悲觀、右側不追高；短期資金配置應依總跌幅決定部位大小，不要因單日漲跌被洗出場。",
-          "notable_quote": "我跟你講買股票就像跳舞,跳得不對就會互相踩腳,好的股票你要在對的時間買,所以左側時我們不悲觀,右側時不追高,這是我們的態度",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "我跟你講買股票就像跳舞,跳得不對就會互相踩腳,好的股票你要在對的時間買,所以左側時我們不悲觀,右側時不追高,這是我們的態度"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 2,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-01T16:33:05Z"
       }
     ]
   },
@@ -7301,6 +7273,53 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "07b0bcab-fa6a-435b-8a59-e4326e599e3d",
+        "title": "科技早餐 12/15｜微軟 Azure 故障，印度近 300 航班取消！華為昇騰未來 5 年拚成長 10 倍",
+        "title_key": "科技早餐1215微軟azure故障印度近300航班取消華為昇騰未來5年拚成長10倍",
+        "published": "Mon, 14 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-15T04:26:31Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "節目從 Azure 儲存服務故障（印度 IndiGo 取消近 300 班、影響約 11 小時）與澳洲 Woolworths 遭網攻（線上購物暫停、6 天銷售估計少 1.8 億澳元）兩起事件歸納：企業演練備援要同時測試「系統多久能恢復」與「中斷期間第一線還能消化多少業務」，這是本集少數屬於節目自己的觀點。",
+            "華為輪值董事長徐直軍說，昇騰今年出貨突破 100 萬顆、集團營運規模有望首度突破人民幣 1 兆元，並預估未來 5 年成長 10 倍、算力約一年一代翻倍；但他也說關鍵材料、先進製程與設備供應吃緊，節目因而提醒評估長期採購時，除算力規格，也要確認後續批次能否如期交貨。",
+            "台灣台南沙崙智慧創新算力中心動土，未來與南科算力中心串聯；政府喊出未來 10 年結合公司協力帶動 1,000 億美元投資、發展本土 AI 模型並推動製造業與公共服務導入 AI（政策宣示內容，非主持人投資判斷）。",
+            "三星在韓國開賣與 Google 等合作的智慧眼鏡，手機家電部門已「有條件」開放員工攜帶（須安裝資安管理軟體限制相機），半導體部門規定更嚴、尚待生效；節目指出智慧眼鏡進入職場，須按工作場所訂定拍照、錄音權限。",
+            "日本人力派遣業者以 AI 代理改造流程，求職登記已 90% 以上自動化、服務全天候開放，資料比對後幾分鐘內就能在 Line 收到推薦；節目帶出的問題是 AI 接手資料整理後，新人還能在哪些工作中累積經驗、練出專業判斷。"
+          ],
+          "tickers": [
+            {
+              "name": "微軟",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目僅報導 Azure 部分儲存服務在多個地區故障、影響客戶系統約 11 小時，未對其投資價值或股價表態。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "當 AI 接手整理資料比對職缺之後新人可以從哪些工作累積經驗練出專業判斷",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "當 AI 接手整理資料比對職缺之後新人可以從哪些工作累積經驗練出專業判斷"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "0c335cf1-863d-4eb5-8ca7-6b1df97304d0",
         "title": "科技早餐 12/14｜NVIDIA 擬推 AI 設備租賃新模式！Anthropic 估 AI 兩年內可能超越頂尖人類",
         "title_key": "科技早餐1214nvidia擬推ai設備租賃新模式anthropic估ai兩年內可能超越頂尖人類",
@@ -7851,49 +7870,6 @@
           "notable_quote": "未來 3 到 5 年 AI 算力需求會越來越大。"
         },
         "shown_at": "2026-07-09T23:10:08Z"
-      },
-      {
-        "guid": "14264c8e-ba57-4b52-87af-70d88cb6e064",
-        "title": "科技早餐 7/7｜韓國晶片戰加速，AI 記憶體缺貨把三星獲利推高 18 倍",
-        "published": "Mon, 06 Jul 2026 21:30:00 GMT",
-        "processed_at": "2026-07-07T06:20:28Z",
-        "digest": {
-          "summary_points": [
-            "韓國總統李在民指示加速審批與基礎設施，以推動上週公布的5760億美元半導體與AI投資計畫，鞏固全球主導地位。",
-            "三星電子第二季營業利益預估達86兆韓元，年增約18倍，受惠於HBM及傳統DRAM/NAND需求升溫。",
-            "分析預測記憶體供應不足至少延續到2027年，因AI應用從訓練擴展到推論與代理型工作負載。",
-            "NVIDIA原定2027年推出的Kyber MV144機櫃架構傳延後至2028年，因電路板生產瓶頸。",
-            "Meta第三代自研AI加速器MTIA傳將採用三星2nm製程，規模數十萬顆，前兩代由台積電代工。",
-            "Tesla限制員工每週第三方AI工具支出上限200美元，Uber、Walmart等亦跟進，顯示企業進入AI成本控管階段。"
-          ],
-          "tickers": [
-            {
-              "name": "三星電子",
-              "code": "",
-              "market": "",
-              "direction": "bullish",
-              "reason": "第二季營業利益大增，記憶體需求強勁，且可能獲得Meta自研晶片訂單。"
-            },
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "新一代機櫃架構延後12個月，但未回應市場。"
-            },
-            {
-              "name": "Meta",
-              "code": "META",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "自研晶片轉單三星，可能降低成本，但尚未確認。"
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "三星電子第二季營業利益預估達86兆韓元，若與去年同期的4.7兆韓元相比大幅成長。"
-        },
-        "shown_at": "2026-07-07T22:58:09Z"
       }
     ]
   },
@@ -11285,6 +11261,122 @@
     "name": "下班經濟學",
     "episodes": [
       {
+        "guid": "e5a24795-86e5-4382-ab71-91af5917e773",
+        "title": "【下班經濟學＿股票】杜金龍持股99.9%滿倉抄底！揭台股頭肩底3大轉折訊號：台積電「這價位」就是短底！ ft.杜金龍｜謝哲青、張瓊方",
+        "title_key": "下班經濟學股票杜金龍持股999滿倉抄底揭台股頭肩底3大轉折訊號台積電這價位就是短底ft杜金龍謝哲青張瓊方",
+        "published": "Mon, 14 Dec 2026 10:00:00 GMT",
+        "processed_at": "2026-12-15T04:31:03Z",
+        "digest": {
+          "summary_points": [
+            "來賓判斷台股已下跌約5個月、約1.4萬點（約29%），目前正在打「向下傾斜頭肩底」右肩；融資減幅大於大盤、外資賣超轉買、台幣走升、5日均量約1.6兆的50%即8,000億元以下的窒息量（近日僅6,000多億元）等底部訊號都已出現，加上政府護盤，他認為短底已成形，年底作帳與元月行情可期，因此把持股水位拉到99.9%，且以台積電為主。",
+            "他的指數推演是：明年5月上看5萬3（對應台積電約3,000元），之後回檔5個月，再漲到2028年2月上看8萬點；各家投顧明年共同推薦的交集是ASIC、PCB（含CCL）、機器人，以及少數數位／金融類股。",
+            "他認為美國國會聽證與政治獻金、軍售審查爭議，可能讓AI訂單從「一次性認列」轉為租賃式的「細水長流」，明年營收成長由30%下修到25～27%；但股災已把台股本益比壓到16～17倍，仍屬合理，並認為若民主黨執政會更壓抑AI需求。",
+            "台積電2,000元以下屬短線超跌（前波低點約1,970元），政府護盤的重心就在台積電，只要台積電不破底，大盤右肩就能成立，大盤才有機會上攻；他習慣在除息前買進台積電。",
+            "選股邏輯是看EPS與本益比修正幅度：個股若已修正約50%（記憶體、華邦電等）就具吸引力，ASIC三雄呈現多空輪動；操作上則以零股分批攤平高檔套牢部位（如把套牢股化為零股），並加碼台塑集團作帳股。"
+          ],
+          "tickers": [
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "他認為2,000元以下屬短線超跌（前低約1,970元），明年5月可望挑戰3,000元，並把持股水位拉到99.9%、以台積電為主。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "所以我因為這樣我把持股拉到99.99而且我買都是台積電的",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "創意",
+              "code": "3443",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "是ASIC三雄中多頭輪動的一支，但發行ECB的稀釋與空方打壓讓股價受抑，短期較震盪。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "世芯-KY",
+              "code": "3661",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "屬於他看好、明年各家投顧共同推薦的ASIC族群，當日漲停顯示多頭輪動仍在進行。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "南亞科",
+              "code": "2408",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "他持續持有且獲利，認為記憶體這類已修正約50%的股票就是適合介入的位置。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台化",
+              "code": "1326",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "他近期買進，理由是第3季每股淨值逾百元、今年每股約賺4元，且台塑集團年底有作帳行情。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "南電",
+              "code": "8046",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "提到它是南亞持股約66%的ABF載板公司，跨入ABF的雜音較多，但認為利基還在。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "他認為台股目前是量縮打右肩的短底，年底作帳與元月行情可期；明年5月上看5萬3，回檔5個月後到2028年2月再上看8萬點。",
+          "action_view": "持股提高到99.9%，以台積電為核心，並在除息前買進台積電；記憶體等已修正50%的族群可分批承接，高檔套牢股則用零股攤平成本。",
+          "notable_quote": "所以我因為這樣我把持股拉到99.99而且我買都是台積電的",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以我因為這樣我把持股拉到99.99而且我買都是台積電的"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 5,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "6ccf595e-c75a-4b95-b7a6-eee6d492acd7",
         "title": "【下班經濟學_商戰】台股天天千點大屠殺，該逃命還是抄底？專家點破外資狠招與AI致命真相！ft.吳嘉隆",
         "title_key": "下班經濟學商戰台股天天千點大屠殺該逃命還是抄底專家點破外資狠招與ai致命真相ft吳嘉隆",
@@ -11508,6 +11600,109 @@
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "a0efd692-c3c8-11f0-a59c-3f9883338e71",
+        "title": "Why OpenAI’s Valuation Could Get Cut In Half",
+        "title_key": "whyopenaisvaluationcouldgetcutinhalf",
+        "published": "Mon, 14 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-15T04:42:45Z",
+        "digest": {
+          "summary_points": [
+            "OpenAI 11 月年化營收停在 500 億美元、比公司內部第四季目標低近 20%（宣傳中的 30 億美元廣告年化數字，主持人指出其實只取自 Cyber Monday 一天），主持人認為對這種燒錢速度的公司「募資就是基本面」：原本要募 300 億美元、1.4 兆美元估值，縮到 200 億美元、1.2 兆美元還傳出波斯灣主權基金退出，他預測 2027 年 IPO 前只剩兩條路——估值腰斬重新定價，或大規模重整（退出資料中心承諾、換管理層、甚至由微軟某種形式接手）。",
+            "主持人用品牌溢價解釋 OpenAI 的麻煩：領導者溢價極高（麥當勞市銷率 7 倍對漢堡王 3 倍、可口可樂 8 倍對百事 2 倍），而 OpenAI 在他眼中已經從可口可樂變成 Mr. Pibb；他認為動能會自我強化，而目前 OpenAI 的動能明確向下，且其新增的電力與算力全落在已對資料中心設限的州。",
+            "Nvidia 10Q 確認季營收約 1,160 億美元不變，但坦承內控存在重大缺失、風險章節從 5.5 頁增到 14 頁，主持人認為問題在治理而非業務——唯一解法是換掉 Jensen Huang 並改組董事會，把薪水降到 1 美元、加碼合規訓練只是「轉移焦點的武器」；他引研究指出創辦人 CEO 在 IPO 三年後超額價值消失、創辦人控制董事會的公司舞弊機率高約 88%、被 SEC 調查機率高 18%，主張公司進入中年期需要「無聊的爸爸型 CEO」。",
+            "主持人預測明年會有一家以上 neocloud 違約並表態「這幾檔我一檔都不碰」（點名 Nebius、CoreWeave、IREN、Nscale、Crusoe、Lambda）；他引用 FT 報導指出 Nscale 已暫停為 Anthropic 提供算力的旗艦資料中心（Monarch compute campus）工程，理由是處理專案融資。",
+            "紐時以 3.3 億美元（超過 2026 年預估獲利 20 倍、全球 3,500 萬會員）買下 Letterboxd，主持人認為合理：提供不受政治爭議影響的品牌安全廣告庫存（他自己節目中非政治內容的 CPM 約為政治內容的兩倍），並在 AI 摘要壓縮導流的時代建立自有社群花園以導入訂閱；他用自己擔任紐時董事時的 About.com（4.1 億美元買、約 2.7 億美元賣）與波士頓環球報（11 億美元買、7,000 萬美元賣）當反面教材，認為現任管理層靠 Wordle、Wirecutter、The Athletic 已證明是聰明買家。",
+            "主持人預測公開市場對 AI 的重評價終將傳導到私人市場，明年許多 AI 新創創辦人會發現投資人信念遠比想像中薄弱、在談判桌上被砍價；他並以中國開源權重模型已占其引用資料中平台處理 token 的 80%（一年前相反）、OpenAI 企業端 token 支出 10 月至 11 月下滑逾 6%，作為 OpenAI 正在落後的證據。"
+          ],
+          "tickers": [
+            {
+              "name": "OpenAI",
+              "code": "",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "營收停滯、募資不順，主持人認為基本面裂痕已現，IPO 前必須大幅重定價或重整。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think that next year, open AI has two choices. Either they have to reprice dramatically. Probably means that their valuation gets cut in half when they go public because I think that's going to be the only way that they convince investors that this is worth the risk, which has dramatically reduced the price or some sort of restructuring.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "業務強勁且主持人認為股價被低估，但治理失能未解，必須換掉執行長、改組董事會才能給市場明確訊號。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Again, I think the stock's undervalued. They just need clarity.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "CRWV",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "被點名為明年可能違約的 neocloud，主持人表示一檔都不碰。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think these neoclouds are just toast next year. I think the conditions are really bad. Neobius, CoreWeave, IRN, Nscale, CruSo, Lambda, all of these names. I think that you are at least, I would not touch them. And I think that one or more of them will default next year.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Nebius",
+              "code": "NBIS",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "同屬主持人預測明年將出現違約的 neocloud 名單，明講不會碰。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think these neoclouds are just toast next year. I think the conditions are really bad. Neobius, CoreWeave, IRN, Nscale, CruSo, Lambda, all of these names. I think that you are at least, I would not touch them. And I think that one or more of them will default next year.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "New York Times",
+              "code": "NYT",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "認為以 3.3 億美元買 Letterboxd 是聰明併購，替新聞本業補上非政治的品牌安全廣告庫存與自有社群流量。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "So my feeling is for this kind of money, I think in New York times has about an $11 billion market cap. It signals innovation. It gives them more content to run advertising against. It isn't political, isn't divisive, which a lot of New York times content is. I don't know, this feels like a good bet to me. I like this.",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為 AI 交易已開始出現裂痕：公開市場正在重評價 AI 個股，而這波重評價傳導到私人市場只是時間問題。",
+          "action_view": "對 neocloud 族群明確表示「一檔都不碰」；Nvidia 在治理問題（換掉執行長、改組董事會）解決前，主持人說自己也不知道該怎麼做。",
+          "notable_quote": "I do think momentum creates momentum. And the momentum right now at OpenAI is distinctly negative",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I do think momentum creates momentum. And the momentum right now at OpenAI is distinctly negative"
+          },
+          "direction_quality": {
+            "attributed": 5,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "bdf99bc0-b8ef-11f1-a392-836ee7d985d5",
         "title": "Ed Elson’s Market Predictions For 2027",

@@ -50,8 +50,9 @@ def test_operands_must_still_be_backed():
 def test_unsourced_numbers_record_what_the_cited_ids_were_registered_as():
     """12-14 實信:目標價 3,300 元判成查任何素材,事後查不出當時登錄的內容 —— 記下引用編號登錄的標題。"""
     out, report = _run("價差 300 倍")
-    assert report["unsourced"] == [{"numbers": ["300倍"],
-                                    "cited": ["N1:" + ASTRA["title"], "N2:" + QWEN["title"]]}]
+    [row] = report["unsourced"]   # 12-15 起另附各欄位字數(〔摘要/節錄/全文 …〕)
+    assert row["numbers"] == ["300倍"] and [c.split("〔")[0] for c in row["cited"]] == [
+        "N1:" + ASTRA["title"], "N2:" + QWEN["title"]]
     le.reset()
     manifest = {}
     le.audit("## 八、科技板塊脈動\n" + "".join(f"**甲{i}**：營收 {i + 1}99 億元 [鉅亨][N9]\n\n" for i in range(9)), {}, manifest)

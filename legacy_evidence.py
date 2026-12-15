@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+import evidence_units
+
 #: 2026-10-30 使用者:「先觀察一週再刪」。改成 False 之後,不通過的條目整條不寄。
 OBSERVE_ONLY = True
 #: 2026-11-10 使用者:任何素材(新聞、行情、官方營收財報)都對不到的數字,在數字後面標出來。
@@ -35,13 +37,14 @@ _CURRENCY = {"美元": "usd", "美金": "usd", "us$": "usd", "$": "usd", "usd": 
              "yen": "jpy", "歐元": "eur", "euro": "eur", "euros": "eur", "港元": "hkd", "港幣": "hkd", "韓元": "krw"}
 _ZH_CUR = "美元|美金|新台幣|台幣|人民幣|日圓|日元|日幣|歐元|港元|港幣|韓元"
 #: 幣別 + 數字 + 量級 + 單位 + 量詞。數字前只排除數字本身(「大增50%」緊貼中文也要抓到;PR #34 外審)。
-_QUANT = re.compile(rf"({_ZH_CUR})?\s*(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*(兆|億|萬|千)?\s*(%|{_ZH_CUR}|元|倍|bp|個基點)?"
-                    r"\s*(人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘)?")
+#: 量級含「5千億」「3百萬」(12-15 實信:「營收破5千億」曾被讀成 5 千);幣別也可緊貼在「元」後(「1 億元人民幣」)。
+_QUANT = re.compile(rf"({_ZH_CUR})?\s*(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*(千億|百億|十億|千萬|百萬|十萬|兆|億|萬|千)?\s*"
+                    rf"(%|{_ZH_CUR}|元|倍|bp|個基點)?((?<=元)(?:{_ZH_CUR}))?\s*(人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘)?")
 #: 英文來源:「$200」「US$38 billion」「200 million dollars」「3 percent」(中文轉述成「200美元」「380億美元」)。
 _EN = re.compile(r"(US\$|NT\$|\$|USD|TWD|NTD)?\s?(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*"
                  r"(trillion|billion|million|thousand|percent|bn|tn)?\s*(US dollars?|dollars?|USD|TWD|NTD|yuan|yen|euros?)?\b",
                  re.I)
-_SCALE = {"兆": 1e12, "億": 1e8, "萬": 1e4, "千": 1e3,
+_SCALE = {"兆": 1e12, "億": 1e8, "萬": 1e4, "千": 1e3, "千億": 1e11, "百億": 1e10, "十億": 1e9, "千萬": 1e7, "百萬": 1e6, "十萬": 1e5,
           "trillion": 1e12, "tn": 1e12, "billion": 1e9, "bn": 1e9, "million": 1e6, "thousand": 1e3}
 _KIND = {"%": "pct", "倍": "x", "bp": "bp", "個基點": "bp"}
 #: 單位要對得上才算有根據(「3,300 億元」不能替「3,300 兆元」背書;PR #34 外審)。
@@ -87,7 +90,8 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
     """(原文數字, 換算後的值, 種類, 量級, 單位), 例如「3,300 億元」→ ("3,300", 3.3e11, "twd", "億", "元")。
     `bare=False` 只回有量級或單位的(句子裡的「第3季」「10月」不算)。"""
     out, text = [], unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")   # 觀測站寫「仟元」
-    for pre, raw, mag, unit, noun in _QUANT.findall(text):
+    for pre, raw, mag, unit, post, noun in _QUANT.findall(text):
+        pre = pre or post
         if not (pre or mag or unit or bare):
             continue
         # 「人民幣100億元」的「元」跟著前面的幣別;沒有幣別的量級看後面是不是量詞(「2億用戶」)
@@ -247,7 +251,7 @@ def _mark(block: str, claims: list[tuple]) -> str:
     import target_price
     for claim in claims:
         raw, _, kind, mag, unit, *tgt = claim   # 第 6 欄:是不是目標價(target_price.split)
-        for tail in (re.escape(mag) + r"\s*" + re.escape(unit), re.escape(mag)):
+        for tail in (re.escape(mag) + r"\s*" + re.escape(unit) + f"(?:{_ZH_CUR})?", re.escape(mag)):
             pattern = r"(?<![\d.,/=])" + re.escape(raw) + r"(?![\d.,])\s*" + tail + "(?!" + MARK + ")"
             hit = target_price.pick([m for m in re.finditer(pattern, block) if any(q[0] == raw and q[2] == kind and q[3] == mag
                                      for q in _quantities(block[max(0, m.start() - 4):m.end()]))], block, bool(tgt and tgt[0]))
@@ -267,16 +271,22 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     unknown = [i for i in ids if not known(i)]
     if unknown:
         problems.append("編號不存在:" + "、".join(unknown[:3]))
-    news = [q for i in ids if known(i) for q in _quantities(_item_text(_REGISTRY[i]))]
+    # 觀測站表格「單位：億元」下的數字也算來源(12-15 實信)
+    src = {i: _quantities(t) + evidence_units.table_quantities(t, _SCALE) for i, t in
+           ((i, _item_text(item)) for i, item in _REGISTRY.items())}
+    news = [q for i in ids if known(i) for q in src[i]]
     cited = news + _quantities(official_numbers.facts(block))   # 官方營收、EPS、稅後淨利也算來源
-    everything = [q for item in _REGISTRY.values() for q in _quantities(_item_text(item))]
+    everything = [q for qs in src.values() for q in qs]
     text = _ID.sub(" ", _META.sub(" ", block))
     import target_price
     plain, own = target_price.split(text, _quantities)   # 目標價只認新聞(第 6 欄;11-27、PR #70)
     backed = (_operands(plain, lambda q: _supported(q, cited, market)) + [q[:5] for q in own if q[5] and q[1] > 0 and _supported(q, news)]
               if any(q[2] == "x" for q in own) else [])
+    alt = evidence_units.inherited(text)   # 只寫一種外幣時,沒標幣別的「N 萬元」沿用它(12-15 實信)
     for claim in own:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
+            continue
+        if alt and not claim[5] and claim[2:5:2] == ("twd", "元") and _supported((*claim[:2], alt, *claim[3:5]), cited):
             continue
         where = "其他新聞" if _supported(claim, everything) else "任何素材"
         if where == "任何素材" and missing is not None:
@@ -324,8 +334,7 @@ def _audit(text: str, quotes, manifest) -> str:
                 # 登錄的內容。記下引用編號登錄的標題(公開新聞標題,不含持股),下次才查得出原因。
                 report["unsourced"].append({
                     "numbers": [f"{c[0]}{c[3]}{c[4]}" for c in missing][:3],
-                    "cited": [f"{i}:{str(_REGISTRY[i].get('title') or '')[:80]}" if known(i) else f"{i}:(未登錄)"
-                              for i in dict.fromkeys(_ID.findall(block))][:4]})
+                    "cited": [evidence_units.describe(i, _REGISTRY.get(i)) for i in dict.fromkeys(_ID.findall(block))][:4]})
             if missing:
                 marked = _mark(block, missing)
                 report["marked"] += marked.count(MARK) - block.count(MARK)

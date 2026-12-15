@@ -11487,6 +11487,52 @@
     "name": "Semi Doped",
     "episodes": [
       {
+        "guid": "Buzzsprout-20276197",
+        "title": "How Meter Builds a Networking Fabric for the Internet",
+        "title_key": "howmeterbuildsanetworkingfabricfortheinternet",
+        "published": "Tue, 15 Dec 2026 11:00:00 -0800",
+        "processed_at": "2026-12-15T20:56:48Z",
+        "digest": {
+          "summary_points": [
+            "來賓（Meter 技術長）說 Meter 做全垂直整合：自製 PCB、天線、機殼與電源設計（舊金山設計、台灣代工），自寫資料平面、控制平面與網路專用模型，連營運都自己做，只外購晶片與 ISP；他稱這套整合讓原本要六、七個月的校園網路設計縮短到兩、三分鐘。",
+            "商業模式是硬體免費（不收硬體費）、只收訂閱服務費，來賓以 AWS 類比；因為硬體講究到可耐用七至十年，客戶看到的是服務效能而不是設備替換週期，來賓稱這也讓公司能集中 SKU、降低軟體與品質驗證負擔。",
+            "來賓認為垂直整合的核心優勢是資料：自家裝置產生的遙測資料本身就帶有標籤（封包遺失、來源 AP、樓層位置、機型），可直接訓練專有網路模型；他承認其他廠商技術上也能做的到，但差別在整合與能否把資料用起來。",
+            "對 AI 資料中心，來賓強調「網路就是網路」，從單一推論機櫃、neocloud 到 hyperscaler 服務方式相同，Meter 兩邊（機房建築網路與機櫃內 GPU 互連）都吃；他預測兩、三年後可做到插上機櫃就免設定協議（BGP／EVPN／VXLAN 等級）。",
+            "來賓前瞻人形機器人與實體 AI 場景：每台機器人產生的影像與感測資料遠超一般裝置，會同時壓迫頻寬、延遲與協定設計，他認為未來需要新協定，而垂直整合者可自訂協定與配置、改動速度更快；安全方面則強調垂直整合能給所有客戶預設的安全組態。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓提到客戶要做多 GPU 互連時多半找輝達，並稱它收購 Mellanox 是史上最佳收購之一，因為 GPU 要靠網路才能發揮多卡算力。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "We're not going to replace network engineers. We're going to supercharge them.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "We're not going to replace network engineers. We're going to supercharge them."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 1,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "Buzzsprout-20261101",
         "title": "Rivian AI Day Live Stream Reaction: RAP1 Replaces Nvidia in the Car and in Simulation",
         "title_key": "rivianaidaylivestreamreactionrap1replacesnvidiainthecarandinsimulation",

@@ -28,6 +28,8 @@ def _table(lines: list[str]) -> list[tuple[str, str]]:
     header, out, skipped = None, [], 0
     for line in lines:
         tokens = line.split()
+        if re.search(r"單位\s*[:：]", line):
+            break                  # 下一個單位宣告(含「單位：股」):這張表到此為止(外審 PR #82 第 2 輪)
         if header is None:
             if any(_NUM.fullmatch(t) for t in tokens) or skipped > 3:
                 return []          # 表頭之前就有數值,或遲遲沒有表頭:不是這種表
@@ -63,8 +65,8 @@ def inherited(text: str, raw: str, mag: str, quantities) -> str | None:
     寫在後面、只出現在無關名詞裡都不算)。"""
     text = unicodedata.normalize("NFKC", str(text or ""))
     kinds = set()
-    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + r"\s*元(?!\s*(?:" +
-                         "|".join(map(re.escape, _FOREIGN)) + "))", text):
+    named = "|".join(map(re.escape, [*_FOREIGN, "新台幣", "新臺幣", "台幣", "臺幣"]))   # 元後明寫幣別的不沿用
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + rf"\s*元(?!\s*(?:{named}))", text):
         before = re.split(r"[。；;！？!?\n]", text[:m.start()])[-1]
         found = {q[2] for q in quantities(before) if q[2] in set(_FOREIGN.values())}
         if _TWD.search(before) or len(found) != 1:

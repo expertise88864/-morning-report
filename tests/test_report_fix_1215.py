@@ -89,6 +89,10 @@ def test_review_pr82_the_declaration_stops_at_the_end_of_its_table():
     for wrong in ("年增 12.5 億元", "持股 1,234.5 億元"):
         assert not _ok(wrong, src), wrong
     assert eu.table_quantities("單位：億元\n說明 57.3 39.1\n公司別 稅前 稅後\n國泰 1.0 2.0", le._SCALE) == []
+    # 第 2 輪:還沒找到表頭就遇到下一個宣告,也要停
+    shares = "單位：億元\n無資料\n單位：股\n項目 本月 累計\n持股 1,234.5 2,345.6"
+    assert eu.table_quantities(shares, le._SCALE) == []
+    assert not _ok("持股 1,234.5 億元", dict(MOPS, summary=shares))
 
 
 def test_table_numbers_do_not_back_wrong_units_or_stray_numbers():
@@ -123,6 +127,10 @@ def test_review_pr82_the_currency_must_come_first_and_be_an_amount_in_the_same_s
     assert _inh("撥 1 億元人民幣，再撥 7,000 萬元；另撥 7,000 萬元") is None   # 每一處都要符合
     usd = {"title": "公司海外投資 7,000 萬美元", "link": "https://n.example/usd"}
     assert not _ok("公司在台投資 7,000 萬元，另宣布美元債發行計畫", usd)
+    # 第 2 輪:元後明寫新台幣也不沿用
+    assert _inh("海外投資 1 億美元，另投資 7,000 萬元新台幣") is None
+    usd2 = {"title": "海外投資 1 億美元、另投資 7,000 萬美元", "link": "https://n.example/usd2"}
+    assert not _ok("海外投資 1 億美元，另投資 7,000 萬元新台幣", usd2)
 
 
 def test_inheritance_does_not_launder_other_currencies():

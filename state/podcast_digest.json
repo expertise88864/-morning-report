@@ -11601,6 +11601,54 @@
     "name": "Prof G Markets",
     "episodes": [
       {
+        "guid": "a1599e4c-c3c8-11f0-a59c-874f9bf4dd8e",
+        "title": "Ian Bremmer: The Biggest Geopolitical Risks For 2027",
+        "title_key": "ianbremmerthebiggestgeopoliticalrisksfor2027",
+        "published": "Tue, 15 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-15T11:01:44Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "來賓 Ian Bremmer 提出「後川普高峰（past peak Trump）」：川普受國會、法院與金主牽制，兌現威脅與承諾的能力下降，各國領袖已轉為為後川普時代布局；且美中關係將更多由國會與川普政府國安體系主導，習近平更難經營，他認為這是本屆 G20 最該盯的變數。",
+            "Bremmer 預期 2027 年由美國驅動的地緣動盪會降低（關稅突襲式衝擊、伊朗軍事威脅對市場的干擾都下降），他預期釜山關稅休戰會再延長一次、不至於讓關稅跳回；但他強調世界處於 G-Zero 格局，AI 與自由貿易都缺乏治理架構，風險沒有消失。",
+            "中國外交部針對美國出口管制立法（限制中國取得半導體、雲端算力租用、微影設備與維修等）刻意區分總統與國會，Bremmer 指這極不尋常，中方可能以美國依賴、中國掌握關鍵的資源進行反制，值得留意反制時點。",
+            "Nvidia 10-Q 揭露正檢視涉出口管制晶片的臺灣出貨、SEC／司法部／商務部與多州調查、內控重大缺失及 8 起股東集體訴訟；受訪律師 Gil Soffer 認為訴訟多半走向和解，真正關鍵是商務部是否限縮出口許可，那才是 Nvidia 的營收命脈。主持人另引律師說法，以約 5% 淨利為重大性門檻推估風險量級約 90 億美元。",
+            "JPMorgan 報告顯示各州合法化線上運彩後，破產、車貸與信用卡違約機率各升約 25%，低儲蓄家庭每季淨投資流入由約 150 美元掉到 7 美元、每下注 1 美元約減少 1 美元投資；作者 Jonathan Cohen 認為各州對合法化的政治意願已轉弱，下一個戰場是預測市場。",
+            "主持人預測 2027 年會透過最高法院或國會對預測市場出手；Cohen 引業界傳聞稱各州在即將到來的最高法院案件有 60% 勝算，若成真將消滅占預測市場 80-85% 交易量的運動事件合約，且 CFTC 立場也可能因政權更替而轉向。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人與受訪律師聚焦其出口管制與內控缺失的法律風險，最關鍵變數是商務部是否限縮許可證，並未給出明確多空定論。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "But I think the real million dollar question here is on the export piece, which is the lifeblood of this company. What will the Commerce Department do? Will it restrict licenses? Will limit the number of countries and players that this company can do business with? That's what this company depends on for strength and its revenue and its profit. That's the thing to watch out for.",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人未對大盤表態；本集來賓 Bremmer 認為 2027 年由美國主導的地緣不確定性會下降，但 G-Zero 格局下 AI 與貿易治理真空仍是風險。",
+          "action_view": "",
+          "notable_quote": "Well, it means that many of these leaders understand that they're going to be in power for a lot longer than Trump, that Trump's ability to follow through on threats and promises is much more constrained than it has been over the last two years.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "Well, it means that many of these leaders understand that they're going to be in power for a lot longer than Trump, that Trump's ability to follow through on threats and promises is much more constrained than it has been over the last two years."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "a0efd692-c3c8-11f0-a59c-3f9883338e71",
         "title": "Why OpenAI’s Valuation Could Get Cut In Half",
         "title_key": "whyopenaisvaluationcouldgetcutinhalf",

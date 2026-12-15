@@ -65,8 +65,10 @@ def inherited(text: str, raw: str, mag: str, quantities) -> str | None:
     寫在後面、只出現在無關名詞裡都不算)。"""
     text = unicodedata.normalize("NFKC", str(text or ""))
     kinds = set()
-    named = "|".join(map(re.escape, [*_FOREIGN, "新台幣", "新臺幣", "台幣", "臺幣"]))   # 元後明寫幣別的不沿用
-    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + rf"\s*元(?!\s*(?:{named}))", text):
+    named = "|".join(map(re.escape, [*_FOREIGN, "新台幣", "新臺幣", "台幣", "臺幣"]))
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + rf"\s*元(\s*(?:{named}))?", text):
+        if m.group(1):
+            return None    # 同額有一處在元後明寫幣別:分不出是哪一處,不沿用(外審 PR #82 第 2、3 輪)
         before = re.split(r"[。；;！？!?\n]", text[:m.start()])[-1]
         found = {q[2] for q in quantities(before) if q[2] in set(_FOREIGN.values())}
         if _TWD.search(before) or len(found) != 1:

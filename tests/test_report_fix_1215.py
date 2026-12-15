@@ -131,6 +131,11 @@ def test_review_pr82_the_currency_must_come_first_and_be_an_amount_in_the_same_s
     assert _inh("海外投資 1 億美元，另投資 7,000 萬元新台幣") is None
     usd2 = {"title": "海外投資 1 億美元、另投資 7,000 萬美元", "link": "https://n.example/usd2"}
     assert not _ok("海外投資 1 億美元，另投資 7,000 萬元新台幣", usd2)
+    # 第 3 輪:同額重複、其中一處元後明寫新台幣 → 整個不沿用
+    twice = "海外投資 1 億美元，再撥 7,000 萬元。國內另投資 7,000 萬元新台幣"
+    assert _inh(twice) is None
+    out, _ = _run(twice, usd2)
+    assert "7,000 萬元新台幣（未核實）" in out
 
 
 def test_inheritance_does_not_launder_other_currencies():

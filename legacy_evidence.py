@@ -282,11 +282,12 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     plain, own = target_price.split(text, _quantities)   # 目標價只認新聞(第 6 欄;11-27、PR #70)
     backed = (_operands(plain, lambda q: _supported(q, cited, market)) + [q[:5] for q in own if q[5] and q[1] > 0 and _supported(q, news)]
               if any(q[2] == "x" for q in own) else [])
-    alt = evidence_units.inherited(text)   # 只寫一種外幣時,沒標幣別的「N 萬元」沿用它(12-15 實信)
     for claim in own:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
             continue
-        if alt and not claim[5] and claim[2:5:2] == ("twd", "元") and _supported((*claim[:2], alt, *claim[3:5]), cited):
+        if (not claim[5] and claim[2:5:2] == ("twd", "元")   # 同句前文的外幣沿用到沒標幣別的「N 萬元」(12-15 實信)
+                and (alt := evidence_units.inherited(text, claim[0], claim[3], _quantities))
+                and _supported((*claim[:2], alt, *claim[3:5]), cited)):
             continue
         where = "其他新聞" if _supported(claim, everything) else "任何素材"
         if where == "任何素材" and missing is not None:

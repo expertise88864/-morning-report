@@ -12,37 +12,64 @@ import unicodedata
 
 #: 表頭的單位宣告。只認「元」:單位是「股」「張」的表不換算成金額。
 _DECL = re.compile(r"單位\s*[:：]\s*(?:新台幣|新臺幣)?\s*(千億|百億|十億|億|千萬|百萬|十萬|萬|千)?\s*元")
-#: 表格裡的數值:有小數點或千分位的才算(「115/12/14」「第7條第9款」「11月」不算)。
-_CELL = re.compile(r"(?<![\d.,/])-?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\d.,/])")
+_NUM = re.compile(r"-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+_RULE = re.compile(r"^[\s\-=─_]*$")
+#: 欄名帶這些字的欄有自己的單位(EPS 是元、比率是 %),不套表頭的億元(PR #82 外審)。
+_OWN_UNIT = re.compile(r"EPS|每股|%|％|率|[（(]元[)）]|股|張|人|戶")
 #: 中文外幣名 → 種類(與 legacy_evidence._CURRENCY 一致)。英文 US$ 也算寫了美元。
 _FOREIGN = {"人民幣": "cny", "美元": "usd", "美金": "usd", "US$": "usd", "日圓": "jpy", "日元": "jpy",
             "日幣": "jpy", "歐元": "eur", "港元": "hkd", "港幣": "hkd", "韓元": "krw"}
 _TWD = re.compile(r"新台幣|新臺幣|台幣|臺幣|NT\$|TWD|NTD", re.I)
 
 
-def table_quantities(text, scale: dict) -> list[tuple]:
-    """「單位：億元」之後、**一列至少兩欄數值**的表格列裡的數字,換算成金額。
-    只看宣告之後的列;單獨一個數字的行(條號、日期、說明文字)不算表格。"""
-    text = unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")
-    decl = _DECL.search(text)
-    if not decl:
-        return []
-    mag = decl.group(1) or ""
-    out = []
-    for line in text[decl.end():].splitlines():
-        cells = _CELL.findall(line)
-        if len(cells) >= 2:
-            out += [(raw, float(raw.replace(",", "")) * scale.get(mag, 1.0), "twd", mag, "元") for raw in cells]
+def _table(lines: list[str]) -> list[tuple[str, str]]:
+    """宣告之後緊接的一張表:(數值, 欄名)。表頭 = 第一個多欄、不含數值的列;資料列 = 一個名稱
+    加上與表頭欄數對齊的數值。遇到第一個不是資料列的行(附註、下一個宣告、說明文字)就停。"""
+    header, out, skipped = None, [], 0
+    for line in lines:
+        tokens = line.split()
+        if header is None:
+            if any(_NUM.fullmatch(t) for t in tokens) or skipped > 3:
+                return []          # 表頭之前就有數值,或遲遲沒有表頭:不是這種表
+            if len(tokens) >= 3:
+                header = tokens
+            else:
+                skipped += 1       # 「------11月損益------」這類分隔行
+            continue
+        if _RULE.match(line):
+            continue
+        cells = tokens[1:]
+        if not cells or len(cells) != len(header) - 1 or not all(_NUM.fullmatch(c) for c in cells):
+            break
+        out += [(c.lstrip("-"), header[j + 1]) for j, c in enumerate(cells)]
     return out
 
 
-def inherited(block: str) -> str | None:
-    """條目裡只寫了**一種**外幣、而且完全沒寫新台幣時,回那種外幣:沒標幣別的「N 萬元」
-    可以改用它對來源。寫了兩種外幣或寫了新台幣就不猜(回 None)。"""
-    text = unicodedata.normalize("NFKC", str(block or ""))
-    if _TWD.search(text):
-        return None
-    kinds = {kind for word, kind in _FOREIGN.items() if word in text}
+def table_quantities(text, scale: dict) -> list[tuple]:
+    """「單位：億元」之後那張表的金額欄,換算成金額(EPS、比率等自有單位的欄不算)。"""
+    text = unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")
+    out = []
+    for decl in _DECL.finditer(text):
+        mag = decl.group(1) or ""
+        rows = _table(text[decl.end():].splitlines()[1:])   # 宣告那一行之後
+        out += [(raw, float(raw.replace(",", "")) * scale.get(mag, 1.0), "twd", mag, "元")
+                for raw, column in rows if not _OWN_UNIT.search(column)]
+    return out
+
+
+def inherited(text: str, raw: str, mag: str, quantities) -> str | None:
+    """沒標幣別的「N 萬元」要沿用的外幣:**每一處**同一句(。；！？或換行之內)的前文都已出現
+    明寫外幣的金額、且只有一種、前文沒寫新台幣,才回那種外幣;否則 None(PR #82 外審:幣別
+    寫在後面、只出現在無關名詞裡都不算)。"""
+    text = unicodedata.normalize("NFKC", str(text or ""))
+    kinds = set()
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + r"\s*元(?!\s*(?:" +
+                         "|".join(map(re.escape, _FOREIGN)) + "))", text):
+        before = re.split(r"[。；;！？!?\n]", text[:m.start()])[-1]
+        found = {q[2] for q in quantities(before) if q[2] in set(_FOREIGN.values())}
+        if _TWD.search(before) or len(found) != 1:
+            return None
+        kinds |= found
     return kinds.pop() if len(kinds) == 1 else None
 
 

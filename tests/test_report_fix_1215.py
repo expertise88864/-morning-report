@@ -74,7 +74,21 @@ def test_an_unbacked_postfix_currency_amount_is_marked_after_the_currency():
 def test_table_unit_only_applies_to_multi_column_rows_after_the_declaration():
     values = {q[0] for q in eu.table_quantities(MOPS["summary"], le._SCALE)}
     assert {"653.3", "1,183.5", "57.3"} <= values
-    assert not values & {"115", "12", "14", "7", "9", "11", "3.5"}
+    assert not values & {"115", "12", "14", "7", "9", "11", "3.5", "7.83", "10.27"}
+
+
+def test_review_pr82_columns_with_their_own_unit_are_not_money():
+    assert not _ok("國泰人壽累計稅後 10.27 億元", MOPS)          # EPS(元) 欄
+
+
+def test_review_pr82_the_declaration_stops_at_the_end_of_its_table():
+    tail = "\n附註：年增 12.5%，營益率 8.3%\n單位：股\n項目 本月 累計\n持股 1,234.5 2,345.6"
+    src = dict(MOPS, summary=MOPS["summary"].replace("\n附註:本表數字 3.5 為四捨五入", "") + tail)
+    values = {q[0] for q in eu.table_quantities(src["summary"], le._SCALE)}
+    assert "653.3" in values and not values & {"12.5", "8.3", "1,234.5", "2,345.6"}
+    for wrong in ("年增 12.5 億元", "持股 1,234.5 億元"):
+        assert not _ok(wrong, src), wrong
+    assert eu.table_quantities("單位：億元\n說明 57.3 39.1\n公司別 稅前 稅後\n國泰 1.0 2.0", le._SCALE) == []
 
 
 def test_table_numbers_do_not_back_wrong_units_or_stray_numbers():
@@ -91,11 +105,24 @@ def test_thousand_unit_tables_and_non_money_tables():
 
 # ── 5. 幣別沿用 ────────────────────────────────────────────────
 
-def test_a_bare_yuan_inherits_the_only_foreign_currency_in_the_entry():
-    assert eu.inherited("發改委安排 1 億元人民幣，中組部再撥 7,000 萬元") == "cny"
-    assert eu.inherited("人民幣 1 億元、美元 2 億元，另撥 7,000 萬元") is None      # 兩種外幣不猜
-    assert eu.inherited("人民幣 1 億元，另撥新台幣 7,000 萬元") is None             # 寫了新台幣不猜
-    assert eu.inherited("另撥 7,000 萬元") is None
+def _inh(text):
+    return eu.inherited(text, "7,000", "萬", le._quantities)
+
+
+def test_a_bare_yuan_inherits_the_foreign_currency_of_an_earlier_amount_in_the_sentence():
+    assert _inh("發改委安排 1 億元人民幣，中組部再撥 7,000 萬元") == "cny"
+    assert _inh("人民幣 1 億元、美元 2 億元，另撥 7,000 萬元") is None      # 兩種外幣不猜
+    assert _inh("人民幣 1 億元，另撥新台幣 7,000 萬元") is None             # 寫了新台幣不猜
+    assert _inh("另撥 7,000 萬元") is None
+
+
+def test_review_pr82_the_currency_must_come_first_and_be_an_amount_in_the_same_sentence():
+    assert _inh("公司在台投資 7,000 萬元，另宣布美元債發行計畫") is None      # 幣別在後
+    assert _inh("美元債發行計畫延後，公司在台投資 7,000 萬元") is None        # 只是名詞,不是金額
+    assert _inh("發改委安排 1 億元人民幣。中組部再撥 7,000 萬元") is None     # 不同句
+    assert _inh("撥 1 億元人民幣，再撥 7,000 萬元；另撥 7,000 萬元") is None   # 每一處都要符合
+    usd = {"title": "公司海外投資 7,000 萬美元", "link": "https://n.example/usd"}
+    assert not _ok("公司在台投資 7,000 萬元，另宣布美元債發行計畫", usd)
 
 
 def test_inheritance_does_not_launder_other_currencies():

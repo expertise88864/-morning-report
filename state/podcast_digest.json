@@ -11699,6 +11699,80 @@
     "name": "Prof G Markets",
     "episodes": [
       {
+        "guid": "ea53e4ea-c3c8-11f0-b1f3-ff2a356f317c",
+        "title": "Paul Kedrosky: No One Believes Nvidia’s Numbers Anymore",
+        "title_key": "paulkedroskynoonebelievesnvidiasnumbersanymore",
+        "published": "Wed, 16 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-16T12:52:47Z",
+        "digest": {
+          "summary_points": [
+            "Nvidia 讓 Amazon、Meta 延後付款（分別約 364 天與 90 天）卻照樣認列營收，嘉賓認為這是典型「先做出營收、以後再算帳」的會計警訊，加上中國管道收入、廠商融資、新的 KYC 出貨審查（澳洲一座資料中心稱原本 4-6 週可交付變成至少 6-7 個月文件作業）等問題一起壓縮出貨節奏，是股價一路破底的原因。",
+            "對 Nvidia 後市，嘉賓直言分析師目標價幾乎都隱含股價翻倍、但「沒人相信自己寫的目標價」，街頭共識其實是還有更多軟化，他認為這次市場看對、情況會先更壞才會轉好，並認為 Jensen 會離開；主持人表示完全同意。",
+            "SoftBank 股價過去幾個月跌約 60%、CDS 利差衝到約 600 個基點（金融海嘯以來最高），嘉賓卻認為市場定價錯了：控股公司本來就有 20-30% 折價，而它的兩個不對稱押注是 ARM 與未上市的 OpenAI，以 11 月低點做分部估值等於「OpenAI 免費送」，就算扣掉債務、假設破產股東仍有價值；他提到過去幾次「Masa 是白痴」時刻後 12 個月平均報酬約 26%。",
+            "同一個分部估值也顯示 SoftBank 幾乎把 OpenAI 持股算成零，嘉賓稱這種結論「沒道理」，認為 OpenAI 仍可在上半年 IPO（市場隱含機率約 65%），因為公開市場缺美國前沿模型標的、機構需求加上承銷商推案；但他也指 OpenAI 目前募資規模與估值都縮水，且把自己做成消費品牌而非企業品牌，企業端已被 Anthropic 等搶先卡位。",
+            "房市方面，成屋銷售年減 6% 至 2010 年以來最低、30 年房貸利率 7.23% 且預估明年仍在 7% 以上，11 月賣方比買方多 73%；Redfin 首席經濟學家認為問題核心是供給——Sunbelt 有新建案的地區房價自 2022 年已回落，東北、中西部與沿海則卡死，賣方因疫情期間低利房貸與資本利得稅而不願降價，Z 世代要靠時間（至少十年）慢慢追上。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia (輝達)",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "嘉賓認為延後付款入帳、KYC 拖慢交貨等疑慮，會讓情況先更壞才轉好，且不相信分析師目標價。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "No one believes the targets. No one believes the numbers. Everyone thinks there's more softening ahead. And usually the consensus that these inflections is wrong. But in this case, I think the inflection has it right. Things get worse before they get better.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "SoftBank (軟銀)",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "嘉賓認為 CDS 飆升反映的是控股折價與不對稱押注被誤讀，以分部估值來看股價明顯被低估。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "The valuation of the company was less than it's holding in open AI, which is just bonkers. So even if you say this thing is insolvent and goes into insolvency and you net out the debt, you still have a payoff to shareholders, well in excess of 30% of the current share value at the lows.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "OpenAI",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "嘉賓認為把它算成近乎零價值不合理，並預期上半年仍能完成 IPO。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think the people's math is wrong here. So I do think open AI still makes it out in the first half of the year.",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人與嘉賓對 AI 龍頭相關的帳面營收與信用風險偏保守，認為市場對 Nvidia 的疑慮這次是對的、情況會先更壞才轉好；但同時認為信用市場對 SoftBank 的「紅色警報」屬於誤殺。",
+          "action_view": "對 Nvidia 偏向觀望、不採信分析師目標價；對 SoftBank 則主張在低點呈現不對稱報酬，市場情緒（「Masa 是白痴」時刻）歷史上往往是買點，但仍承認終有一天會爆。",
+          "notable_quote": "No one believes the targets. No one believes the numbers. Everyone thinks there's more softening ahead.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "No one believes the targets. No one believes the numbers. Everyone thinks there's more softening ahead."
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "a1599e4c-c3c8-11f0-a59c-874f9bf4dd8e",
         "title": "Ian Bremmer: The Biggest Geopolitical Risks For 2027",
         "title_key": "ianbremmerthebiggestgeopoliticalrisksfor2027",

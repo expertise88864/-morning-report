@@ -105,13 +105,20 @@ function runCount(data) {
 // and no report was sent. Keep in step with schedule_window.EARLIEST_SCHEDULE.
 export const EARLIEST_SCHEDULE = "05:07";
 
+function runTime(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)
+    ? Date.parse(value) : NaN;
+}
+
 // Only that exact shape is ignored. A manual run, a run still going, one that
-// finished later, or one with missing fields may have produced today's report.
+// finished later, or one whose times are missing or contradictory may have
+// produced today's report. NaN fails every comparison (PR #83 review).
 function staleScheduledRun(run, day) {
-  const finished = run?.updated_at;
+  const created = runTime(run?.created_at);
+  const finished = runTime(run?.updated_at);
   return run?.event === "schedule" && run.status === "completed" &&
-    typeof finished === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(finished) &&
-    Date.parse(finished) < Date.parse(`${day}T${EARLIEST_SCHEDULE}:00+08:00`);
+    Date.parse(`${day}T00:00:00+08:00`) <= created && created <= finished &&
+    finished < Date.parse(`${day}T${EARLIEST_SCHEDULE}:00+08:00`);
 }
 
 function startedToday(data, day) {

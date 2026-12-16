@@ -362,6 +362,11 @@ for (const [name, run] of [
   ["today's own schedule", { ...STALE, created_at: "2026-10-13T21:12:00Z", updated_at: "2026-10-13T21:25:00Z" }],
   ["a run without a finish time", { ...STALE, updated_at: undefined }],
   ["a run with an unreadable finish time", { ...STALE, updated_at: "2026-10-13" }],
+  ["a run created after 05:07 with an earlier finish time", { ...STALE, created_at: "2026-10-13T21:12:00Z" }],
+  ["a run that finished before it was created", { ...STALE, created_at: "2026-10-13T16:20:00Z" }],
+  ["a run created before midnight", { ...STALE, created_at: "2026-10-13T15:59:59Z" }],
+  ["a run without a creation time", { ...STALE, created_at: undefined }],
+  ["a run with an impossible creation time", { ...STALE, created_at: "2026-10-13T25:00:00Z" }],
   ["a run without an event", { ...STALE, event: undefined }],
   ["a null run", null],
 ]) {

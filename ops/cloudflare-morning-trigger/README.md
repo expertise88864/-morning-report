@@ -17,8 +17,9 @@ runner queues and report duration still apply.
 - One exception (2026-12-16): a *scheduled* run that had already finished before
   05:07 Taipei does not count as started today. GitHub is late but never early,
   so it was yesterday's trigger delayed past midnight, and the report exits
-  without sending (`schedule_window.py`). Anything else, including a run with
-  missing fields, still blocks.
+  without sending (`schedule_window.py`). Its times must be consistent (midnight
+  <= created <= finished < 05:07); anything else, including missing fields,
+  still blocks.
 - Missing, malformed or unreadable evidence fails closed. It is not permission
   to spend model tokens. Existing GitHub schedules are not disabled by failure.
 - SQLite-backed Durable Object storage atomically reserves the Taipei day

@@ -10509,6 +10509,11 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-11-24"
+   },
+   "20": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-15"
    }
   },
   "entry": {
@@ -12608,7 +12613,13 @@
    ]
   ],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "corpact_coverage_gap",
+    "session": "2026-12-15"
+   }
+  },
   "entry": {
    "3661": 4005.0,
    "3443": 6375.0,
@@ -13104,8 +13115,16 @@
     "跌停"
    ]
   ],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "3653": 4925.0,
+   "2395": 661.0,
+   "2382": 263.5,
+   "2207": 540.0,
+   "2412": 170.0
+  },
+  "taiex_entry": 37321.96
  },
  {
   "question": "2330_open_up",
@@ -13244,7 +13263,12 @@
    "ledger_schema": 2,
    "git_sha": "2f4719881175"
   },
-  "git_sha": "2f4719881175"
+  "git_sha": "2f4719881175",
+  "resolved": "2026-12-16",
+  "outcome": false,
+  "actual": 2000.0,
+  "brier_model": 0.04,
+  "brier_base": 0.1989
  },
  {
   "question": "taiex_open_up",
@@ -13294,6 +13318,10 @@
    "ledger_schema": 2,
    "git_sha": "2f4719881175"
   },
-  "git_sha": "2f4719881175"
+  "git_sha": "2f4719881175",
+  "resolved": "2026-12-16",
+  "actual": 2000.0,
+  "err_raw": 24.5,
+  "err_shadow": 29.94
  }
 ]

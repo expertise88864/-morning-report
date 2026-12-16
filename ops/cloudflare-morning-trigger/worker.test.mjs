@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker, { MorningTrigger } from "./worker.mjs";
 import * as entry from "./worker.mjs";
-import { CRON, failureCode, taipeiDay, trigger } from "./trigger.mjs";
+import { CRON, EARLIEST_SCHEDULE, failureCode, taipeiDay, trigger } from "./trigger.mjs";
 
 const TIME = Date.parse("2026-10-13T22:05:00Z");
 const TICK = { cron: CRON, scheduledTime: TIME };
@@ -337,4 +337,57 @@ test("malformed JSON is not retried and fails closed", async () => {
   await assert.rejects(trigger(TICK, ENV, storage(), io), SyntaxError);
   assert.equal(io.calls.length, 1);
   assert.deepEqual(io.sleeps, []);
+});
+
+// 2026-12-16: yesterday's GitHub schedule started at 00:12 Taipei, sent nothing,
+// and still blocked the 06:05 trigger. TICK's Taipei day is 2026-10-14.
+const STALE = { event: "schedule", status: "completed", conclusion: "success",
+  created_at: "2026-10-13T16:12:52Z", updated_at: "2026-10-13T16:13:51Z" };
+const todayRuns = (runs, total = runs.length) => fixture(url => url.includes("created=")
+  ? Response.json({ total_count: total, workflow_runs: runs }) : undefined);
+
+test("yesterday's schedule delayed past midnight does not block today's report", async () => {
+  for (const runs of [[STALE], [STALE, { ...STALE, conclusion: "cancelled" }],
+    [{ ...STALE, updated_at: "2026-10-13T21:06:59Z" }]]) {
+    const io = todayRuns(runs);
+    assert.equal(await trigger(TICK, ENV, storage(), io), "dispatch_accepted");
+    assert.equal(io.calls.filter(c => c.options.method === "POST").length, 1);
+  }
+});
+
+for (const [name, run] of [
+  ["a manual run", { ...STALE, event: "workflow_dispatch" }],
+  ["a run still going", { ...STALE, status: "in_progress" }],
+  ["a run queued before 05:07 that finished after it", { ...STALE, updated_at: "2026-10-13T21:07:00Z" }],
+  ["today's own schedule", { ...STALE, created_at: "2026-10-13T21:12:00Z", updated_at: "2026-10-13T21:25:00Z" }],
+  ["a run without a finish time", { ...STALE, updated_at: undefined }],
+  ["a run with an unreadable finish time", { ...STALE, updated_at: "2026-10-13" }],
+  ["a run without an event", { ...STALE, event: undefined }],
+  ["a null run", null],
+]) {
+  test(`${name} still blocks a second start, even beside a stale one`, async () => {
+    const io = todayRuns([STALE, run]);
+    assert.equal(await trigger(TICK, ENV, storage(), io), "already_started_today");
+    assert.equal(io.calls.filter(c => c.options.method === "POST").length, 0);
+  });
+}
+
+test("a stale run never hides delivery evidence or an active report", async () => {
+  const delivered = fixture(url => url.includes("created=") ? Response.json({ total_count: 1, workflow_runs: [STALE] })
+    : url.includes("delivery_receipt") ? stateResponse("2026-10-14 00:33") : undefined);
+  assert.equal(await trigger(TICK, ENV, storage(), delivered), "state_already_today");
+  const active = fixture(url => url.includes("created=") ? Response.json({ total_count: 1, workflow_runs: [STALE] })
+    : url.includes("status=queued") ? Response.json({ total_count: 1, workflow_runs: [{}] }) : undefined);
+  assert.equal(await trigger(TICK, ENV, storage(), active), "report_active");
+});
+
+test("an incomplete page of today's runs never dispatches", async () => {
+  await assert.rejects(trigger(TICK, ENV, storage(), todayRuns([STALE], 2)), /invalid_runs_response/);
+  assert.equal(await trigger(TICK, ENV, storage(), todayRuns(Array(100).fill(STALE), 101)), "already_started_today");
+});
+
+test("the stale cutoff matches the report's own earliest schedule", async () => {
+  const source = await readFile(new URL("../../schedule_window.py", import.meta.url), "utf8");
+  const [, hour, minute] = /^EARLIEST_SCHEDULE = \((\d+), (\d+)\)/m.exec(source);
+  assert.equal(EARLIEST_SCHEDULE, `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`);
 });

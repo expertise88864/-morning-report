@@ -98,6 +98,31 @@ function runCount(data) {
   return data.total_count;
 }
 
+// GitHub's earliest schedule is 05:07 Taipei and is only ever late, never early.
+// A scheduled run that had already finished before then was yesterday's trigger
+// delayed past midnight; morning_report.py exits without sending it
+// (schedule_window.py). On 2026-12-16 one at 00:12 counted as "started today"
+// and no report was sent. Keep in step with schedule_window.EARLIEST_SCHEDULE.
+export const EARLIEST_SCHEDULE = "05:07";
+
+// Only that exact shape is ignored. A manual run, a run still going, one that
+// finished later, or one with missing fields may have produced today's report.
+function staleScheduledRun(run, day) {
+  const finished = run?.updated_at;
+  return run?.event === "schedule" && run.status === "completed" &&
+    typeof finished === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(finished) &&
+    Date.parse(finished) < Date.parse(`${day}T${EARLIEST_SCHEDULE}:00+08:00`);
+}
+
+function startedToday(data, day) {
+  if (!Number.isSafeInteger(data?.total_count) || !Array.isArray(data.workflow_runs) ||
+      data.workflow_runs.length !== Math.min(data.total_count, 100)) {
+    throw new Error("invalid_runs_response");
+  }
+  // More than one page cannot be judged completely: treat it as started.
+  return data.total_count > 100 || data.workflow_runs.some(run => !staleScheduledRun(run, day));
+}
+
 function validDay(date) {
   const ms = Date.parse(`${date}T00:00:00Z`);
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date;
@@ -119,8 +144,8 @@ export async function preflight(api, day) {
   // An already-started report may have spent tokens even if delivery failed.
   // Do not retry it automatically. This trigger recovers missing starts only.
   const midnight = new Date(`${day}T00:00:00+08:00`).toISOString();
-  const today = await api(`${WORKFLOW}/runs?per_page=1&created=${encodeURIComponent(">=" + midnight)}`);
-  if (runCount(today) > 0) return "already_started_today";
+  const today = await api(`${WORKFLOW}/runs?per_page=100&created=${encodeURIComponent(">=" + midnight)}`);
+  if (startedToday(today, day)) return "already_started_today";
   // Include prior-day runs: a queued job can cross the Taipei date boundary.
   for (const status of ACTIVE) {
     if (runCount(await api(`${WORKFLOW}/runs?per_page=1&status=${status}`)) > 0) {

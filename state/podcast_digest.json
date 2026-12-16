@@ -771,6 +771,80 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2457773844",
+        "title": "2026/12/16(三)輝達破底危機!緩跌要人命?外資大撤退 內資沒信心 央行如何接招?【早晨財經速解讀】",
+        "title_key": "20261216三輝達破底危機緩跌要人命外資大撤退內資沒信心央行如何接招早晨財經速解讀",
+        "published": "Wed, 16 Dec 2026 01:12:58 +0000",
+        "processed_at": "2026-12-16T03:28:58Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為本波美股台股下跌主因並非基本面惡化，而是AI資本支出、IPO與聯準會緊縮造成的流動性收縮，短期無解，只能等爆量止跌或聯準會打開水龍頭。",
+            "主持人指出輝達跌破120美元、200週均線與前低後，系統單停損賣壓將持續，技術面仍偏空；甲骨文財報逆勢漲近10%，若能帶動市場重估AI營收與現金流，可能是反彈領先指標，但突破長期下降趨勢非易事。",
+            "主持人觀察到資金正從上游算力轉向下游模型應用，Anthropic年化營收725億已領先OpenAI約45%，股價相對強勢；但Anthropic已承諾約9,000億美元算力採購，若資本支出收縮其受創也最大。",
+            "主持人認為半導體設備股未來12個月預估本益比僅9.9倍，遠低於歷史低點15～16倍與五年平均21.5倍，若不是衰退就是市場過度悲觀，需觀察是否提前反映2028～2029年訂單消失。",
+            "主持人預估大型雲端商自由現金流壓力高峰在明年中旬，明年下半年資本支出將開始收縮，2027年第四季觸底、2028年全面轉正；股價下跌將反向迫使企業放緩資本支出。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人認為輝達跌破120美元與200週均線後，系統單停損賣壓將持續，短期技術面偏空，須觀察爆量止跌。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "輝達跌破了120美元的大關,這是一年半以來的新低",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Oracle",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為甲骨文財報利多反彈，但已跌七成，能否突破長期下降趨勢仍不確定；其反彈若帶動市場重估AI現金流有指標意義。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為資金從上游算力轉向下游應用，Anthropic年化營收領先OpenAI且股價強勢，但需注意其巨額算力採購與客戶集中風險。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為全球資產下跌主因是流動性收縮，短期無解，須觀察是否爆量止跌或聯準會轉向；他預期大型雲端商資本支出將在明年下半年放緩，現金流2027年第四季觸底、2028年轉正。",
+          "action_view": "主持人主張左側投資者應依原定跌幅規劃分批建倉，不因破底恐慌；右側投資者應等待爆大量止跌訊號再進場，目前不宜追高或急著搶反彈。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2457173028",
         "title": "2026/12/15(二)甲骨文止血 AI缺錢不缺訂單?反彈無力!美股再探底?【早晨財經速解讀】",
         "title_key": "20261215二甲骨文止血ai缺錢不缺訂單反彈無力美股再探底早晨財經速解讀",
@@ -1542,94 +1616,6 @@
           }
         },
         "shown_at": "2026-12-03T21:38:45Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2448478410",
-        "title": "2026/12/2(三)巴菲特辭世 老黃新起點?股神落幕 AI盛世能否延續?【早晨財經速解讀】",
-        "published": "Wed, 02 Dec 2026 01:06:58 +0000",
-        "processed_at": "2026-12-02T05:07:23Z",
-        "digest": {
-          "summary_points": [
-            "邱廷浩認為巴菲特指標偏高不代表美股泡沫，因外國資金湧入推高美股總市值、GDP為屬地主義，不能單用一個指標判定所有市場；應同時看本益比（輝達8–9倍、七巨頭16–17倍）理解獲利成長快於股價。",
-            "他分析波克夏長期股價跑贏大盤的關鍵不是選股，而是約1.71倍的低成本槓桿（保險浮存金、AAA發債、日本低利融資），使約10%投資績效放大至17%左右。",
-            "他認為黃仁勳聽證會焦點不是晶片違規流入中國，而是外國勢力是否透過私人或商業關係接觸美國科技業決策核心；他判斷私人關係離違反禁運令仍遠，市場可能把聽證會當成「聽證會行情」。",
-            "邱廷浩對12月美股看法：期中選舉年10、11月沒漲，12月理應補漲，但今年上半年漲多壓抑漲幅，因此12月可能「不會太難看、也不會漲太誇張」。",
-            "他建議一般投資人可學巴菲特以被動選股、主動擇時操作：市場恐慌時改為貪婪加碼，並把價值投資觀念套用在ETF基金上。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人以輝達本益比一度掉到8–9倍為例，認為AI龍頭獲利成長快於股價，估值合理，不必單以巴菲特指標視為泡沫。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "本益比輝達都已經來到八倍九倍了結果巴菲特指標還是這麼高呢我認為這就是對於2026年現在投資人的第一個啟示",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "蘋果",
-              "code": "AAPL",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人提到蘋果今年成為七巨頭中表現最亮麗的股票，但巴菲特一路減碼持股至24%，顯示其錯失部分漲勢。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "今年蘋果已經變成7巨頭當中表現最為亮麗的股票了",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Alphabet",
-              "code": "GOOGL",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人指出波克夏持有Alphabet比例達11.96%高於可口可樂，但買進成本偏高。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "Google母公司Alphabet,這一次因為他佈建以後,他買的比大多數人都還要來得貴喔因為後來Google股價摔下來嘛大概持有Google整體比例大概11.96%甚至比可口可樂都還要來得高喔",
-                "direction": ""
-              }
-            },
-            {
-              "name": "波克夏",
-              "code": "BRK.B",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人分析波克夏股價長期超越大盤的關鍵是低成本槓桿，而非單純選股。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "波克夏作為一間保險公司本身所使用的資金的槓桿比率大概是多少呢大概是1.71倍",
-                "direction": "neutral"
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 2,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-02T16:52:15Z"
       }
     ]
   },
@@ -7273,6 +7259,94 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "535f81af-ddb0-4144-bf07-c39291fce625",
+        "title": "科技早餐 12/16｜甲骨文雲基建營收暴增 146%！NEC 管理約 200 個 AI 員工",
+        "title_key": "科技早餐1216甲骨文雲基建營收暴增146nec管理約200個ai員工",
+        "published": "Tue, 15 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-16T03:30:14Z",
+        "digest": {
+          "summary_points": [
+            "主持人指出，一家美國雲端算力業者（節目轉錄名稱不清）財務長證實，美國管制「海外遠端算力存取」已讓部分合約被移出在手訂單（公司稱已靠重新簽約補足）；這表示出口管制影響已從晶片銷售延伸到雲端算力服務本身，是本期最值得注意的產業變化。",
+            "同一位業者上季資本支出達 308 億美元、自由現金流出現 244 億美元缺口，靠客戶預付款與規模 250 億美元的供應商融資安排來降低前期資金壓力；主持人據此提醒，對 AI 伺服器供應鏈而言，除了訂單規模，後續能否順利交付與如期收回貨款同樣是觀察重點。",
+            "NVIDIA 已通知中國客戶暫停 4 款符合美國出口規定的 AI 晶片出貨（原定本月小批量出貨的新款 RTX Pro 系列也取消），而字節跳動、Alibaba、騰訊先前合計已下訂超過 300 萬顆、總值逾 350 億美元；主持人認為合規 AI 晶片供貨接連出現變數，可能進一步加速中國科技大廠調整算力採購策略。",
+            "主持人以 NEC 為例說明企業 AI 勞動力的管理問題：AI 員工 4 個多月間由 17 個增至 200 個，原本約 40 小時的業務進度週報分析縮短至 30 分鐘；他認為當 AI 成為企業的數位勞動力，權限分配、成本控制與工作品質將成為管理 AI 員工的重要課題。",
+            "蘋果新一代 Siri 開始支援繁體中文，並首度在中國推出 Apple Intelligence（部分功能整合阿里通義千問，但不含新一代 Siri）；主持人解讀，這代表全球科技平台正依各市場監管環境與 AI 生態系採取不同部署策略，而對 Alibaba 而言，通義千問進入蘋果作業系統是接觸大量終端用戶的新管道。"
+          ],
+          "tickers": [
+            {
+              "name": "CoreWeave",
+              "code": "CRWV",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人點出這家雲端算力業者的出口管制衝擊（合約被移出在手訂單）與資本支出、自由現金流缺口及融資安排，屬於風險提醒而非明確多空表態。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人聚焦中國客戶暫停 4 款合規 AI 晶片出貨一事，並認為供貨變數可能加速中國大廠調整算力採購，未給出明確方向判斷。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Alibaba",
+              "code": "BABA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為通義千問進入蘋果作業系統，為 Alibaba 取得接觸大量終端用戶的新管道，屬業務布局觀察而非股價看法。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Apple",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人把蘋果在繁中市場與中國市場不同的部署方式，當作「全球平台依監管環境與 AI 生態分區部署」的案例，未談投資價值。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "當 AI 成為企業的數位勞動力權限分配、成本控制以及工作品質也將成為管理 AI 員工的重要課題",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "當 AI 成為企業的數位勞動力權限分配、成本控制以及工作品質也將成為管理 AI 員工的重要課題"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 2,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "07b0bcab-fa6a-435b-8a59-e4326e599e3d",
         "title": "科技早餐 12/15｜微軟 Azure 故障，印度近 300 航班取消！華為昇騰未來 5 年拚成長 10 倍",
         "title_key": "科技早餐1215微軟azure故障印度近300航班取消華為昇騰未來5年拚成長10倍",
@@ -7810,64 +7884,6 @@
           "market_view": "AI基礎建設擴張正在拉高整條供應鏈的資本需求，從模型管制、晶片自主到籌資活動，均反映AI競爭進入資本密集階段。",
           "action_view": "",
           "notable_quote": "隨著AI服務使用量增加，推論也被視為未來需求成長最快的運算場景之一"
-        },
-        "shown_at": "2026-07-09T23:10:08Z"
-      },
-      {
-        "guid": "196b21d1-9e2d-43cc-b4a1-c64fc7a6ceaa",
-        "title": "科技早餐 7/8｜聯合國喊管 AI，古特瑞斯要求禁止殺手機器人",
-        "published": "Tue, 07 Jul 2026 21:30:00 GMT",
-        "processed_at": "2026-07-08T05:20:13Z",
-        "digest": {
-          "summary_points": [
-            "聯合國首次全球AI治理對話，秘書長警告AI發展過快需全球規範，並呼籲禁止致命自主武器。",
-            "中國企業預計未來12個月將46%的AI加速器預算分配給本土晶片，高於目前的30%，反映中美科技脫鉤。",
-            "中國未來5年投入約2兆元人民幣建設資料中心，要求提高核心技術本土供應比例，本土晶片替代誘因增強。",
-            "記憶體段卻（高頻寬記憶體HBM）供應可能限制中國AI企業成長，成為下一個關鍵瓶頸。",
-            "鴻海董事長劉揚偉表示未來3-5年AI算力需求持續增長，主權AI推動資料中心供應鏈本地化。",
-            "微軟宣布裁員4800人（占2.1%），主要重組遊戲部門，反映大型科技公司平衡AI投資與成本控制。",
-            "博通與蘋果延長合作至2021年（原文如此），雙方共同研發客製化晶片，蘋果約佔博通20%營收。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "中國企業將AI加速器預算轉向本土晶片，H20晶片受限，可能影響NVIDIA在中國市場的銷售。"
-            },
-            {
-              "name": "博通",
-              "code": "AVGO",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "與蘋果延長合作至2021年（原文），確保關鍵晶片供應，蘋果佔其營收約20%。"
-            },
-            {
-              "name": "蘋果",
-              "code": "AAPL",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "與博通延長合作，供應鏈策略上不完全自研，透過長期合作綁定關鍵供應商。"
-            },
-            {
-              "name": "微軟",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "裁員4800人重整組織，反映AI時代控制成本與調整人力配置。"
-            },
-            {
-              "name": "鴻海",
-              "code": "2317",
-              "market": "TW",
-              "direction": "neutral",
-              "reason": "董事長劉揚偉看好AI算力需求，但強調供應鏈需在地化。"
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "未來 3 到 5 年 AI 算力需求會越來越大。"
         },
         "shown_at": "2026-07-09T23:10:08Z"
       }
@@ -11180,6 +11196,53 @@
   "investhigh": {
     "name": "投資嗨什麼",
     "episodes": [
+      {
+        "guid": "0e14e99a-bb74-4c6d-bb1a-d628554d9601",
+        "title": "股市回檔照樣穩領息？開箱 #00983T 用股債雙刀流解決高股息淡季痛點！EP181 ft.股魚《投資嗨什麼》",
+        "title_key": "股市回檔照樣穩領息開箱00983t用股債雙刀流解決高股息淡季痛點ep181ft股魚投資嗨什麼",
+        "published": "Tue, 15 Dec 2026 12:00:22 GMT",
+        "processed_at": "2026-12-16T03:33:29Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "主持人認為00983T把股息與債息整合，並依時間調整股債比例，加上短債波動較低，可讓配息更平準、降低高股息ETF在非除息月份配息縮水的問題。",
+            "主持人以2026年10月6日至11月20日回檔為例，槓桿型ETF回檔49.3%，債券型逆勢上漲；並比較年化波動度：槓桿型64.4%、市值型30-35%、高股息型20-25%、債券型10%以下，強調股債搭配控制波動。",
+            "主持人認為00983T內建經濟指標訊號，分數低於或等於13.5時自動把股債比調為80:20，用機制克服景氣低迷時不敢加碼的人性；回測曾在2008、2012、2023觸發，後續台股漲幅接近三成以上。",
+            "主持人認為這類產品適合長期投資、或想做股債配置但嫌自己調整比例麻煩的人，交由產品自動配置可省下時間與克服執行困難。",
+            "主持人提醒投資人若在回檔時情緒崩潰賣出，可能錯過後續反彈；控制波動與留在市場比追求短線報酬更重要。"
+          ],
+          "tickers": [
+            {
+              "name": "00983T",
+              "code": "00983T",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "主持人看好其整合股息與債息、自動調整股債比例與低點加碼機制，可降低波動並穩定配息，適合長期配置。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "這檔產品本身呢,會根據現在的這個時間點去幫你調控了股票跟債券的一個比例。",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為2026年下半年股市波動大、回檔驚人，空頭來襲時能否撐住取決於風險屬性與投資組合波動是否匹配；股債配置可在重大回檔時降低傷害。",
+          "action_view": "主持人建議若自己不會控制波動，可考慮把資金配置在00983T，讓產品自動調整股債比例並在景氣低迷訊號出現時加碼股票，適合長期持有。",
+          "notable_quote": "所以呢00983T他的特點就在這邊了他自動幫你做這件事情。",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以呢00983T他的特點就在這邊了他自動幫你做這件事情。"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "08ff00b9-cdc1-444e-9e88-e9a724c00448",
         "title": "AI還能抱嗎？看懂底層商機！這檔ETF不在傳統供應鏈，但没有它就没有AI產業！美國啟動「金庫計劃」：跟著政策通吃AI原物料商機！開箱009830 EP180 ft.股魚《投資嗨什麼》",

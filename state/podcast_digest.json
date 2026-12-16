@@ -8188,6 +8188,68 @@
     "name": "All-In Podcast",
     "episodes": [
       {
+        "guid": "2be9e3fa-fac9-46bc-bdf3-0787b6ac11d2",
+        "title": "Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
+        "title_key": "andyjassyamazonsaibuildout1tawsopensourcenycvsamazonthedatacenterfight",
+        "published": "Wed, 16 Dec 2026 17:00:00 +0000",
+        "processed_at": "2026-12-16T18:20:46Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "Jassy 表示 AWS 的 AI 營收年化已超過 250 億美元，相當於 AWS 開業前三年成長速度的約 440 倍；他預期 AWS 未來 10 至 20 年年營收將超過 1 兆美元，亞馬遜有機會同時擁有零售與 AWS 兩個兆元營收業務（目前積壓訂單約 5,800 億美元、財星 1000 大企業中約 80% 有意義地使用 Bedrock）。他強調企業不想被單一模型綁死，「沒有哪個工具能統治世界」，這是他認為 AWS 不必自己做前沿模型也能做大的底層邏輯。",
+            "他拆解上季約 770 億美元、今年約 2,200 億美元的資本支出：資料中心容量須提前兩年多投入、資產可用 30 年；伺服器與網路設備占比較大，壽命 5 至 6 年、主力合約多為 5 年、約 2 至 3 年損益兩平，因此現在壓抑自由現金流，但看完整個週期，自由現金流與資本報酬可觀；折舊加速法案對這種規模「不是主要推手」。",
+            "電力方面他坦言供給不如想要的多、但絕對量很大，並提到在目前約 1,850 億美元年化營收的基礎上，預計 2027、2028 年營收年增約 40%；他反駁資料中心耗水（平均每天約 1.3 萬加侖，而非外傳 500 萬加侖）、備用柴油發電機每年僅運轉約 10 小時等說法，並指出印第安納州 St. Joseph County 資料中心將貢獻超過 30 億美元稅收（原約 100 萬美元），斷言不建資料中心會是美國歷史上最大的錯誤之一。",
+            "他認為立法排除開源權重模型會是美國史上最大的錯誤之一，把這麼強的技術集中在兩三家公司「在各方面都危險」，並預測三年後約有六到八個水準相當的西方模型，Anthropic 與 OpenAI 會是其中兩大、亞馬遜自家模型也會擠進一線；他主張由業界自行建立前沿模型的前置審查與修補協議，而非由政府出手。另外他認為紐約市外送法案若通過，幾乎必然要把紐約市配送作業移到市外，成本上升且部分司機失業。",
+            "他把網攻列為當前最不安的風險：最新模型找軟體漏洞的速度呈指數上升，多數企業卻要數週甚至數月才能部署修補；他建議舊加密架構盡快轉向後量子，並稱亞馬遜與 AWS 絕大多數已後量子化，「不是火燒眉毛的恐慌，但值得擔心」。他看好量子運算、但不是一年內的事，且認為 AI 不會取代量子。",
+            "他對 AI 改寫組織的觀察：Amazon 曾需 40 人花一年重寫 Bedrock 引擎，這次只用 5、6 位工程師約 65 天完成，未來團隊會更小、更跨職能，但不會消失；他也提到自家第三方賣家（市場平台）業務從拍賣、ZShops 到併入商品頁花了數年才成功，如今約 60% 出貨件數來自第三方，手機業務則因價值主張不成立而退出。"
+          ],
+          "tickers": [
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "Jassy 預期 AWS 在 10 至 20 年內年營收超過 1 兆美元，並認為 AI 資本支出週期走完後自由現金流與資本報酬可觀、亞馬遜會比原本大得多。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "We think the AWS business in the next 10 to 20 years is going to end up being over a trillion dollars in annual revenue, which is, you know, we haven't had a trillion dollar revenue business in the history of business. And we think we have a chance to have two of them at Amazon, one in our retail business and one in AWS.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "Jassy 預測三年後西方約六到八個水準相當的模型，Anthropic 與 OpenAI 會是其中兩大，並提到它對 Trainium 與 Graviton 有多年、多 GW 級承諾；節目未談其投資價值。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "I feel strongly that Anthropic and OpenAI, they're going to be two of the big ones. And I think ours will be one of them as well.",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "受訪者對大盤沒有直接預測；他認為電力、記憶體與晶片供給是 AI 擴張的主要瓶頸，並表示 AI 資本支出已在支撐美國經濟（主持人引述部分估算約占 GDP 6%、若無此建設 GDP 會是負成長）。",
+          "action_view": "",
+          "notable_quote": "I think it would be a very significant mistake to get rid of or to legislate out open weights models.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "I think it would be a very significant mistake to get rid of or to legislate out open weights models."
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "5c7ecbc1-3889-43da-bb5e-ae734bf03240",
         "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
         "title_key": "anthropiccaptureswashingtonregulatorypanicopensourcetargetedfedhikesrecessionrisk",
@@ -8993,41 +9055,6 @@
           "notable_quote": "This is a doomer PSYOP, and the ultimate target is open source."
         },
         "shown_at": "2026-09-12T23:01:18Z"
-      },
-      {
-        "guid": "a3cf57b6-0471-4554-a7e1-a41345c06d96",
-        "title": "GPT-6 Hits AGI? Tech Euphoria 2.0, SF Mansion Shortage, NYC Bans AI in Schools & Venezuela Oil Deal",
-        "published": "Fri, 04 Sep 2026 23:10:00 +0000",
-        "processed_at": "2026-09-05T06:28:02Z",
-        "digest": {
-          "summary_points": [
-            "Chamath 認為 AGI 其實今年初就已存在，OpenAI 發表 GPT-6/Astra 不是真正的分水嶺；真正趨勢是每次智慧的成本被壓得愈來愈低，且 3-4 個月內開源模型就會追上，因此投資人不必過度反應。",
-            "主持人普遍認為目前市場比較像 1998 年而不是 1999 年——部分未上市新創（如 Instinct）估值已到 25 億美元、用 50-100 倍營收定價，顯示有泡沫跡象，但行情可能還會再走約三年才出現顯著修正。",
-            "Sacks 認為 AI 市場已經分成「前沿智慧」（Anthropic/OpenAI 雙頭寡占）與「商品化智慧」（其餘開源/平價模型）兩層；真正要關注的是未來走向封閉寡占還是開放多元，他站在開放陣營。",
-            "關於 Hugging Face 事件，Friedberg/Sacks 拆解後認為只是動態 agent 程式碼對上靜態 sandbox，加上 14 把曝露的 API keys，並非 AI 自我覺醒或逃逸；未來資安會是 AI 攻防，所以不需要因此暫停 AI 開發或成立 FDA 式的 AI 監管。",
-            "Sacks 認為美國拿下委內瑞拉油田是商業交易而非 nation-building，對美國能源安全與委內瑞拉經濟算雙贏；Friedberg 則提醒，未來委內瑞拉政權是否尊重產權將是關鍵，否則有被沒收的風險。"
-          ],
-          "tickers": [
-            {
-              "name": "Nvidia",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為 Nvidia 收購 Hugging Face 後將成為 OpenAI/Anthropic 最強競爭者，以開放生態和垂直整合方案搶攻企業 AI 市場，並壓低 token 價格。"
-            },
-            {
-              "name": "Instinct",
-              "code": "",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為這個個人 AI 助理公司估值 25 億美元太離譜，反映市場已出現泡沫跡象。"
-            }
-          ],
-          "market_view": "主持人普遍認為目前處於 AI 多頭行情的早期（類似 1998 年），估值已有泡沫特徵但尚未到頂，整體可能再持續約三年。",
-          "action_view": "主持人建議創辦人把握高估值窗口，出售 10-20% 持股並盡快完成融資，以保有現金與選擇權；Sacks 個人計畫在六個月內出清舊金山房地產。",
-          "notable_quote": "We're at the beginning of the beginning."
-        },
-        "shown_at": "2026-09-05T22:52:13Z"
       }
     ]
   },

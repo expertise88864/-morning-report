@@ -7246,6 +7246,79 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "953e0a93-cac4-427f-bed9-ddc09c9426aa",
+        "title": "科技早餐 12/17｜NVIDIA 傳給亞馬遜最長一年晶片付款期！G20 聚焦 AI 安全護欄",
+        "title_key": "科技早餐1217nvidia傳給亞馬遜最長一年晶片付款期g20聚焦ai安全護欄",
+        "published": "Wed, 16 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-16T21:53:06Z",
+        "digest": {
+          "summary_points": [
+            "節目指出，NVIDIA 今年給予亞馬遜最長 364 天、Meta 90 天的晶片付款期限，涉及數百億美元採購；NVIDIA 應收帳款增加超過一倍，平均收款天數從 51 天延長到 64 天。節目認為延後付款雖可減輕雲端業者資金壓力，卻拉長晶片供應商回收資金的時間，資金調度能力成為 AI 基礎建設競賽的關鍵。",
+            "節目引述路透社分析，到 2027 年美國五大科技公司的合計資本支出預計將超過自由現金流，顯示 AI 基礎建設的資金壓力與融資調度能力將是後續競爭重點。",
+            "節目整理實體 AI 正從技術驗證走向日常營運：Kodiak AI 為 IKEA 啟動每日商業無人卡車運輸，首趟在無駕駛及安全人員隨車下行駛德州達拉斯至休士頓約 352 公里；Boston Dynamics 則與快遞業者測試四足機器人 SPOT 協助最後一哩配送。",
+            "節目提到 Anthropic 報告揭露，截至今年 10 月其內部代理平台同時運作約 4.3 萬個 AI 代理，卻有 AI 團隊因審核流程繁瑣，一天內提出超過 6 萬次核准申請，顯示企業導入 AI 代理後的管理與組織內耗挑戰。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目提到 NVIDIA 給予亞馬遜及 Meta 延長付款期限，並指其應收帳款增加、平均收款天數拉長；未給明確股價看法。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "亞馬遜",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目提到亞馬遜取得 NVIDIA 最長 364 天付款期限，可減輕雲端業者短期資金壓力；未給明確投資評級。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目提到 Meta 取得 NVIDIA 90 天付款期限；未給明確股價方向。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "AI 基礎建設競賽中資金調度能力也成為競爭關鍵",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "AI 基礎建設競賽中資金調度能力也成為競爭關鍵"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 3,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "535f81af-ddb0-4144-bf07-c39291fce625",
         "title": "科技早餐 12/16｜甲骨文雲基建營收暴增 146%！NEC 管理約 200 個 AI 員工",
         "title_key": "科技早餐1216甲骨文雲基建營收暴增146nec管理約200個ai員工",
@@ -7823,57 +7896,6 @@
           "notable_quote": ""
         },
         "shown_at": "2026-07-10T22:59:35Z"
-      },
-      {
-        "guid": "3bd728d2-2724-413c-a1bf-09d783b2c38d",
-        "title": "科技早餐 7/9｜中美前沿 AI 模型先過政府關，DeepSeek 自研晶片卡供應鏈",
-        "published": "Wed, 08 Jul 2026 21:30:00 GMT",
-        "processed_at": "2026-07-09T06:17:16Z",
-        "digest": {
-          "summary_points": [
-            "中國政府與阿里巴巴、字節跳動等企業開會，討論是否限制海外存取最先進的AI模型，可能納入開源模型，並以國安法律處理。",
-            "美國商務部批准OpenAI更廣泛推出GPT-5.6系列三款模型，此前因國安疑慮延後，顯示美國採取審查後放行模式。",
-            "中國AI新創DeepSig正開發自家推論晶片，目標降低對NVIDIA和華為晶片的依賴，但面臨先進製程、HBM和晶圓代工等供應鏈限制。",
-            "亞馬遜計劃發行250億美元公司債，用於AI基礎建設等資本支出，反映大型科技公司為AI擴張籌資的趨勢。",
-            "SK海力士啟動美國ADR發行，募資約28億美元，用於HBM產能擴張，HBM為AI伺服器關鍵零組件。",
-            "NVIDIA推出全新Vero CPU，專為AI代理工作負載設計，Perplexity、OpenAI、Oracle等計劃採用，效能比傳統CPU快1.5倍。",
-            "AI基礎建設擴張拉高整條供應鏈的資本需求，從晶片設計到資料中心都需要大量資金。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "NVIDIA推出專為AI代理設計的Vero CPU，獲得多家大廠採用，擴大硬體產品線至資料中心CPU市場。"
-            },
-            {
-              "name": "Amazon",
-              "code": "AMZN",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "亞馬遜發行250億美元公司債，用於AI基礎建設等資本支出，反映融資需求但不直接影響營運。"
-            },
-            {
-              "name": "SK海力士",
-              "code": "",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "SK海力士透過ADR募資約28億美元，用於HBM產能擴張，但無明確多空方向。"
-            },
-            {
-              "name": "Oracle",
-              "code": "ORCL",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "甲骨文計劃採用NVIDIA Vero CPU，顯示其AI基礎建設佈局，但無明確看法。"
-            }
-          ],
-          "market_view": "AI基礎建設擴張正在拉高整條供應鏈的資本需求，從模型管制、晶片自主到籌資活動，均反映AI競爭進入資本密集階段。",
-          "action_view": "",
-          "notable_quote": "隨著AI服務使用量增加，推論也被視為未來需求成長最快的運算場景之一"
-        },
-        "shown_at": "2026-07-09T23:10:08Z"
       }
     ]
   },

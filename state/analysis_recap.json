@@ -281,30 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -100,001 口，5 天內能否收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -100,001 口，5 天內能否收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "t802bd50fb097bbdb",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w194",
-   "status": "open",
-   "created": "2026-12-11",
-   "last_reviewed": "2026-12-16",
-   "deadline": "2026-12-16"
-  },
-  {
-   "trigger": "VIX9D/VIX 1.080，5 天內能否回落至 1.0 以下（觀察期：5 天內）",
-   "trigger_full": "VIX9D/VIX 1.080，5 天內能否回落至 1.0 以下（觀察期：5 天內）",
-   "trigger_key": "te2a992c5cbdf0426",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w195",
-   "status": "open",
-   "created": "2026-12-11",
-   "last_reviewed": "2026-12-16",
-   "deadline": "2026-12-16"
-  },
-  {
    "trigger": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_key": "t82f11dc9488a1aa4",
@@ -337,7 +313,7 @@
    "watch_id": "w199",
    "status": "open",
    "created": "2026-12-14",
-   "last_reviewed": "2026-12-15",
+   "last_reviewed": "2026-12-17",
    "deadline": "2026-12-19"
   },
   {
@@ -373,7 +349,7 @@
    "watch_id": "w204",
    "status": "open",
    "created": "2026-12-15",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-17",
    "deadline": "2026-12-20"
   },
   {
@@ -397,7 +373,7 @@
    "watch_id": "w206",
    "status": "open",
    "created": "2026-12-16",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-17",
    "deadline": "2026-12-17"
   },
   {
@@ -423,45 +399,80 @@
    "created": "2026-12-16",
    "last_reviewed": "",
    "deadline": "2026-12-21"
+  },
+  {
+   "trigger": "夜盤台指期 +2.53% 的漲幅能否在現貨開盤後轉為實質買盤、加權收盤站上模型估計的開盤位置 37,242.66 點(觀察期:今日)",
+   "trigger_full": "夜盤台指期 +2.53% 的漲幅能否在現貨開盤後轉為實質買盤、加權收盤站上模型估計的開盤位置 37,242.66 點(觀察期:今日)",
+   "trigger_key": "t0f35e646bed81b58",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w209",
+   "status": "open",
+   "created": "2026-12-17",
+   "last_reviewed": "",
+   "deadline": "2026-12-18"
+  },
+  {
+   "trigger": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
+   "trigger_full": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
+   "trigger_key": "tfb4486f8e2818490",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w210",
+   "status": "open",
+   "created": "2026-12-17",
+   "last_reviewed": "",
+   "deadline": "2026-12-22"
+  },
+  {
+   "trigger": "SOX 單日 +5.99% 後，能否在 5 個交易日內不回落至 12 月 15 日的 8,840.19 點以下(觀察期:5 天內)",
+   "trigger_full": "SOX 單日 +5.99% 後，能否在 5 個交易日內不回落至 12 月 15 日的 8,840.19 點以下(觀察期:5 天內)",
+   "trigger_key": "t7f9cdf6bff77244e",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w211",
+   "status": "open",
+   "created": "2026-12-17",
+   "last_reviewed": "",
+   "deadline": "2026-12-22"
   }
  ],
- "watch_seq": 208,
+ "watch_seq": 211,
  "legacy_report": {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市占逾九成）**：宣布選定德州布拉索斯郡，投資 226 億美元建 2 奈米廠，獲德州企業基金與半導體創新基金合計 2.61 億美元補助，第一階段將創造 2,099 個就業機會。傳導路徑是海外 2 奈米產能與資本支出外移；這會壓低「先進製程唯一供應地」的稀缺溢價，但最先進製程仍留在台灣。投產時程與補助撥付條件尚未公布，量級無法從金額推估對毛利率的年度影響；今日盤面先反映評價折價而非營收。 **[A 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612160040.aspx) [鉅亨台股](https://news.cnyes.com/news/id/6694936)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市占逾九成）**：延續高盛上調目標價至 3,500 元這條線，經濟部投審司公布前 11 月對外投資 703.59 億美元、年增 93.84%，其中台積電三案合計超過 518 億美元——300 億美元增資 TSMC GLOBAL、200 億美元增資 TSMC Arizona、18.8 億美元（未核實）投資日本先進視覺半導體。經濟部同時重申最先進製程一定留在台灣。傳導路徑是海外產能占比提高後稀釋「先進製程唯一供應地」的稀缺溢價，動的是評價倍數而非營收；但 518 億美元是授權增資的累計額、不是今年現金支出，缺年度資本支出對照，對毛利率的量級目前判斷不出來。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6695185) [中央社](https://news.google.com/rss/articles/CBMiXkFVX3lxTE1Tb2ctRFZqMTJfc2pYNkZUbmZ6REFycDdQYnlHeGZGWWw0ZXVkX1VIWnlrR2lic1IxMVZMWklYbDhQU2tma2F1TGJtZ0c2NDI2RHhabXp6bkVudGM3aUE?oc=5)",
     "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612160040.aspx",
-     "https://news.cnyes.com/news/id/6694936"
+     "https://news.cnyes.com/news/id/6695185",
+     "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1Tb2ctRFZqMTJfc2pYNkZUbmZ6REFycDdQYnlHeGZGWWw0ZXVkX1VIWnlrR2lic1IxMVZMWklYbDhQU2tma2F1TGJtZ0c2NDI2RHhabXp6bkVudGM3aUE?oc=5"
     ]
    },
    {
-    "statement": "**台股半導體與 AI 類股（以 2330、聯發科 2454、日月光 3711 為權值核心）**：今早加權指數一度跌逾 1,100 點並失守 35,000 點，近 50 檔個股跌停，2330 最低 1,965 元、聯發科跌 4%、日月光跌 7%、國巨跌 7%，PCB 與封測族群為重災區。機制是折現率（多國央行升息預期）與資金鏈疑慮，同步作用在今天 13:30 的結算日；這也解釋為何實際跌幅已跌破模型區間下緣 35,198.63 點。夜盤 -0.54% 低估了盤前新增的日央行升息恐慌，賣壓不是既有部位的調整。 **[B 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6694904) [中央社](https://www.cna.com.tw/news/afe/202612160036.aspx)",
+    "statement": "**三星電子（南韓記憶體與晶圓代工，泰勒廠拚 2 奈米）**：宣布德州投資總額由逾 370 億美元上調至最多 1,330 億美元，其中 750 億美元要在泰勒再蓋三座 2 奈米或更先進邏輯廠。時程上第一廠 2027 年量產、第二廠 2030 年投產，真正的供給壓力在 2029 年之後，短期不改變 2330 的客戶分配。與上一條同向——政策把先進產能往美國拉，兩家共同的瓶頸其實是人才：韓媒指台積電與 Terafab 開出年薪 20 萬美元加股票期權搶人，而美國 2030 年技術人力缺口估 15.7 萬人。**[A 級・信心:中]**　[鉅亨期貨](https://news.cnyes.com/news/id/6695501)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6694904",
-     "https://www.cna.com.tw/news/afe/202612160036.aspx"
+     "https://news.cnyes.com/news/id/6695501"
     ]
    },
    {
-    "statement": "**英特爾（INTC，x86 處理器龍頭兼晶圓代工挑戰者）**：代工業務營收年增 58% 至 67 億美元，18A 製程成本較第一季下降約 40%，資料中心與 AI 部門營收增 78%，並與微軟簽長期合作。英特爾的優勢在美國本土供應鏈身分，即使良率未追上台積電，也能承接政策與國防訂單；對 2330 的路徑是成熟製程與國家級訂單分流，而非 N2 主力客戶移轉。14A 設計套件要到 2027 年第一季才推出，短期影響很小；真正要盯的是 18A 外部客戶名單。這與上一條台積電赴美同向，政策正在把先進產能往美國拉。 **[A 級・信心:中]**　[科技新報](https://finance.technews.tw/2026/12/16/intel-foundry-revenue-surges-58/)",
+    "statement": "**南亞科（2408，台灣 DRAM 廠）與記憶體族群**：延續美光財報前的報價線，11 月營收創歷史新高，市場傳 DRAM 報價已超車 HBM、2027 年產能賣光，但同時點出 2028 年反轉風險。昨日華邦電 +9.63%、旺宏 +7.42%、力積電 +7.01%，三家月營收年增率分別為 253.7%、226.5%、103.1%（行情資料）。報價上行直接推升稼動率與毛利，並透過 HBM 基礎晶粒連到 2330 的先進封裝需求；新聞未給報價漲幅，漲勢能延續多久的量級判斷不出來。**[B 級・信心:中-低，資訊有限]**　[中時新聞網](https://news.google.com/rss/articles/CBMibkFVX3lxTE9lLTlfNWszelFsSE9TNVVqY3dERVg2M3hVc21zajU1RlRfdHFDUngzVDBDUXlVeUxueVR3ZEdFZHpHRGowalcwM0hWTF91ZDRBZ256SzhDOEwxeGVOcE1tbjcwUWJKdENxdHZrSmpR?oc=5)",
     "source_urls": [
-     "https://finance.technews.tw/2026/12/16/intel-foundry-revenue-surges-58/"
+     "https://news.google.com/rss/articles/CBMibkFVX3lxTE9lLTlfNWszelFsSE9TNVVqY3dERVg2M3hVc21zajU1RlRfdHFDUngzVDBDUXlVeUxueVR3ZEdFZHpHRGowalcwM0hWTF91ZDRBZ256SzhDOEwxeGVOcE1tbjcwUWJKdENxdHZrSmpR?oc=5"
     ]
    },
    {
-    "statement": "**美光（MU，全球前三大 DRAM 與 HBM 供應商，12 月 17 日公布財報）**：延續 12 月 17 日財報這條線，華爾街點名美光有望成為標普 500 今年獲利成長王；但昨夜記憶體股漲跌不一，SK 海力士跌 3%、美光跌 2%。HBM 與高階 DRAM 報價，是南亞科（2408）11 月營收年增 365% 背後的供給條件，也牽動 2330 先進封裝的堆疊需求。財報前沒有任何一方給出訂單數字，今天先當方向；若指引顯示 2027 年 HBM 供給仍緊，才是記憶體與封裝族群的實質支撐。 **[B 級・信心:中-低，資訊有限]**　[自由財經](https://news.google.com/rss/articles/CBMiX0FVX3lxTFBnQjJ1Nm5YRXVRSEFFV04wSXF4bEh4NDZ2ZTdYQnkzX3liX1YwVmVWMXIwaHFNRkpob1FKNTRjbEhRMU4xUGlBNEJJU1lKV29hcFJwdktzR0ZfVXhNbDNN0gFkQVVfeXFMTUM1LTM1YU82UDJaQ1psMWdkN0lwdjBYaV9UN2pIenBsS3dfREU4SWFtV1ZzLUVRN3dJUERGLVZXNUtiY2xTd0hwak95SVU0a1RmUkp2dVgtTmgycnVtLWNReW5ENg?oc=5) [鉅亨號](https://news.google.com/rss/articles/CBMiSEFVX3lxTE5sdFBxYkpKVktRd1NQXzAxdzAyQ0o0ZDJOX0hTZGxGNzhTUVZlRXhiOGFQR2d2WWhLN0drVkV5eFNLVGF3S2ZaRw?oc=5)",
+    "statement": "**聯電（2303，全球第三大晶圓代工廠，以成熟與特殊製程為主）**：攜手 Silicon Box 推進面板級封裝（FOPLP，把多顆晶片放上大面積面板基板做 2.5D／3D 整合）。昨日收 82.6 元、漲 3.64%，法人合計買超 15,899 張（行情資料），是成熟製程補漲裡少數有技術題材的一檔。若 FOPLP 良率與客戶認證過關，中階 AI 封裝可以繞過 2330 的 CoWoS 產能瓶頸；但高頻寬互連仍以矽中介層為主，短期是分流而非取代。缺試產與量產時程，量級判斷不出來；這條與上一條方向相反，一邊要靠先進封裝、一邊在找替代封裝路徑。**[B 級・信心:中-低，資訊有限]**　[TechNews 科技新報](https://news.google.com/rss/articles/CBMitAFBVV95cUxOaUlLekQ0MHNwbFR4cWtHclVoNkNCTktlYzVzRHFyeTNCTkNSZ19mdFVkV3pUT1NPb21oLXNlSTlsNmx6b3dWS1lGT3VJU2FnVDZsWGprNFdlWmhjT3Y3UUpHTW1kYjdic0lhT0hLLVFCZ2Z2MzJaemk2Z3JOSHYtYVhzMHNNOHR1R2VHMDVWMXdiOEQtSldBbVhvd09DbUpZMVU0QlRjQ2pER1J5LWN5b1A5UHU?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBnQjJ1Nm5YRXVRSEFFV04wSXF4bEh4NDZ2ZTdYQnkzX3liX1YwVmVWMXIwaHFNRkpob1FKNTRjbEhRMU4xUGlBNEJJU1lKV29hcFJwdktzR0ZfVXhNbDNN0gFkQVVfeXFMTUM1LTM1YU82UDJaQ1psMWdkN0lwdjBYaV9UN2pIenBsS3dfREU4SWFtV1ZzLUVRN3dJUERGLVZXNUtiY2xTd0hwak95SVU0a1RmUkp2dVgtTmgycnVtLWNReW5ENg?oc=5",
-     "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5sdFBxYkpKVktRd1NQXzAxdzAyQ0o0ZDJOX0hTZGxGNzhTUVZlRXhiOGFQR2d2WWhLN0drVkV5eFNLVGF3S2ZaRw?oc=5"
+     "https://news.google.com/rss/articles/CBMitAFBVV95cUxOaUlLekQ0MHNwbFR4cWtHclVoNkNCTktlYzVzRHFyeTNCTkNSZ19mdFVkV3pUT1NPb21oLXNlSTlsNmx6b3dWS1lGT3VJU2FnVDZsWGprNFdlWmhjT3Y3UUpHTW1kYjdic0lhT0hLLVFCZ2Z2MzJaemk2Z3JOSHYtYVhzMHNNOHR1R2VHMDVWMXdiOEQtSldBbVhvd09DbUpZMVU0QlRjQ2pER1J5LWN5b1A5UHU?oc=5"
     ]
    },
    {
-    "statement": "**輝達（NVDA，GPU 與 AI 加速器龍頭）**：延續昨夜 364 天超長帳期這條線，市場開始盤算「GPU 只租不賣」模式下，630 億美元存貨若改由供應鏈承擔，技嘉、華碩、鴻海、廣達、緯創等台廠的應收與庫存風險如何重定價。若輝達保留系統所有權、改收服務費，組裝廠收入將從一次性出售轉為代工服務費，毛利與現金流循環都會改變。該存貨金額屬於輝達資產負債表，台廠承壓幅度目前沒有數字、量級判斷不出來；股價下修主要是評價不確定性，不是已確認損失。 **[B 級・信心:中-低，資訊有限]**　[旺得富理財網](https://news.google.com/rss/articles/CBMiakFVX3lxTE5Ha0ZYckU4NGlWYzlMZklCZld2UlFIVnhwTks5ck5USVhDenZwbDBlbjdjUjFrUkVFaWNWN2otMjBUNGZJNGMxd1JXZTVFNmJ5Wmw1TVdpSFdZRENHOUd6V2l6aElfWFhWYmc?oc=5)",
+    "statement": "**【傳產｜台灣】台塑集團分化**：上一週報導指中國 11 月塑料進口少兩成，台塑（1301）毛利率首度轉為負值；同集團南亞（1303，塑化與電子材料雙主軸）11 月營收創歷史新高、年增 80.5%，並帶動昨日成交爆量走揚。油價昨日上漲 3.50%（行情資料），既推升原料成本也收緊供給，兩者對利差方向相反。方向很明確：對純塑化利差偏空，對電子材料（BT／ABF 載板材料）比重高的南亞偏多，集團內部已經分道。**[B 級・信心:中-低，資訊有限]**　[優分析](https://news.google.com/rss/articles/CBMiVkFVX3lxTE5xYlJJSUQ3dUlEMGdZV1VtWU15MktOSEdwemtaRXd6dG1TSGR0TS00azh2blNkWGRQcDhheTRRSExwLWkxTVJsbG1pRkpkblJ5ZEVZaHN3?oc=5) [CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxOQ2FsRXM2UnkwT3diLXFGZk1LbklxVWhHdVFJTHItTUtjZVpwT2JQZmdzQ25tLVRHcklJeUNYWFZfRjJyQWd6Y0ZuMWVfZllnVV85R1h2SFVnaU9BZ0FEUjY2bVl0UTUtaU43QTBwNXpXVFRRR0UwTUg2VTUxNFozQlBjMEp2VURtOEJKUS1QVkk?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5Ha0ZYckU4NGlWYzlMZklCZld2UlFIVnhwTks5ck5USVhDenZwbDBlbjdjUjFrUkVFaWNWN2otMjBUNGZJNGMxd1JXZTVFNmJ5Wmw1TVdpSFdZRENHOUd6V2l6aElfWFhWYmc?oc=5"
+     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5xYlJJSUQ3dUlEMGdZV1VtWU15MktOSEdwemtaRXd6dG1TSGR0TS00azh2blNkWGRQcDhheTRRSExwLWkxTVJsbG1pRkpkblJ5ZEVZaHN3?oc=5",
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxOQ2FsRXM2UnkwT3diLXFGZk1LbklxVWhHdVFJTHItTUtjZVpwT2JQZmdzQ25tLVRHcklJeUNYWFZfRjJyQWd6Y0ZuMWVfZllnVV85R1h2SFVnaU9BZ0FEUjY2bVl0UTUtaU43QTBwNXpXVFRRR0UwTUg2VTUxNFozQlBjMEp2VURtOEJKUS1QVkk?oc=5"
     ]
    }
   ]

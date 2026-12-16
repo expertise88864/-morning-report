@@ -105,9 +105,11 @@ function runCount(data) {
 // and no report was sent. Keep in step with schedule_window.EARLIEST_SCHEDULE.
 export const EARLIEST_SCHEDULE = "05:07";
 
+// Date.parse turns 2026-02-29 into March 1, so a time counts only if it
+// survives a round trip unchanged; everything else is NaN.
 function runTime(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)
-    ? Date.parse(value) : NaN;
+  const ms = typeof value === "string" ? Date.parse(value) : NaN;
+  return Number.isFinite(ms) && new Date(ms).toISOString() === value.replace(/Z$/, ".000Z") ? ms : NaN;
 }
 
 // Only that exact shape is ignored. A manual run, a run still going, one that

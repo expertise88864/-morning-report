@@ -377,6 +377,20 @@ for (const [name, run] of [
   });
 }
 
+test("run times that JavaScript would normalize still block", async () => {
+  // Taipei day 2026-03-02: 2026-02-29 parses as March 1 and would pass the range check.
+  const scheduledTime = Date.parse("2026-03-01T22:05:00Z");
+  const good = { ...STALE, created_at: "2026-03-01T16:12:00Z", updated_at: "2026-03-01T16:13:00Z" };
+  const decide = run => trigger({ cron: CRON, scheduledTime }, ENV, storage(), { ...fixture(url =>
+    url.includes("created=") ? Response.json({ total_count: 1, workflow_runs: [run] })
+      : url.includes("/contents/") ? stateResponse("2026-03-01 06:06") : undefined), now: () => scheduledTime + 1000 });
+  assert.equal(await decide(good), "dispatch_accepted");
+  for (const bad of [{ created_at: "2026-02-29T16:12:00Z" }, { created_at: "2026-02-28T24:00:00Z", updated_at: "2026-03-01T16:13:00Z" },
+    { updated_at: "2026-02-29T16:13:00Z" }, { created_at: "2026-03-01T16:12:00" }, { created_at: "2026-03-01T16:12:00+00:00" }]) {
+    assert.equal(await decide({ ...good, ...bad }), "already_started_today", JSON.stringify(bad));
+  }
+});
+
 test("a stale run never hides delivery evidence or an active report", async () => {
   const delivered = fixture(url => url.includes("created=") ? Response.json({ total_count: 1, workflow_runs: [STALE] })
     : url.includes("delivery_receipt") ? stateResponse("2026-10-14 00:33") : undefined);

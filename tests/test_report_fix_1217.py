@@ -165,7 +165,7 @@ def test_marking_never_lands_inside_a_longer_number():
 def test_comma_view_keeps_positions():
     text = "截至12/17，188億、1，218億，第１，２３４名,3.5，18億"
     assert len(eu.commas(text)) == len(text)
-    assert eu.commas(text) == "截至12/17、188億、1,218億、第１,２３４名,3.5、18億"
+    assert eu.commas(text) == "截至12/17、188億、1,218億、第1,234名,3.5、18億"
 
 
 def test_review_pr84_slash_separated_prices_are_not_dates():
@@ -173,3 +173,18 @@ def test_review_pr84_slash_separated_prices_are_not_dates():
         source = {"title": "收盤", "link": "https://n.example/f", "fulltext": text}
         assert _ok("收盤價 1,300 元", source), text
         assert not _ok("收盤價 300 元", source), text
+
+
+@pytest.mark.parametrize("lead", ["據報，12/17，", "據報,12/17,", "（12/17，", "第5，12/17，", "截至 2026/12/17，", "截至2026-12-17，",
+                                  "據報，2026-12-17，", "截至10:30，", "12/17 10：30，", "12/17、", "１２／１７，"])
+def test_review_pr84_dates_and_times_in_any_position_end_at_the_comma(lead):
+    source = {"title": "增資", "link": "https://n.example/g", "fulltext": lead + "188億8000萬美元已投入日本"}
+    assert _ok("188.8 億美元投入日本", source)
+    assert not _ok("17,188.8 億美元投入日本", source) and not _ok("30,188.8 億美元投入日本", source)
+
+
+def test_full_width_slash_prices_are_still_marked():
+    """12-17 實信:「0.15／0.5 美元」查無來源時要標得出來;全形斜線轉半形後不能被當成網址跳過。"""
+    for claim in ("模型價格為 0.15／0.5 美元", "模型價格為 8／40 美元"):
+        out, report = _run(claim, TSMC)
+        assert claim + "（未核實）" in out and report["marked"] == 1

@@ -257,9 +257,11 @@ def _mark(block: str, claims: list[tuple]) -> str:
     for claim in claims:
         raw, _, kind, mag, unit, *tgt = claim   # 第 6 欄:是不是目標價(target_price.split)
         for tail in (re.escape(mag) + r"\s*" + re.escape(unit) + f"(?:{_ZH_CUR})?", re.escape(mag)):
-            pattern = r"(?<![\d.,/=])" + re.escape(raw) + r"(?![\d.,])\s*" + tail + "(?!" + MARK + ")"
-            hit = target_price.pick([m for m in re.finditer(pattern, block) if any(q[0] == raw and q[2] == kind and q[3] == mag
-                                     for q in _quantities(block[max(0, m.start() - 4):m.end()]))], block, bool(tgt and tgt[0]))
+            # 與抽取看同一份逗號(長度不變):「12/17,188億」的 188 要標得到,「1,200」的 200 不能標(PR #84 外審)
+            view = evidence_units.commas(block)
+            pattern = r"(?<![\d./=])(?:(?<!\d,)|(?!\d{3}(?!\d)))" + re.escape(raw) + r"(?![\d.,])\s*" + tail + "(?!" + MARK + ")"
+            hit = target_price.pick([m for m in re.finditer(pattern, view) if any(q[0] == raw and q[2] == kind and q[3] == mag
+                                     for q in _quantities(view[max(0, m.start() - 4):m.end()]))], block, bool(tgt and tgt[0]))
             if hit:
                 block = block[:hit.end()] + MARK + block[hit.end():]
                 break

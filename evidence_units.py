@@ -28,11 +28,20 @@ _TWD = re.compile(r"新台幣|新臺幣|台幣|臺幣|NT\$|TWD|NTD", re.I)
 NOT_DATE = r"(?![.,]?\d|\s*(?:年|月(?![費租薪付繳])|日(?![圓元幣薪租])))"
 
 
+#: 「12/17」這種日期後面的逗號是標點;其餘「1～3 位數，恰好三位數」才是千分位(全形、半形、混用都算)。
+_DATE_COMMA = re.compile(r"([/／]\s*\d{1,2})[,，](?=\d)")
+_THOUSANDS = re.compile(r"(?<!\d)(\d{1,3}(?:，\d{3})+)(?!\d)")
+
+
+def commas(text) -> str:
+    """千分位逗號一律半形,其他中文逗號與日期後的逗號換成頓號;長度不變,位置可對回原文。否則「增資，18億」
+    「12/17，18億」半形化後會與數字黏在一起(PR #84 外審)。"""
+    text = _DATE_COMMA.sub(r"\1、", str(text or ""))
+    return _THOUSANDS.sub(lambda m: m.group(1).replace("，", ","), text).replace("，", "、")
+
+
 def normalize(text) -> str:
-    """半形化、「仟」→「千」。中文逗號是標點不是千分位:先換成頓號,否則「12/17，18億」會變成「17,18億」
-    (PR #84 外審);整串全形數字裡的逗號(「１，２３４」)才照千分位處理。"""
-    text = re.sub(r"(?<![０-９])，", "、", str(text or ""))
-    return unicodedata.normalize("NFKC", text).replace("仟", "千")
+    return unicodedata.normalize("NFKC", commas(text)).replace("仟", "千")
 
 
 _INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"

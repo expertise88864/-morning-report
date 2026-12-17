@@ -94,7 +94,7 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
     chained, text = evidence_units.compounds(text, _ZH_CUR)   # 「18億8000萬美元」是一個數字(12-17 實信)
     for pre, raw, mag, unit, post, noun in chained + _QUANT.findall(text):
         pre = pre or post
-        if not (pre or mag or unit or bare or "萬" in raw):
+        if not (pre or mag or unit or bare):
             continue
         # 「人民幣100億元」的「元」跟著前面的幣別;沒有幣別的量級看後面是不是量詞(「2億用戶」)
         money = _CURRENCY.get(pre) if pre and unit in ("", "元") else _CURRENCY.get(unit)
@@ -169,17 +169,17 @@ def _operands(text: str, backed) -> list[tuple]:
 #: 約略倍數(12-14 實信:8 美元 ÷ 0.024 美元 = 333 倍,寫成「價差逾 300 倍」被標未核實)。
 #: 範圍刻意窄:「逾 300 倍」不能替 3,000 倍背書,「近 300 倍」不能替 200 倍背書。
 #: 「N 多倍」不在此列:數字抽取本來就不認「多倍」(PR #81 外審)。
-_APPROX = ((re.compile(rf"(?:逾|超過|多於|突破)\s*(?:{_ZH_CUR})?\s*$"), (1.0, 1.2)),
+_APPROX = ((re.compile(r"(?:逾|超過|多於)\s*$"), (1.0, 1.2)),
            (re.compile(r"(?:將近|接近|逼近|近)\s*$"), (0.9, 1.0)),
            (re.compile(r"(?:大約|約)\s*$"), (0.95, 1.05)))
 _NEGATION = re.compile(r"[不未沒非無][曾會再能可致太是有至於得必應該用見一定大]{0,3}\s*$")   # 「不可能」「沒有再」;「未稅」「非常」不算
 
 
-def _approx_window(raw: str, text: str, tail: str = "倍") -> tuple | None:
+def _approx_window(raw: str, text: str) -> tuple | None:
     """這個倍數**每一處**都帶同一類約略用語時,實際比值可接受的範圍 (下限倍率, 上限倍率);否則 None。
     逐處判定:同一條另有一處寫死「300 倍」就不放寬;「不超過」「未逾」是否定,不算(PR #81 外審)。"""
     windows = set()
-    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])\s*" + tail, text):
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])\s*倍", text):
         start = max(0, m.start() - 10)
         found = None
         for pattern, window in _APPROX:
@@ -289,9 +289,6 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     for claim in own:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
             continue
-        if not claim[5] and claim[3] and _approx_window(claim[0], text, claim[3]) == _APPROX[0][1] and any(
-                q[2] in _COMPATIBLE.get(claim[2], ()) and evidence_units.floors(claim, q[1], _SCALE) for q in cited):
-            continue   # 「逾 18 億」對 18.8 億:同單位捨去尾數,說法正確
         if (not claim[5] and claim[2:5:2] == ("twd", "元")   # 同句前文的外幣沿用到沒標幣別的「N 萬元」(12-15 實信)
                 and (alt := evidence_units.inherited(text, claim[0], claim[3], _quantities))
                 and _supported((*claim[:2], alt, *claim[3:5]), cited)):

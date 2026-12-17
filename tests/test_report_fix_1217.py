@@ -48,7 +48,7 @@ def test_the_1217_sentences_are_backed():
 
 # ── 2. 幣別後面的年月日不是金額 ────────────────────────────────
 
-@pytest.mark.parametrize("text", ["數位人民幣 2025 年", "台幣 12 月貶值", "台幣 17 日收在低點", "美元 10 年期公債"])
+@pytest.mark.parametrize("text", ["數位人民幣 2025 年", "台幣 12 月貶值", "台幣 17 日收在低點", "新台幣 1.5 年來最大貶幅", "人民幣 1,200 日", "美元 10 年期公債"])
 def test_dates_after_a_currency_word_are_not_money(text):
     assert le._quantities(text) == []
 
@@ -67,14 +67,14 @@ def test_real_amounts_after_a_currency_word_still_count():
     ("18億8000萬美元", 1.88e9, "usd"), ("18 億 8,000 萬美元", 1.88e9, "usd"),
     ("703億5942萬3000美元", 70359423000, "usd"), ("人民幣1億2000萬元", 1.2e8, "cny"),
     ("1億2000萬元人民幣", 1.2e8, "cny"), ("2兆3570億5000萬元", 2357050000000, "twd"),
-    ("1兆217.31億元", 1021731000000, "twd"), ("12萬5千元", 125000, "twd"), ("1萬1261人", 11261, "count")])
+    ("1兆217.31億元", 1021731000000, "twd"), ("12萬5千元", 125000, "twd")])
 def test_compound_amounts_are_one_number(text, value, kind):
     got = _values(text)
     assert len(got) == 1 and got[0][1] == kind and abs(got[0][0] - value) < 1
 
 
 @pytest.mark.parametrize("text", ["營收100億2027年展望", "募資5億 3名董事", "賺5億 20元股利", "成長5億 3%",
-                                  "5000萬3億", "18億12000萬元", "1.5億2000萬"])
+                                  "5000萬3億", "18億12000萬元", "1.5億2000萬", "普通股602萬6955股"])
 def test_neighbouring_numbers_are_not_glued_together(text):
     assert not any(re_part in q[0] for q in le._quantities(text) for re_part in "兆億萬")
 
@@ -91,21 +91,14 @@ def test_a_wrong_compound_claim_is_marked_at_the_end_of_the_amount():
     assert "19億8000萬美元（未核實）" in out
 
 
-# ── 4. 「逾 18 億」對 18.8 億 ──────────────────────────────────
+# ── 4. 其他核對路徑遇到複合金額不可出錯 ────────────────────────
 
-@pytest.mark.parametrize("line", ["逾 18 億美元投資日本", "超過 18 億美元投資日本", "總額突破 703 億美元", "規模突破 1 兆元"])
-def test_truncated_lower_bounds_are_backed(line):
-    assert _ok(line, TSMC, AUM)
-
-
-@pytest.mark.parametrize("line", ["逾 17 億美元投資日本", "逾 20 億美元投資日本", "未逾 18 億美元投資日本", "約 18 億美元投資日本",
-                                  "逾 18 億美元，其中 18 億美元投資日本", "逾 18 億日圓投資日本"])
-def test_other_wordings_do_not_get_the_truncation_allowance(line):
-    assert not _ok(line, TSMC)
+def test_compound_amounts_mixed_with_ratio_and_target_price_do_not_break_the_audit():
+    out, report = _run("以 18億8000萬美元投資日本，目標價 3,500 元，價差達 1.5 倍", TSMC)
+    assert "18億8000萬美元（未核實）" not in out
+    assert "3,500 元（未核實）" in out and report["failed"] == 1
 
 
-def test_value_and_floor_helpers():
+def test_value_helper():
     assert eu.value("3,300", "億", le._SCALE) == 3.3e11
     assert eu.value("18億8000", "萬", le._SCALE) == 1.88e9
-    assert eu.floors(("18.8", 1.88e9, "usd", "億", "美元"), 1.885e9, le._SCALE)
-    assert not eu.floors(("18.8", 1.88e9, "usd", "億", "美元"), 1.89e9, le._SCALE)

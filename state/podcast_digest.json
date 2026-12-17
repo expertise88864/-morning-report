@@ -2476,6 +2476,80 @@
     "name": "M觀點",
     "episodes": [
       {
+        "guid": "4ebcb3be-1a2e-4060-b091-9dc2f299ac4c",
+        "title": "EP363. 輝達真的完蛋了嗎、FSD 歐盟全境過關、OpenAI Skydive | M觀點",
+        "title_key": "ep363輝達真的完蛋了嗎fsd歐盟全境過關openaiskydivem觀點",
+        "published": "Thu, 17 Dec 2026 16:15:54 GMT",
+        "processed_at": "2026-12-17T19:15:17Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為輝達近一個月利空主因不是需求消失，而是 AI 產業資金緊縮；他個人不賣輝達，並在最悲觀假設下仍估算合理價值至少 180 美元。",
+            "主持人判斷 AI 基礎建設將因資金緊縮先放緩，GPU／ASIC／記憶體等價格會鬆動，但算力仍供不應求，賣算力者將漲價、現金流好轉，約一年後才重啟資本支出。",
+            "主持人認為輝達唯一真正的負面情境是五年後 AI 模型業者無法成長獲利，而他認為這機率是零；他也預期輝達未來可能推出 ASIC 來分流較便宜的推論需求。",
+            "主持人看好特斯拉 FSD 成為購車主因：歐盟全境通過後歐洲市占可望續升；他因預期台灣明年上半年開放而下訂 Model Y，並認為 2027 年 robotaxi 部署會超越 Waymo、汽車銷售創新高。",
+            "主持人認為 OpenAI Skydive 的速度突破將降低軟體操作門檻，使以 UI/UX 為優勢的軟體需求萎縮，但基礎設施層與共識層軟體（如 Office、資料庫）仍難被取代。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為悲觀情境下合理價值至少 180 美元，且自己不會賣；需求真、唯一負面情境機率為零。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我是不會賣的反正你要賣200多塊那時候賣了你現在沒有賣你現在真的沒有賣明年Vera Rubin一定會很好",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Tesla",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人看好 FSD 成購車主因、歐盟通過與台灣可望開放，且 robotaxi 部署 2027 年超越 Waymo；已下訂 Model Y。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我好想用FST喔我好想體驗FST喔我好想每天開車都FST喔所以我就說好吧那因為我知道台灣現在已經在審查了所以我就說那就去訂一台我怕接下來訂不到",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Microsoft",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為微軟 Office 與資料庫屬基礎設施層／共識層，不易被 AI 取代，因此不太擔心其被淘汰。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "所以我對微軟office被取代這件事我其實沒那麼太擔心啦",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為過去一個月市場非常難做、像 2022 年；AI 產業資金緊縮真實，但需求仍真，整體算力供不應求，未來一年可能依序經歷基礎建設放緩、算力漲價、現金流改善後重啟投資。",
+          "action_view": "他自己不賣輝達，並因看好 FSD 在台灣將開放而先買 Model Y；對 AI 基礎建設短期謹慎，但中期認為算力漲價與重啟資本支出會回復信心。",
+          "notable_quote": "我個人真的覺得過去這幾個月過去這一個月的市場真的非常難做真的非常難做你知道真的是有點像2022的那個deja vu出來",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我個人真的覺得過去這幾個月過去這一個月的市場真的非常難做真的非常難做你知道真的是有點像2022的那個deja vu出來"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "f5a75efe-460c-44cf-925f-5b3c25647c64",
         "title": "EP362. NeoCloud 危機啟動、OpenAI 的大反擊、多 Agent 的正確用法 | M觀點",
         "title_key": "ep362neocloud危機啟動openai的大反擊多agent的正確用法m觀點",
@@ -3290,51 +3364,6 @@
           }
         },
         "shown_at": "2026-11-09T22:18:17Z"
-      },
-      {
-        "guid": "f5bcee33-af5f-4a24-80db-ec4d2e72ce12",
-        "title": "EP350. 美國期中選舉預測、英特爾財報大跌、近期台美股市場看法 | M觀點",
-        "published": "Mon, 02 Nov 2026 06:22:46 GMT",
-        "processed_at": "2026-11-02T09:19:15Z",
-        "digest": {
-          "summary_points": [
-            "主持人預測美國期中選舉共和黨仍會守住參議院，機率七成以上；他以德州提前投票模型共和黨+9%為基礎、假設3%選民倒戈，推估共和黨在7個搖擺州拿下4至6席，多數不會易手。",
-            "主持人認為Intel第三季財報其實不差，29%大跌是Q4財測不如預期所致；但Agent AI帶動伺服器CPU需求暴增，Intel產能有限、供不應求，且其無超執行緒設計誤打誤撞適合VM工作負載，他因此逢低加碼買進。",
-            "主持人指出本波修正核心是便宜資金消失：CoreWeave 15%債券殖利率是警訊，大型科技公司開始舉債或發新股；他認為未來半年資金不會變便宜，市場將走向高資金成本但高成長的超級榮景，或企業縮減資本支出導致AI infra股價再跌二至三成。",
-            "主持人認為若資金過熱無法解決，最後可能要一次大崩盤才能重置，但不排除崩盤前再走一段；因為不確定性大增，他主張犧牲上檔、提高現金或轉向防禦部位，用策略而非預測因應。"
-          ],
-          "tickers": [
-            {
-              "name": "Intel",
-              "code": "INTC",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為Agent AI帶來CPU供不應求，且Intel的相容性優勢和無超執行緒設計正好適合VM需求，他趁大跌加碼買進。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "因為Agent AI時代,這個CPU的需求真的很大,所以我覺得東看西看,雖然AMD現在很厲害,我還是覺得Intel可能是最大的獲利,所以我還是有買Intel",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為本波下殺不是基本面轉差，而是便宜資金消失；大型科技公司開始舉債/發新股，資金成本上升，未來半年看不到降息或資金變便宜的理由。市場可能先走超級榮景再崩，或企業縮手直接修正，不確定性很高。",
-          "action_view": "主持人認為不確定性大增時應增加buffer：拉高現金、降低上檔期待、配置防禦型標的，用犧牲利潤換取下檔保護，而不是猜測方向。",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-02T22:16:49Z"
       }
     ]
   },

@@ -7291,6 +7291,122 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "ad267cce-ccae-4ec0-8695-ec81f6d20a63",
+        "title": "科技早餐 12/18｜Apple 砸 85 億美元鎖定記憶體供應！Anthropic 攜 Arm 推實體 AI",
+        "title_key": "科技早餐1218apple砸85億美元鎖定記憶體供應anthropic攜arm推實體ai",
+        "published": "Thu, 17 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-17T22:59:59Z",
+        "digest": {
+          "summary_points": [
+            "節目指出，蘋果與美光簽署約 85 億美元合作協議，提前鎖定 2028 年起自研 5G 數據機所需的記憶體。協議雖未涵蓋 iPhone 主要系統記憶體，但節目認為，這凸顯記憶體供應吃緊，可能影響品牌商未來數年的產品開發與上市時程。",
+            "節目引 Counterpoint 指出，中美記憶體供應走勢正在分化：中國消費電子需求疲弱，加上本土供應增加，尤其是快閃記憶體仍在消化庫存；相對地，美國 DRAM 價格維持高檔，明年尚未看到明顯下跌跡象。",
+            "節目觀察，三星把德州半導體投資規模提高到最高 1330 億美元，台積電也宣布投資 226 億美元在德州新建 2 奈米廠，並獲蘋果、AMD 公開支持。先進製程競爭正從亞洲延伸到美國德州，後續觀察重點是雙方能否如期量產，並把鉅額投資轉化為實際訂單。",
+            "Anthropic 與 ARM 推動共同的硬體標準，讓 AI 代理能辨識不同設備功能，並在設備擁有者設定的權限內執行任務；節目認為，設備之間的相容性是把實體 AI 從單一設備推向整座工廠、實現規模化部署的關鍵。",
+            "字節跳動執行長透露，公司正把早年用於搜尋與內容推薦的晶片重新整合，轉去支援 AI 影片生成；旗下火山引擎幾乎停止接受新的 GPU 租用訂單，並加速整合中國本土晶片。節目指出，在算力供應吃緊下，如何用既有算力創造更高商業價值，已成 AI 業者的新競爭課題。其海外 AI 影片服務有超過一半收入來自海外市場。"
+          ],
+          "tickers": [
+            {
+              "name": "美光 (Micron)",
+              "code": "MU",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "蘋果簽下約 85 億美元記憶體合作協議，美光並將投入逾 10 億美元擴充美國維吉尼亞州產能；節目另指出美國 DRAM 價格維持高檔，明年尚未見明顯下跌。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "蘋果與美光宣布簽署約 85 億美元的合作協議共同開發蘋果自研 5G 行動數據機所需的記憶體預計 2028 年開始量產供應延續到 2030 年以後",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "宣布投資 226 億美元，在德州新建 2 奈米晶圓廠，並獲蘋果、AMD 等客戶公開支持；節目提醒，後續須觀察能否如期量產，並轉為實際訂單。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "蘋果 (Apple)",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "提前與美光鎖定自研 5G 數據機的記憶體供應至 2030 年後，但協議未涵蓋 iPhone 主要系統記憶體；晶片端則獲台積電美國 2 奈米廠支持。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "ARM",
+              "code": "ARM",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "與 Anthropic 合作，推動 AI 代理跨設備操作的共同硬體標準，並將進一步開源；節目視此為實體 AI 規模化部署的關鍵一步。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "與 ARM 合作制定實體 AI 硬體標準；節目引 Cloudflare 報告指出，Anthropic 今年 9 月正式超越 OpenAI，第四季在 AI 代理請求中的占比已超過一半。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "字節跳動 (ByteDance)",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "因算力供應吃緊，重新配置既有晶片資源，轉向支援 AI 影片生成；火山引擎幾乎停止接受新的 GPU 租用訂單，並加速採用中國本土晶片。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "蘋果提前鎖定供應也凸顯記憶體短缺可能影響品牌商未來數年的產品開發及上市計畫",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "蘋果提前鎖定供應也凸顯記憶體短缺可能影響品牌商未來數年的產品開發及上市計畫"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 6,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "953e0a93-cac4-427f-bed9-ddc09c9426aa",
         "title": "科技早餐 12/17｜NVIDIA 傳給亞馬遜最長一年晶片付款期！G20 聚焦 AI 安全護欄",
         "title_key": "科技早餐1217nvidia傳給亞馬遜最長一年晶片付款期g20聚焦ai安全護欄",
@@ -7922,27 +8038,6 @@
           "notable_quote": "市場很清楚，技術也很清楚，但台灣缺的是韌性，資源的韌性、人才的韌性、跨國的視野很重要。"
         },
         "shown_at": "2026-07-12T22:44:03Z"
-      },
-      {
-        "guid": "a3c631e7-d730-4538-98c7-51d70d6c472c",
-        "title": "科技早餐 7/10｜蘋果砸逾 300 億美元擴大美國晶片，帶動 150 億顆本土製造",
-        "published": "Thu, 09 Jul 2026 21:30:00 GMT",
-        "processed_at": "2026-07-10T06:27:01Z",
-        "digest": {
-          "summary_points": [
-            "蘋果與博通延長多年期合作，總金額超過300億美元，預計帶動逾150億顆美國晶片生產，博通將投入15億美元擴建科羅拉多州設施。",
-            "美國半導體產業到2030年可能短缺15.7萬名技術人才，影響晶片產能回流進度。",
-            "美國國會調查企業使用中國AI模型（如DeepSeek）的情況，擔憂若缺乏低價高效替代方案，企業可能轉向中國模型。",
-            "OpenAI推出GPT Live全雙工語音模型，實現同時聆聽與回應，並將語音互動與複雜推理分離，競爭焦點轉向多模態整合。",
-            "Waymo在聖地牙哥、拉斯維加斯、坦帕和丹佛啟動無安全人員的全自動駕駛營運，Tesla也將Robotaxi服務擴大到邁阿密部分地區。",
-            "Meta在加拿大亞伯達省新建資料中心，總投資超過130億美元，初期規模1GW，預計2-3年內投入營運，將創造逾3,000個工作機會。"
-          ],
-          "tickers": [],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": ""
-        },
-        "shown_at": "2026-07-10T22:59:35Z"
       }
     ]
   },

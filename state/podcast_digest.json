@@ -11379,6 +11379,37 @@
     "name": "下班經濟學",
     "episodes": [
       {
+        "guid": "06f1434e-3ac2-448c-8f84-10a9906ca4c6",
+        "title": "【下班經濟學＿理財】存夠退休金就能安心養老？小心失智、詐騙、子女爭產掏空積蓄！專家揭退休規劃3大關鍵！ft.邱玉清、羅檍晴｜謝哲青、張瓊方",
+        "title_key": "下班經濟學理財存夠退休金就能安心養老小心失智詐騙子女爭產掏空積蓄專家揭退休規劃3大關鍵ft邱玉清羅檍晴謝哲青張瓊方",
+        "published": "Thu, 17 Dec 2026 10:00:00 GMT",
+        "processed_at": "2026-12-17T14:34:21Z",
+        "digest": {
+          "summary_points": [
+            "來賓反覆強調退休規劃的核心不是「存多少錢」，而是「當自己失智失能、無法主導財富時，錢仍能依自己的意願被使用」，即所謂「不將就的自主權」；投資、保險與信託應視為一套完整安排，而非各自獨立的商品。",
+            "節目舉例說明有無信託的差別：未規劃者賣房把錢交給兒子後遭遺棄、落入低收入補助；有規劃者則把資金放入信託專戶，約定每月固定生活費與安養機構月費直接由專戶撥付。",
+            "來賓引述統計，指信託資產本金已達 2,075 億元、受益人 22.7 萬人，主張安養信託已不再是高資產族的理財工具；並稱門檻約 100 萬元即可承作，且信託是把規則寫進契約、銀行依約執行，並非交出財產控制權。",
+            "配置案例：一位 70 歲企業主將 100 萬美元放入信託，以「定期定額自益、到期剩餘金額他益」方式規劃，依風險屬性配置國外債券，靠固定配息支付生活費，契約期滿剩餘金額再傳承給指定子女。",
+            "來賓並以「財富、健康福祉、社會福祉」三個面向架構家族財富策略，主張傳承不只處理有形資產，也包含接班練習、老後照護與慈善信託等安排。"
+          ],
+          "tickers": [],
+          "market_view": "",
+          "action_view": "來賓建議退休規劃先確認是否有穩定現金流、再決定風險性資產與保本資產的配比，最後以信託等機制預先約定資金用途與給付條件，而非只買單一理財商品。",
+          "notable_quote": "所以真正的財富自由指的是什麼?當我沒有辦法去主導我的財產的時候,如何讓我們的錢可以依照自己的意願得以繼續來使用",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以真正的財富自由指的是什麼?當我沒有辦法去主導我的財產的時候,如何讓我們的錢可以依照自己的意願得以繼續來使用"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "e5a24795-86e5-4382-ab71-91af5917e773",
         "title": "【下班經濟學＿股票】杜金龍持股99.9%滿倉抄底！揭台股頭肩底3大轉折訊號：台積電「這價位」就是短底！ ft.杜金龍｜謝哲青、張瓊方",
         "title_key": "下班經濟學股票杜金龍持股999滿倉抄底揭台股頭肩底3大轉折訊號台積電這價位就是短底ft杜金龍謝哲青張瓊方",
@@ -11765,6 +11796,110 @@
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "eab59af0-c3c8-11f0-b1f3-23deed50cfde",
+        "title": "How Nvidia’s Downfall Derailed The Stock Market",
+        "title_key": "hownvidiasdownfallderailedthestockmarket",
+        "published": "Thu, 17 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-17T14:39:58Z",
+        "digest": {
+          "summary_points": [
+            "來賓 John Foley（FT Lex 專欄主編）認為，Nvidia 股價腰斬但分析師對未來兩年營收與獲利的預估幾乎沒變，真正被侵蝕的是長期價值：黃仁勳在聽證會上反覆說「不知道、不記得」，加上外國籍婚外情爆料，讓市場開始懷疑未來的晶片需求與定價能力，這才是大盤跟跌的觸發點。",
+            "Foley 認為 AI 泡沫「越早破越好」：今年約一兆美元等級的支出多半來自 Google、Meta 等超大型業者自家的廣告現金流，AI 相關負債實際已發行規模還不大；真正會變成經濟全面問題的是未來才要發的債與還沒落地的專案，所以現在修正的痛苦有限。",
+            "Foley 點名的脆弱族群是 neocloud 小型算力商：替 Anthropic 蓋資料中心的 Nscale 募資卡關、軟銀支持的 SB Energy 上市未成；主持人則說 CoreWeave、Nebius、IREN、Nscale、Applied Digital 這類公司就算違約「沒人在乎」，因為它們不在 S&P 500、也不在一般人的 401(k) 裡，這不構成系統性危機。",
+            "Foley 認為所謂「循環融資」其實就是各產業都有的供應商融資，本身不必然有毒，但會讓營收高於客戶自立時的規模、也因此更脆弱：一旦融資退場、或走私晶片收入被剔除，Nvidia 成長就會明顯放慢。他提醒不要陷入「誰是下一個雷曼」的金融危機思維，因為多數表外承諾（如 Anthropic 的採購承諾）在附註中寫得相當清楚。",
+            "對 2027 年展望，Foley 認為找不到明顯的接棒族群：防禦性的消費必需品已經漲多、看起來偏貴，銀行雖從高點回落但本益比仍不便宜，因此股市復甦的來源並不明顯；他預期 Nvidia 與黃仁勳（引用預測市場給他約 55% 機率在 2028 年元旦前下台）未來幾個月仍會主導市場情緒，但國會聽證的長期衝擊通常被高估（Meta、銀行執行長的前例），只是民主黨重新取得權力後，Nvidia 會更常被叫去華盛頓問話。",
+            "前助理檢察長 Jonathan Cantor 認為 Google 以 10 億美元與 FTC 和解、並讓學校可切換成不含 AI 功能的搜尋版本，是「圍牆正在收攏」的訊號：在 25 年幾乎沒有監管後，公眾與國會開始認定這些產品可能不安全；他認為四個州檢察長對 OpenAI、Anthropic 的訴訟要的是事前禁令式救濟，而且訴訟的主要素材，正是這些公司自己宣稱產品可能毀滅人類的發言。",
+            "Cantor 主張公司會追求利潤極大化，政府該做的是把規則訂好、讓不安全產品的後果「大到摧毀股東價值」，公司才會基於受託義務不敢出貨；他認為 Meta 對青少年的使用限制是更大轉向的開始但晚了 20 年，並強調美國至今仍沒有全國性隱私法。主持人則預測商務部長 Lutnick 六個月內會丟官，並引述報導列出他阻撓 Nvidia 與 Megaspan 相關調查、未依建議列入實體清單等疑點，認為證據幾乎無可否認、可能面臨刑事責任。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "股價已腰斬、黃仁勳聽證會侵蝕其長期價值；若供應商融資與走私晶片收入消失，成長將比預期慢，但它仍是 AI 晶片最好的製造商、不會消失。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "CRWV",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人認為這類 neocloud 若拿不到融資可能違約，但因其不在大盤權值與一般退休金帳戶中，即使出事對市場影響有限。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I could see CoreWeave defaulting, I could see Nebius defaulting, IREN, Nscale, Applied Digital, like all of these neocloud names. And if that happens, no one's going to care, or at least no one in my world is going to care.",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "即使 AI 題材降溫、股價可能小跌，數百億美元規模的廣告營收仍是緩衝；主持人也認為 Meta 把相關負債移出資產負債表後本身無虞，吃虧的是承接的一方。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "And as for the hyperscalers, Meta, Alphabet, Amazon, their share prices may go down a bit if people are betting on them being a huge AI hit if they think that news is going to change the world. But these businesses still have huge multi-tens of billions of dollars of ad revenue coming in.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Alphabet",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "在 FTC 和解中讓學校可停用 AI 功能，顯示監管壓力升溫；但與其他超大型業者一樣，廣告業務提供了即使 AI 不如預期也能支撐的獲利基礎。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "But these businesses still have huge multi-tens of billions of dollars of ad revenue coming in.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Blue Owl",
+              "code": "OWL",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人認為 Meta 把負債轉到 Blue Owl 這類私募信貸機構後，Meta 拿到好條件，承接風險、最後吃虧的是 Blue Owl。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "But then it's like, no, no, they literally took it off of their own balance sheet and put it over to Blue Owl. So Meta's fine. They get a good deal. Blue Owl is the one that gets screwed.",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "來賓認為這波修正本質上是 AI 題材重新定價，且因實際支出與負債規模還沒到天文數字，較可能是市場層級的修正而非經濟全面危機；但 2027 年缺乏明顯的接棒族群，復甦來源並不清楚，Nvidia 與黃仁勳的消息面將持續主導盤勢。",
+          "action_view": "節目未給出明確的加碼或減碼指令，只提到輪動避風港（消費必需品、銀行）估值已不便宜需留意，並認為若 AI 修正要來，早來比晚來好。",
+          "notable_quote": "So actually we've argued that if there is going to be a moment when the AI bubble bursts, the sooner it happens, the better, before the numbers, you know, the amount of money that's actually been spent becomes genuinely colossal.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "So actually we've argued that if there is going to be a moment when the AI bubble bursts, the sooner it happens, the better, before the numbers, you know, the amount of money that's actually been spent becomes genuinely colossal."
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "ea53e4ea-c3c8-11f0-b1f3-ff2a356f317c",
         "title": "Paul Kedrosky: No One Believes Nvidia’s Numbers Anymore",

@@ -14,7 +14,6 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 
 import evidence_units
 
@@ -90,7 +89,7 @@ def known(evidence_id: str) -> bool:
 def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str, str]]:
     """(原文數字, 換算後的值, 種類, 量級, 單位), 例如「3,300 億元」→ ("3,300", 3.3e11, "twd", "億", "元")。
     `bare=False` 只回有量級或單位的(句子裡的「第3季」「10月」不算)。"""
-    out, text = [], unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")   # 觀測站寫「仟元」
+    out, text = [], evidence_units.normalize(text)   # 觀測站寫「仟元」
     chained, text = evidence_units.compounds(text)   # 「18億8000萬美元」是一個數字(12-17 實信)
     for pre, raw, mag, unit, post, noun in chained + _QUANT.findall(text):
         pre = pre or post
@@ -158,7 +157,7 @@ def _supported(claim: tuple, pool: list[tuple], market: list[float] = ()) -> boo
 def _operands(text: str, backed) -> list[tuple]:
     """同一條裡可拿來驗算倍數的數字:每次匹配各自看前面有沒有負號(「-3 美元」與「3 美元」分開算),
     且本身要有來源(PR #62 外審)。"""
-    text, out = unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千"), []   # 與 _quantities 同樣正規化
+    text, out = evidence_units.normalize(text), []   # 與 _quantities 同樣正規化
     rest = evidence_units.mask(text)
     for rx, body in ((evidence_units.COMPOUND, text), (_QUANT, rest), (_EN, rest)):
         for m in rx.finditer(body):

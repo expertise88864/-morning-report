@@ -26,6 +26,15 @@ _TWD = re.compile(r"新台幣|新臺幣|台幣|臺幣|NT\$|TWD|NTD", re.I)
 
 #: 接在數字後面:不是年月日(「月費」「日圓」「日薪」不算日期)。前半防止回溯成「202」+「5 年」「1」+「.5 年」。
 NOT_DATE = r"(?![.,]?\d|\s*(?:年|月(?![費租薪付繳])|日(?![圓元幣薪租])))"
+
+
+def normalize(text) -> str:
+    """半形化、「仟」→「千」。中文逗號是標點不是千分位:先換成頓號,否則「12/17，18億」會變成「17,18億」
+    (PR #84 外審);整串全形數字裡的逗號(「１，２３４」)才照千分位處理。"""
+    text = re.sub(r"(?<![０-９])，", "、", str(text or ""))
+    return unicodedata.normalize("NFKC", text).replace("仟", "千")
+
+
 _INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
 
 
@@ -34,8 +43,8 @@ _NOUN = "人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|�
 _LAST = r"(?:\d{1,4}|\d,\d{3})(?![\d.]|,\d)"
 _FRAC = r"(?:\d{1,4}|\d,\d{3})(?:\.\d+)?(?![\d.]|,\d)"   # 「1兆217.31億元」(12-15 金管會資料)
 #: 複合金額,由大到小、逐級相接:兆→億、億→萬、萬→千或個位(個位緊貼「萬」且後面是幣別;「602萬6955股」
-#: 照舊讀成 602 萬)。前面的逗號只有夾在數字裡才算同一個數字(「增資，18億…」正規化後是半形逗號;PR #84 外審)。
-COMPOUND = re.compile(rf"({_CUR})?\s*(?<!\d)(?<!\d[.,])(?<!\$)(?:"
+#: 照舊讀成 602 萬)。前面是半形逗號時,後面剛好三位數才可能是千分位(「12/17,18億」的 18 不是;PR #84 外審)。
+COMPOUND = re.compile(rf"({_CUR})?\s*(?<!\d)(?<!\d\.)(?<!\$)(?:(?<!\d,)|(?!\d{{3}}(?!\d)))(?:"
                       rf"((?:(?:{_INT}\s*兆\s*)?{_INT}\s*億\s*)?{_INT}\s*萬{_LAST})(千|(?=\s*(?:元|{_CUR})))"
                       rf"|((?:{_INT}\s*兆\s*)?{_INT}\s*億\s*{_FRAC})\s*(千萬|百萬|十萬|萬)"
                       rf"|({_INT}\s*兆\s*{_FRAC})\s*(千億|百億|十億|億))"
@@ -49,6 +58,8 @@ def mask(text: str) -> str:
 
 def compounds(text: str) -> tuple[list[tuple], str]:
     """(複合金額, 遮掉它們的文字)。欄位與 legacy_evidence._QUANT 相同,原文數字保留整串(「18億8000」+「萬」)。"""
+    if not re.search(r"[兆億萬]\s*\d", text):
+        return [], text            # 多數新聞沒有複合金額,不必跑整套規則
     out = [(m.group(1) or "", *next((m.group(i), m.group(i + 1)) for i in (2, 4, 6) if m.group(i)),
             *(m.group(i) or "" for i in (8, 9, 10))) for m in COMPOUND.finditer(text)]
     return out, mask(text)
@@ -87,7 +98,7 @@ def _table(lines: list[str]) -> list[tuple[str, str]]:
 
 def table_quantities(text, scale: dict) -> list[tuple]:
     """「單位：億元」之後那張表的金額欄,換算成金額(EPS、比率等自有單位的欄不算)。"""
-    text = unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")
+    text = normalize(text)
     out = []
     for decl in _DECL.finditer(text):
         mag = decl.group(1) or ""
@@ -101,7 +112,7 @@ def inherited(text: str, raw: str, mag: str, quantities) -> str | None:
     """沒標幣別的「N 萬元」要沿用的外幣:**每一處**同一句(。；！？或換行之內)的前文都已出現
     明寫外幣的金額、且只有一種、前文沒寫新台幣,才回那種外幣;否則 None(PR #82 外審:幣別
     寫在後面、只出現在無關名詞裡都不算)。"""
-    text = unicodedata.normalize("NFKC", str(text or ""))
+    text = normalize(text)
     kinds = set()
     named = "|".join(map(re.escape, [*_FOREIGN, "新台幣", "新臺幣", "台幣", "臺幣"]))
     for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"\s*" + re.escape(mag) + rf"\s*元(\s*(?:{named}))?", text):

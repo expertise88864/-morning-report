@@ -120,3 +120,21 @@ def test_review_pr84_compound_amounts_are_ratio_operands():
     assert _ok(line.format(2), source)
     assert "3 倍（未核實）" in _run(line.format(3), source)[0]
     assert "2 倍（未核實）" in _run("損益 -18億8000萬美元，相較 9億4000萬美元為 2 倍", source)[0]   # 負號不算
+
+
+@pytest.mark.parametrize("text, good, bad", [
+    ("截至12/17，18億8000萬美元已投入日本", "18.8 億美元投入日本", "8,000 萬美元投入日本"),
+    ("截至12/17,18億8000萬美元已投入日本", "18.8 億美元投入日本", "8,000 萬美元投入日本"),
+    ("截至12/17，188億8000萬美元已投入日本", "188.8 億美元投入日本", "17,188.8 億美元投入日本"),
+    ("增幅 3.5，18億8000萬美元已投入日本", "18.8 億美元投入日本", "8,000 萬美元投入日本"),
+    ("截至12/17，188億美元已投入日本", "188 億美元投入日本", "17,188 億美元投入日本")])
+def test_review_pr84_a_comma_after_a_date_is_punctuation(text, good, bad):
+    source = {"title": "增資", "link": "https://n.example/c", "fulltext": text}
+    assert _ok(good, source)
+    assert not _ok(bad, source)
+
+
+def test_thousands_separators_still_work_in_half_and_full_width():
+    assert _values("17,188億元") == _values("１７，１８８億元") == [(1718800000000, "twd")]
+    assert _values("1,218億8000萬元") == [(121880000000, "twd")]
+    assert _values("949,512仟元") == [(949512000, "twd")]

@@ -38,7 +38,8 @@ _CURRENCY = {"美元": "usd", "美金": "usd", "us$": "usd", "$": "usd", "usd": 
 _ZH_CUR = "美元|美金|新台幣|台幣|人民幣|日圓|日元|日幣|歐元|港元|港幣|韓元"
 #: 幣別 + 數字 + 量級 + 單位 + 量詞。數字前只排除數字本身(「大增50%」緊貼中文也要抓到;PR #34 外審)。
 #: 量級含「5千億」「3百萬」(12-15 實信:「營收破5千億」曾被讀成 5 千);幣別也可緊貼在「元」後(「1 億元人民幣」)。
-_QUANT = re.compile(rf"({_ZH_CUR})?\s*(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*(千億|百億|十億|千萬|百萬|十萬|兆|億|萬|千)?\s*"
+#: 數字後面接「年／月／日」是日期,不是前面那個幣別的金額(12-17 實信:「數位人民幣 2025 年」)。
+_QUANT = re.compile(rf"({_ZH_CUR})?\s*(?<![\d.,])(\d[\d,]*(?:\.\d+)?){evidence_units.NOT_DATE}\s*(千億|百億|十億|千萬|百萬|十萬|兆|億|萬|千)?\s*"
                     rf"(%|{_ZH_CUR}|元|倍|bp|個基點)?((?<=元)(?:{_ZH_CUR}))?\s*(人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘)?")
 #: 英文來源:「$200」「US$38 billion」「200 million dollars」「3 percent」(中文轉述成「200美元」「380億美元」)。
 _EN = re.compile(r"(US\$|NT\$|\$|USD|TWD|NTD)?\s?(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*"
@@ -90,9 +91,10 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
     """(原文數字, 換算後的值, 種類, 量級, 單位), 例如「3,300 億元」→ ("3,300", 3.3e11, "twd", "億", "元")。
     `bare=False` 只回有量級或單位的(句子裡的「第3季」「10月」不算)。"""
     out, text = [], unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")   # 觀測站寫「仟元」
-    for pre, raw, mag, unit, post, noun in _QUANT.findall(text):
+    chained, text = evidence_units.compounds(text, _ZH_CUR)   # 「18億8000萬美元」是一個數字(12-17 實信)
+    for pre, raw, mag, unit, post, noun in chained + _QUANT.findall(text):
         pre = pre or post
-        if not (pre or mag or unit or bare):
+        if not (pre or mag or unit or bare or "萬" in raw):
             continue
         # 「人民幣100億元」的「元」跟著前面的幣別;沒有幣別的量級看後面是不是量詞(「2億用戶」)
         money = _CURRENCY.get(pre) if pre and unit in ("", "元") else _CURRENCY.get(unit)
@@ -110,7 +112,7 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
 
 def _scaled(raw: str, mag: str) -> list[float]:
     try:
-        return [float(raw.replace(",", "")) * _SCALE.get(mag, 1.0)]
+        return [evidence_units.value(raw, mag, _SCALE)]
     except ValueError:
         return []
 
@@ -167,17 +169,17 @@ def _operands(text: str, backed) -> list[tuple]:
 #: 約略倍數(12-14 實信:8 美元 ÷ 0.024 美元 = 333 倍,寫成「價差逾 300 倍」被標未核實)。
 #: 範圍刻意窄:「逾 300 倍」不能替 3,000 倍背書,「近 300 倍」不能替 200 倍背書。
 #: 「N 多倍」不在此列:數字抽取本來就不認「多倍」(PR #81 外審)。
-_APPROX = ((re.compile(r"(?:逾|超過|多於)\s*$"), (1.0, 1.2)),
+_APPROX = ((re.compile(rf"(?:逾|超過|多於|突破)\s*(?:{_ZH_CUR})?\s*$"), (1.0, 1.2)),
            (re.compile(r"(?:將近|接近|逼近|近)\s*$"), (0.9, 1.0)),
            (re.compile(r"(?:大約|約)\s*$"), (0.95, 1.05)))
 _NEGATION = re.compile(r"[不未沒非無][曾會再能可致太是有至於得必應該用見一定大]{0,3}\s*$")   # 「不可能」「沒有再」;「未稅」「非常」不算
 
 
-def _approx_window(raw: str, text: str) -> tuple | None:
+def _approx_window(raw: str, text: str, tail: str = "倍") -> tuple | None:
     """這個倍數**每一處**都帶同一類約略用語時,實際比值可接受的範圍 (下限倍率, 上限倍率);否則 None。
     逐處判定:同一條另有一處寫死「300 倍」就不放寬;「不超過」「未逾」是否定,不算(PR #81 外審)。"""
     windows = set()
-    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])\s*倍", text):
+    for m in re.finditer(r"(?<![\d.,])" + re.escape(raw) + r"(?![\d.,])\s*" + tail, text):
         start = max(0, m.start() - 10)
         found = None
         for pattern, window in _APPROX:
@@ -202,6 +204,8 @@ def _ratio(claim: tuple, nums: list[tuple], text: str = "") -> bool:
     寫成「逾/近/約 N 倍」時改看比值是否落在 `_APPROX` 的範圍內(12-14 實信)。"""
     from decimal import ROUND_HALF_UP, Decimal
     raw, value, kind, *_ = claim
+    if kind != "x" or value <= 1:
+        return False   # 複合金額的原文(「18億8000」)不能直接轉成 Decimal
     exp = Decimal(1).scaleb(-(len(raw.split(".", 1)[1]) if "." in raw else 0))
     nums = [(Decimal(r.replace(",", "")) * int(_SCALE.get(m, 1)), k, u) for r, _, k, m, u in nums]
     stated = Decimal(raw.replace(",", ""))
@@ -211,7 +215,7 @@ def _ratio(claim: tuple, nums: list[tuple], text: str = "") -> bool:
         if q.quantize(exp, ROUND_HALF_UP) == stated:
             return True
         return bool(window) and stated * Decimal(str(window[0])) <= q <= stated * Decimal(str(window[1]))
-    return kind == "x" and value > 1 and any(
+    return any(
         a > b and k1 in _COMPATIBLE.get(k2, ()) and (k1 != "count" or (u1 and u1 == u2)) and fits(a / b)
         for a, k1, u1 in nums for b, k2, u2 in nums)
 
@@ -285,6 +289,9 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     for claim in own:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
             continue
+        if not claim[5] and claim[3] and _approx_window(claim[0], text, claim[3]) == _APPROX[0][1] and any(
+                q[2] in _COMPATIBLE.get(claim[2], ()) and evidence_units.floors(claim, q[1], _SCALE) for q in cited):
+            continue   # 「逾 18 億」對 18.8 億:同單位捨去尾數,說法正確
         if (not claim[5] and claim[2:5:2] == ("twd", "元")   # 同句前文的外幣沿用到沒標幣別的「N 萬元」(12-15 實信)
                 and (alt := evidence_units.inherited(text, claim[0], claim[3], _quantities))
                 and _supported((*claim[:2], alt, *claim[3:5]), cited)):

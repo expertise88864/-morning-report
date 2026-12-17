@@ -1,6 +1,7 @@
-"""備援證據核對(legacy_evidence)的兩種寫法補強(2026-12-15 實信)。
+"""備援證據核對(legacy_evidence)的寫法補強(2026-12-15、12-17 實信)。
 
   * 觀測站自結損益是表格:表頭寫「單位：億元」,表內只有「653.3」—— 數字本身沒有單位;
+  * 「18億8000萬美元」是一個數字,不是 18 億與 8,000 萬兩個;「人民幣 2025 年」的 2025 是年份;
   * 「發改委安排 1 億元人民幣,中組部再撥 7,000 萬元」—— 第二個金額沿用前面的幣別。
 
 純函式,不做網路呼叫;規則刻意窄,寧可多標「未核實」也不替寫錯的數字背書。
@@ -20,6 +21,47 @@ _OWN_UNIT = re.compile(r"EPS|每股|%|％|率|[（(]元[)）]|股|張|人|戶")
 _FOREIGN = {"人民幣": "cny", "美元": "usd", "美金": "usd", "US$": "usd", "日圓": "jpy", "日元": "jpy",
             "日幣": "jpy", "歐元": "eur", "港元": "hkd", "港幣": "hkd", "韓元": "krw"}
 _TWD = re.compile(r"新台幣|新臺幣|台幣|臺幣|NT\$|TWD|NTD", re.I)
+
+
+#: 接在數字後面:不是年月日(「月費」「日圓」「日薪」不算日期)。(?!\\d) 防止回溯成「202」+「5 年」。
+NOT_DATE = r"(?!\d|\s*(?:年|月(?![費租薪付繳])|日(?![圓元幣薪租])))"
+_INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
+
+
+def compounds(text: str, currencies: str) -> tuple[list[tuple], str]:
+    """(複合金額, 遮掉它們的文字)。由大到小、逐級相接:兆→億、億→萬、萬→千或個位(個位緊貼「萬」且後面
+    要有單位)。每筆與 legacy_evidence._QUANT 的欄位相同,原文數字保留整串(「18億8000」+「萬」)。
+    整串取代各段:來源的 18.8 億不能替「18 億」「8,000 萬」背書。"""
+    last = r"(?:\d{1,4}|\d,\d{3})(?![\d.]|,\d)"
+    frac = r"(?:\d{1,4}|\d,\d{3})(?:\.\d+)?(?![\d.]|,\d)"   # 「1兆217.31億元」(12-15 金管會資料)
+    nouns = "人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘"
+    big = rf"{_INT}\s*兆\s*"
+    rx = re.compile(rf"({currencies})?\s*(?<![\d.,$])(?:"
+                    rf"((?:(?:{big})?{_INT}\s*億\s*)?{_INT}\s*萬{last})(千|(?=\s*(?:元|{currencies}|{nouns})))"
+                    rf"|((?:{big})?{_INT}\s*億\s*{frac})\s*(千萬|百萬|十萬|萬)"
+                    rf"|({big}{frac})\s*(千億|百億|十億|億))"
+                    rf"\s*(元|{currencies})?((?<=元)(?:{currencies}))?\s*({nouns})?")
+    out = []
+
+    def take(m):
+        raw, mag = next((m.group(i), m.group(i + 1)) for i in (2, 4, 6) if m.group(i))
+        out.append((m.group(1) or "", raw, mag, *(m.group(i) or "" for i in (8, 9, 10))))
+        return "；" + " " * (len(m.group(0)) - 1)
+    rest = rx.sub(take, text)
+    return out, rest
+
+
+def value(raw: str, mag: str, scale: dict) -> float:
+    """原文數字 × 量級;複合金額把各段相加(「18億8000」+「萬」= 18.8 億)。"""
+    *head, last = re.split(r"(?<=[兆億萬])", re.sub(r"\s|,", "", raw))
+    return sum(float(p[:-1]) * scale[p[-1]] for p in head) + float(last) * scale.get(mag, 1.0)
+
+
+def floors(claim: tuple, source: float, scale: dict) -> bool:
+    """「逾 18 億」的 18 是不是來源(18.8 億)在同一單位捨去尾數的結果。"""
+    raw, stated, _, mag, *_ = claim
+    step = scale.get(mag, 1.0) * 10 ** -(len(raw.split(".", 1)[1]) if "." in raw else 0)
+    return stated <= source < stated + step
 
 
 def _table(lines: list[str]) -> list[tuple[str, str]]:

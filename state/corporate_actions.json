@@ -119,7 +119,8 @@
   "2026-12-14",
   "2026-12-15",
   "2026-12-16",
-  "2026-12-17"
+  "2026-12-17",
+  "2026-12-18"
  ],
  "records": [
   {
@@ -149,163 +150,163 @@
   {
    "code": "030131",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030197",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030198",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030199",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030302",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030303",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030342",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030526",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030568",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030572",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "030577",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "042527",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "042528",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "042670",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "044408",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "045143",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046516",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046578",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046582",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046777",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046852",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "046935",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "047017",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "047075",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "04789T",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "04790T",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   },
   {
    "code": "6957",
    "halt_date": "2026-12-16",
-   "resume_date": "",
+   "resume_date": "2026-12-17",
    "first_seen": "2026-12-17"
   }
  ]

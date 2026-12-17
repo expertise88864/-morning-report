@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from decimal import Decimal
 
 #: 表頭的單位宣告。只認「元」:單位是「股」「張」的表不換算成金額。
 _DECL = re.compile(r"單位\s*[:：]\s*(?:新台幣|新臺幣)?\s*(千億|百億|十億|億|千萬|百萬|十萬|萬|千)?\s*元")
@@ -28,33 +29,35 @@ NOT_DATE = r"(?![.,]?\d|\s*(?:年|月(?![費租薪付繳])|日(?![圓元幣薪�
 _INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
 
 
-def compounds(text: str, currencies: str) -> tuple[list[tuple], str]:
-    """(複合金額, 遮掉它們的文字)。由大到小、逐級相接:兆→億、億→萬、萬→千或個位(個位緊貼「萬」且後面
-    是幣別;「602萬6955股」照舊讀成 602 萬)。每筆與 legacy_evidence._QUANT 的欄位相同,原文數字保留整串(「18億8000」+「萬」)。
-    整串取代各段:來源的 18.8 億不能替「18 億」「8,000 萬」背書。"""
-    last = r"(?:\d{1,4}|\d,\d{3})(?![\d.]|,\d)"
-    frac = r"(?:\d{1,4}|\d,\d{3})(?:\.\d+)?(?![\d.]|,\d)"   # 「1兆217.31億元」(12-15 金管會資料)
-    nouns = "人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘"
-    big = rf"{_INT}\s*兆\s*"
-    rx = re.compile(rf"({currencies})?\s*(?<![\d.,$])(?:"
-                    rf"((?:(?:{big})?{_INT}\s*億\s*)?{_INT}\s*萬{last})(千|(?=\s*(?:元|{currencies})))"
-                    rf"|((?:{big})?{_INT}\s*億\s*{frac})\s*(千萬|百萬|十萬|萬)"
-                    rf"|({big}{frac})\s*(千億|百億|十億|億))"
-                    rf"\s*(元|{currencies})?((?<=元)(?:{currencies}))?\s*({nouns})?")
-    out = []
-
-    def take(m):
-        raw, mag = next((m.group(i), m.group(i + 1)) for i in (2, 4, 6) if m.group(i))
-        out.append((m.group(1) or "", raw, mag, *(m.group(i) or "" for i in (8, 9, 10))))
-        return "；" + " " * (len(m.group(0)) - 1)
-    rest = rx.sub(take, text)
-    return out, rest
+_CUR = "美元|美金|新台幣|台幣|人民幣|日圓|日元|日幣|歐元|港元|港幣|韓元"   # 與 legacy_evidence._ZH_CUR 相同(測試釘住)
+_NOUN = "人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘"
+_LAST = r"(?:\d{1,4}|\d,\d{3})(?![\d.]|,\d)"
+_FRAC = r"(?:\d{1,4}|\d,\d{3})(?:\.\d+)?(?![\d.]|,\d)"   # 「1兆217.31億元」(12-15 金管會資料)
+#: 複合金額,由大到小、逐級相接:兆→億、億→萬、萬→千或個位(個位緊貼「萬」且後面是幣別;「602萬6955股」
+#: 照舊讀成 602 萬)。前面的逗號只有夾在數字裡才算同一個數字(「增資，18億…」正規化後是半形逗號;PR #84 外審)。
+COMPOUND = re.compile(rf"({_CUR})?\s*(?<!\d)(?<!\d[.,])(?<!\$)(?:"
+                      rf"((?:(?:{_INT}\s*兆\s*)?{_INT}\s*億\s*)?{_INT}\s*萬{_LAST})(千|(?=\s*(?:元|{_CUR})))"
+                      rf"|((?:{_INT}\s*兆\s*)?{_INT}\s*億\s*{_FRAC})\s*(千萬|百萬|十萬|萬)"
+                      rf"|({_INT}\s*兆\s*{_FRAC})\s*(千億|百億|十億|億))"
+                      rf"\s*(元|{_CUR})?((?<=元)(?:{_CUR}))?\s*({_NOUN})?")
 
 
-def value(raw: str, mag: str, scale: dict) -> float:
+def mask(text: str) -> str:
+    """把複合金額遮掉(長度不變):整串取代各段,來源的 18.8 億不能替「18 億」「8,000 萬」背書。"""
+    return COMPOUND.sub(lambda m: "；" + " " * (len(m.group(0)) - 1), text)
+
+
+def compounds(text: str) -> tuple[list[tuple], str]:
+    """(複合金額, 遮掉它們的文字)。欄位與 legacy_evidence._QUANT 相同,原文數字保留整串(「18億8000」+「萬」)。"""
+    out = [(m.group(1) or "", *next((m.group(i), m.group(i + 1)) for i in (2, 4, 6) if m.group(i)),
+            *(m.group(i) or "" for i in (8, 9, 10))) for m in COMPOUND.finditer(text)]
+    return out, mask(text)
+
+
+def exact(raw: str, mag: str, scale: dict) -> Decimal:
     """原文數字 × 量級;複合金額把各段相加(「18億8000」+「萬」= 18.8 億)。"""
     *head, last = re.split(r"(?<=[兆億萬])", re.sub(r"\s|,", "", raw))
-    return sum(float(p[:-1]) * scale[p[-1]] for p in head) + float(last) * scale.get(mag, 1.0)
+    return sum((Decimal(p[:-1]) * int(scale[p[-1]]) for p in head), Decimal(last) * int(scale.get(mag, 1)))
 
 
 def _table(lines: list[str]) -> list[tuple[str, str]]:

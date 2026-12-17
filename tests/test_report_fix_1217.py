@@ -99,6 +99,24 @@ def test_compound_amounts_mixed_with_ratio_and_target_price_do_not_break_the_aud
     assert "3,500 元（未核實）" in out and report["failed"] == 1
 
 
-def test_value_helper():
-    assert eu.value("3,300", "億", le._SCALE) == 3.3e11
-    assert eu.value("18億8000", "萬", le._SCALE) == 1.88e9
+def test_exact_value_helper():
+    assert eu.exact("3,300", "億", le._SCALE) == 330_000_000_000
+    assert eu.exact("18億8000", "萬", le._SCALE) == 1_880_000_000
+    assert eu._CUR == le._ZH_CUR
+
+
+# ── 5. 外審 PR #84 ─────────────────────────────────────────────
+
+def test_review_pr84_a_compound_right_after_a_comma_is_still_one_number():
+    source = {"title": "增資", "link": "https://n.example/a", "fulltext": "宣布增資，18億8000萬美元將投入日本"}
+    assert _ok("18.8 億美元投入日本", source)
+    assert not _ok("8,000 萬美元投入日本", source)
+    assert _values("共1,218億8000萬元") == [(121880000000, "twd")]
+
+
+def test_review_pr84_compound_amounts_are_ratio_operands():
+    source = {"title": "投資", "link": "https://n.example/b", "fulltext": "投資18億8000萬美元，前期為9億4000萬美元。"}
+    line = "投資 18億8000萬美元，相較前期 9億4000萬美元為 {} 倍"
+    assert _ok(line.format(2), source)
+    assert "3 倍（未核實）" in _run(line.format(3), source)[0]
+    assert "2 倍（未核實）" in _run("損益 -18億8000萬美元，相較 9億4000萬美元為 2 倍", source)[0]   # 負號不算

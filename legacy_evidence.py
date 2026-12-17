@@ -91,7 +91,7 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
     """(原文數字, 換算後的值, 種類, 量級, 單位), 例如「3,300 億元」→ ("3,300", 3.3e11, "twd", "億", "元")。
     `bare=False` 只回有量級或單位的(句子裡的「第3季」「10月」不算)。"""
     out, text = [], unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千")   # 觀測站寫「仟元」
-    chained, text = evidence_units.compounds(text, _ZH_CUR)   # 「18億8000萬美元」是一個數字(12-17 實信)
+    chained, text = evidence_units.compounds(text)   # 「18億8000萬美元」是一個數字(12-17 實信)
     for pre, raw, mag, unit, post, noun in chained + _QUANT.findall(text):
         pre = pre or post
         if not (pre or mag or unit or bare):
@@ -112,8 +112,8 @@ def _quantities(text, *, bare: bool = False) -> list[tuple[str, float, str, str,
 
 def _scaled(raw: str, mag: str) -> list[float]:
     try:
-        return [evidence_units.value(raw, mag, _SCALE)]
-    except ValueError:
+        return [float(evidence_units.exact(raw, mag, _SCALE))]
+    except ArithmeticError:
         return []
 
 
@@ -159,9 +159,11 @@ def _operands(text: str, backed) -> list[tuple]:
     """同一條裡可拿來驗算倍數的數字:每次匹配各自看前面有沒有負號(「-3 美元」與「3 美元」分開算),
     且本身要有來源(PR #62 外審)。"""
     text, out = unicodedata.normalize("NFKC", str(text or "")).replace("仟", "千"), []   # 與 _quantities 同樣正規化
-    for rx in (_QUANT, _EN):
-        for m in rx.finditer(text):
-            if m.group(2) and not any(re.search(r"[-−負]\s*$", text[:at]) for at in (m.start(), m.start(2))):
+    rest = evidence_units.mask(text)
+    for rx, body in ((evidence_units.COMPOUND, text), (_QUANT, rest), (_EN, rest)):
+        for m in rx.finditer(body):
+            number = re.search(r"\d", m.group(0))
+            if number and not any(re.search(r"[-−負]\s*$", text[:at]) for at in (m.start(), m.start() + number.start())):
                 out += [q for q in _quantities(m.group(0)) if q[2] not in ("", "x") and q[1] > 0 and backed(q)]
     return out
 
@@ -205,9 +207,9 @@ def _ratio(claim: tuple, nums: list[tuple], text: str = "") -> bool:
     from decimal import ROUND_HALF_UP, Decimal
     raw, value, kind, *_ = claim
     if kind != "x" or value <= 1:
-        return False   # 複合金額的原文(「18億8000」)不能直接轉成 Decimal
+        return False
     exp = Decimal(1).scaleb(-(len(raw.split(".", 1)[1]) if "." in raw else 0))
-    nums = [(Decimal(r.replace(",", "")) * int(_SCALE.get(m, 1)), k, u) for r, _, k, m, u in nums]
+    nums = [(evidence_units.exact(r, m, _SCALE), k, u) for r, _, k, m, u in nums]
     stated = Decimal(raw.replace(",", ""))
     window = _approx_window(raw, text) if text else None
 

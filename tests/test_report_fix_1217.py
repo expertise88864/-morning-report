@@ -128,6 +128,8 @@ def test_review_pr84_compound_amounts_are_ratio_operands():
     ("截至12/17，188億8000萬美元已投入日本", "188.8 億美元投入日本", "17,188.8 億美元投入日本"),
     ("截至12/17,188億8000萬美元已投入日本", "188.8 億美元投入日本", "17,188.8 億美元投入日本"),
     ("增幅 3.5，18億8000萬美元已投入日本", "18.8 億美元投入日本", "8,000 萬美元投入日本"),
+    ("增幅 3.5，188億8000萬美元已投入日本", "188.8 億美元投入日本", "8,000 萬美元投入日本"),
+    ("截至2026/12/17，188億8000萬美元已投入日本", "188.8 億美元投入日本", "17,188.8 億美元投入日本"),
     ("截至12/17，188億美元已投入日本", "188 億美元投入日本", "17,188 億美元投入日本")])
 def test_review_pr84_a_comma_after_a_date_is_punctuation(text, good, bad):
     source = {"title": "增資", "link": "https://n.example/c", "fulltext": text}
@@ -164,3 +166,10 @@ def test_comma_view_keeps_positions():
     text = "截至12/17，188億、1，218億，第１，２３４名,3.5，18億"
     assert len(eu.commas(text)) == len(text)
     assert eu.commas(text) == "截至12/17、188億、1,218億、第１,２３４名,3.5、18億"
+
+
+def test_review_pr84_slash_separated_prices_are_not_dates():
+    for text in ("收盤價分別為1,200/1,300元", "收盤價分別為1，200/1，300元", "收盤價分別為900/1,300元"):
+        source = {"title": "收盤", "link": "https://n.example/f", "fulltext": text}
+        assert _ok("收盤價 1,300 元", source), text
+        assert not _ok("收盤價 300 元", source), text

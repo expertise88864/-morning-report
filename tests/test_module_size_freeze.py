@@ -245,7 +245,7 @@ MODULE_CEILINGS = {
     "journal_selection.py": 55,
     "net_retry.py": 25,   # 期交所逾時同日再試(2026-11-28)
     "target_price.py": 45,   # 證據核對的目標價位置(2026-11-27,外審 PR #70)
-    "evidence_units.py": 143,   # +複合金額「18億8000萬」、年月日排除(2026-12-17 實信);前值 85;證據核對的表頭單位(表頭對齊、自有單位欄排除)與同句幣別沿用(2026-12-15 實信,外審 PR #82)
+    "evidence_units.py": 144,   # +複合金額「18億8000萬」、年月日排除(2026-12-17 實信);前值 85;證據核對的表頭單位(表頭對齊、自有單位欄排除)與同句幣別沿用(2026-12-15 實信,外審 PR #82)
     "history_quality.py": 55,
     "official_announcements.py": 70,
     "content_overlap.py": 90,

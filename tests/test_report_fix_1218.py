@@ -55,3 +55,12 @@ def test_ratio_still_needs_the_same_unit():
     source = {"title": "人數", "link": "https://news.example/r", "excerpt": "上週18.1萬，前週9.05萬人。"}
     out, _ = _run("上週 18.1 萬，是前週 9.05 萬人的 2 倍", source)
     assert "2 倍（未核實）" in out
+
+
+def test_review_pr85_a_headcount_does_not_become_a_money_operand():
+    """外審 PR #85:人數替沒寫單位的「18.1 萬」背書後,不能再被當成金額去除美元算倍數。"""
+    source = {"title": "混合", "link": "https://news.example/m", "excerpt": "失業人數18.1萬人；原先募資9.05萬美元。"}
+    out, _ = _run("募資 18.1 萬，是原先 9.05 萬美元的 2 倍", source)
+    assert "2 倍（未核實）" in out
+    money = {"title": "募資", "link": "https://news.example/n", "excerpt": "募資18.1萬美元；原先募資9.05萬美元。"}
+    assert _ok("募資 18.1 萬，是原先 9.05 萬美元的 2 倍", money)   # 金額對上金額照樣能驗算

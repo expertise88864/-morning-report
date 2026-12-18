@@ -50,8 +50,7 @@ _KIND = {"%": "pct", "倍": "x", "bp": "bp", "個基點": "bp"}
 #: 單位要對得上才算有根據(「3,300 億元」不能替「3,300 兆元」背書;PR #34 外審)。
 #: 「2億用戶」「200 million users」是數量不是金額,不能替「2億美元」背書(PR #34 外審第三輪)。
 _MONEY = set(_CURRENCY.values())
-#: 沒寫單位的「18.1 萬」也能由「18.1萬人」背書(12-18 實信:初領失業金人數);反過來不行,寫了「人」就要對到人數。
-_COMPATIBLE = {"pct": {"pct"}, "x": {"x"}, "bp": {"bp"}, "count": {"count"}, "amt": _MONEY | {"amt", "count"},
+_COMPATIBLE = {"pct": {"pct"}, "x": {"x"}, "bp": {"bp"}, "count": {"count"}, "amt": _MONEY | {"amt"},
                **{k: {k, "amt"} for k in _MONEY}}
 #: 只認括號裡的來源標記;正文提到表名不算(PR #64 外審)。
 _HOUSE = re.compile(r"[（(\[]\s*(?:本報(?:類股|行情)統計|本報總經(?:表|指標)|類股熱度表)\s*[）)\]]")   # 總經:12-04 實信 WTI
@@ -142,13 +141,16 @@ def _market_values(quotes, budget: int = 20000) -> list[float]:
     return out
 
 
-def _supported(claim: tuple, pool: list[tuple], market: list[float] = ()) -> bool:
+def _supported(claim: tuple, pool: list[tuple], market: list[float] = (), *, headcount: bool = True) -> bool:
     """「13%」可對 12.6～13.4(四捨五入到整數);「13.2%」只對 13.15～13.25。大金額另容許 0.5%。
-    行情資料只有數字沒有單位:只拿來對漲跌幅與沒有量級的價格(「收 1,100 元」)。"""
+    行情資料只有數字沒有單位:只拿來對漲跌幅與沒有量級的價格(「收 1,100 元」)。
+    沒寫單位的「18.1 萬」也能由「18.1萬人」背書(12-18 實信);但這樣對上的不能當倍數的運算元(`headcount=False`),
+    否則人數會被當成金額去除美元(PR #85 外審)。寫了「人」仍要對到人數。"""
     raw, value, kind, mag, *_ = claim
     decimals = len(raw.split(".", 1)[1]) if "." in raw else 0
     tol = max(0.5 * 10 ** -decimals * _SCALE.get(mag, 1.0) + 1e-9, abs(value) * 0.005)
-    if any(k in _COMPATIBLE.get(kind, ()) and abs(v - value) <= tol for _, v, k, *_ in pool):
+    kinds = _COMPATIBLE.get(kind, set()) | ({"count"} if headcount and kind == "amt" else set())
+    if any(k in kinds and abs(v - value) <= tol for _, v, k, *_ in pool):
         return True
     if kind in ("twd", "amt") and mag == "億":   # 只認以億為單位的欄位;指數點數不能替成交額背書(11-07 實信 424 億元)
         return any(isinstance(v, _Yi) and abs(v - value / 1e8) <= tol / 1e8 for v in market)
@@ -290,7 +292,7 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     text = _ID.sub(" ", _META.sub(" ", block))
     import target_price
     plain, own = target_price.split(text, _quantities)   # 目標價只認新聞(第 6 欄;11-27、PR #70)
-    backed = (_operands(plain, lambda q: _supported(q, cited, market)) + [q[:5] for q in own if q[5] and q[1] > 0 and _supported(q, news)]
+    backed = (_operands(plain, lambda q: _supported(q, cited, market, headcount=False)) + [q[:5] for q in own if q[5] and q[1] > 0 and _supported(q, news)]
               if any(q[2] == "x" for q in own) else [])
     for claim in own:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):

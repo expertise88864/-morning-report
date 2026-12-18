@@ -757,6 +757,139 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2459327625",
+        "title": "2026/12/18(五)輝達狂飆12% 年底還有戲?央行全面鬆綁!房市能起死回生？【早晨財經速解讀】",
+        "title_key": "20261218五輝達狂飆12年底還有戲央行全面鬆綁房市能起死回生早晨財經速解讀",
+        "published": "Fri, 18 Dec 2026 01:11:40 +0000",
+        "processed_at": "2026-12-18T07:25:43Z",
+        "digest": {
+          "summary_points": [
+            "主持人解讀美股大漲非因晶片走私案落幕，而是盧特尼克聽證會排除最壞情境——商務部長未認定黃仁勳應起訴、美國未全面封鎖中國晶片；後續參院還需貝申特、盧比歐等作證，事件未結束。",
+            "主持人提醒本輪反彈的關鍵在量能：輝達大漲但量能回不到11月暴跌接盤量，能緩步回升才可打底；台股量能需維持7,000億至8,000億，暫不期待回1兆，否則僅是反彈波。",
+            "主持人認為台灣央行升息半碼表面抗通膨，實際目的是阻止台幣續貶帶動輸入性通膨；進口物價以新台幣計價年增近31%，加上外資賣股、資金赴美設廠不回台，匯率才是核心。",
+            "主持人判斷央行放寬房市不是漸進而是「全面救房」：取消第二戶房貸成數上限、調高法人/第三戶/豪宅與建商餘屋成數，豪宅門檻全面上調；主因銀行放款已被AI企業排擠，AI製造業放款年增53.5%，不動產僅3.5%，放了也未必借得到。",
+            "主持人對房市看法：交易量今年有機會見底、明年溫和復甦；北台灣新屋/預售有撐甚至上攻，中南部因假台積宅修正較重，高雄已率先轉正；但26-28年還有35萬至40萬戶新屋完工，解約潮未結束，建商壓力仍在。",
+            "主持人技術面指出輝達已站回兩大長期支撐：200週均線120美元與2023年10月低點起算的成交加權平均125美元；類似2025年4月關稅風暴後反彈結構，但量能不足，不期待立刻出現大行情。",
+            "主持人認為七大巨頭技術面出現分化：亞馬遜最穩健維持上行通道，蘋果、特斯拉仍在箱型/多頭軌道；Google、微軟已測試或跌破長期支撐，輝達死亡交叉且大幅偏離200日均線，市場各自尋找估值底部。",
+            "主持人指出國安基金護盤捉襟見肘：規模僅2,000億對比日均量逾1兆，進場點火後外資、投信、自營商與散戶都沒跟，外資護盤期間賣超6,800億，阮清華自述血壓飆高；護盤難度高，後市仍需觀察量能。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為盧特尼克聽證會排除最壞情境、黃仁勳未被商務部認定應起訴，輝達先前被過度抑制的股價迎來風險溢價修復；但量能不足，不期待立刻出現大行情。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "亞馬遜",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為亞馬遜是七巨頭中技術面最穩健的企業，即使資本支出與現金流不算特別好，仍維持上行通道。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "蘋果",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為蘋果因股市反彈使防禦性地位減弱而遭賣壓，但仍維持顯著多頭軌道。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Google",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出Google股價修正到長期上升趨勢線，短期均線死亡交叉，以盤待跌。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "微軟",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為微軟原本W底已成立，但本輪下修快且跌破200日均線，看是否有機會暴力反彈。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為Meta仍在2020年9月以來的大型箱型區間整理，尚未觸及重要底部，技術面相對好看。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "特斯拉",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為特斯拉過去兩年漲幅有限，因此保持在相對箱型區間。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為美股反彈是盧特尼克聽證會排除最壞情境後的風險溢價修復，後續需觀察量能與參院證詞；台股反彈也須量能回升才能從反彈轉為打底。央行升息半碼重點在阻貶，房市政策已轉向全面鬆綁。",
+          "action_view": "左側投資迎來反彈契機但勿追高，右側需等量能拉升，否則仍視為反彈波。房市賣方可能因央行鬆綁再撐半年，後續觀察不動產放款是否回溫。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 7,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2458390356",
         "title": "2026/12/17(四)反彈來襲 大空頭貝瑞翻多 美股迎來轉折?年底行情還有救?【早晨財經速解讀】",
         "title_key": "20261217四反彈來襲大空頭貝瑞翻多美股迎來轉折年底行情還有救早晨財經速解讀",
@@ -1571,58 +1704,86 @@
           }
         },
         "shown_at": "2026-12-07T22:24:24Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2449791912",
-        "title": "2026/12/4(五)老黃闖關 美股脫險了?幣圈重挫 流動性告急?美股漲勢能持續?【早晨財經速解讀】",
-        "published": "Fri, 04 Dec 2026 01:10:22 +0000",
-        "processed_at": "2026-12-04T02:52:35Z",
-        "digest": {
-          "summary_points": [
-            "針對黃仁勳國會聽證，主持人認為雖有企業治理與晶片流向管理不嚴的疑慮，但公開資訊無法證明他蓄意危害國安，風波本質上對輝達是利多／利空出盡，惟東南亞與台灣後續可能面臨新一輪AI晶片管制。",
-            "美元流動性告急：財政部60億美元買回操作竟吸引758億美元公債出售、聯準會隔夜逆回購使用規模升至650億美元，SOFR高於準備金利率；主持人認為這是年底季節性現金需求，但將迫使聯準會緊縮進入尾聲，類似2018年，若12月FOMC釋出轉向訊號反而有利股市。",
-            "主持人以奢侈品市場佐證消費疲弱：美國第三季GDP成長4.3%主要由AI非住宅投資貢獻，但愛馬仕、LV今年跌約四成，中國二手奢侈品牌折價率偏高，認為中產消費力收縮，使聯準會沒有太多緊縮條件。",
-            "比特幣單日一度暴跌11%並創兩天新低，主持人認為是量子加密恐慌與流動性不足造成信心撤離；他並列舉台灣多起資安外洩，認為AI副作用正在打擊AI股與部分資產。",
-            "主持人認為美股本週利空不跌、標普反彈已收復約一半跌幅，但接下來缺乏流動性推升估值，應以獲利上行帶動股價較穩健安全，而非靠本益比擴張。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為聽證會未證明黃仁勳蓄意危害國安，風波本質上屬利多／利空出盡，但晶片流向管理與企業治理仍存疑慮。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "他沒做什麼大措施。本質上應該是利多。或者說利益空進出。",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為本週美股利空不跌，利空持續但陸續抵銷；年底流動性緊縮可能迫使聯準會結束緊縮，類似2018年，若12月FOMC透露轉向，反有利股市。",
-          "action_view": "主持人認為標普反彈已收復約一半跌幅，但缺乏流動性下，接下來要靠基本面／獲利上行帶動股價，而不是靠本益比擴張；以獲利推動較穩健安全。",
-          "notable_quote": "用本益比用獲利的上行。來推動股價往上走。它反而來得更加穩健。更加安全。",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "用本益比用獲利的上行。來推動股價往上走。它反而來得更加穩健。更加安全。"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-05T03:03:30Z"
       }
     ]
   },
   "statementdog": {
     "name": "財報狗",
     "episodes": [
+      {
+        "guid": "cmxrn2vk8032g01tch2oq78t6",
+        "title": "588.【財經時事放大鏡】美國算力出租中心夢",
+        "title_key": "588財經時事放大鏡美國算力出租中心夢",
+        "published": "Thu, 17 Dec 2026 23:02:04 GMT",
+        "processed_at": "2026-12-18T07:45:05Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為 NVIDIA 對海外非美雲端客戶從賣斷轉為「只租不賣」，目的在保護自家 AI 生態系並承擔客戶融資壓力；其估算 NVIDIA 財力足以支應新增約一成的資料中心營收（約 600 億美元中的 10%，即約 60 億美元）所衍生的資金需求。",
+            "主持人認為真正關鍵是美國商務部如何定義「區域雲端供應商」與 KYC 紅線；台灣占 NVIDIA 出貨地約兩成，非大型 CSP 客戶受影響最模糊，技嘉因此券商看法分歧、股價先跌。",
+            "主持人認為 Oracle 最新財報雖 RPO 下滑引發成長停滯疑慮，但獲利漂亮、信用利差收窄且又籌得 200 億美元，反映債市風險情緒改善，短期算先穩住。",
+            "主持人預測 AI 資本支出明年變化不大，後年即便各家下修仍是大幅成長；短期上游交期縮短、價格不易上漲，壓力集中在偏 commodity 的零組件，最上游半導體影響尚有限。",
+            "主持人觀察德州電力審批雖大量通過，但調查顯示三分之二新增資料中心尚無簽約客戶；未來自備燃氣或太陽能發電、美國製造回流與缺電水電工受惠是後續關注重點。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為 NVIDIA 以租代賣是保護生態系的必須動作，且其財務規模足以承擔租賃模式帶來的資金需求，營收衝擊可控。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "NVIDIA真的是這個公司已經大到可以付這麼多錢了",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Oracle",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為 Oracle 獲利漂亮，債券市場信用利差收窄、成功籌資 200 億美元，風險情緒改善，短期算穩住。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我會覺得就欸其實還是算是蠻正向的一個發展啦",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "技嘉",
+              "code": "2376",
+              "market": "TW",
+              "direction": "neutral",
+              "reason": "主持人指出技嘉出貨受美國商務部 KYC 紅線影響模糊，券商看法分歧、股價已先跌，短期不確定性高。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "技嘉如果大家去看這禮拜發的對他的看法欸超級模糊欸就每個人講的差超多的跌爛了喔股價先跌了",
+                "direction": "neutral"
+              }
+            }
+          ],
+          "market_view": "主持人認為 AI 資本支出明年變化不大，後年即使下修仍是大成長；短期美國流動性緊縮與法規紅線造成停滯，但長線需求尚未見大幅縮手。",
+          "action_view": "主持人建議重點追蹤 NVIDIA 對「區域雲端供應商」定義與美國商務部 KYC 紅線細則，以及德州電力審批與自備電網趨勢；操作上未明確喊加減碼，等待細則塵埃落定再重新計算。",
+          "notable_quote": "NVIDIA真的是這個公司已經大到可以付這麼多錢了",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "NVIDIA真的是這個公司已經大到可以付這麼多錢了"
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "cmxlzo66s01jv01zy7wu8e2do",
         "title": "587.【達人聊產業】今天不做資安，明天就會後悔 ft.安碁資訊吳乙南總經理",
@@ -2367,108 +2528,6 @@
           }
         },
         "shown_at": "2026-11-13T22:16:19Z"
-      },
-      {
-        "guid": "cmw3stv1m089s01y1gwvm7dpx",
-        "title": "576.【財經時事放大鏡】期中選舉 x AIDC & Marvell 併購 Lumentum",
-        "published": "Thu, 05 Nov 2026 23:02:08 GMT",
-        "processed_at": "2026-11-06T00:55:27Z",
-        "digest": {
-          "summary_points": [
-            "主持人 SKY 認為本週股市波動主因美國期中選舉被市場解讀為 AI 資料中心信任投票，共和黨三處失利引發 AI 監管與資料中心遞延擔憂，但選後政策通常會妥協，長期需求無虞，短期波動加大。",
-            "主持人以 Anthropic S1 十倍速成長與 Palantir 主權 AI 商業營收超過政府營收為例，說明企業採用 AI 需求強勁，他完全不懷疑需求，只懷疑需求成長性是否讓市場覺得「不夠刺激」而修正估值。",
-            "主持人 SKY 認為美國資料中心供給受限會造成短期算力緊缺、既有算力漲價，並促使資金轉向非美市場（台灣、馬來西亞、日本等）建資料中心，台灣國網中心已有多期標案，可關注電力、非美受惠與地端 AI 加速方向。",
-            "主持人分析 Marvell 併購 Lumentum 是長線布局 AI 光互連、OIO 等光通訊架構，市場短期不買單是因溢價與純度疑慮，但他認為三到五年市場巨大，布局合理。",
-            "主持人提醒操作上不要過度加大槓桿買正二，AI 資料中心短期雖有遞延與估值獲利雙殺，但不必太悲觀，可關注電力受限晶片、非美市場受惠者與地端 AI 等方向。"
-          ],
-          "tickers": [
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人認為台積電評價便宜，股價退到像衰退的水準，顯示投資價值浮現。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "台積電有貴嗎很便宜好不好它退到這個有點像是我說便宜是跟大家比啦有點像是衰退的感覺",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人以評價面看 NVIDIA 遠期本益比尚可，跌勢屬利率上升引發的估值修正，非基本面轉差。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "那你說NVIDIA貴嗎FourP來看好像還好",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "華邦電",
-              "code": "2344",
-              "market": "TW",
-              "direction": "neutral",
-              "reason": "主持人討論華邦電法說，認為 DRAM 價格難再漲也難跌，股價可能跌到一定程度後反彈，後續需關注公司新事業發展。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "但你說這件事情跟股價的連動性我覺得已經變很小了現在看起來就是他會疊到一定程度然後大家覺得很便宜又衝回去對啊 但這些公司已經跟以前不一樣了啦你要關注他們拿這些錢要搞什麼飛機喔他搞新的飛機可能會有新的就搞新的business可能會有意思喔對 我個人的看法是這樣",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "Marvell",
-              "code": "MRVL",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為 Marvell 併購 Lumentum 雖短期市場不買單，但長線布局 AI 光互連、OIO 等光通訊架構，三到五年市場巨大，併購合理。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我自己看啦我自己看我就是覺得還是蠻算一個長遠來看還蠻不錯的大家就是看這個底層架構往光學走的這個巨大的市場啦對啊 大家隨便算一算也都知道這個真的很可怕",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "Palantir",
-              "code": "PLTR",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人以 Palantir 主權 AI 商業營收超過政府營收為例，說明企業採用 AI 服務需求強勁，但未直接評論其股價前景。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人 SKY 認為本週波動主要來自美國期中選舉對 AI 監管的擔憂，短期需求遞延與高利率導致估值、獲利雙殺，但選後政策通常會妥協，AI 需求長期難消失。",
-          "action_view": "",
-          "notable_quote": "我完全不懷疑需求會有問題啊我懷疑的只有需求的成長性讓大家覺得不夠刺激所以要修正",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "我完全不懷疑需求會有問題啊我懷疑的只有需求的成長性讓大家覺得不夠刺激所以要修正"
-          },
-          "direction_quality": {
-            "attributed": 4,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-06T22:17:34Z"
       }
     ]
   },

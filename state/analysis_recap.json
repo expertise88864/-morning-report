@@ -281,54 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空 -96,653 口能否在 5 天內收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "t82f11dc9488a1aa4",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w197",
-   "status": "open",
-   "created": "2026-12-14",
-   "last_reviewed": "2026-12-18",
-   "deadline": "2026-12-19"
-  },
-  {
-   "trigger": "外資台指期淨空 -96,653 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
-   "trigger_full": "外資台指期淨空 -96,653 口能否收斂至 -9 萬口以內（觀察期：5 天內）。",
-   "trigger_key": "ta7736196e8c42cee",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w201",
-   "status": "open",
-   "created": "2026-12-14",
-   "last_reviewed": "2026-12-18",
-   "deadline": "2026-12-19"
-  },
-  {
-   "trigger": "外資台指期淨空能否由 -91,932 口收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空能否由 -91,932 口收斂至 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "tda2659ef525acedf",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w204",
-   "status": "open",
-   "created": "2026-12-15",
-   "last_reviewed": "2026-12-17",
-   "deadline": "2026-12-20"
-  },
-  {
-   "trigger": "加權指數能否在 5 個交易日內收復 36,102 點的昨日收盤(觀察期:5 天內)",
-   "trigger_full": "加權指數能否在 5 個交易日內收復 36,102 點的昨日收盤(觀察期:5 天內)",
-   "trigger_key": "t7b67c9f01c62ef46",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w208",
-   "status": "open",
-   "created": "2026-12-16",
-   "last_reviewed": "",
-   "deadline": "2026-12-21"
-  },
-  {
    "trigger": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
    "trigger_full": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
    "trigger_key": "tfb4486f8e2818490",
@@ -337,44 +289,8 @@
    "watch_id": "w210",
    "status": "open",
    "created": "2026-12-17",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-21",
    "deadline": "2026-12-22"
-  },
-  {
-   "trigger": "SOX 單日 +5.99% 後，能否在 5 個交易日內不回落至 12 月 15 日的 8,840.19 點以下(觀察期:5 天內)",
-   "trigger_full": "SOX 單日 +5.99% 後，能否在 5 個交易日內不回落至 12 月 15 日的 8,840.19 點以下(觀察期:5 天內)",
-   "trigger_key": "t7f9cdf6bff77244e",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w211",
-   "status": "open",
-   "created": "2026-12-17",
-   "last_reviewed": "",
-   "deadline": "2026-12-22"
-  },
-  {
-   "trigger": "加權能否收在模型估計的開盤位置 38,926.56 點之上，且成交金額維持 7,000 億元以上（觀察期：今日）",
-   "trigger_full": "加權能否收在模型估計的開盤位置 38,926.56 點之上，且成交金額維持 7,000 億元以上（觀察期：今日）",
-   "trigger_key": "tf0da3b0394474148",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w212",
-   "status": "open",
-   "created": "2026-12-18",
-   "last_reviewed": "",
-   "deadline": "2026-12-19"
-  },
-  {
-   "trigger": "VIX9D/VIX 現為 0.956，能否維持在 1.0 以下、VIX 維持 20 以下（觀察期：5 天內）",
-   "trigger_full": "VIX9D/VIX 現為 0.956，能否維持在 1.0 以下、VIX 維持 20 以下（觀察期：5 天內）",
-   "trigger_key": "t606bf1bed93aa7ce",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w213",
-   "status": "open",
-   "created": "2026-12-18",
-   "last_reviewed": "",
-   "deadline": "2026-12-23"
   },
   {
    "trigger": "外資台指期淨空 -101,935 口能否收斂至 -9 萬口以內（觀察期：5 天內）",
@@ -385,48 +301,82 @@
    "watch_id": "w214",
    "status": "open",
    "created": "2026-12-18",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-21",
    "deadline": "2026-12-23"
+  },
+  {
+   "trigger": "12/21 開盤後加權能否站上模型估計的 38,649 點並維持，若開高後回落跌破 38,437.38 點的 12/18 收盤，代表夜盤 +2.17% 只是一次性反應（觀察期：今日）",
+   "trigger_full": "12/21 開盤後加權能否站上模型估計的 38,649 點並維持，若開高後回落跌破 38,437.38 點的 12/18 收盤，代表夜盤 +2.17% 只是一次性反應（觀察期：今日）",
+   "trigger_key": "t4ddc0dce20ca6fac",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w215",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-22"
+  },
+  {
+   "trigger": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "t78386996b6463f30",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w216",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-26"
+  },
+  {
+   "trigger": "12/22 美國聯邦公報正式刊登實體清單後，智邦是否發布重訊釐清別名爭議（觀察期：5 天內）",
+   "trigger_full": "12/22 美國聯邦公報正式刊登實體清單後，智邦是否發布重訊釐清別名爭議（觀察期：5 天內）",
+   "trigger_key": "tdd476eacf5d9abe3",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w217",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-26"
   }
  ],
- "watch_seq": 214,
+ "watch_seq": 217,
  "legacy_report": {
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330）與先進製程工具鏈**：經濟部說明，美商務部 12 月 15 日把量子與半導體關鍵軟體及技術納入出口管制，其中晶背供電（把供電線路移到晶圓背面以降低電阻的製程技術）相關的電子設計自動化軟體與製程技術在列，台灣因非屬四大國際出口管制協議正式成員國而未適用許可例外，將向美方反映產業需求。管制對象從設備延伸到設計工具與製程方法，若許可取得不順，先進節點的採用時程會多出行政摩擦，但不等於技術中斷。經濟部未說明哪些工具、哪些節點受影響，缺這兩個參數，對 2330 導入時程的量級判斷不出來。這與上一條同受美國政策推力，方向卻相反：一條把產能往美國搬，一條把先進製程的工具納管。**[A 級・信心:中]**　[經濟部](https://news.cnyes.com/news/id/6697168)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭，3 奈米與 5 奈米市占逾九成）**：延續 12/17 美股時段 ADR 大漲 7.1% 帶動 12/18 開盤跳空 +3.11% 的氣勢，2330 當日收 2,125 元、漲 1.67%，但 12/18 美股時段 ADR 轉為收跌 0.56%。ADR 轉弱讓週一開盤缺少美股映射支撐，主要動能只剩夜盤台指期 +2.17%，模型據此估加權開盤 38,649 點、上漲 0.55%，2330 開盤中樞估 2,115.96 元、區間 2,105.29 至 2,155.39 元。要留意 2330 五日已累漲 5.72%，屬短期超漲，加上系統性風險亮橙燈，追高容錯空間明顯縮小。**[A 級・信心:中]**　[自由財經](https://ec.ltn.com.tw/article/breakingnews/5677464)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6697168"
+     "https://ec.ltn.com.tw/article/breakingnews/5677464"
     ]
    },
    {
-    "statement": "**美光（MU，全球第三大 DRAM 廠，AI 伺服器 HBM 供應商）**：公告財報（SEC 8-K 2.02），CNBC 報導營收年增逾四倍並優於預期，盤後股價仍下跌；公司同時宣布投資 250 億美元在紐約州興建封裝廠。記憶體報價是台股 DRAM 族群的直接參考，昨日台股記憶體已先反應，華邦電單日 +9.76%。財報好、股價跌說明漲價預期已在價格裡；要判斷對台廠報價的實際傳導，還缺美光下季毛利率指引與各產品線報價漲幅，因此量級判斷不出來，對 2330 只有 HBM 基礎晶粒這個間接連結。對照節目觀點：M觀點 EP363（12/18 發布）認為 AI 基建會因資金緊縮先放緩、記憶體等價格將鬆動，與美光這一季的數字形成分歧，差異在時間尺度——節目看未來一年，財報反映剛過去一季。**[A 級・信心:中]**　[CNBC](https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html) [Bloomberg Markets](https://www.bloomberg.com/news/videos/2026-12-17/micron-slides-despite-record-earnings-closing-bell-video) [鉅亨頭條](https://news.cnyes.com/news/id/6697257)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭）**：宣布投資 226 億美元在美國德州新建 2 奈米廠，並獲蘋果與 AMD 公開支持；同日三星也以德州泰勒三座新廠對陣，先進製程競爭正式延伸到美國本土。傳導機制在成本與客戶綁定之間拉扯：海外 2 奈米產能可分散地緣風險並綁住美系客戶，但海外廠單位成本較高，長期會稀釋毛利率。報導未給投產時程與產能規模，對 2330 獲利的影響量級目前判斷不出來，下一次里程碑是 2027/1/21 法說是否揭露海外廠成本結構。**[A 級・信心:中]**　[鉅亨期貨](https://news.cnyes.com/news/id/6698709) [經濟日報](https://news.google.com/rss/articles/CBMigAFBVV95cUxPUnRwVWlLdHdSZk80MkRpdk1qLVE5cjRUYk05Sy0xRzdDcm1Mb1lKV011U2hQeldvWlhiTjBvSjJuY2ZxWWlDNTBTUUJ1ankyQzlVdlpOM0V3LVFTQTkzek9RcWNvVzZSeWw0Vy1RTVlGd1V5RldIVEhZTGg0YWpFTQ?oc=5)",
     "source_urls": [
-     "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
-     "https://www.bloomberg.com/news/videos/2026-12-17/micron-slides-despite-record-earnings-closing-bell-video",
-     "https://news.cnyes.com/news/id/6697257"
+     "https://news.cnyes.com/news/id/6698709",
+     "https://news.google.com/rss/articles/CBMigAFBVV95cUxPUnRwVWlLdHdSZk80MkRpdk1qLVE5cjRUYk05Sy0xRzdDcm1Mb1lKV011U2hQeldvWlhiTjBvSjJuY2ZxWWlDNTBTUUJ1ankyQzlVdlpOM0V3LVFTQTkzek9RcWNvVzZSeWw0Vy1RTVlGd1V5RldIVEhZTGg0YWpFTQ?oc=5"
     ]
    },
    {
-    "statement": "**聯發科（2454，全球第二大 IC 設計廠）、世芯-KY（3661，ASIC 設計服務）、創意（3443，ASIC 設計服務）**：博通喊旺 AI 晶片後，這三檔包辦台股成交值前 5 名中的 3 席。ASIC 客製晶片量產要走台積電先進製程與 CoWoS（把多顆晶片疊在同一載板、當成一顆用的先進封裝），成交升溫意味著與 GPU 分食同一批先進封裝排程。報導沒有給新訂單金額或投片量，世芯昨日收 4,480 元、單日僅 -0.33%（行情資料），今天要判斷的是買盤延續性而非業績。它與美光那條的關係是：記憶體與 ASIC 分吃同一段先進製程與封裝產能。**[B 級・信心:低-中，資訊有限]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTFBpZ0lNTmhDOFhVazd1WkRHdEI1a2F6VmtxazRxcEFfekdOWWdXZGtxdndfY2lQaEcwdE80VS1UY1RXWWxJZVd3MUlPdERpZWN4eU9vT0F4WjJHd9IBX0FVX3lxTE00RlhwSDhoTW9pb2doUUowTDBkYUpiVVc2R0VoVl9STzFFVjNXREdfeS1RUGVZSGdlMldibVhzMGFuY0xVTkxRSGpsbmRQckdGMjJmd01FYVJTN2dGVndn?oc=5)",
+    "statement": "**聯發科（2454，全球第二大 IC 設計廠，主力手機 SoC 與邊緣 AI 晶片）**：投資小晶片（chiplet，把多顆不同功能晶粒封裝成一顆）公司 TYLsemi，鎖定 AI 資料中心客製化晶片。小晶片方案要落地得先過台積電先進製程與先進封裝這一關，等於替 2330 的封裝需求再添一條客製化 ASIC 路線。這與世芯-KY 過去五日累漲 21.8%、單日營收年增逾五倍的籌碼熱度指向同一件事，但投資金額與合作時程均未揭露，對 2330 的實質拉貨貢獻還看不出量級。**[B 級・信心:低-中，資訊有限]**　[TechNews 科技新報](https://news.google.com/rss/articles/CBMikAFBVV95cUxPXzhuRWxoWHdmSkVFMzJRYkhaU29lVlljWlRGUVZmMFlJd3luVU15b25RNEpKcmE2bkNpbDVuNVlkLW93UzcyRjNQdXc5aE5CMVJSeUw2RzVmZVNFY2dXSHI0dzROcWw5b1daVmtHbEZLRXIyR192RFBhZGRDYVhueWtmcVlwdGJiUkwxdk9YNDY?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBpZ0lNTmhDOFhVazd1WkRHdEI1a2F6VmtxazRxcEFfekdOWWdXZGtxdndfY2lQaEcwdE80VS1UY1RXWWxJZVd3MUlPdERpZWN4eU9vT0F4WjJHd9IBX0FVX3lxTE00RlhwSDhoTW9pb2doUUowTDBkYUpiVVc2R0VoVl9STzFFVjNXREdfeS1RUGVZSGdlMldibVhzMGFuY0xVTkxRSGpsbmRQckdGMjJmd01FYVJTN2dGVndn?oc=5"
+     "https://news.google.com/rss/articles/CBMikAFBVV95cUxPXzhuRWxoWHdmSkVFMzJRYkhaU29lVlljWlRGUVZmMFlJd3luVU15b25RNEpKcmE2bkNpbDVuNVlkLW93UzcyRjNQdXc5aE5CMVJSeUw2RzVmZVNFY2dXSHI0dzROcWw5b1daVmtHbEZLRXIyR192RFBhZGRDYVhueWtmcVlwdGJiUkwxdk9YNDY?oc=5"
     ]
    },
    {
-    "statement": "**【金融｜台灣】中信金（2891，台灣最大民營金控之一，銀行與壽險雙引擎）**：宣布以約 310 億元取得安泰銀 100% 股權，首創「同股不同價」——大股東隆力集團的 39.2% 私募股份每股 8.43812 元，其餘 60.8% 每股 20.6 元、溢價 20%。金管會表示尚未收到申請案，員工安置計畫與勞資協商將列審查重點；合併後雙重槓桿比可能升至 123.73%、接近法定上限 125%。這筆交易的意義在於吃掉的是資本與槓桿空間，未來再併購的彈性會收窄，對每股盈餘的貢獻取決於安泰銀獲利規模，尚無法量化。安泰銀昨日跳空漲停鎖住 19 元、逾 26 萬張搶買。**[A 級・信心:中]**　[中央社財經](https://www.cna.com.tw/news/afe/202612170366.aspx) [CMoney](https://news.google.com/rss/articles/CBMikAFBVV95cUxQLXNIOFVZLXFxMlU5RW1fUGxRWUtZTm1fUElWaW14WVl6QkVYbXhDWVcxay1nU2xYdkhoS3ZfQzlCMjByYUhKaFI5emdSUVVRMGdiZ3U1VXFyMWVxWmx5Sm10ZlZzSnlZeWU0Q3RSbFgyNHE5R0FDY2VtcjVuRTJVTlRhUy1FYnlUaWtEaXNfOVU?oc=5)",
+    "statement": "**高通（QCOM，全球手機晶片龍頭）**：在收購英國同業的文件中證實正在全球裁員，未說明職位數量，反映手機晶片業績承壓。裁員本身不能證明資金或現金流受限，也不等於 AI 資料中心擴建放緩，兩者要分開看。真正的訊號在需求面：手機 SoC 若持續疲弱，聯發科手機本業與手機零組件供應鏈的定價假設要保守以對，這與上一條聯發科往 ASIC 轉進的方向一正一反。**[B 級・信心:低，資訊有限]**　[中央社國際](https://www.cna.com.tw/news/aopl/202612180332.aspx)",
     "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612170366.aspx",
-     "https://news.google.com/rss/articles/CBMikAFBVV95cUxQLXNIOFVZLXFxMlU5RW1fUGxRWUtZTm1fUElWaW14WVl6QkVYbXhDWVcxay1nU2xYdkhoS3ZfQzlCMjByYUhKaFI5emdSUVVRMGdiZ3U1VXFyMWVxWmx5Sm10ZlZzSnlZeWU0Q3RSbFgyNHE5R0FDY2VtcjVuRTJVTlRhUy1FYnlUaWtEaXNfOVU?oc=5"
+     "https://www.cna.com.tw/news/aopl/202612180332.aspx"
     ]
    },
    {
-    "statement": "**【金融｜台灣】壽險型金控（國泰金 2882、富邦金 2881，壽險為主要獲利引擎）**：金管會針對壽險賣股獲利能否配息給出審查原則，保險局稱一次性獲利不設上限，但要檢驗資本實力與獲利品質，並盯四項關鍵。傳導是「資本利得→可分配盈餘→現金股息」這條鏈被加上體質條件，若資本適足未達標，配息空間會比過去保守，存股族對殖利率的預期需要下修。具體門檻與可配發比例的計算方式尚未公布，對個別公司的金額影響判斷不出來。對銀行主體為主的金控相對有利。**[A 級・信心:中]**　[Business Insider Taiwan](https://news.google.com/rss/articles/CBMiV0FVX3lxTE9KMVlHd1dndnZIYzUtWWgwOW00aVc4b2plVC1VWl9ncnQ5RkpTNXJaNElLS0QzZlUxM0hYYkpZVzhfMHhPUU85N3lDajFLUlR3QXN4ZGZhVQ?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE95OWJYelFEeGtDMHd4enQ0LXg3OGZDSHlTbElFNHpTNi1kd1h4bTRsQWRvaTlLUm9DR3p4OFhHSUZGRFNOaFRVOXM2WjU4WVpYZUdGOVVPQmxHQXBVX3Jz?oc=5)",
+    "statement": "**【金融｜台灣】中信金（2891，民營金控，銀行與壽險為雙引擎）**：全現金併購安泰銀的消息 12/18 持續消化，當日股價收跌 3.3%，但外資單日敲進中信金 14.5 萬張、整體外資現貨買超 207 億元。傳導在資本與槓桿：全現金交易直接消耗集團資本，後續再併購的彈性會收窄；對每股盈餘的貢獻取決於安泰銀獲利規模，報導未給數字，量級判斷不出來。值得注意的是現貨大買與台指期空單增至 10.4 萬口並存，這不能證明是同一批人避險。**[A 級・信心:中]**　[Yahoo股市](https://news.google.com/rss/articles/CBMif0FVX3lxTE1RLU00S3lONGRjeFI3b256LXdKSURPQ1FqQkp4NGVrZHYta3VKQ2U4N18zaE5XVzh4UzRJUjZmdVJya0poVkdiejBrZFM3c0ItRDVGNmgzUjdZWW95RWluY2dxWlNnMk41SWw2czkzSkY4dTUyNk5qTElWRkFYTnc?oc=5) [鉅亨台股](https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1OHJKbEQ3QjAwbUVrZjNUVTJicjBLdEhiaGt4UWZLeEd5MFg4ancwRlYzSFlDWEs5VE1tX0RvemZmRDJyS2dmRFh1dEdVTnc?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9KMVlHd1dndnZIYzUtWWgwOW00aVc4b2plVC1VWl9ncnQ5RkpTNXJaNElLS0QzZlUxM0hYYkpZVzhfMHhPUU85N3lDajFLUlR3QXN4ZGZhVQ?oc=5",
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE95OWJYelFEeGtDMHd4enQ0LXg3OGZDSHlTbElFNHpTNi1kd1h4bTRsQWRvaTlLUm9DR3p4OFhHSUZGRFNOaFRVOXM2WjU4WVpYZUdGOVVPQmxHQXBVX3Jz?oc=5"
+     "https://news.google.com/rss/articles/CBMif0FVX3lxTE1RLU00S3lONGRjeFI3b256LXdKSURPQ1FqQkp4NGVrZHYta3VKQ2U4N18zaE5XVzh4UzRJUjZmdVJya0poVkdiejBrZFM3c0ItRDVGNmgzUjdZWW95RWluY2dxWlNnMk41SWw2czkzSkY4dTUyNk5qTElWRkFYTnc?oc=5",
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1OHJKbEQ3QjAwbUVrZjNUVTJicjBLdEhiaGt4UWZLeEd5MFg4ancwRlYzSFlDWEs5VE1tX0RvemZmRDJyS2dmRFh1dEdVTnc?oc=5"
     ]
    }
   ]

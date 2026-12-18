@@ -50,7 +50,8 @@ _KIND = {"%": "pct", "倍": "x", "bp": "bp", "個基點": "bp"}
 #: 單位要對得上才算有根據(「3,300 億元」不能替「3,300 兆元」背書;PR #34 外審)。
 #: 「2億用戶」「200 million users」是數量不是金額,不能替「2億美元」背書(PR #34 外審第三輪)。
 _MONEY = set(_CURRENCY.values())
-_COMPATIBLE = {"pct": {"pct"}, "x": {"x"}, "bp": {"bp"}, "count": {"count"}, "amt": _MONEY | {"amt"},
+#: 沒寫單位的「18.1 萬」也能由「18.1萬人」背書(12-18 實信:初領失業金人數);反過來不行,寫了「人」就要對到人數。
+_COMPATIBLE = {"pct": {"pct"}, "x": {"x"}, "bp": {"bp"}, "count": {"count"}, "amt": _MONEY | {"amt", "count"},
                **{k: {k, "amt"} for k in _MONEY}}
 #: 只認括號裡的來源標記;正文提到表名不算(PR #64 外審)。
 _HOUSE = re.compile(r"[（(\[]\s*(?:本報(?:類股|行情)統計|本報總經(?:表|指標)|類股熱度表)\s*[）)\]]")   # 總經:12-04 實信 WTI

@@ -11983,6 +11983,40 @@
     "name": "Prof G Markets",
     "episodes": [
       {
+        "guid": "eb05c4bc-c3c8-11f0-b1f3-03af01857bb4",
+        "title": "Mark Zandi: The Fed Is Playing With Fire In 2027",
+        "title_key": "markzandithefedisplayingwithfirein2027",
+        "published": "Fri, 18 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-18T14:18:55Z",
+        "digest": {
+          "summary_points": [
+            "來賓 Zandi 認為 2026 年 GDP 約 2.5% 看似「還不錯」，但他形容為「脆弱的良好」：企業占國民所得比重創二戰以來新高、勞動份額創新低，前 10% 高所得者貢獻近半數消費，他直指這種 K 型分化才是當前經濟最重要的故事。",
+            "他估算伊朗戰爭讓典型美國家庭多付出約 2,500 美元成本（其中能源相關約 1,500 美元，加上軍費等納稅人支出）；能源推升通膨讓 Fed 從原本預期降息轉為今年已升息兩次、30 年期固定房貸利率飆破 7%。",
+            "Zandi 批評 Fed 用升息對付這波通膨是「拿大錘修引擎」：通膨源頭是戰爭、關稅與 AI 熱潮推升的電力與晶片成本，利率工具難以解決，卻會壓垮就業與金融體系；他警告若照市場預期升足，整條殖利率曲線將倒掛，重演歷史上景氣轉弱的訊號。",
+            "房市被他點名為經濟最弱環節：房價所得比已由歷史平均約 3.5 倍升到接近 5 倍，成屋銷售墜至金融海嘯以來低點；他預期未來數年房價大致持平偏軟、部分地區下跌，房貸違約率上升，最大尾部風險是裁員潮引發被迫拋售。",
+            "他對就業的核心憂慮是「不僱用也不裁員」的僵固市場、新增就業極度集中於醫療；AI 目前仍是淨創造就業（資料中心營建、製造），但 2027–2028 建置完成後會轉為拖累，且初階職缺下滑、資深職缺上升，因 AI 對有經驗者是互補、對新鮮人是替代（他自己已用 Claude、OpenAI、Gemini 取代研究助理）。",
+            "財政上他判斷 2027 年不會改善：赤字 2 兆美元（約 GDP 6%）、利息支出已逾 1 兆美元；他主張企業稅率由 21% 回到折衷的 28%、提高高所得課稅、強化 IRS 稽查，並恢復每年約 100 萬人的理性移民政策，否則只能等危機來催化。",
+            "油價已從戰時高點約 120 美元回落至約 85 美元，因全球供需重新平衡，但較戰前約 65 美元仍含約 20 美元風險溢價，他認為年底前有機會回到 75 美元但很難回 65；政治上他預期民主黨掌控國會後只有預算與舉債上限（約 3 月觸頂）必須通過，其餘立法難行。",
+            "他對 2027 的最大風險是利率續升同時打擊股、債市與商用不動產與房市，最大亮點則是 AI 帶動的新創公司成立潮異常強勁，這是他對美國經濟仍抱持樂觀的理由。"
+          ],
+          "tickers": [],
+          "market_view": "主持人指出今年標普漲幅幾乎全數回吐、全年大致持平，並認為 Fed 轉向升息的訊號比多數投資人預期的更鷹派，2027 年美國家庭負擔能力可能比 2026 年更吃緊。",
+          "action_view": "",
+          "notable_quote": "So my sense is that higher interest rates aren't gonna solve our problem. And then they're gonna create other problems.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "So my sense is that higher interest rates aren't gonna solve our problem. And then they're gonna create other problems."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "eab59af0-c3c8-11f0-b1f3-23deed50cfde",
         "title": "How Nvidia’s Downfall Derailed The Stock Market",
         "title_key": "hownvidiasdownfallderailedthestockmarket",

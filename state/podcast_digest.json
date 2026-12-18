@@ -11822,6 +11822,98 @@
     "name": "Semi Doped",
     "episodes": [
       {
+        "guid": "Buzzsprout-20291737",
+        "title": "Eliyan: Building Interfaces for BiDi SerDes, Slow & Wide Optics",
+        "title_key": "eliyanbuildinginterfacesforbidiserdesslowwideoptics",
+        "published": "Fri, 18 Dec 2026 09:00:00 -0800",
+        "processed_at": "2026-12-18T18:21:36Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "Eliyan 執行長 Farjadrad 的判斷：AI 的瓶頸是資料搬運，而非處理器速度；AI 每 byte 只做 10-20 個 cycles（算術強度低），所以 die-to-die 應走「慢而寬」的 NRZ 加同時雙向傳輸，而不是繼續把 PAM4 推高。Eliyan 兩年前已做過 64G die-to-die 矽晶片，200G PAM4 晶片對晶片方案只是為了對接現有 200G 標準介面。",
+            "NuLight 改用 50 微米間距的微型光發射元件（micro-emitter），目前做到 56G NRZ、同時開發 64G；相對現行 100G/200G PAM4 加 DSP 光模組，可省下 DSP 的功耗與延遲。來賓指出多模光纖讓可達距離約 50-100 公尺，正好對準 scale-up 與 scale-in（scale-up 的連結數是 scale-out 的 30-40 倍），但撐不到公里級的 scale-out。",
+            "主持人和來賓預期商業化會分階段：先以 200G 介面加 reverse gearbox（200G 拆成 4×50G、另有 400G 對 8×50G）做可插拔模組，作為一兩年的驗證期，2029-2030 年再進封裝內（CPO／optical I/O chiplet），屆時省掉 gearbox、光引擎由約 5 pJ/bit 降到 1-1.5 pJ/bit；並預期 XPU 終將原生輸出 50G 或 100G 直驅光學，但大廠會分階段走、不會一次跳太大才是風險。",
+            "來賓認為微型光發射元件相對 InP 矽光方案的最大優勢是供應與可靠度：磷化銦雷射供給連 scale-out 都吃緊，而 scale-up 需求是 30-40 倍；微型元件單一晶圓可產出約 5,000 至 10,000 個光子陣列，且數百條 lane 可設備援、壞前偵測後切換，估算 FIT 可低於 1、甚至優於銅；相較之下矽光加 InP 雷射的 FIT 落在數十等級，但 scale-up 要求低於 1。",
+            "重新計時（retiming）的價值被低估：來賓指出 gearbox 內建 retiming 可提升 link margin，並把電—光—電三段逐段定位故障，對數百萬條連結的 scale-up 叢集維運是關鍵；linear drive 光學只能知道整條壞掉、無法定位。Eliyan 目前約 140 人，策略是先賣矽、與模組廠合作，並持續觀察 CPO 走向再決定是否自製模組與線纜。",
+            "",
+            "",
+            ""
+          ],
+          "tickers": [
+            {
+              "name": "Eliyan",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人對其微型光發射元件與晶片對晶片的技術路線表達期待，並關注後續實際出貨，但公司未上市、無股價立場。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "No, I'm excited to see more of the micro-vixels and the silicon related to it in actual cables and use in data centers. I think we're entering a very exciting phase where various forms of optics take center stage.",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Credo",
+              "code": "CRDO",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓以 Credo 為例說明垂直整合做模組與線纜，可免去層層加價並提高議價與利潤空間；但未觸及股價或買賣建議。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "because do we want to be another credo as an example to kind of the module manufacturing cable manufacturing inside. And of course, that gives you a big benefit in terms of business aspect, because you don't have to do margin stacking or the module then it doesn't have to be margin stacking when you're building everything. And you can offer much more competitive prices or even the margin that comes back to you would be much more than just silicon.",
+                "direction": ""
+              }
+            },
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓提到 NVIDIA 下一代將採用 400G 同時雙向方案，屬技術採用層面的陳述，未形成投資方向。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Broadcom",
+              "code": "AVGO",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓回顧當年與博通在效能與功耗上競爭，博通資金雄厚、能用更貴的 FinFET 做多顆 tape-out；屬產業競爭強度的描述，非投資判斷。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "But along those lines, something interesting happened because we were always competing with Broadcom in performance power. But Broadcom had a secret weapon, which was having a lot more money.",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "Optics becoming the dominant connectivity now. And there's a big shift.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "Optics becoming the dominant connectivity now. And there's a big shift."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 3,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "Buzzsprout-20276197",
         "title": "How Meter Builds a Networking Fabric for the Internet",
         "title_key": "howmeterbuildsanetworkingfabricfortheinternet",

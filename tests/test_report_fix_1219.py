@@ -162,3 +162,44 @@ def test_review_pr86_r4_strict_counts_follow_the_operand_rule():
     people, units = evidence_autocite.strict(le._quantities("18.1萬人")), evidence_autocite.strict(le._quantities("18.1萬台"))
     claim = le._quantities("18.1 萬人")[0]
     assert le._supported(claim, people) and not le._supported(claim, units)
+
+
+def test_review_pr87_names_are_not_matched_by_their_tail():
+    """Gemini 試審:英文名截成字尾(Broadcom→com)、中文名截成後段(超微半導體→半導體)都會撞到別家公司的新聞。"""
+    m = evidence_autocite.mentions
+    assert not m("新聞網址 example.com 報導", [("Broadcom", "AVGO")])
+    assert not m("Micronesia 觀光", [("Micron", "MUU")])
+    assert m("Broadcom 公布財報", [("Broadcom", "AVGO")])
+    assert not m("半導體類股走強", [("超微半導體", "9999")])
+    assert m("超微半導體公布財報", [("超微半導體", "9999")])
+    assert not m("ADR 溢價擴大", [("台積電ADR", "TSMQ")])
+    assert m("台積電宣布擴產", [("輝達與台積電", "9999")])   # 連接詞後面那段仍認得
+    assert m("台積電宣布擴產", [("台積電、聯電", "9999")]) is False   # 「、」後面是聯電,不是台積電
+    assert m("聯電宣布擴產", [("台積電、聯電", "9999")])
+
+
+def test_review_pr87_one_or_two_letter_tickers_need_ticker_form():
+    """Gemini 試審:「C」「F」單獨出現(Type-C、F-16)不是提到花旗、福特。"""
+    m = evidence_autocite.mentions
+    assert not m("新 iPhone 改用 Type-C 接頭", [("花旗", "C")])
+    assert not m("F-16 戰機交機", [("福特", "F")])
+    assert m("花旗(C-US)上調評等", [("某某", "C")])
+    assert m("Citigroup (NYSE: C) said", [("某某", "C")])
+    assert m("美光（MU）財報", [("某某", "MU")])
+    assert not m("MU 值為 3", [("某某", "MU")])
+    assert m("NVDA 大漲", [("某某", "NVDA")])   # 三個字母以上照舊
+
+
+def test_review_pr87_added_source_goes_after_a_known_citation():
+    """Gemini 試審:接在不明編號「[CNBC][N99]」後面,補上的新聞會被標成 CNBC;要接在登錄過的編號後面。"""
+    block = "- 美光（MU，記憶體）上季營收 636 億美元[鉅亨][N1],另見[CNBC][N99]。"
+    claims = [("636", 636.0, "usd", "億", "美元")]
+    sources = {"N1": [], "N2": [("636", 636.0, "usd", "億", "美元")]}
+    out, added = evidence_autocite.add(block, claims, sources, lambda i: "美光（MU）營收 636 億美元",
+                                       lambda c, qs: any(q[1] == c[1] for q in qs), le._ID)
+    assert added == ["N2"]
+    assert "[N1][N2]" in out and "[N99][N2]" not in out
+    out, added = evidence_autocite.add("- 美光（MU，記憶體）營收 636 億美元[CNBC][N99]。", claims, sources,
+                                       lambda i: "美光（MU）營收 636 億美元",
+                                       lambda c, qs: any(q[1] == c[1] for q in qs), le._ID)
+    assert added == [] and "[N2]" not in out

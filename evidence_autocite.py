@@ -1,11 +1,7 @@
-"""引用錯新聞時補上正確來源(2026-12-19 使用者選「自動補上正確來源」)。
+"""引用錯新聞時補上正確來源(2026-12-19 使用者選「自動補上正確來源」;12-19 實信美光營收數字對、引用錯,近 30 天約 13 次)。
 
-12-19 實信:美光「上季營收 636 億美元」數字正確,出自鉅亨另一則新聞,撰稿模型卻只引用兩則沒寫營收的
-新聞,讀者點連結找不到這個數字,品質告警「查其他新聞」。這種情況近 30 天約 13 次。
-
-數字是金額或數量(不是漲跌幅、倍數),只在當天別則新聞找得到,而且那則提到這一條的主體(名稱或代號)
-時,把那則的編號接在這一條的引用後面(之後照常轉成連結),由呼叫端重新核對。漲跌幅太容易撞數字,
-不拿來找新聞;但補上的新聞也能替同一條的漲跌幅背書。純函式,不做網路呼叫。
+金額或數量(不是漲跌幅、倍數)只在當天別則新聞找得到,而那則提到這一條的主體(名稱或代號)時,把那則的編號接在
+這一條的引用後面(之後照常轉成連結),由呼叫端重新核對;補上的新聞也能替同一條的漲跌幅背書。純函式,不做網路呼叫。
 """
 from __future__ import annotations
 
@@ -14,12 +10,9 @@ import re
 #: 條目主體:開頭的「美光（MU，」「台積電（2330，」「【金融｜台灣】中信金（2891，」。代號後面要接逗號與簡介,
 #: 「（CNBC）」「（MOPS）」這類來源標記與「（OSAT）」這類縮寫不算(12-19 重播:句中有 20 種這樣的括號)。
 _ENTITY = re.compile(r"([\u4e00-\u9fffA-Za-z][\u4e00-\u9fffA-Za-z0-9&\-]{1,11})\s*[（(]\s*([A-Z]{1,5}|\d{4,6}[A-Z]?)\s*[，,]")
-#: 主體要在條目開頭這麼多字之內(去掉 Markdown 與【類別】之後),句中順帶提到的公司不算。
-LEAD = 40
-#: 拿來找新聞的數字:有量級的金額與數量(「636 億美元」「18.1 萬人」)。
-_ANCHOR = {"usd", "twd", "cny", "jpy", "eur", "hkd", "krw", "amt", "count"}
-#: 一條最多補幾則。
-MAX_ADDED = 2
+LEAD = 40   # 主體要在條目開頭這麼多字之內(去掉 Markdown 與【類別】之後),句中順帶提到的公司不算
+_ANCHOR = {"usd", "twd", "cny", "jpy", "eur", "hkd", "krw", "amt", "count"}   # 有量級的金額與數量才拿來找新聞
+MAX_ADDED = 2   # 一條最多補幾則
 
 
 def entities(block: str) -> list[tuple[str, str]]:
@@ -29,40 +22,49 @@ def entities(block: str) -> list[tuple[str, str]]:
     return [m.groups()] if m and m.start() <= LEAD else []
 
 
+_EXCHANGE = r"(?:NYSE|NASDAQ|Nasdaq|AMEX|Amex)\s*[:：]\s*"   # 「(NYSE:C)」「(NASDAQ: MU)」
+
+
 def _code(code: str) -> str:
-    """代號的寫法。英文代號前後不接英數字(「MU-US」算,「MUSK」不算);數字代號要寫成代號的樣子
-    (「(2330)」「2330-TW」),否則「2002年」「營收 2330 億元」「（2330.5 億元）」都會被當成提到這家公司(外審 PR #86)。"""
-    c = re.escape(code)
-    return (rf"[（(]\s*{c}\s*[）)]|(?<![\d.]){c}[-.]TWO?(?![A-Za-z])" if code[:1].isdigit()
-            else rf"(?<![A-Za-z0-9]){c}(?![A-Za-z0-9])")
+    """代號的寫法。數字代號要寫成「(2330)」「2330-TW」,否則「2002年」「營收 2330 億元」都算提到(外審 PR #86);
+    一兩個字母的英文代號(Type-C、F-16)要寫成「(C)」「C-US」「NYSE: C」,其餘前後不接英數字(外審 PR #87 試審)。"""
+    c, b = re.escape(code), r"(?![A-Za-z0-9])"
+    if code[:1].isdigit():
+        return rf"[（(]\s*{c}\s*[）)]|(?<![\d.]){c}[-.]TWO?(?![A-Za-z])"
+    if len(code) <= 2:
+        return rf"[（(]\s*(?:{_EXCHANGE})?{c}\s*[）)]|(?<![A-Za-z0-9]){c}[-.]US(?![A-Za-z])|{_EXCHANGE}{c}{b}"
+    return rf"(?<![A-Za-z0-9]){c}{b}"
+
+
+def _name(name: str) -> list[str]:
+    """名稱的寫法:整個名稱與最後一個連接詞後那段(「輝達與台積電」→「台積電」);英文名前後不接英數字。
+    不把名稱任意截頭:「Broadcom」→「com」、「超微半導體」→「半導體」會撞到別家的新聞(外審 PR #87 試審)。"""
+    parts = dict.fromkeys(n for n in (name, re.split(r"[與和及跟、/]", name)[-1]) if len(n) >= 2)
+    return [rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])" if n.isascii() else re.escape(n) for n in parts]
 
 
 def mentions(text: str, subjects: list[tuple[str, str]]) -> bool:
-    """新聞是否提到這一條的主體:名稱出現(名稱前面可能黏著別的字,「與台積電」也認「台積電」,至少三個字),
-    或代號(見 `_code`)。"""
-    return any(any(name[k:] in text for k in range(len(name) - min(3, len(name)) + 1))
-               or re.search(_code(code), text) for name, code in subjects)
+    """新聞是否提到這一條的主體(名稱或代號)。認不出就不補,寧可少補。"""
+    return any(any(re.search(p, text) for p in _name(name)) or re.search(_code(code), text)
+               for name, code in subjects)
 
 
 def _backs(claim: tuple, quantities: list[tuple], supported) -> bool:
     """寫了量詞的數量要同一個量詞:「18.1 萬人」不能由「18.1 萬台」補來源(外審 PR #86)。"""
-    if claim[2] == "count":
-        quantities = [q for q in quantities if q[2] != "count" or q[4] == claim[4]]
-    return bool(supported(claim, quantities))
+    return bool(supported(claim, [q for q in quantities if claim[2] != "count" or q[2] != "count" or q[4] == claim[4]]))
 
 
 def _anchor(claim: tuple) -> bool:
     """要有量級:沒有量級的股價(「2,155.39 元」)在 0.5% 容許誤差內太容易撞到別則新聞的數字(12-19 重播)。"""
-    _, value, kind, mag, *_ = claim
-    return kind in _ANCHOR and value > 0 and bool(mag)
+    return claim[2] in _ANCHOR and claim[1] > 0 and bool(claim[3])   # (原文, 數值, 種類, 量級, …)
 
 
 def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_rx) -> tuple[str, list[str]]:
     """回傳(補上編號的條目, 補上的編號)。呼叫端重新核對時,補上的新聞的數字要先過 `strict`。
 
     `claims` 是只在別則新聞找得到的數字,`sources` 是 編號 → 那則新聞的數字,`text_of(編號)` 是新聞原文,
-    `supported(數字, 數字表)` 判斷對不對得上。沒有引用(無處可接)或看不出主體的條目不補。
-    出錯就不補(只影響這一條;不可讓整封信的來源連結一起退回原文)。"""
+    `supported(數字, 數字表)` 判斷對不對得上。沒有引用(無處可接)或看不出主體的條目不補;出錯就不補
+    (只影響這一條;不可讓整封信的來源連結一起退回原文)。"""
     try:
         return _add(block, claims, sources, text_of, supported, id_rx)
     except Exception as exc:   # noqa: BLE001
@@ -72,8 +74,9 @@ def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_r
 
 def _add(block, claims, sources, text_of, supported, id_rx):
     cited = id_rx.findall(block)
-    subjects = entities(block)
-    if not cited or not subjects:
+    # 接在登錄過的編號後面:接在不明的「[CNBC][N99]」後面會被標成 CNBC(外審 PR #87 試審)
+    ends, subjects = [m.end() for m in id_rx.finditer(block) if m.group(1) in sources], entities(block)
+    if not ends or not subjects:
         return block, []
     added: list[str] = []
     left = list(claims)
@@ -88,8 +91,7 @@ def _add(block, claims, sources, text_of, supported, id_rx):
         left = [c for c in left if not _backs(c, sources[best[2]], supported)]
     if not added:
         return block, []
-    end = list(id_rx.finditer(block))[-1].end()
-    return block[:end] + "".join(f"[{i}]" for i in added) + block[end:], added
+    return block[:ends[-1]] + "".join(f"[{i}]" for i in added) + block[ends[-1]:], added
 
 
 def strict(quantities: list[tuple]) -> list[tuple]:

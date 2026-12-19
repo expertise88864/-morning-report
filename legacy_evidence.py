@@ -150,8 +150,11 @@ def _supported(claim: tuple, pool: list[tuple], market: list[float] = (), *, hea
     raw, value, kind, mag, *_ = claim
     decimals = len(raw.split(".", 1)[1]) if "." in raw else 0
     tol = max(0.5 * 10 ** -decimals * _SCALE.get(mag, 1.0) + 1e-9, abs(value) * 0.005)
-    kinds = _COMPATIBLE.get(kind, set()) | ({"count"} if headcount and kind == "amt" else set()) | {f"count:{claim[4]}"}
-    if any(k in kinds and abs(v - value) <= tol for _, v, k, *_ in pool):
+    kinds = _COMPATIBLE.get(kind, set()) | ({"count"} if headcount and kind == "amt" else set())
+    # 補上的新聞的數量寫成「count:量詞」(evidence_autocite.strict):寫了量詞的要同量詞,沒寫單位的照上面的人數規則
+    def ok(k: str) -> bool:
+        return k in kinds or (k.startswith("count:") and (k == f"count:{claim[4]}" if kind == "count" else "count" in kinds))
+    if any(ok(k) and abs(v - value) <= tol for _, v, k, *_ in pool):
         return True
     if kind in ("twd", "amt") and mag == "億":   # 只認以億為單位的欄位;指數點數不能替成交額背書(11-07 實信 424 億元)
         return any(isinstance(v, _Yi) and abs(v - value / 1e8) <= tol / 1e8 for v in market)

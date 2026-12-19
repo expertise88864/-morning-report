@@ -145,3 +145,20 @@ def test_review_pr86_r3_an_added_article_does_not_back_a_ratio_with_another_coun
     out, report = _run("美光（MU，記憶體廠）營收 636 億美元，員工 20 萬人，是去年 10 萬人的 2 倍", [cited], [other])
     assert report["autocited"] == 1 and report["failed"] == 1
     assert "2 倍（未核實）" in out
+
+
+def test_review_pr86_r4_a_unitless_number_is_backed_by_an_added_headcount():
+    """外審 PR #86 第 4 輪:沒寫單位的「18.1 萬」照 12-18 規則可由補上新聞的「18.1萬人」背書。"""
+    other = {"title": "美光員工", "link": "https://news.example/e", "excerpt": "美光(MU-US)全球員工 18.1萬人。"}
+    out, report = _run("美光（MU，記憶體廠）員工人數 18.1 萬", [CLOSE], [other])
+    assert report["autocited"] == 1 and report["failed"] == 0 and "（未核實）" not in out
+
+
+def test_review_pr86_r4_strict_counts_follow_the_operand_rule():
+    """外審 PR #86 第 4 輪:補上新聞的「20 million users」不能讓「2000 萬」成為金額倍數的運算元。"""
+    users = evidence_autocite.strict(le._quantities("20 million users"))
+    bare = ("2000", 2e7, "amt", "萬", "")
+    assert le._supported(bare, users) and not le._supported(bare, users, headcount=False)
+    people, units = evidence_autocite.strict(le._quantities("18.1萬人")), evidence_autocite.strict(le._quantities("18.1萬台"))
+    claim = le._quantities("18.1 萬人")[0]
+    assert le._supported(claim, people) and not le._supported(claim, units)

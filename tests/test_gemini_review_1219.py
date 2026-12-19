@@ -193,6 +193,10 @@ def test_agent_definition_is_installed_and_tamper_checked(tmp_path, monkeypatch)
     ("git grep -lOpython def", False), ("git grep -iOpowershell x", False), ("git log -O x", False),
     ("git diff \u2018--output=pwn.txt\u2019", False), ("git grep \u201c-Opython\u201d def", False),
     ("git grep -n 未核實 -- legacy_evidence.py", True), ("git log --oneline -O", False),
+    # alaska 移植外審:PowerShell 的逗號會組成陣列,「,--output=x」照樣以 --output=x 傳給 git;「--%」停止解析
+    ("git diff ,--output=pwn.txt", False), ("git grep ,-Opython def", False), ("git status ,-s,-b", False),
+    ("git diff --output,pwn.txt", False), ("git blame -L 1,20 README.md", False),
+    ("git log --% --format=%h", False), ("git log --format=%h -1", True),
 ])
 def test_command_rules_allow_only_plain_read_only_git(line, allowed):
     allow, deny = g.allow_patterns()
@@ -258,3 +262,23 @@ def test_main_survives_a_non_utf8_console(monkeypatch, tmp_path):
     assert g.main(["ask", "q.txt"]) == 0
     out.flush()
     assert "\u2013".encode("utf-8") in out.buffer.getvalue()
+
+
+@pytest.mark.parametrize("response, rc", [("text without a verdict", 5), ("ok\n\nREQUEST_CHANGES", 2)])
+def test_every_generation_is_proven_and_a_verdictless_round_is_not_recorded(monkeypatch, tmp_path, response, rc):
+    """alaska 移植外審:沒有結論的一輪也要證明模型;且不可寫 last_session_id/last_pass,
+    否則下一次 resume 會把失敗的第一輪當成已完成。"""
+    proven = []
+    monkeypatch.setattr(g, "STATE", tmp_path)
+    monkeypatch.setattr(g, "target_root", lambda: tmp_path)
+    monkeypatch.setattr(g, "check_range", lambda cwd: "a" * 40)
+    monkeypatch.setattr(g, "git", lambda *a, **k: "")
+    monkeypatch.setattr(g, "agy_binary", lambda: "agy")
+    monkeypatch.setattr(g, "ensure_agent", lambda: None)
+    monkeypatch.setattr(g, "snapshot", lambda cwd: ("h", ""))
+    monkeypatch.setattr(g, "run_agy", lambda *a: (_run(response=response), "", ""))
+    monkeypatch.setattr(g, "prove_model", lambda cid, started: proven.append(cid))
+    assert g.review(["targeted", "main"]) == rc
+    assert proven == [CID]
+    assert (tmp_path / "last_session_id").is_file() is (rc != 5)
+    assert (tmp_path / "last_pass").is_file() is (rc != 5)

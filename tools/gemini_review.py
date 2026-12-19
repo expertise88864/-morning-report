@@ -518,11 +518,11 @@ def review(argv: list[str]) -> int:
     if conversation and cid != conversation:
         raise Fail(6, f"resumed conversation {cid} is not {conversation}")
     result = verdict(response)
-    if result != "NONE":
-        prove_model(cid, started)
+    prove_model(cid, started)   # every generation, verdict or not (外審:結論缺失也不能跳過模型證明)
     last_msg.write_text(response, encoding="utf-8")
-    session_file.write_text(cid, encoding="utf-8")
-    pass_file.write_text(str(passno), encoding="utf-8")
+    if result != "NONE":   # 沒有結論的一輪不算完成:不可讓下一次 resume 當成已審過的第 N 輪
+        session_file.write_text(cid, encoding="utf-8")
+        pass_file.write_text(str(passno), encoding="utf-8")
     findings = "0" if "NO_ACTIONABLE_FINDINGS" in response else str(len(re.findall(r"\bP[0-3]\b", response)) or "unavailable")
     with usage_tsv.open("a", encoding="utf-8") as fh:
         fh.write("\t".join([time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), ROOT.name, mode, MODEL,

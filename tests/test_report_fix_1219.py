@@ -1,0 +1,97 @@
+"""12-19 實信:美光「上季營收 636 億美元」數字正確,但撰稿模型引用的兩則新聞都沒寫營收,
+真正的出處是當天另一則鉅亨新聞,品質告警「查其他新聞」。
+
+使用者選「自動補上正確來源」:有量級的金額/數量只在別則新聞找得到、且那則提到這一條的主體時,
+把那則補成這一條的來源連結,重新核對。
+"""
+import evidence_autocite
+import legacy_evidence as le
+
+# 12-19 正式晨報引用的兩則(盤後、HBM 售罄),都沒有營收數字
+CLOSE = {"title": "〈美股盤後〉科技股領軍連3紅！道瓊飆逾600點 那指週漲5.5% 美光重摔逾6%",
+         "link": "https://news.cnyes.com/news/id/6698439",
+         "excerpt": "道瓊勁揚逾 600 點，那指大漲近 2%，標普上漲近 1.5%。記憶體族群遭遇沉重賣壓，美光重挫逾 6%。"}
+HBM = {"title": "美光明年HBM賣光了！股價為何還跌？華爾街盯上2028年", "link": "https://news.cnyes.com/news/id/6698709",
+       "excerpt": "美光(MU-US)執行長透露，公司直到2027年底的高頻寬記憶體(HBM)已全數售罄。"}
+# 真正的出處(當天另一則)
+EARNINGS = {"title": "美光財報後一度崩跌近10% 為何反而是AI產業好兆頭？", "link": "https://news.cnyes.com/news/id/6698921",
+            "excerpt": "截至 12 月 3 日止的 2027 會計年度第一季，美光營收年增 366% 至創紀錄的 636 億美元，"
+                       "每股盈餘年增 737% 至 39.93 美元。"}
+# 同樣寫 636 億美元,但講的是別家公司
+OTHER = {"title": "某雲端業者資本支出636億美元", "link": "https://news.example/other",
+         "excerpt": "某雲端業者（ABCD-US）宣布明年資本支出 636 億美元。"}
+
+LINE = "美光（MU，全球第三大 DRAM 廠）上季營收 636 億美元、年增 366%，同一場法說透露 2027 年底前 HBM 已售罄"
+
+
+def _run(line, cited, others=()):
+    """`cited` 是撰稿模型引用的新聞,`others` 是同一份提示詞裡登錄、但沒被引用的新聞。"""
+    le.reset()
+    ids = "".join(le.tag(s).strip() for s in cited)
+    for s in others:
+        le.tag(s)
+    manifest = {}
+    out = le.audit(f"## 七、昨夜三大\n- **美光財報創高**：{line} [鉅亨美股]{ids}\n", {}, manifest)
+    le.reset()
+    return out, manifest["llm"]["legacy_evidence"]
+
+
+def test_todays_block_gets_the_right_source_and_passes():
+    out, report = _run(LINE, [CLOSE, HBM], [EARNINGS])
+    assert report["failed"] == 0 and report["autocited"] == 1
+    assert "](https://news.cnyes.com/news/id/6698921)" in out   # 補上的新聞轉成可點的連結
+    assert "](https://news.cnyes.com/news/id/6698439)" in out and "](https://news.cnyes.com/news/id/6698709)" in out
+    assert "（未核實）" not in out and "[N" not in out
+
+
+def test_an_article_about_another_company_is_not_added():
+    out, report = _run(LINE, [CLOSE, HBM], [OTHER])
+    assert report["autocited"] == 0 and report["failed"] == 1
+    assert "news.example/other" not in out
+
+
+def test_a_correctly_cited_block_is_unchanged():
+    out, report = _run(LINE, [EARNINGS], [OTHER])
+    assert report["failed"] == 0 and report["autocited"] == 0
+    assert out.count("](http") == 1
+
+
+def test_a_percentage_alone_does_not_pull_in_an_article():
+    """漲跌幅太容易撞數字:只有百分比對得上時不補(補上的新聞仍可替同一條的百分比背書,見第一條)。"""
+    out, report = _run("美光（MU，全球第三大 DRAM 廠）年增 366%", [CLOSE], [EARNINGS])
+    assert report["autocited"] == 0 and report["failed"] == 1
+
+
+def test_a_price_without_magnitude_does_not_pull_in_an_article():
+    """12-19 重播:台積電「區間 2,105.29 至 2,155.39 元」在 0.5% 誤差內撞到處置股新聞的數字。"""
+    source = {"title": "台積電處置新規", "link": "https://news.example/tsmc", "excerpt": "台積電(2330)股價 2,150 元。"}
+    out, report = _run("台積電（2330，晶圓代工龍頭）區間 2,155.39 元", [CLOSE], [source])
+    assert report["autocited"] == 0 and "news.example/tsmc" not in out
+
+
+def test_a_number_found_nowhere_is_still_marked():
+    out, report = _run("美光（MU，全球第三大 DRAM 廠）上季營收 999 億美元", [CLOSE, HBM], [EARNINGS])
+    assert "999 億美元（未核實）" in out and report["autocited"] == 0
+
+
+def test_entities_and_mentions():
+    assert evidence_autocite.entities("- **x**：美光（MU，全球第三大）與台積電（2330，晶圓代工）") == [("美光", "MU")]   # 只認開頭的主體
+    assert evidence_autocite.entities("【金融｜台灣】中信金（2891，民營金控）：") == [("中信金", "2891")]
+    assert evidence_autocite.mentions("台積電宣布赴美投資", [("與台積電", "9999")])   # 名稱前面黏著「與」也認得
+    assert not evidence_autocite.mentions("積電", [("與台積電", "9999")])
+    assert evidence_autocite.mentions("美光(MU-US)周四宣布", [("Micron", "MU")])
+    assert not evidence_autocite.mentions("MUSK 與 EMU 都不是", [("Micron", "MU")])
+
+
+def test_source_tags_and_acronyms_are_not_subjects():
+    """12-19 重播:「（CNBC）」「（MOPS）」「人工智慧（AI）」都被當成主體,任何提到 CNBC 的新聞都會被補上。"""
+    assert evidence_autocite.entities("也傳出大規模異常（CNBC）。輝達宣布") == []
+    assert evidence_autocite.entities("**外溢**：帶動封測廠（OSAT）與人工智慧（AI）") == []
+    assert evidence_autocite.entities("明年（2027）資本支出") == []
+    assert evidence_autocite.entities("一段很長很長的開場白" * 5 + "，鴻海（2317，代工）") == []   # 句中順帶提到的不算
+
+
+def test_a_year_in_the_article_is_not_the_ticker():
+    """中鋼代號 2002:新聞裡的「2002年」不算提到中鋼。"""
+    assert not evidence_autocite.mentions("鋼價創 2002年以來新高", [("某鋼廠", "2002")])
+    assert evidence_autocite.mentions("中鋼(2002)公布營收", [("某鋼廠", "2002")])

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 
+import evidence_autocite
 import evidence_units
 
 #: 2026-10-30 使用者:「先觀察一週再刪」。改成 False 之後,不通過的條目整條不寄。
@@ -273,8 +274,14 @@ def _mark(block: str, claims: list[tuple]) -> str:
     return block
 
 
-def _check(block: str, market: list[float], missing: list | None = None) -> list[str]:
-    """這一條的問題(空 = 通過)。`missing` 收下任何素材都對不到的數字。"""
+def _sources() -> dict[str, list[tuple]]:
+    """編號 → 那則新聞的數字;觀測站表格「單位：億元」下的數字也算來源(12-15 實信)。"""
+    return {i: _quantities(t) + evidence_units.table_quantities(t, _SCALE) for i, t in
+            ((i, _item_text(item)) for i, item in _REGISTRY.items())}
+
+
+def _check(block: str, market: list[float], missing: list | None = None, others: list | None = None, src=None) -> list[str]:
+    """這一條的問題(空 = 通過)。`missing` 收下任何素材都對不到的數字,`others` 收下只在別則新聞找得到的。"""
     import official_numbers
     ids = _ID.findall(block)
     problems = []
@@ -283,9 +290,7 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
     unknown = [i for i in ids if not known(i)]
     if unknown:
         problems.append("編號不存在:" + "、".join(unknown[:3]))
-    # 觀測站表格「單位：億元」下的數字也算來源(12-15 實信)
-    src = {i: _quantities(t) + evidence_units.table_quantities(t, _SCALE) for i, t in
-           ((i, _item_text(item)) for i, item in _REGISTRY.items())}
+    src = src or _sources()
     news = [q for i in ids if known(i) for q in src[i]]
     cited = news + _quantities(official_numbers.facts(block))   # 官方營收、EPS、稅後淨利也算來源
     everything = [q for qs in src.values() for q in qs]
@@ -304,6 +309,8 @@ def _check(block: str, market: list[float], missing: list | None = None) -> list
         where = "其他新聞" if _supported(claim, everything) else "任何素材"
         if where == "任何素材" and missing is not None:
             missing.append(claim)
+        elif where == "其他新聞" and others is not None:
+            others.append(claim)
         problems.append(f"數字 {claim[0]}{claim[3]}{claim[4]} 不在引用的新聞裡(查{where})")
     return problems
 
@@ -322,7 +329,8 @@ def _audit(text: str, quotes, manifest) -> str:
     legacy_watch.capture(text)   # 編號換成連結之前,先把觀察點回顧的證據編號接住
     market = _market_values(quotes or {})
     import official_numbers
-    report = {"checked": 0, "failed": 0, "dropped": 0, "marked": 0, "corrected": 0, "examples": []}
+    report = {"checked": 0, "failed": 0, "dropped": 0, "marked": 0, "corrected": 0, "autocited": 0, "examples": []}
+    src = _sources()
     out = []
     for section in re.split(r"(?m)^(?=#{2,3} )", str(text or "")):
         head, nl, body = section.partition("\n")
@@ -337,7 +345,12 @@ def _audit(text: str, quotes, manifest) -> str:
                 continue
             report["checked"] += 1
             missing: list = []
-            problems = _check(block, market, missing)
+            others: list = []
+            problems = _check(block, market, missing, others, src)
+            if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
+                block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
+                report["autocited"] += bool(added)
+                problems = _check(block, market, None, None, src) if added else problems
             fix = official_numbers.correction(block)
             if fix:   # 同月份的營收與官方不符:附上官方數字
                 report["corrected"] += 1

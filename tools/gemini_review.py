@@ -309,6 +309,10 @@ def audit(events: list[dict]) -> tuple[str, str, dict]:
         step = e.get("step_update") or {}
         if step.get("conversation_id") and str(step["conversation_id"]).lower() != cid:
             raise Fail(6, "a step ran in another conversation (subagent)")
+        # system_message: a CLI-internal note added when a conversation is resumed (no tool,
+        # runs nothing; 2026-12-19 實測). Anything that names a tool is checked below.
+        if step.get("step_type") == "system_message" and not step.get("tool_name"):
+            continue
         if step.get("step_type") not in (None, "user_input", "agent_response") and step.get("state") != "ACTIVE":
             tool = step.get("tool_name")
             if step.get("step_type") != "tool" or tool not in READ_TOOLS:

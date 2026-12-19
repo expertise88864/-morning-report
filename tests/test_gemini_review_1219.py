@@ -73,6 +73,17 @@ def test_anything_beyond_a_read_only_run_fails_closed(events, code):
     assert err.value.code == code
 
 
+def test_a_resumed_turn_may_carry_the_clis_own_system_message():
+    """外審 PR #87 第 2 輪實測:續審時 CLI 插入不帶工具的 system_message 步驟,那不是違規;
+    帶工具的 system_message 仍要擋。"""
+    note = {"event": "step_update", "step_update": {"conversation_id": CID, "state": "DONE",
+                                                   "step_type": "system_message"}}
+    assert g.audit(_run(note))[0] == CID
+    sneaky = {"event": "step_update", "step_update": {**note["step_update"], "tool_name": "write_file"}}
+    with pytest.raises(g.Fail):
+        g.audit(_run(sneaky))
+
+
 def test_a_blocked_command_attempt_is_not_an_execution():
     """被權限擋下(ERROR)的嘗試沒有執行;只要最後有完整回應就不是違規。"""
     events = _run(_step("run_command", state="ERROR", command="python -c print(1)"))

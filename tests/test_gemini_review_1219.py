@@ -278,7 +278,20 @@ def test_every_generation_is_proven_and_a_verdictless_round_is_not_recorded(monk
     monkeypatch.setattr(g, "snapshot", lambda cwd: ("h", ""))
     monkeypatch.setattr(g, "run_agy", lambda *a: (_run(response=response), "", ""))
     monkeypatch.setattr(g, "prove_model", lambda cid, started: proven.append(cid))
+    (tmp_path / "last_session_id").write_text("0" * 8 + "-0000-0000-0000-" + "0" * 12, encoding="utf-8")
+    (tmp_path / "last_pass").write_text("3", encoding="utf-8")   # 上一個 PR 的續審狀態(外審 PR #89)
     assert g.review(["targeted", "main"]) == rc
     assert proven == [CID]
+    if rc == 5:   # 沒有結論:舊狀態已清掉,resume 不可接到上一個 PR 的對話
+        with pytest.raises(g.Fail) as exc:
+            g.review(["resume"])
+        assert exc.value.code == 64
+    else:
+        assert (tmp_path / "last_session_id").read_text(encoding="utf-8") == CID
     assert (tmp_path / "last_session_id").is_file() is (rc != 5)
     assert (tmp_path / "last_pass").is_file() is (rc != 5)
+
+
+def test_the_reviewer_is_told_that_commas_and_stop_parsing_are_denied():
+    """外審 PR #89:逗號與 --% 會被拒絕並中斷整輪,指令說明要先講清楚。"""
+    assert "commas" in g.TOOLS_NOTE and "--%" in g.TOOLS_NOTE and "1,20" in g.TOOLS_NOTE

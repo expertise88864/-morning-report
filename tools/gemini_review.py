@@ -76,9 +76,11 @@ TOOLS_NOTE = """TOOL CONSTRAINTS (this environment):
 Your only tools are read_file and run_command. run_command accepts only these
 git subcommands, each as one plain command line: git status, git diff, git log,
 git show, git merge-base, git rev-parse, git ls-files, git grep, git blame.
-Arguments must not contain quotes, pipes, redirection, semicolons, ampersands,
-dollar signs, parentheses, braces, or newlines. Any other command is rejected
-and aborts the whole review, so never try one. Read source files with read_file.
+Arguments must not contain quotes, commas, pipes, redirection, semicolons,
+ampersands, dollar signs, parentheses, braces, the token --%, or newlines (so no
+`git blame -L 1,20`: read line ranges with read_file instead). Any other command
+is rejected and aborts the whole review, so never try one. Read source files
+with read_file.
 """
 
 PROMPT = """You are an independent senior software engineer performing a read-only code
@@ -494,6 +496,9 @@ def review(argv: list[str]) -> int:
             raise Fail(64, "resume only after a completed first round")
         passno, prompt, conversation, base_ref = prev_pass + 1, resume_prompt(prev_pass + 1, tip), sid, "resume"
     else:
+        # 新的第一輪:先清掉上一次審查的續審狀態,沒有結論時不可讓 resume 接到別的對話(外審 PR #89)
+        session_file.unlink(missing_ok=True)
+        pass_file.unlink(missing_ok=True)
         if len(argv) < 2:
             raise Fail(64, "missing base-ref")
         base_ref = argv[1]

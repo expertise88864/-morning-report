@@ -120,3 +120,19 @@ def test_review_pr86_a_headcount_is_not_sourced_from_shipments():
     shipments = {"title": "美光出貨", "link": "https://news.example/s", "excerpt": "美光(MU-US)上季出貨 18.1 萬台。"}
     out, report = _run("美光（MU，記憶體廠）員工 18.1 萬人", [CLOSE], [shipments])
     assert report["autocited"] == 0 and "news.example/s" not in out
+
+
+def test_review_pr86_r2_a_parenthesized_decimal_is_not_a_ticker():
+    """外審 PR #86 第 2 輪:「（2330.5 億元）」不是台積電的代號。"""
+    other = {"title": "某公司營收", "link": "https://news.example/y", "excerpt": "某公司營收（2330.5 億元）創高。"}
+    out, report = _run("台積電（2330，晶圓代工）海外投資 2330 億元", [CLOSE], [other])
+    assert report["autocited"] == 0 and "news.example/y" not in out
+    assert evidence_autocite.mentions("台積電(2330.TW)", [("某某某", "2330")])
+
+
+def test_review_pr86_r2_an_added_article_does_not_back_a_different_count_unit():
+    """外審 PR #86 第 2 輪:營收對上而補上的新聞,不能讓「18.1 萬台」替「18.1 萬人」背書。"""
+    other = {"title": "美光財報", "link": "https://news.example/z", "excerpt": "美光(MU-US)營收 636 億美元，出貨 18.1 萬台。"}
+    out, report = _run("美光（MU，記憶體廠）營收 636 億美元，員工 18.1 萬人", [CLOSE], [other])
+    assert report["autocited"] == 1 and report["failed"] == 1
+    assert "18.1萬人" in report["examples"][0]

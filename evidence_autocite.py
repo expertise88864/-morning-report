@@ -31,9 +31,9 @@ def entities(block: str) -> list[tuple[str, str]]:
 
 def _code(code: str) -> str:
     """代號的寫法。英文代號前後不接英數字(「MU-US」算,「MUSK」不算);數字代號要寫成代號的樣子
-    (「(2330)」「2330-TW」),否則「2002年」「營收 2330 億元」都會被當成提到這家公司(外審 PR #86)。"""
+    (「(2330)」「2330-TW」),否則「2002年」「營收 2330 億元」「（2330.5 億元）」都會被當成提到這家公司(外審 PR #86)。"""
     c = re.escape(code)
-    return (rf"[（(]\s*{c}\s*[-.）)A-Za-z]|{c}[-.]TW" if code[:1].isdigit()
+    return (rf"[（(]\s*{c}\s*[）)]|(?<![\d.]){c}[-.]TWO?(?![A-Za-z])" if code[:1].isdigit()
             else rf"(?<![A-Za-z0-9]){c}(?![A-Za-z0-9])")
 
 
@@ -57,8 +57,9 @@ def _anchor(claim: tuple) -> bool:
     return kind in _ANCHOR and value > 0 and bool(mag)
 
 
-def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_rx) -> tuple[str, list[str]]:
-    """回傳(補上編號的條目, 補上的編號)。
+def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_rx) -> tuple[str, list[str], list[tuple]]:
+    """回傳(補上編號的條目, 補上的編號, 補上的新聞也背書不了的數量)。最後一項給呼叫端重新核對時用:
+    核對器比數量不看量詞,補上的新聞因營收對上而加入時,不能順便讓「18.1 萬台」替「18.1 萬人」背書(外審 PR #86)。
 
     `claims` 是只在別則新聞找得到的數字,`sources` 是 編號 → 那則新聞的數字,`text_of(編號)` 是新聞原文,
     `supported(數字, 數字表)` 判斷對不對得上。沒有引用(無處可接)或看不出主體的條目不補。
@@ -67,14 +68,14 @@ def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_r
         return _add(block, claims, sources, text_of, supported, id_rx)
     except Exception as exc:   # noqa: BLE001
         print(f"::warning::evidence_autocite_failed:{type(exc).__name__}", flush=True)
-        return block, []
+        return block, [], []
 
 
 def _add(block, claims, sources, text_of, supported, id_rx):
     cited = id_rx.findall(block)
     subjects = entities(block)
     if not cited or not subjects:
-        return block, []
+        return block, [], []
     added: list[str] = []
     left = list(claims)
     while len(added) < MAX_ADDED and any(_anchor(c) for c in left):
@@ -87,6 +88,6 @@ def _add(block, claims, sources, text_of, supported, id_rx):
         added.append(best[2])
         left = [c for c in left if not _backs(c, sources[best[2]], supported)]
     if not added:
-        return block, []
+        return block, [], []
     end = list(id_rx.finditer(block))[-1].end()
-    return block[:end] + "".join(f"[{i}]" for i in added) + block[end:], added
+    return block[:end] + "".join(f"[{i}]" for i in added) + block[end:], added, [c for c in left if c[2] == "count"]

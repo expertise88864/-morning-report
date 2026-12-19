@@ -4,6 +4,8 @@
 使用者選「自動補上正確來源」:有量級的金額/數量只在別則新聞找得到、且那則提到這一條的主體時,
 把那則補成這一條的來源連結,重新核對。
 """
+import pytest
+
 import evidence_autocite
 import legacy_evidence as le
 
@@ -203,3 +205,11 @@ def test_review_pr87_added_source_goes_after_a_known_citation():
                                        lambda i: "美光（MU）營收 636 億美元",
                                        lambda c, qs: any(q[1] == c[1] for q in qs), le._ID)
     assert added == [] and "[N2]" not in out
+
+
+@pytest.mark.parametrize("name, word", [("東和鋼鐵", "鋼鐵"), ("大和證券", "證券"), ("長和集團", "集團"),
+                                        ("第一共和銀行", "銀行"), ("和泰車", "泰車")])
+def test_review_pr88_he_inside_a_company_name_is_not_a_joiner(name, word):
+    """外審 PR #88:「和」常是公司名稱的一部分,不可切成「鋼鐵」「證券」這類泛稱去撞別家的新聞。"""
+    assert not evidence_autocite.mentions(f"{word}類股今日走強", [(name, "9999")])
+    assert evidence_autocite.mentions(f"{name}公布營收", [(name, "9999")])

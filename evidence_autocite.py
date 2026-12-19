@@ -38,8 +38,8 @@ def _code(code: str) -> str:
 
 def _name(name: str) -> list[str]:
     """名稱的寫法:整個名稱與最後一個連接詞後那段(「輝達與台積電」→「台積電」);英文名前後不接英數字。
-    不把名稱任意截頭:「Broadcom」→「com」、「超微半導體」→「半導體」會撞到別家的新聞(外審 PR #87 試審)。"""
-    parts = dict.fromkeys(n for n in (name, re.split(r"[與和及跟、/]", name)[-1]) if len(n) >= 2)
+    不任意截頭(「Broadcom」→「com」撞別家新聞,外審 PR #87 試審);「和」常在名稱裡(東和鋼鐵),不切(外審 PR #88)。"""
+    parts = dict.fromkeys(n for n in (name, re.split(r"[與及跟、/]", name)[-1]) if len(n) >= 2)
     return [rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])" if n.isascii() else re.escape(n) for n in parts]
 
 

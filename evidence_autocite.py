@@ -57,9 +57,8 @@ def _anchor(claim: tuple) -> bool:
     return kind in _ANCHOR and value > 0 and bool(mag)
 
 
-def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_rx) -> tuple[str, list[str], list[tuple]]:
-    """回傳(補上編號的條目, 補上的編號, 補上的新聞也背書不了的數量)。最後一項給呼叫端重新核對時用:
-    核對器比數量不看量詞,補上的新聞因營收對上而加入時,不能順便讓「18.1 萬台」替「18.1 萬人」背書(外審 PR #86)。
+def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_rx) -> tuple[str, list[str]]:
+    """回傳(補上編號的條目, 補上的編號)。呼叫端重新核對時,補上的新聞的數字要先過 `strict`。
 
     `claims` 是只在別則新聞找得到的數字,`sources` 是 編號 → 那則新聞的數字,`text_of(編號)` 是新聞原文,
     `supported(數字, 數字表)` 判斷對不對得上。沒有引用(無處可接)或看不出主體的條目不補。
@@ -68,14 +67,14 @@ def add(block: str, claims: list[tuple], sources: dict, text_of, supported, id_r
         return _add(block, claims, sources, text_of, supported, id_rx)
     except Exception as exc:   # noqa: BLE001
         print(f"::warning::evidence_autocite_failed:{type(exc).__name__}", flush=True)
-        return block, [], []
+        return block, []
 
 
 def _add(block, claims, sources, text_of, supported, id_rx):
     cited = id_rx.findall(block)
     subjects = entities(block)
     if not cited or not subjects:
-        return block, [], []
+        return block, []
     added: list[str] = []
     left = list(claims)
     while len(added) < MAX_ADDED and any(_anchor(c) for c in left):
@@ -88,6 +87,12 @@ def _add(block, claims, sources, text_of, supported, id_rx):
         added.append(best[2])
         left = [c for c in left if not _backs(c, sources[best[2]], supported)]
     if not added:
-        return block, [], []
+        return block, []
     end = list(id_rx.finditer(block))[-1].end()
-    return block[:end] + "".join(f"[{i}]" for i in added) + block[end:], added, [c for c in left if c[2] == "count"]
+    return block[:end] + "".join(f"[{i}]" for i in added) + block[end:], added
+
+
+def strict(quantities: list[tuple]) -> list[tuple]:
+    """補上的新聞的數量帶著量詞比對(種類寫成「count:台」):核對器比數量不看量詞,新聞因營收對上而補上時,
+    不能順便讓「18.1 萬台」替「18.1 萬人」背書,也不能拿來算「是去年的 2 倍」(外審 PR #86 第 2、3 輪)。"""
+    return [(*q[:2], f"count:{q[4]}", *q[3:]) if q[2] == "count" else q for q in quantities]

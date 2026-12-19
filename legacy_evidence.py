@@ -150,7 +150,7 @@ def _supported(claim: tuple, pool: list[tuple], market: list[float] = (), *, hea
     raw, value, kind, mag, *_ = claim
     decimals = len(raw.split(".", 1)[1]) if "." in raw else 0
     tol = max(0.5 * 10 ** -decimals * _SCALE.get(mag, 1.0) + 1e-9, abs(value) * 0.005)
-    kinds = _COMPATIBLE.get(kind, set()) | ({"count"} if headcount and kind == "amt" else set())
+    kinds = _COMPATIBLE.get(kind, set()) | ({"count"} if headcount and kind == "amt" else set()) | {f"count:{claim[4]}"}
     if any(k in kinds and abs(v - value) <= tol for _, v, k, *_ in pool):
         return True
     if kind in ("twd", "amt") and mag == "億":   # 只認以億為單位的欄位;指數點數不能替成交額背書(11-07 實信 424 億元)
@@ -280,7 +280,8 @@ def _sources() -> dict[str, list[tuple]]:
             ((i, _item_text(item)) for i, item in _REGISTRY.items())}
 
 
-def _check(block: str, market: list[float], missing: list | None = None, others: list | None = None, src=None) -> list[str]:
+def _check(block: str, market: list[float], missing: list | None = None, others: list | None = None, src=None,
+           strict=()) -> list[str]:
     """這一條的問題(空 = 通過)。`missing` 收下任何素材都對不到的數字,`others` 收下只在別則新聞找得到的。"""
     import official_numbers
     ids = _ID.findall(block)
@@ -291,7 +292,7 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
     if unknown:
         problems.append("編號不存在:" + "、".join(unknown[:3]))
     src = src or _sources()
-    news = [q for i in ids if known(i) for q in src[i]]
+    news = [q for i in ids if known(i) for q in (evidence_autocite.strict(src[i]) if i in strict else src[i])]
     cited = news + _quantities(official_numbers.facts(block))   # 官方營收、EPS、稅後淨利也算來源
     everything = [q for qs in src.values() for q in qs]
     text = _ID.sub(" ", _META.sub(" ", block))
@@ -348,12 +349,11 @@ def _audit(text: str, quotes, manifest) -> str:
             others: list = []
             problems = _check(block, market, missing, others, src)
             if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
-                block, added, unbacked = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
+                block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
                 report["autocited"] += bool(added)
-                if added:   # 重新核對,查無來源的數字也重算(補上的新聞可能讓倍數算得出來);量詞對不上的仍不通過(外審 PR #86)
+                if added:   # 重新核對,查無來源的數字也重算;補上的新聞數量要同量詞(外審 PR #86)
                     missing = []
-                    problems = _check(block, market, missing, None, src)
-                    problems += [p for c in unbacked if (p := f"數字 {c[0]}{c[3]}{c[4]} 不在引用的新聞裡(查其他新聞)") not in problems]
+                    problems = _check(block, market, missing, None, src, set(added))
             fix = official_numbers.correction(block)
             if fix:   # 同月份的營收與官方不符:附上官方數字
                 report["corrected"] += 1

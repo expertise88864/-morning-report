@@ -136,3 +136,12 @@ def test_review_pr86_r2_an_added_article_does_not_back_a_different_count_unit():
     out, report = _run("美光（MU，記憶體廠）營收 636 億美元，員工 18.1 萬人", [CLOSE], [other])
     assert report["autocited"] == 1 and report["failed"] == 1
     assert "18.1萬人" in report["examples"][0]
+
+
+def test_review_pr86_r3_an_added_article_does_not_back_a_ratio_with_another_count_unit():
+    """外審 PR #86 第 3 輪:補上的新聞的「20 萬台」不能拿來算「20 萬人是去年 10 萬人的 2 倍」。"""
+    cited = {"title": "美光員工", "link": "https://news.example/c", "excerpt": "美光去年員工 10 萬人。"}
+    other = {"title": "美光財報", "link": "https://news.example/d", "excerpt": "美光(MU-US)營收 636 億美元，出貨 20 萬台。"}
+    out, report = _run("美光（MU，記憶體廠）營收 636 億美元，員工 20 萬人，是去年 10 萬人的 2 倍", [cited], [other])
+    assert report["autocited"] == 1 and report["failed"] == 1
+    assert "2 倍（未核實）" in out

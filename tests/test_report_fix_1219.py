@@ -95,3 +95,28 @@ def test_a_year_in_the_article_is_not_the_ticker():
     """中鋼代號 2002:新聞裡的「2002年」不算提到中鋼。"""
     assert not evidence_autocite.mentions("鋼價創 2002年以來新高", [("某鋼廠", "2002")])
     assert evidence_autocite.mentions("中鋼(2002)公布營收", [("某鋼廠", "2002")])
+
+
+def test_review_pr86_a_numeric_ticker_inside_an_amount_is_not_a_mention():
+    """外審 PR #86 P1:主體是台積電（2330），數字「2330 億元」不能讓寫著「營收 2330 億元」的別家新聞被補上。"""
+    other = {"title": "某公司營收創高", "link": "https://news.example/x", "excerpt": "某公司今年營收 2330 億元。"}
+    out, report = _run("台積電（2330，晶圓代工）海外投資 2330 億元", [CLOSE], [other])
+    assert report["autocited"] == 0 and "news.example/x" not in out
+    assert evidence_autocite.mentions("台積電(2330-TW)宣布", [("某某某", "2330")])
+    assert evidence_autocite.mentions("鴻海（2317）表示", [("某某某", "2317")])
+
+
+def test_review_pr86_a_ratio_that_becomes_supported_is_not_marked():
+    """外審 PR #86 P2:補上的新聞讓「2 倍」算得出來時,不能還留著「2 倍（未核實）」。"""
+    cited = {"title": "雲端公司去年營收", "link": "https://news.example/a", "excerpt": "雲端公司去年同期營收 50 億美元。"}
+    extra = {"title": "雲端公司營收創高", "link": "https://news.example/b", "excerpt": "雲端公司（ABCD-US）本季營收 100 億美元。"}
+    out, report = _run("雲端公司（ABCD，雲端業者）本季營收 100 億美元，是去年同期 50 億美元的 2 倍", [cited], [extra])
+    assert report["autocited"] == 1 and report["failed"] == 0
+    assert "（未核實）" not in out and not report.get("unsourced")
+
+
+def test_review_pr86_a_headcount_is_not_sourced_from_shipments():
+    """外審 PR #86 P2:「18.1 萬人」不能由同一家公司的「18.1 萬台」補來源。"""
+    shipments = {"title": "美光出貨", "link": "https://news.example/s", "excerpt": "美光(MU-US)上季出貨 18.1 萬台。"}
+    out, report = _run("美光（MU，記憶體廠）員工 18.1 萬人", [CLOSE], [shipments])
+    assert report["autocited"] == 0 and "news.example/s" not in out

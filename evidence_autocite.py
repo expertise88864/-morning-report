@@ -29,11 +29,26 @@ def entities(block: str) -> list[tuple[str, str]]:
     return [m.groups()] if m and m.start() <= LEAD else []
 
 
+def _code(code: str) -> str:
+    """代號的寫法。英文代號前後不接英數字(「MU-US」算,「MUSK」不算);數字代號要寫成代號的樣子
+    (「(2330)」「2330-TW」),否則「2002年」「營收 2330 億元」都會被當成提到這家公司(外審 PR #86)。"""
+    c = re.escape(code)
+    return (rf"[（(]\s*{c}\s*[-.）)A-Za-z]|{c}[-.]TW" if code[:1].isdigit()
+            else rf"(?<![A-Za-z0-9]){c}(?![A-Za-z0-9])")
+
+
 def mentions(text: str, subjects: list[tuple[str, str]]) -> bool:
     """新聞是否提到這一條的主體:名稱出現(名稱前面可能黏著別的字,「與台積電」也認「台積電」,至少三個字),
-    或代號前後不接英數字(「MU-US」算,「MUSK」不算;中鋼 2002 不算「2002年」)。"""
+    或代號(見 `_code`)。"""
     return any(any(name[k:] in text for k in range(len(name) - min(3, len(name)) + 1))
-               or re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9年月])", text) for name, code in subjects)
+               or re.search(_code(code), text) for name, code in subjects)
+
+
+def _backs(claim: tuple, quantities: list[tuple], supported) -> bool:
+    """寫了量詞的數量要同一個量詞:「18.1 萬人」不能由「18.1 萬台」補來源(外審 PR #86)。"""
+    if claim[2] == "count":
+        quantities = [q for q in quantities if q[2] != "count" or q[4] == claim[4]]
+    return bool(supported(claim, quantities))
 
 
 def _anchor(claim: tuple) -> bool:
@@ -64,13 +79,13 @@ def _add(block, claims, sources, text_of, supported, id_rx):
     left = list(claims)
     while len(added) < MAX_ADDED and any(_anchor(c) for c in left):
         anchors = [c for c in left if _anchor(c)]
-        best = max(((sum(supported(c, qs) for c in left), -int(i[1:]), i) for i, qs in sources.items()
-                    if i not in cited and i not in added and any(supported(a, qs) for a in anchors)
+        best = max(((sum(_backs(c, qs, supported) for c in left), -int(i[1:]), i) for i, qs in sources.items()
+                    if i not in cited and i not in added and any(_backs(a, qs, supported) for a in anchors)
                     and mentions(text_of(i), subjects)), default=None)
         if best is None:
             break
         added.append(best[2])
-        left = [c for c in left if not supported(c, sources[best[2]])]
+        left = [c for c in left if not _backs(c, sources[best[2]], supported)]
     if not added:
         return block, []
     end = list(id_rx.finditer(block))[-1].end()

@@ -350,7 +350,9 @@ def _audit(text: str, quotes, manifest) -> str:
             if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
                 block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
                 report["autocited"] += bool(added)
-                problems = _check(block, market, None, None, src) if added else problems
+                if added:   # 重新核對,查無來源的數字也重算(補上的新聞可能讓倍數算得出來;外審 PR #86)
+                    missing = []
+                    problems = _check(block, market, missing, None, src)
             fix = official_numbers.correction(block)
             if fix:   # 同月份的營收與官方不符:附上官方數字
                 report["corrected"] += 1

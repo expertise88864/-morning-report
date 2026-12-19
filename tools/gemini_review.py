@@ -405,7 +405,7 @@ def prompt_for(mode: str, base: str, ctx: str | None, tip: str) -> str:
                          extra=extra, limit=limit)
 
 
-def resume_prompt(passno: int, tip: str) -> str:
+def resume_prompt(passno: int, tip: str, ctx: str | None = None) -> str:
     text = (f"Follow-up review pass #{passno}. Inspect only the corrections made for CONFIRMED\n"
             "findings from the previous review. Verify that those defects are resolved and\n"
             "that the corrections introduced no concrete regression. Do not repeat the\n"
@@ -422,6 +422,18 @@ def resume_prompt(passno: int, tip: str) -> str:
                  f"{prev}..{tip} (git log/diff {prev}..{tip}), not only corrections: any other commit "
                  "pushed since then gets the same full review contract, severities and limits as the "
                  "first pass. Also confirm the previous CONFIRMED findings are resolved.")
+    ver = os.environ.get("CODEX_REVIEW_VERIFICATION")
+    if ver:   # `pr_review.py --resume --verification` 的本機驗證摘要也要送到續審(外審 user PR #235)
+        if DIFF_MARKER.search(ver):
+            raise Fail(64, "CODEX_REVIEW_VERIFICATION looks like a diff")
+        text += "\n\nLOCAL VERIFICATION (this pass):\n" + ver
+    if ctx:   # `pr_review.py --resume --ctx` 的更新任務說明也要送到續審(外審 user-hsiao PR #114)
+        if not Path(ctx).is_file():
+            raise Fail(64, f"task-context file not found: {ctx}")
+        update = Path(ctx).read_text(encoding="utf-8")
+        if DIFF_MARKER.search(update):
+            raise Fail(64, "the task-context file looks like a diff; give a summary, never a diff")
+        text += "\n\nUPDATED TASK CONTEXT:\n" + update
     rebuttal = os.environ.get("CODEX_REVIEW_REBUTTAL_FILE")
     if rebuttal:
         body = Path(rebuttal).read_text(encoding="utf-8")
@@ -480,7 +492,7 @@ def review(argv: list[str]) -> int:
     for stale in (last_msg, raw_log):
         stale.unlink(missing_ok=True)
     if not argv or argv[0] not in (*MODES, "resume"):
-        raise Fail(64, "usage: gemini_review.py <diff|targeted|deep> <base-ref> [ctx] | resume <id>")
+        raise Fail(64, "usage: gemini_review.py <diff|targeted|deep> <base-ref> [ctx] | resume <id> [ctx]")
     cwd = target_root()
     tip = check_range(cwd)
     mode = argv[0]
@@ -494,7 +506,7 @@ def review(argv: list[str]) -> int:
         prev_pass = int(pass_file.read_text().strip()) if pass_file.is_file() and pass_file.read_text().strip().isdigit() else 0
         if prev_pass < 1:
             raise Fail(64, "resume only after a completed first round")
-        passno, prompt, conversation, base_ref = prev_pass + 1, resume_prompt(prev_pass + 1, tip), sid, "resume"
+        passno, prompt, conversation, base_ref = prev_pass + 1, resume_prompt(prev_pass + 1, tip, argv[2] if len(argv) > 2 else None), sid, "resume"
     else:
         # 新的第一輪:先清掉上一次審查的續審狀態,沒有結論時不可讓 resume 接到別的對話(外審 PR #89)
         session_file.unlink(missing_ok=True)

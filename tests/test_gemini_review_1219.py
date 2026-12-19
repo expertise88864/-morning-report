@@ -295,3 +295,33 @@ def test_every_generation_is_proven_and_a_verdictless_round_is_not_recorded(monk
 def test_the_reviewer_is_told_that_commas_and_stop_parsing_are_denied():
     """外審 PR #89:逗號與 --% 會被拒絕並中斷整輪,指令說明要先講清楚。"""
     assert "commas" in g.TOOLS_NOTE and "--%" in g.TOOLS_NOTE and "1,20" in g.TOOLS_NOTE
+
+
+_RESUME_ENV = ("CODEX_REVIEW_BASE", "CODEX_REVIEW_PREV_TIP", "CODEX_REVIEW_REBUTTAL_FILE",
+               "CODEX_REVIEW_VERIFICATION")
+
+
+def test_resume_carries_the_updated_task_context_and_rejects_diffs_or_missing_files(tmp_path, monkeypatch):
+    """外審 user-hsiao PR #114:續審不可默默丟掉呼叫端給的更新任務說明(其他專案的 pr_review 會傳)。"""
+    for key in _RESUME_ENV:
+        monkeypatch.delenv(key, raising=False)
+    ctx = tmp_path / "ctx.txt"
+    ctx.write_text("Fixed finding 1; scope unchanged.", encoding="utf-8")
+    assert "UPDATED TASK CONTEXT:\nFixed finding 1; scope unchanged." in g.resume_prompt(2, "b" * 40, str(ctx))
+    assert "UPDATED TASK CONTEXT" not in g.resume_prompt(2, "b" * 40)
+    ctx.write_text("diff --git a/x b/x\n@@ -1 +1 @@\n", encoding="utf-8")
+    with pytest.raises(g.Fail):
+        g.resume_prompt(2, "b" * 40, str(ctx))
+    with pytest.raises(g.Fail):
+        g.resume_prompt(2, "b" * 40, str(tmp_path / "missing.txt"))
+
+
+def test_resume_carries_the_local_verification_and_rejects_diffs(monkeypatch):
+    """外審 user PR #235:`--resume --verification` 的本機驗證摘要也要送到續審。"""
+    for key in _RESUME_ENV:
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("CODEX_REVIEW_VERIFICATION", "pytest: 5749 passed")
+    assert "LOCAL VERIFICATION (this pass):\npytest: 5749 passed" in g.resume_prompt(2, "b" * 40)
+    monkeypatch.setenv("CODEX_REVIEW_VERIFICATION", "diff --git a/x b/x\n@@ -1 +1 @@\n")
+    with pytest.raises(g.Fail):
+        g.resume_prompt(2, "b" * 40)

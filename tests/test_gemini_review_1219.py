@@ -1,0 +1,208 @@
+"""使用者 2026-12-19 定案:所有 review 與第二意見一律 Gemini 4 Neon / xhigh(tools/gemini_review.py)。
+
+agy 沒有唯讀沙箱,所以 wrapper 自己 fail closed:只認唯讀代理、只認 git 唯讀指令、
+整輪被權限中斷或沒有回應不是裁決、模型要從本機對話紀錄證明是 gemini-4-neon / xhigh。
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+import sqlite3
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("gemini_review", ROOT / "tools" / "gemini_review.py")
+g = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(g)
+
+CID = "4672e066-3cae-4efd-935b-719b63d1d245"
+
+
+def _step(tool: str, state: str = "DONE", command: str | None = None, cid: str = CID) -> dict:
+    params = {"CommandLine": command} if command is not None else {"Path": "x.py"}
+    return {"event": "step_update", "step_update": {
+        "conversation_id": cid, "state": state, "step_type": "tool", "tool_name": tool,
+        "tool_info": {"name": tool, "parameters": params}}}
+
+
+def _run(*steps: dict, response: str = "ok\n\nREQUEST_CHANGES", denied=None,
+         model: str = g.MODEL_SLUG) -> list[dict]:
+    return [{"event": "init", "conversation_id": CID, "init": {"model": model}},
+            *steps,
+            {"event": "result", "result": {"conversation_id": CID, "status": "SUCCESS",
+                                           "response": response, "denied_actions": denied,
+                                           "usage": {"total_tokens": 1234}}}]
+
+
+def test_constants_follow_the_user_decision():
+    assert (g.MODEL_SLUG, g.MODEL, g.EFFORT) == ("gemini-4-neon-xhigh", "gemini-4-neon", "xhigh")
+    settings = json.loads((ROOT / "tools" / "gemini_review_settings.json").read_text(encoding="utf-8"))
+    deny = settings["permissions"]["deny"]
+    for rule in ("write_file(*)", "read_url(*)", "execute_url(*)", "mcp(*)"):
+        assert rule in deny
+    assert settings["permissions"]["allow"][0] == "read_file(*)"
+
+
+def test_a_clean_read_only_run_passes_the_audit():
+    events = _run(_step("run_command", command="git diff --stat abc..def"),
+                  _step("read_file"), _step("manage_task"))
+    cid, response, usage = g.audit(events)
+    assert cid == CID and response.endswith("REQUEST_CHANGES") and usage["total_tokens"] == 1234
+    assert g.verdict(response) == "REQUEST_CHANGES"
+
+
+@pytest.mark.parametrize("events, code", [
+    (_run(_step("write_file")), 6),                                   # 不在唯讀代理的工具裡
+    (_run(_step("search_web")), 6),                                   # 不得上網
+    (_run(_step("invoke_subagent")), 6),                              # 不得開子代理
+    (_run(_step("run_command", command="python -c print(1)")), 6),   # 非 git 指令真的跑了
+    (_run(_step("run_command", command="git status; rm x")), 6),     # 串接
+    (_run(_step("run_command", command="git diff HEAD --outp=x")), 6),  # git 寫檔(縮寫選項)
+    (_run(_step("run_command", command="git -c core.pager=x log")), 6),
+    (_run(_step("read_file", cid="00000000-0000-0000-0000-000000000000")), 6),  # 別的對話
+    (_run(model="gemini-4-neon-high"), 6),                            # 不是 xhigh
+    (_run(denied=[{"action": "command"}]), 5),                        # 整輪被權限中斷
+    (_run(response=""), 5),                                           # 沒有回應
+    ([{"event": "init", "conversation_id": CID, "init": {"model": g.MODEL_SLUG}}], 5),
+])
+def test_anything_beyond_a_read_only_run_fails_closed(events, code):
+    with pytest.raises(g.Fail) as err:
+        g.audit(events)
+    assert err.value.code == code
+
+
+def test_a_blocked_command_attempt_is_not_an_execution():
+    """被權限擋下(ERROR)的嘗試沒有執行;只要最後有完整回應就不是違規。"""
+    events = _run(_step("run_command", state="ERROR", command="python -c print(1)"))
+    assert g.audit(events)[0] == CID
+
+
+@pytest.mark.parametrize("response, expected", [
+    ("findings\n\nAPPROVE", "APPROVE"), ("x\n**REQUEST_CHANGES**\n", "REQUEST_CHANGES"),
+    ("End with APPROVE or REQUEST_CHANGES", "NONE"), ("I cannot APPROVE this", "NONE"), ("", "NONE"),
+])
+def test_only_the_last_line_is_the_verdict(response, expected):
+    assert g.verdict(response) == expected
+
+
+def _gen(served: bytes = b"gemini-4-neon", requested: bytes = b"gemini-4-neon-xhigh",
+         enum: bytes = b"MODEL_PLACEHOLDER_M535", non_gemini: bytes = b"false") -> bytes:
+    catalogue = b"".join(b"\x12" + bytes([len(s)]) + s for s in (
+        b"gemini-4-carbon-high", b"gemini-4-hydrogen-high", b"gemini-4-neon-medium"))
+    return (catalogue + b"\xe2\x01" + bytes([len(requested)]) + requested + b"\xf2\x01"
+            + b'"\x10' + b"88f2fd2abe89feb1" + b"\x9a\x01" + bytes([len(served)]) + served + b"\xa2\x01"
+            + b"\x15used_non_gemini_model\x12" + bytes([len(non_gemini)]) + non_gemini
+            + b"model_enum\x12" + bytes([len(enum)]) + enum)
+
+
+def _db(home: Path, *rows: bytes) -> None:
+    conv = home / "antigravity-cli" / "conversations"
+    conv.mkdir(parents=True)
+    con = sqlite3.connect(conv / f"{CID}.db")
+    con.execute("create table gen_metadata (idx integer primary key, data blob, size integer)")
+    con.executemany("insert into gen_metadata (data, size) values (?, 0)", [(r,) for r in rows])
+    con.commit()
+    con.close()
+
+
+def test_model_proof_accepts_only_neon_xhigh(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    _db(tmp_path, _gen(), _gen())
+    g.prove_model(CID, 0)
+
+
+@pytest.mark.parametrize("row", [
+    _gen(served=b"gemini-4-hydrogen"),                       # 伺服器實際用了別的模型
+    _gen(requested=b"gemini-4-neon-high"),                   # 請求的不是 xhigh
+    _gen(enum=b"MODEL_PLACEHOLDER_M532"),                    # effort 代碼不是 xhigh
+    _gen(non_gemini=b"true"),
+])
+def test_model_proof_rejects_any_other_generation(tmp_path, monkeypatch, row):
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    _db(tmp_path, _gen(), row)
+    with pytest.raises(g.Fail) as err:
+        g.prove_model(CID, 0)
+    assert err.value.code == 6
+
+
+def test_model_proof_reads_the_requested_slug_once_per_turn(tmp_path, monkeypatch):
+    """實測:只有每輪第一筆紀錄帶請求的 slug;回應 hash 開頭的 0 會被省略(15 碼)。"""
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    later = _gen().replace(b"\xe2\x01\x13gemini-4-neon-xhigh", b"").replace(b'"\x1088f2fd2abe89feb1', b'"\x0f8f2fd2abe89feb1')
+    _db(tmp_path, _gen(), later, later)
+    g.prove_model(CID, 0)
+
+
+def test_model_proof_fails_when_no_record_names_the_request(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    later = _gen().replace(b"\xe2\x01\x13gemini-4-neon-xhigh", b"")
+    _db(tmp_path, later)
+    with pytest.raises(g.Fail):
+        g.prove_model(CID, 0)
+
+
+def test_model_proof_needs_a_record_from_this_run(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    with pytest.raises(g.Fail):
+        g.prove_model(CID, 0)
+    _db(tmp_path)
+    with pytest.raises(g.Fail):
+        g.prove_model(CID, 0)                     # 沒有任何生成
+    with pytest.raises(g.Fail):
+        g.prove_model(CID, 4_000_000_000)         # 紀錄早於本次呼叫
+
+
+def test_agent_definition_is_installed_and_tamper_checked(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_REVIEW_HOME", str(tmp_path))
+    g.ensure_agent()
+    agent = tmp_path / "config" / "plugins" / "ro-reviewer" / "agents" / "ro-reviewer.md"
+    assert "tools: [read_file, run_command]" in agent.read_text(encoding="utf-8")
+    g.ensure_agent()                              # 第二次不變
+    agent.write_text(g.AGENT_MD.replace("[read_file, run_command]", "[read_file, run_command, search_web]"),
+                     encoding="utf-8")
+    with pytest.raises(g.Fail):
+        g.ensure_agent()
+    agent.write_text(g.AGENT_MD, encoding="utf-8")
+    (agent.parent / "extra.md").write_text("x", encoding="utf-8")
+    with pytest.raises(g.Fail):
+        g.ensure_agent()
+
+
+@pytest.mark.parametrize("line, allowed", [
+    ("git status --short", True), ("git diff abc..def -- legacy_evidence.py", True),
+    ("git log --oneline -3", True), ("git grep -n legacy_evidence", True),
+    ("git diff HEAD --output=x", False), ("git diff HEAD --outp=x", False),
+    ("git log -1 --output x", False), ("git grep -O x", False),
+    ("git status\npython -c x", False), ("python --version git status", False),
+    ("git status > x", False), ("git status | more", False), ("git commit -m x", False),
+    ("git checkout main", False), ("git -c alias.x=!sh x", False),
+])
+def test_command_rules_allow_only_plain_read_only_git(line, allowed):
+    allow, deny = g.allow_patterns()
+    assert (any(p.fullmatch(line) for p in allow) and not any(p.fullmatch(line) for p in deny)) is allowed
+
+
+def test_prompt_keeps_the_review_contract_and_never_takes_a_diff(tmp_path, monkeypatch):
+    monkeypatch.setenv("CODEX_REVIEW_BASE", "a" * 40)
+    text = g.prompt_for("targeted", "a" * 40, None, "b" * 40)
+    for needle in ("Operate strictly in read-only mode.", "inspect no more than 12 additional files",
+                   "report no more than 5 findings", "NO_ACTIONABLE_FINDINGS", "TOOL CONSTRAINTS",
+                   f"Committed range {'a' * 40}..{'b' * 40}"):
+        assert needle in text
+    assert text.rstrip().endswith("REQUEST_CHANGES")
+    ctx = tmp_path / "ctx.txt"
+    ctx.write_text("diff --git a/x b/x\n@@ -1 +1 @@\n", encoding="utf-8")
+    with pytest.raises(g.Fail):
+        g.prompt_for("targeted", "a" * 40, str(ctx), "b" * 40)
+
+
+def test_pr_review_uses_the_gemini_wrapper_and_context():
+    spec = importlib.util.spec_from_file_location("pr_review_1219", ROOT / "tools" / "pr_review.py")
+    pr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pr)
+    assert pr.wrapper() == "tools/gemini_review.py"
+    assert (pr.MODEL, pr.EFFORT) == (g.MODEL, g.EFFORT)
+    assert pr.CONTEXT == "gemini-review/gemini-4-neon-xhigh"
+    assert "codex-review/gpt-6.3-astra" in pr.LEGACY_CONTEXTS

@@ -2,12 +2,12 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Codex wrapper (gpt-6.3-astra / medium since 2026-12-12, identity verified
-by the wrapper),
+read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon / xhigh since 2026-12-19,
+model and read-only run verified by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``codex-review/gpt-6.3-astra`` on the exact head SHA, which
+* a commit status ``gemini-review/gemini-4-neon-xhigh`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -36,13 +36,13 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "codex-review/gpt-6.3-astra"   # 使用者 2026-12-12:改 gpt-6.3-astra / medium
+CONTEXT = "gemini-review/gemini-4-neon-xhigh"   # 使用者 2026-12-19:改 Gemini 4 Neon / xhigh
 #: 切換前的 context(新到舊):它們的 APPROVE 只代表「當時的規定下已審過」(--pending 不再列出);
 #: 它們的 quota-pending 仍要以新模型補審。推 main 只認 CONTEXT(_delivery_review.py)。
-LEGACY_CONTEXTS = ("codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+LEGACY_CONTEXTS = ("codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
 LEGACY_CONTEXT = LEGACY_CONTEXTS[0]
-MODEL = "gpt-6.3-astra"
-EFFORT = "medium"
+MODEL = "gemini-4-neon"
+EFFORT = "xhigh"
 MARKER = "<!-- codex-pr-review -->"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 QUOTA = re.compile(r"usage limit|rate limit|try again at|quota", re.I)
@@ -153,10 +153,10 @@ def bash() -> str:
 
 
 def wrapper() -> str:
-    for rel in ("tools/codex_review.sh", "scripts/codex_review.sh"):
+    for rel in ("tools/gemini_review.py", "scripts/gemini_review.py"):
         if (ROOT / rel).is_file():
             return rel
-    raise Blocked("No Codex review wrapper (tools/ or scripts/codex_review.sh) in this repository")
+    raise Blocked("No Gemini review wrapper (tools/ or scripts/gemini_review.py) in this repository")
 
 
 def find_pr(api: API, branch: str, number: int | None) -> dict | None:
@@ -191,7 +191,7 @@ def provider_quota_error(raw: str) -> bool:
     error stating the plan is exhausted (usage limit / try again at); anything
     still retrying, or a bare transient rate-limit error, is not."""
     lines = [line.strip() for line in raw.splitlines()]
-    lines = [line for line in lines if line and not line.startswith("[codex-review]")]
+    lines = [line for line in lines if line and not line.startswith(("[codex-review]", "[gemini-review]"))]
     if not lines:
         return False
     text = lines[-1]
@@ -230,7 +230,7 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
     if resume_session and rebuttal:
         # Evidence for findings Claude Code REJECTED; the reviewer re-checks it itself.
         env["CODEX_REVIEW_REBUTTAL_FILE"] = rebuttal
-    args = [bash(), wrapper()]
+    args = [sys.executable, "-X", "utf8", wrapper()]
     args += ["resume", resume_session] if resume_session else [mode, base] + ([ctx] if ctx else [])
     state = ROOT / ".codex-review"
     # A wrapper that refuses before calling the CLI leaves the previous round's
@@ -248,7 +248,8 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
         return "APPROVE", session, message
     if rc == 2:
         return "REQUEST_CHANGES", session, message
-    if not message.strip() and provider_quota_error(raw):
+    if not message.strip() and (rc == 4 or provider_quota_error(raw)):
+        # rc 4: tools/gemini_review.py saw the CLI end on a quota/rate-limit error with no result.
         return "QUOTA_PENDING", session, raw[-2000:]
     return "ERROR", session, message or raw[-2000:]
 
@@ -265,10 +266,10 @@ def record(api: API, pr: dict, verdict: str, base: str, head: str, session: str,
     findings = message.strip() or "(no review message)"
     if len(findings) > MAX_COMMENT:
         findings = findings[:MAX_COMMENT] + "\n\n…(truncated)"
-    note = {"QUOTA_PENDING": "Codex quota exhausted. **Pending is not approval**; rerun "
+    note = {"QUOTA_PENDING": "Gemini quota exhausted. **Pending is not approval**; rerun "
                              "`python tools/pr_review.py` on this head when quota returns.",
             "ERROR": "Review did not produce a verified verdict; this round does not count."}.get(verdict, "")
-    body = (f"{MARKER}\n### Codex PR review: **{verdict}**\n\n"
+    body = (f"{MARKER}\n### Gemini PR review: **{verdict}**\n\n"
             f"| | |\n|---|---|\n| model / effort | `{MODEL}` / `{EFFORT}` (read-only, identity verified) |\n"
             f"| range | `{base}..{head}` |\n| round | {('resume + rebuttal' if rebuttal else 'resume') if resume else 'first'} |\n"
             f"| session | `{session}` |\n\n"

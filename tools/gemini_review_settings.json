@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "read_file(*)",
+      "command(regex:git (status|diff|log|show|merge-base|rev-parse|ls-files|grep|blame)( [^>|;&`$<\\r\\n\"'(){}]*)?)"
+    ],
+    "deny": [
+      "write_file(*)",
+      "read_url(*)",
+      "execute_url(*)",
+      "mcp(*)",
+      "command(regex:.*\\s(--(ou|out|outp|outpu|output|output-[a-z-]*|ext|ext-|ext-d|ext-di|ext-dif|ext-diff|textc|textco|textcon|textconv|op|ope|open|open-[a-z-]*|exec|no-i|no-in|no-ind|no-inde|no-index|con|cont|conte|conten|content|contents)(=.*|\\s.*)?|-O.*)(\\s.*)?)"
+    ]
+  }
+}

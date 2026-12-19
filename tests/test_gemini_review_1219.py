@@ -178,6 +178,10 @@ def test_agent_definition_is_installed_and_tamper_checked(tmp_path, monkeypatch)
     ("git status\npython -c x", False), ("python --version git status", False),
     ("git status > x", False), ("git status | more", False), ("git commit -m x", False),
     ("git checkout main", False), ("git -c alias.x=!sh x", False),
+    # 外審 PR #87:短選項群組裡的 -O(git grep 會用 shell 執行 pager)與 PowerShell 的彎引號
+    ("git grep -lOpython def", False), ("git grep -iOpowershell x", False), ("git log -O x", False),
+    ("git diff \u2018--output=pwn.txt\u2019", False), ("git grep \u201c-Opython\u201d def", False),
+    ("git grep -n 未核實 -- legacy_evidence.py", True), ("git log --oneline -O", False),
 ])
 def test_command_rules_allow_only_plain_read_only_git(line, allowed):
     allow, deny = g.allow_patterns()
@@ -206,3 +210,40 @@ def test_pr_review_uses_the_gemini_wrapper_and_context():
     assert (pr.MODEL, pr.EFFORT) == (g.MODEL, g.EFFORT)
     assert pr.CONTEXT == "gemini-review/gemini-4-neon-xhigh"
     assert "codex-review/gpt-6.3-astra" in pr.LEGACY_CONTEXTS
+
+
+@pytest.mark.parametrize("events, stderr, quota", [
+    ([], "error: RESOURCE_EXHAUSTED: weekly limit reached", True),
+    ([], "Error: quota exceeded for Gemini Models", True),
+    ([], "rate limit exceeded (HTTP 429)", True),
+    # 外審 PR #87:只認 CLI 自己最後一行的終止性額度錯誤
+    ([], "conversation 4291-abc crashed", False),                     # 裸 429
+    ([], "quota exceeded, retrying in 30s", False),                     # 還在重試
+    ([], "RESOURCE_EXHAUSTED\nerror: connection reset", False),         # 之後又是別的錯誤
+    ([], "", False),
+    (_run(response=""), "Error: quota exceeded", False),                # 有 result 事件就不是額度
+    (_run(denied=[{"action": "command"}]), "RESOURCE_EXHAUSTED", False),
+])
+def test_quota_needs_the_clis_own_terminal_quota_error(events, stderr, quota):
+    assert g.quota_error(events, stderr) is quota
+
+
+def test_reviewed_content_mentioning_quota_is_not_quota():
+    """被審的程式碼或代理訊息提到 quota/429 都在 stdout 事件裡,不在 CLI 的 stderr。"""
+    steps = [_step("read_file"), {"event": "step_update", "step_update": {
+        "conversation_id": CID, "state": "ACTIVE", "step_type": "agent_response",
+        "text_delta": "quota exceeded HTTP 429 RESOURCE_EXHAUSTED"}}]
+    assert g.quota_error(steps, "error: connection reset") is False
+
+
+def test_main_survives_a_non_utf8_console(monkeypatch, tmp_path):
+    """外審 PR #87:沒加 -X utf8 時,cp950 主控台遇到 en-dash 不得讓回應遺失。"""
+    import io
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp950", errors="strict")
+    err = io.TextIOWrapper(io.BytesIO(), encoding="cp950", errors="strict")
+    monkeypatch.setattr(g.sys, "stdout", out)
+    monkeypatch.setattr(g.sys, "stderr", err)
+    monkeypatch.setattr(g, "ask", lambda argv: (print("bullet \u2022 dash \u2013 \u2705"), 0)[1])
+    assert g.main(["ask", "q.txt"]) == 0
+    out.flush()
+    assert "\u2013".encode("utf-8") in out.buffer.getvalue()

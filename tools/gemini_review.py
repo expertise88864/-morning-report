@@ -273,7 +273,8 @@ def allow_patterns() -> tuple[list[re.Pattern], list[re.Pattern]]:
 
 
 # ---------------------------------------------------------------- run and audit
-def run_agy(agy: str, prompt: str, cwd: Path, conversation: str | None) -> tuple[list[dict], str]:
+def run_agy(agy: str, prompt: str, cwd: Path, conversation: str | None) -> tuple[list[dict], str, str]:
+    """(stream events, raw log, the CLI's own stderr)."""
     cmd = [agy, "-p", prompt, "--model", MODEL_SLUG, "--agent", AGENT, "--mode", "accept-edits",
            "--settings", str(SETTINGS), "--output-format", "stream-json",
            "--disable-slash-commands", "--print-timeout", "40m"]
@@ -288,7 +289,7 @@ def run_agy(agy: str, prompt: str, cwd: Path, conversation: str | None) -> tuple
         except ValueError:
             continue
     raw = r.stdout + ("\n[stderr]\n" + r.stderr if r.stderr.strip() else "") + f"\n[exit {r.returncode}]\n"
-    return events, raw
+    return events, raw, r.stderr
 
 
 def audit(events: list[dict]) -> tuple[str, str, dict]:
@@ -361,10 +362,21 @@ def verdict(response: str) -> str:
     return "NONE"
 
 
-def quota_error(raw: str) -> bool:
-    tail = raw[-3000:]
-    return bool(re.search(r"(quota|rate limit|limit reached|RESOURCE_EXHAUSTED|429)", tail, re.I)) \
-        and '"event": "result"' not in tail and '"event":"result"' not in tail
+#: The CLI's own terminal quota error (its stderr, never reviewed content or agent output).
+_QUOTA = re.compile(r"\bRESOURCE_EXHAUSTED\b|\bquota (?:exceeded|exhausted)\b|"
+                    r"\b(?:usage|rate|weekly|five[- ]hour) limit (?:reached|exceeded)\b|"
+                    r"\b(?:HTTP|status(?: code)?)[ :]*429\b", re.I)
+_RETRYING = re.compile(r"retry|retrying|will try again|backing off", re.I)
+
+
+def quota_error(events: list[dict], stderr: str) -> bool:
+    """Quota-pending needs affirmative evidence: the run produced no result event at all,
+    and the last line the CLI itself wrote to stderr is a terminal quota error. Reviewed
+    content, agent messages, IDs or a retried rate limit never qualify (fail closed)."""
+    if any(e.get("event") == "result" for e in events):
+        return False
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    return bool(lines) and bool(_QUOTA.search(lines[-1])) and not _RETRYING.search(lines[-1])
 
 
 # ---------------------------------------------------------------- commands
@@ -488,7 +500,7 @@ def review(argv: list[str]) -> int:
     say(f"mode={mode} model={MODEL_SLUG} (pass {passno}, read-only agent {AGENT})")
     before = snapshot(cwd)
     started = time.time()
-    events, raw = run_agy(agy, prompt, cwd, conversation)
+    events, raw, stderr = run_agy(agy, prompt, cwd, conversation)
     raw_log.write_text(raw, encoding="utf-8")
     after = snapshot(cwd)
     if after != before:
@@ -496,7 +508,7 @@ def review(argv: list[str]) -> int:
     try:
         cid, response, usage = audit(events)
     except Fail as exc:
-        if exc.code == 5 and quota_error(raw):
+        if exc.code == 5 and quota_error(events, stderr):
             raise Fail(4, "Gemini quota or rate limit; result not usable") from exc
         raise
     if conversation and cid != conversation:
@@ -525,22 +537,28 @@ def ask(argv: list[str]) -> int:
     agy = agy_binary()
     ensure_agent()
     before, started = snapshot(ROOT), time.time()
-    events, raw = run_agy(agy, ASK_PROMPT.format(tools=TOOLS_NOTE, question=question), ROOT, None)
+    events, _raw, stderr = run_agy(agy, ASK_PROMPT.format(tools=TOOLS_NOTE, question=question), ROOT, None)
     if snapshot(ROOT) != before:
         raise Fail(6, "the second-opinion run changed the repository")
     try:
         cid, response, _ = audit(events)
     except Fail as exc:
-        if exc.code == 5 and quota_error(raw):
+        if exc.code == 5 and quota_error(events, stderr):
             raise Fail(4, "Gemini quota or rate limit") from exc
         raise
     prove_model(cid, started)
+    STATE.mkdir(exist_ok=True)
+    (STATE / "last_ask.txt").write_text(response, encoding="utf-8")   # kept even if the console fails
     print(response)
     say(f"second opinion from {MODEL}/{EFFORT} (conversation {cid})")
     return 0
 
 
 def main(argv: list[str]) -> int:
+    # A response is often outside the Windows codepage (cp950); never lose it to the console.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     try:
         return ask(argv) if argv[:1] == ["ask"] else review(argv)
     except Fail as exc:

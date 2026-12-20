@@ -404,6 +404,21 @@ def _accuracy_settings(cfg: dict) -> dict:
             "rt_factor": TRANSCRIBE_REALTIME_FACTOR}
 
 
+#: 供應商在做工之前就拒絕、而且**重試不會好**的狀態碼(與 llm_telemetry._REFUSED_BEFORE_WORK
+#: 同一張表;本模組刻意不 import 它,見檔頭的獨立性說明)。
+_REFUSED = {401: "auth", 402: "payment"}
+
+
+class ProviderRefused(RuntimeError):
+    """DeepSeek 把請求擋在門外(餘額不足/金鑰無效):後面每一集都會一樣被擋,
+    要有人去儲值或換金鑰。2026-12-19 生產:餘額用完後三班 Podcast 全被 402 擋下,
+    卻沒有任何告警,直到隔天晨報寄出才由品質信說出來。"""
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(message)
+        self.reason = reason
+
+
 def deepseek_digest(transcript: str, model: str = DEEPSEEK_MODEL) -> dict:
     """DeepSeek(OpenAI 相容 API)把逐字稿整理成結構化摘要 JSON。
     輸出做語言驗證(簡體/未翻譯英文 → 帶錯誤回饋重試)。"""
@@ -450,7 +465,11 @@ def deepseek_digest(transcript: str, model: str = DEEPSEEK_MODEL) -> dict:
             # A rejected request will not recover by regenerating in this batch.
             # Keep transient HTTP/network and output-validation retries bounded.
             if (isinstance(e, requests.HTTPError) and e.response is not None
-                    and e.response.status_code in (400, 401, 402, 403, 404, 422)):
+                    and e.response.status_code in _REFUSED):
+                raise ProviderRefused(_REFUSED[e.response.status_code],
+                                      f"DeepSeek 摘要失敗: {e}") from e
+            if (isinstance(e, requests.HTTPError) and e.response is not None
+                    and e.response.status_code in (400, 403, 404, 422)):
                 break
             if attempt < 3:
                 time.sleep(15)
@@ -591,6 +610,17 @@ def process_episode(cfg: dict, state: dict, entry, audio_url: str) -> bool:
     return True
 
 
+def _report_refusal(reason: str) -> None:
+    """把「供應商拒絕」交給 workflow 的告警步驟(`tools/podcast_alert.py`)。
+
+    本步驟仍回 0:已完成的摘要要照常 commit,告警由獨立步驟以 step output 觸發。"""
+    print(f"::error::DeepSeek 拒絕 Podcast 摘要請求({reason}),新集無法摘要", flush=True)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write(f"refused={reason}\n")
+
+
 def main() -> int:
     if not DEEPSEEK_API_KEY:
         log("缺 DEEPSEEK_API_KEY,結束")
@@ -621,6 +651,7 @@ def main() -> int:
     used_min = 0.0
     updated = False
     save_failed = False
+    refused = ""
     for cfg, entry, audio_url, dur in pending:
         if used_min + dur > DAILY_BUDGET_MINUTES:
             log(f"{cfg['name']}: 超出每日預算({used_min:.0f}+{dur:.0f}"
@@ -635,6 +666,12 @@ def main() -> int:
             continue
         try:
             ok = process_episode(cfg, state, entry, audio_url)
+        except ProviderRefused as e:
+            # 後面每一集都會被同樣擋下:停在這裡,不再白白下載與轉錄。沒做的集數沒有
+            # 寫進 state,儲值/換金鑰後下一班會在 72 小時內補做。
+            refused = e.reason
+            log(f"{cfg['name']}: DeepSeek 拒絕請求({e.reason}),其餘新集留待下次: {str(e)[:150]}")
+            break
         except Exception as e:
             log(f"{cfg['name']} 處理失敗(不影響其他節目): {str(e)[:150]}")
             continue
@@ -653,12 +690,14 @@ def main() -> int:
             save_failed = True
             log(f"state 寫入失敗(本次摘要未落盤): {str(e)[:150]}")
 
+    if refused:
+        _report_refusal(refused)
     if save_failed:
         log(f"⚠ 已轉錄但未寫入 {STATE_FILE} → 這些集數下次會重做")
         return 1
     if updated:
         log(f"已寫入 {STATE_FILE}(共轉錄 {used_min:.0f} 分鐘音檔)")
-    else:
+    elif not refused:
         log("本次無新集")
     return 0
 

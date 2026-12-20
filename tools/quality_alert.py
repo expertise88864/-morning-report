@@ -91,14 +91,26 @@ def build_message(detail: str, run_url: str, now: dt.datetime,
     return msg
 
 
-def main() -> int:
+def send(msg: EmailMessage) -> bool:
+    """寄到品質信箱(沒設就退回主收件人)。缺憑證回 False;寄信失敗照樣拋出(告警寄不出去要紅)。
+
+    `tools/podcast_alert.py` 共用這一段,收件人與「不印位址」的規則只有一份。"""
     user = os.environ.get("GMAIL_USER", "")
     pwd = os.environ.get("GMAIL_APP_PASSWORD", "")
     to = (os.environ.get("QUALITY_RECIPIENT", "").strip()
           or os.environ.get("RECIPIENT", "").strip() or user)
     if not (user and pwd and to):
         print("[quality] 缺少寄信憑證,無法告警", file=sys.stderr)
-        return 1
+        return False
+    msg["From"], msg["To"] = user, to
+    with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.login(user, pwd)
+        smtp.send_message(msg)
+    return True
+
+
+def main() -> int:
     msg = build_message(os.environ.get("QUALITY_DETAIL", ""),
                         os.environ.get("RUN_URL", ""),
                         dt.datetime.now(TPE),
@@ -110,11 +122,8 @@ def main() -> int:
                             == "failure"
                             and os.environ.get("QUALITY_ASSESSED", "").strip()
                             != "true"))
-    msg["From"], msg["To"] = user, to
-    with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
-        smtp.starttls(context=ssl.create_default_context())
-        smtp.login(user, pwd)
-        smtp.send_message(msg)
+    if not send(msg):
+        return 1
     # **不印收件者位址**(全案審查 DL-2):`QUALITY_RECIPIENT` 走
     # `secrets.QUALITY_RECIPIENT || vars.QUALITY_RECIPIENT`,而 GitHub
     # **不遮蔽 repo variable** —— 沒設成 secret 的日子,個人信箱會明文出現

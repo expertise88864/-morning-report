@@ -3,6 +3,136 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "4c0e562f-4f8b-4e2b-8e19-6f77f53a613d",
+        "title": "EP724 | 🌧️",
+        "title_key": "",
+        "published": "Sat, 19 Dec 2026 06:43:36 GMT",
+        "processed_at": "2026-12-20T07:56:39Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為今年台股主要指數仍漲20-30%、全年題材不斷，因此7月與11月回檔只能算「高點追的人或槓桿不當者的股災」；他判斷「真正的股災還沒到」，未來重點在識別與調整，而不是猜崩盤。",
+            "主持人觀察資金已從「賣鏟子」輪動到「用鏟子」，但也開始佈局部分跌深的老AI/老設備，因為有些營收與獲利不會消失、甚至已收預收款；不過他出國前已把部位降到中性，提前結帳。",
+            "主持人認為AI攻擊讓資安走向「一站式統包」：企業因恐懼願付溢價購買整套方案，Palo Alto Networks、CrowdStrike、Cloudflare、Fortinet、Zscaler等大品牌與Zero Trust受惠；同時硬體換代與權限分離也可能成為後續題材。",
+            "主持人「除魅」PQC：多數較新ARM V8網通晶片或近年Intel/AMD伺服器可透過軟體更新達到第一層防護，不需額外神祕板子；真正受惠的是舊設備換機潮，而非幻想中的太空科技。",
+            "主持人提醒機器人題材像2023-24年的CPO「提早反應」，可能等到放量時反而爆跌；且需注意中國傾銷風險，他對機器人方向打問號，認為不宜因一日表態就全面追價。"
+          ],
+          "tickers": [
+            {
+              "name": "Palantir",
+              "code": "PLTR",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認同聽眾將美國軟體（PLTR等）視為最快把AI token轉為營收的類別，並表示自己也在看這類標的。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你的第一點,抓到的那些美股,跟第二點,認為像是一些節省遊戲開發成本,跟AI對抗AI的資安運行,我完全認同,這也是我自己在看的東西",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "AppLovin",
+              "code": "APP",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人同樣認同AppLovin等美國軟體可受惠AI應用，自己也在看這類標的。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你的第一點,抓到的那些美股,跟第二點,認為像是一些節省遊戲開發成本,跟AI對抗AI的資安運行,我完全認同,這也是我自己在看的東西",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Palo Alto Networks",
+              "code": "PANW",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為這類一站式資安大品牌在AI攻擊趨勢下有優勢，企業可能願意支付溢價購買整套方案。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CrowdStrike",
+              "code": "CRWD",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為資安大品牌可能因企業恐懼而受惠，走向一站式統包服務。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Cloudflare",
+              "code": "NET",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人提到Zero Trust與一站式資安方案趨勢，Cloudflare可能因此被注意到。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Fortinet",
+              "code": "FTNT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人注意到Fortinet開始垂直整合，並可能因一站式資安方案趨勢受惠。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Zscaler",
+              "code": "ZS",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為Zero Trust趨勢可能讓Zscaler等公司被市場注意到。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人對今年台股評價極高，認為全年題材接力、即使兩次回檔他仍不視為真正股災；對明年相對保守，認為可能進入用鏟子時代，但走一步看一步，不會把話說死。",
+          "action_view": "主持人已提前降低部位至中性、出國前結帳；會選擇性佈局跌深但營收不會消失的老AI/設備，不重押；後續留意資安、用鏟子、機器人政策變化，偏向觀望或小部位參與。",
+          "notable_quote": "真正的股災還沒到,就是真正的要把他殺死那個是還沒到的",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "真正的股災還沒到,就是真正的要把他殺死那個是還沒到的"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 5,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "513483f6-153d-487f-9f82-44dd31bfe0e0",
         "title": "EP723 | 🦴",
         "title_key": "",
@@ -704,52 +834,6 @@
           }
         },
         "shown_at": "2026-11-12T02:23:45Z"
-      },
-      {
-        "guid": "4fc7e5b8-4d4d-4e4c-ae20-96c2e0f9af45",
-        "title": "EP712 | 🦌",
-        "published": "Sat, 07 Nov 2026 03:47:59 GMT",
-        "processed_at": "2026-11-07T08:35:18Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為這次急跌已可定調為股災，但對自己在週三、週五的抄底買進不後悔，並自認心態處理比過去進步；他提醒融資高的標的在波動時會跌更重，因有人被迫砍倉。",
-            "主持人把民主黨勝選後市場重殺，歸因於部分議員公開喊停AI；他認為關鍵觀察點是「新的AI資料中心許可證是否被卡住」：若沒卡，言論只是選舉語言；若卡住，可能影響2028-2029年訂單，股市會提前反應。",
-            "主持人轉述馬斯克爆料SoftBank渦輪機違約、可能取消部分訂單；他提醒供應鏈砍單通常先砍小料件，若後續出現多家連續砍單，會是AI資本支出下修的初步警訊，但目前單一事件還不能斷定。",
-            "主持人技術面看法：急跌後反彈高機率，但須觀察指數能否站穩季線並續攻；若站不上或站上又快速跌破，恐形成大頭部，他會因此拉高現金，不盲目追多。VIX飆升通常是短線好買點，但需分清是搶反彈還是看新多頭。",
-            "主持人建議投資人先找到自己的賺錢模式與期望值，初學者從指數投資入場；他強調控部位、活下來比什麼都重要，胃（承受波動）比腦更重要。"
-          ],
-          "tickers": [
-            {
-              "name": "Netflix",
-              "code": "NFLX",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人表示已很久未追蹤，但仍是訂戶且喜歡服務，未給明確買賣方向。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "我已經很久沒有追幾年前的節目有那時候就是一直在等他噴然後最後面人受不了我就下車因為他每次往飛往地上飛那最終是有飛上去但是我就沒有賺到那一段那你說現在怎麼樣看我還是蠻喜歡他的因為至少我家裡Netflix訂的我從來都沒有想要去取消他那有時候都還是可以上去看一些有趣的東西雖然我不會每天看但我覺得這筆訂閱費我會持續的付下去所以也當成是一個用戶的心得給你分享",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為本次下跌已可視為股災，但短線因乖離過大與國安基金進場，高機率出現反彈；中期則要觀察指數能否站穩季線，若無法延續，會提高現金、保守應對。",
-          "action_view": "主持人已在週三、週五加碼抄底，但部分當沖掉；他計畫若下週反彈出現，進一步賣出股票、拉高現金比重，不追高，等季線站穩後再考慮加碼。",
-          "notable_quote": "在故事裡面。最重要的器官。是你的stomach。並不是你的brain。也不是其他東西。是你的stomach。",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "在故事裡面。最重要的器官。是你的stomach。並不是你的brain。也不是其他東西。是你的stomach。"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 1,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-07T22:10:28Z"
       }
     ]
   },
@@ -7352,6 +7436,111 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "e62788ed-a7d3-43ae-a605-9b02e660df1c",
+        "title": "【全新一週】2027 趨勢－簡立峰：AI 模型商品化，淘汰賽開打！當知識按鍵盤就有，矽谷掀起的「軟體定義硬體」革命將如何影響台灣製造業？│EP245",
+        "title_key": "全新一週2027趨勢簡立峰ai模型商品化淘汰賽開打當知識按鍵盤就有矽谷掀起的軟體定義硬體革命將如何影響台灣製造業ep245",
+        "published": "Sat, 19 Dec 2026 22:30:00 GMT",
+        "processed_at": "2026-12-20T07:02:26Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "本集認為 AI 有泡沫但關鍵不在有無、而在「破不破」：目前砸資本支出的都是現金流強的公司，所以真正的問題反而是「贏家越來越少」，而不是泡沫破裂。",
+            "本集預估模型將於 2027 年走向商品化、軟體業出現淘汰賽，之後分成 token economy（比拚性價比算力）與 AI 應用（輕資產軟體）兩條路；目前 token 消耗量年內大增但單價下跌、企業端多淪為降本增效，ROI 難以認列，台灣因企業規模小、IT 編制小，感受程度比美國更弱。",
+            "美國最新 41 個資料中心案場公投有 40 個未過、僅 1 個過關，加上期中選舉後民主黨傾向監管、資料中心漸成嫌惡設施，本集認為這對台灣供應鏈是潛在庫存風險，但定調為短期庫存調配問題，因全球需求大、產能仍不足。",
+            "本集認為最直接有效的 AI 應用是行銷與商務，搜尋直接給答案造成「0 點擊經濟」與 AI 引擎優化（GEO）需求，並把代理式商務視為明年新營收焦點，觀察指標是美國感恩節購物季及 Meta Muse 的採購數字，若成長快電商就會積極推進。",
+            "本集指出 AI 最打中高薪的知識型服務業：付費千萬美金級以上的客戶前三類是軟體、科技、銀行，台灣金融機構投入壓力大；美國上半年法律服務業營收減少 20%，會計師、律師受衝擊，生技研發受影響，但醫師屬受惠大於受害。",
+            "實體 AI 時程仍慢：世界模型、空間模型缺訓練資料與時間，人形機器人還要更晚；先落地的是工廠內協作機器人（台灣這塊做得好，點名廣達旗下達明機器人）與電子五哥的無人工廠、以數位孿生加快換產線，實體服務業受衝擊還要 10 到 20 年。",
+            "本集提醒「軟體定義硬體／自適應製造」趨勢：矽谷新創約三分之一與硬體設計製造有關，AI 電路設計自動化已很強，未來給的是軟體包加模組化與 3D 列印，台灣硬體製造供應鏈可能被推到末端；但也以台積電亞利桑那建廠經驗說明，真正難的是土地、水電、污水與法規等「服務安裝」，設備整廠輸出、人力增幅遠低於營收增幅，台灣資源最豐富時反而可與其合作。"
+          ],
+          "tickers": [
+            {
+              "name": "Adobe",
+              "code": "ADBE",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "來賓以 Adobe 這類工具軟體為例，指其正被 AI 模型取代、遭逢典範轉移，新增營收相對少。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "類似像Adobe這種工具軟體,你現在要AI模型就可以了。那在這種情形下他是被典範轉移",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "被當作企業級 AI 客戶的科技公司例子，其 Muse 的採購使用量被列為觀察代理式商務成長的指標。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "就是AI間接比如說像muse,Meta的muse聽說蠻多人用它來採購的嘛,這個數字如果出來不錯,我覺得電商就比較想要積極去推agentic commerce",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Tesla",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "被舉為軟體定義硬體的代表案例，靠出廠後軟體更新修正問題、新增功能，設計階段就要模組化。",
+              "stance_basis": "non_investment",
+              "direction_evidence": {
+                "version": 1,
+                "status": "non_investment",
+                "quote": "最明顯的例子就是TESLA的汽車嘛。TESLA汽車是出廠之後你可以用自動軟體更新,那有bug它可以修啊,因為車子不用特別換零組件,它就可以產生新的功能啊。",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "來賓轉述其亞利桑那建廠經驗，指出最難的是當地土地、水電與法規的「服務安裝」，機器由台灣整廠輸出，且人力增幅遠低於營收增幅，顯示自動化效果。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "他們說這幾年他們營收增加的倍數是驚人的,對不對?他們人員增加的斜率是遠遠低於他營收增加,那就是自動化的效果。",
+                "direction": ""
+              }
+            },
+            {
+              "name": "廣達",
+              "code": "2382",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "被點名旗下達明機器人屬台灣做得很好的協作機器人領域，該特定任務市場會越來越大。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "所以我們把它解釋叫協作機器人,台灣在協作機器人做得很好,然後廣達的這個達名機器人嘛。",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "本集認為市場信心偏低來自總體環境（伊朗戰爭造成通膨、期中選舉後的監管風險）與短期資金市場偏緊，而不是 AI 需求本身轉壞；泡沫與否要看它「破不破」，不宜直接等同於基本面破裂。",
+          "action_view": "操作上把美國感恩節購物季與 Meta Muse 的代理式商務數據當成明年的觀察指標；並提醒台灣硬體製造供應鏈可能被「軟體定義硬體」推到末端，應保持警覺、同時把握台灣資源最豐富的時機與矽谷新創合作。",
+          "notable_quote": "所以這個發展下來我的估算其實反而不是泡沫問題,是贏家越來越少的問題。",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以這個發展下來我的估算其實反而不是泡沫問題,是贏家越來越少的問題。"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 1,
+            "unverified": 3,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "ad267cce-ccae-4ec0-8695-ec81f6d20a63",
         "title": "科技早餐 12/18｜Apple 砸 85 億美元鎖定記憶體供應！Anthropic 攜 Arm 推實體 AI",
         "title_key": "科技早餐1218apple砸85億美元鎖定記憶體供應anthropic攜arm推實體ai",
@@ -8059,47 +8248,6 @@
           "action_view": "",
           "notable_quote": "全球記憶體可能在2027年面臨史上最嚴重的供應短缺"
         }
-      },
-      {
-        "guid": "80a714de-91be-474c-8d0b-10e7b3f093d5",
-        "title": "【全新一週】半導體市場即將迎來 1 兆美元！台廠大舉出海，如何避開黑天鵝和隱形地雷？Ft. 安侯企管執行副總李威陞│EP222",
-        "published": "Sat, 11 Jul 2026 23:00:00 GMT",
-        "processed_at": "2026-07-12T05:02:36Z",
-        "digest": {
-          "summary_points": [
-            "KPMG全球半導體大調查信心指數63分（21年第三高），預估2026年市場規模突破1兆美元。",
-            "73%受訪企業認為AI已成為半導體主要營收來源，高於去年，AI超級循環由多技術堆疊（GPU、HBM等）驅動，影響全面。",
-            "AI算力中心使用率預估2025年達2%，需求明確，非泡沫但需謹慎。",
-            "聯發科在苗栗銅鑼科學園區興建資料中心，創意電子在竹南打造研發中心，反映IC設計廠轉向算力基礎建設整合。",
-            "58%企業擔心需求不確定性，地緣政治風險（中東局勢影響氦氣供應）與能源供應（34%主管擔心電力危機）成主要挑戰。",
-            "因應供應鏈中斷，企業採取長約、分散供應商、資源回收再利用，並制定戰略能源策略。",
-            "跨國擴張面臨隱形地雷：稅務（關稅、移轉定價、全球最低稅負制）、IP歸屬、人才文化、當地附加條件，中小型企業尤需注意。",
-            "40%受訪者認為人才短缺為第二大挑戰，企業積極導入AI提升效率，減少人力依賴，但需正確心態（AI輔助非取代）。",
-            "導入AI時組織需變革：初期設Task Force集中資源，成熟後可分散至各BU，並考慮算力集中管理。",
-            "領導者應以提升生產力與協作為目的，避免為AI而AI，否則專案易失敗。",
-            "台灣半導體需強化韌性（資源、人才、跨國視野）才能真正掌握AI機遇。"
-          ],
-          "tickers": [
-            {
-              "name": "聯發科",
-              "code": "2454",
-              "market": "TW",
-              "direction": "neutral",
-              "reason": "興建資料中心，顯示從IC設計轉向算力基礎建設整合，但無明確多空評價"
-            },
-            {
-              "name": "創意電子",
-              "code": "3443",
-              "market": "TW",
-              "direction": "neutral",
-              "reason": "擴建研發中心，投入算力基礎建設，但無明確多空評價"
-            }
-          ],
-          "market_view": "全球半導體市場展望樂觀，但地緣政治與資源供應帶來不確定性，企業信心創高但需謹慎。",
-          "action_view": "建議關注半導體產業的資源韌性與跨國布局風險，並留意AI導入的實質效益，選擇具備整合能力的公司。",
-          "notable_quote": "市場很清楚，技術也很清楚，但台灣缺的是韌性，資源的韌性、人才的韌性、跨國的視野很重要。"
-        },
-        "shown_at": "2026-07-12T22:44:03Z"
       }
     ]
   },
@@ -12078,6 +12226,35 @@
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "be2e6b98-b8ef-11f1-a392-fb06c065b5fd",
+        "title": "Ed Elson: Life Is Short — Here’s What I’m Changing In 2027",
+        "title_key": "edelsonlifeisshorthereswhatimchangingin2027",
+        "published": "Sat, 19 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-20T07:59:06Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "本集為主持人 Ed Elson 的年終個人備忘錄式「新年新希望」專集（五項自我期許：凡事不憑偶然、擁抱儀式感、寫一本書、認識家族歷史、深化人際關係），全篇未觸及總經、產業、個股或資產配置，對投資與市場沒有可記錄的觀點。",
+            "節目中唯一與工作成果有關的資訊是：主持人的電子報目前訂閱數突破 5 萬並獲獎，他計畫在 2027 年出書並已與出版社洽談；此為個人職涯規劃，非市場訊息，不列入投資判斷。"
+          ],
+          "tickers": [],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "absent",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "eb05c4bc-c3c8-11f0-b1f3-03af01857bb4",
         "title": "Mark Zandi: The Fed Is Playing With Fire In 2027",

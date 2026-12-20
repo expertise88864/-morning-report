@@ -339,44 +339,87 @@
    "created": "2026-12-21",
    "last_reviewed": "",
    "deadline": "2026-12-26"
+  },
+  {
+   "trigger": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期:5 天內）",
+   "trigger_full": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期:5 天內）",
+   "trigger_key": "td8f8abc8eb8c4db0",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w218",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-26"
+  },
+  {
+   "trigger": "美東週一眾院表決 5 項晶片與 AI 出口管制法案的結果（觀察期:48 小時內）",
+   "trigger_full": "美東週一眾院表決 5 項晶片與 AI 出口管制法案的結果（觀察期:48 小時內）",
+   "trigger_key": "t1e4337530b21f7f6",
+   "why": "",
+   "horizon": "",
+   "watch_id": "w219",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-26"
+  },
+  {
+   "trigger": "2330 開盤價相對合理價 2,115.96 元的偏離能否收斂在 1% 內，且成交金額不低於上週五的 10,597 億元（觀察期:今日）",
+   "trigger_full": "2330 開盤價相對合理價 2,115.96 元的偏離能否收斂在 1% 內，且成交金額不低於上週五的 10,597 億元（觀察期:今日）",
+   "trigger_key": "tf70fd366064a1299",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w220",
+   "status": "open",
+   "created": "2026-12-21",
+   "last_reviewed": "",
+   "deadline": "2026-12-22"
   }
  ],
- "watch_seq": 217,
+ "watch_seq": 220,
  "legacy_report": {
   "date": "2026-12-21",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球晶圓代工龍頭，3 奈米與 5 奈米市占逾九成）**：延續 12/17 美股時段 ADR 大漲 7.1% 帶動 12/18 開盤跳空 +3.11% 的氣勢，2330 當日收 2,125 元、漲 1.67%，但 12/18 美股時段 ADR 轉為收跌 0.56%。ADR 轉弱讓週一開盤缺少美股映射支撐，主要動能只剩夜盤台指期 +2.17%，模型據此估加權開盤 38,649 點、上漲 0.55%，2330 開盤中樞估 2,115.96 元、區間 2,105.29 至 2,155.39 元。要留意 2330 五日已累漲 5.72%，屬短期超漲，加上系統性風險亮橙燈，追高容錯空間明顯縮小。**[A 級・信心:中]**　[自由財經](https://ec.ltn.com.tw/article/breakingnews/5677464)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市佔逾九成）**：英特爾 Nova Lake 運算模組將改用 2 奈米製程由台積電代工。這代表 N2 客戶群再增一家，且是競爭對手把自家運算模組委外，會排擠同製程其他客戶的投片順位。量級判斷：報導未揭露投片量、時程與價格，現階段看不出對營收的具體貢獻時點，只能確認先進製程需求端多一個新客戶。**[A 級・信心:中]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE92SDFWWmVVXzZfWmh2Mm9rVlQyQ0g4d1otaGdURUZzR1NMbHdJNHBtYWItc0pTSklVN2EtZlgwVkplTGh4SV9GZVFkLVBuci1hVllTc21EUmdFQQ?oc=5)",
     "source_urls": [
-     "https://ec.ltn.com.tw/article/breakingnews/5677464"
+     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE92SDFWWmVVXzZfWmh2Mm9rVlQyQ0g4d1otaGdURUZzR1NMbHdJNHBtYWItc0pTSklVN2EtZlgwVkplTGh4SV9GZVFkLVBuci1hVllTc21EUmdFQQ?oc=5"
     ]
    },
    {
-    "statement": "**台積電（2330，全球晶圓代工龍頭）**：宣布投資 226 億美元在美國德州新建 2 奈米廠，並獲蘋果與 AMD 公開支持；同日三星也以德州泰勒三座新廠對陣，先進製程競爭正式延伸到美國本土。傳導機制在成本與客戶綁定之間拉扯：海外 2 奈米產能可分散地緣風險並綁住美系客戶，但海外廠單位成本較高，長期會稀釋毛利率。報導未給投產時程與產能規模，對 2330 獲利的影響量級目前判斷不出來，下一次里程碑是 2027/1/21 法說是否揭露海外廠成本結構。**[A 級・信心:中]**　[鉅亨期貨](https://news.cnyes.com/news/id/6698709) [經濟日報](https://news.google.com/rss/articles/CBMigAFBVV95cUxPUnRwVWlLdHdSZk80MkRpdk1qLVE5cjRUYk05Sy0xRzdDcm1Mb1lKV011U2hQeldvWlhiTjBvSjJuY2ZxWWlDNTBTUUJ1ankyQzlVdlpOM0V3LVFTQTkzek9RcWNvVzZSeWw0Vy1RTVlGd1V5RldIVEhZTGg0YWpFTQ?oc=5)",
+    "statement": "**緯創（3231，筆電與 AI 伺服器代工廠）**：董事會通過 223.45 億元資本支出，其中 209.99 億元用於擴充 AI 產能，13.46 億元用於網通產能，廠區涵蓋台灣、北美與越南。代工廠擴線意味著 AI 伺服器出貨能見度往外延伸，但組裝產能不等於晶圓投片，對 2330 的傳導要經過 GPU 與 ASIC 的拉貨才能成立。量級方面金額清楚、投產時程未揭露，還算不出對先進封裝稼動率的貢獻。這與上一條同向，都是需求端往上游擠的訊號。**[B 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6699826)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6698709",
-     "https://news.google.com/rss/articles/CBMigAFBVV95cUxPUnRwVWlLdHdSZk80MkRpdk1qLVE5cjRUYk05Sy0xRzdDcm1Mb1lKV011U2hQeldvWlhiTjBvSjJuY2ZxWWlDNTBTUUJ1ankyQzlVdlpOM0V3LVFTQTkzek9RcWNvVzZSeWw0Vy1RTVlGd1V5RldIVEhZTGg0YWpFTQ?oc=5"
+     "https://news.cnyes.com/news/id/6699826"
     ]
    },
    {
-    "statement": "**聯發科（2454，全球第二大 IC 設計廠，主力手機 SoC 與邊緣 AI 晶片）**：投資小晶片（chiplet，把多顆不同功能晶粒封裝成一顆）公司 TYLsemi，鎖定 AI 資料中心客製化晶片。小晶片方案要落地得先過台積電先進製程與先進封裝這一關，等於替 2330 的封裝需求再添一條客製化 ASIC 路線。這與世芯-KY 過去五日累漲 21.8%、單日營收年增逾五倍的籌碼熱度指向同一件事，但投資金額與合作時程均未揭露，對 2330 的實質拉貨貢獻還看不出量級。**[B 級・信心:低-中，資訊有限]**　[TechNews 科技新報](https://news.google.com/rss/articles/CBMikAFBVV95cUxPXzhuRWxoWHdmSkVFMzJRYkhaU29lVlljWlRGUVZmMFlJd3luVU15b25RNEpKcmE2bkNpbDVuNVlkLW93UzcyRjNQdXc5aE5CMVJSeUw2RzVmZVNFY2dXSHI0dzROcWw5b1daVmtHbEZLRXIyR192RFBhZGRDYVhueWtmcVlwdGJiUkwxdk9YNDY?oc=5)",
+    "statement": "**華碩（2357，全球前三大 PC 品牌，AI 伺服器新進者）**：董事長施崇棠澄清沒有輝達對華碩暫停出貨一事，但公司已主動暫停對美國出口管制東南亞 D:1 國家組別的專案出貨、待申請核准，產能優先供歐美雲端客戶。合規分流讓部分地區營收延後認列，代價是交期重排而非訂單取消。對 2330 沒有直接關聯；對伺服器組裝鏈則是法遵成本上升、出貨地區結構改變，公司同時表示 AI 伺服器訂單仍快速擴展。**[B 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612200140.aspx) [鉅亨台股](https://news.cnyes.com/news/id/6699826)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMikAFBVV95cUxPXzhuRWxoWHdmSkVFMzJRYkhaU29lVlljWlRGUVZmMFlJd3luVU15b25RNEpKcmE2bkNpbDVuNVlkLW93UzcyRjNQdXc5aE5CMVJSeUw2RzVmZVNFY2dXSHI0dzROcWw5b1daVmtHbEZLRXIyR192RFBhZGRDYVhueWtmcVlwdGJiUkwxdk9YNDY?oc=5"
+     "https://www.cna.com.tw/news/afe/202612200140.aspx",
+     "https://news.cnyes.com/news/id/6699826"
     ]
    },
    {
-    "statement": "**高通（QCOM，全球手機晶片龍頭）**：在收購英國同業的文件中證實正在全球裁員，未說明職位數量，反映手機晶片業績承壓。裁員本身不能證明資金或現金流受限，也不等於 AI 資料中心擴建放緩，兩者要分開看。真正的訊號在需求面：手機 SoC 若持續疲弱，聯發科手機本業與手機零組件供應鏈的定價假設要保守以對，這與上一條聯發科往 ASIC 轉進的方向一正一反。**[B 級・信心:低，資訊有限]**　[中央社國際](https://www.cna.com.tw/news/aopl/202612180332.aspx)",
+    "statement": "**Anthropic（AI 模型開發商，12 月 21 日納入那斯達克 100）**：上週五股價上漲 12.8% 收 155.07 美元，市值 2.07 兆美元，超越台積電 ADR 與 Meta，單週累計上漲 27%，指數權重估約 2.8%。被動基金必須在生效前最後一個收盤日買進，這是尾盤急拉的來源。這解釋了上週五 QQQ 漲 1.57% 而 TSM ADR 反跌 0.56%，部分屬成分股權重挪移的機械性賣壓，跟台積電基本面無關，但會透過 ADR 折溢價傳到本地股：2330 今日合理價 2,115.96 元，加權模型估開盤 38,649 點。這也與上一條連成同一件事——AI 資金正在集中到少數新納入指數的標的。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6699129)",
     "source_urls": [
-     "https://www.cna.com.tw/news/aopl/202612180332.aspx"
+     "https://news.cnyes.com/news/id/6699129"
     ]
    },
    {
-    "statement": "**【金融｜台灣】中信金（2891，民營金控，銀行與壽險為雙引擎）**：全現金併購安泰銀的消息 12/18 持續消化，當日股價收跌 3.3%，但外資單日敲進中信金 14.5 萬張、整體外資現貨買超 207 億元。傳導在資本與槓桿：全現金交易直接消耗集團資本，後續再併購的彈性會收窄；對每股盈餘的貢獻取決於安泰銀獲利規模，報導未給數字，量級判斷不出來。值得注意的是現貨大買與台指期空單增至 10.4 萬口並存，這不能證明是同一批人避險。**[A 級・信心:中]**　[Yahoo股市](https://news.google.com/rss/articles/CBMif0FVX3lxTE1RLU00S3lONGRjeFI3b256LXdKSURPQ1FqQkp4NGVrZHYta3VKQ2U4N18zaE5XVzh4UzRJUjZmdVJya0poVkdiejBrZFM3c0ItRDVGNmgzUjdZWW95RWluY2dxWlNnMk41SWw2czkzSkY4dTUyNk5qTElWRkFYTnc?oc=5) [鉅亨台股](https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1OHJKbEQ3QjAwbUVrZjNUVTJicjBLdEhiaGt4UWZLeEd5MFg4ancwRlYzSFlDWEs5VE1tX0RvemZmRDJyS2dmRFh1dEdVTnc?oc=5)",
+    "statement": "**【航運｜全球】貨櫃運價**：上海出口集裝箱運價指數（SCFI，反映即期貨櫃運價的週指數）續漲 97.28 點至 3,812.91 點、週漲 2.62%，為連四週反彈，四大遠洋航線同步走揚；歐美線長約價也看漲。即期與長約同步往上，有利長榮、陽明、萬海明年上半年的營收基期，但長約實際簽約價尚未公布。成本端參考 WTI 上週五收 80.69 美元、單日下跌 1.01%，燃油壓力略有緩解。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6699826) [UDN](https://news.google.com/rss/articles/CBMiUEFVX3lxTE9mcEVEU1ZaRUdUeFlyT2lhWUJaZjFjMWMyVlpqM25ZSzl2UkNocWdmVEdjR0RnVFRCNjVJdEZFMERoTUFqRjRWcUpmVFNIQk1J0gFWQVVfeXFMTV9UM0pObW1DYWw2dmNsV1pRN3FMNVJIUnFYZkNnUGw0bTRrUS1TMUNXNzBJOXpRamtiZktiWEhFUFFGcV9YQXFBS2tRMGEtdERmT1FpZmc?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMif0FVX3lxTE1RLU00S3lONGRjeFI3b256LXdKSURPQ1FqQkp4NGVrZHYta3VKQ2U4N18zaE5XVzh4UzRJUjZmdVJya0poVkdiejBrZFM3c0ItRDVGNmgzUjdZWW95RWluY2dxWlNnMk41SWw2czkzSkY4dTUyNk5qTElWRkFYTnc?oc=5",
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA1OHJKbEQ3QjAwbUVrZjNUVTJicjBLdEhiaGt4UWZLeEd5MFg4ancwRlYzSFlDWEs5VE1tX0RvemZmRDJyS2dmRFh1dEdVTnc?oc=5"
+     "https://news.cnyes.com/news/id/6699826",
+     "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9mcEVEU1ZaRUdUeFlyT2lhWUJaZjFjMWMyVlpqM25ZSzl2UkNocWdmVEdjR0RnVFRCNjVJdEZFMERoTUFqRjRWcUpmVFNIQk1J0gFWQVVfeXFMTV9UM0pObW1DYWw2dmNsV1pRN3FMNVJIUnFYZkNnUGw0bTRrUS1TMUNXNzBJOXpRamtiZktiWEhFUFFGcV9YQXFBS2tRMGEtdERmT1FpZmc?oc=5"
+    ]
+   },
+   {
+    "statement": "**【房市政策｜台灣】高價住宅限貸門檻**：央行 12 月 18 日起調高豪宅認定標準，台北市由 7,000 萬元（未核實）提高至 8,000 萬元（未核實）、新北市由 6,000 萬元（未核實）提高至 7,000 萬元（未核實）、其他地區由 4,000 萬元（未核實）提高至 5,000 萬元（未核實），貸款成數由三成提高到四成。這是逾 12 年來罕見調整，受惠的是中高總價買方與台中、新竹等總價帶建案，首購族未受惠，同日其他信用管制並未鬆綁。對營建股屬局部利多，實質量體要看調整後實際成交件數，目前還沒有。**[A 級・信心:中]**　[自由財經](https://ec.ltn.com.tw/article/paper/1783005) [自由時報](https://news.google.com/rss/articles/CBMiUEFVX3lxTE90aC1LbC01X0xTRVgtT1BfRlV0LU9JcEw0N1VvcFdPQlB1UUlXYVQzd3VoWWNFWWZWUjlYR3pBMnpsR0xGVi1aZVdnZTBtQ0li?oc=5)",
+    "source_urls": [
+     "https://ec.ltn.com.tw/article/paper/1783005",
+     "https://news.google.com/rss/articles/CBMiUEFVX3lxTE90aC1LbC01X0xTRVgtT1BfRlV0LU9JcEw0N1VvcFdPQlB1UUlXYVQzd3VoWWNFWWZWUjlYR3pBMnpsR0xGVi1aZVdnZTBtQ0li?oc=5"
     ]
    }
   ]

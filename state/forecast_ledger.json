@@ -13548,8 +13548,16 @@
     "漲停鎖死"
    ]
   ],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "3044": 539.0,
+   "2395": 724.0,
+   "2317": 220.5,
+   "2308": 1080.0,
+   "3036": 189.5
+  },
+  "taiex_entry": 39030.44
  },
  {
   "question": "2330_open_up",
@@ -13642,9 +13650,9 @@
  },
  {
   "type": "top5",
-  "created": "2026-12-19",
+  "created": "2026-12-21",
   "ledger_schema_version": 2,
-  "created_at": "2026-12-19T06:06:28.498553+08:00",
+  "created_at": "2026-12-21T06:06:24.575878+08:00",
   "target_session": "2026-12-21",
   "base_session": "2026-12-18",
   "codes": [
@@ -13657,8 +13665,8 @@
   "raw_codes": [
    "3661",
    "2308",
-   "2395",
    "1519",
+   "2395",
    "2345"
   ],
   "excluded": [
@@ -13673,8 +13681,8 @@
  {
   "question": "2330_open_up",
   "label": "2330 開盤高於昨收",
-  "created": "2026-12-19",
-  "created_at": "2026-12-19T06:06:28.498553+08:00",
+  "created": "2026-12-21",
+  "created_at": "2026-12-21T06:06:24.575878+08:00",
   "target": "2026-12-21",
   "threshold": 2125.0,
   "pred_pct": -0.425,
@@ -13691,15 +13699,15 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d5a792e942f3"
+   "git_sha": "33a1a1bbf0d6"
   },
-  "git_sha": "d5a792e942f3"
+  "git_sha": "33a1a1bbf0d6"
  },
  {
   "question": "taiex_open_up",
   "label": "加權指數開盤高於昨收",
-  "created": "2026-12-19",
-  "created_at": "2026-12-19T06:06:28.498553+08:00",
+  "created": "2026-12-21",
+  "created_at": "2026-12-21T06:06:24.575878+08:00",
   "target": "2026-12-21",
   "threshold": 38437.38,
   "pred_pct": 0.551,
@@ -13716,21 +13724,21 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d5a792e942f3"
+   "git_sha": "33a1a1bbf0d6"
   },
-  "git_sha": "d5a792e942f3"
+  "git_sha": "33a1a1bbf0d6"
  },
  {
   "type": "mz_shadow",
-  "created": "2026-12-19",
-  "created_at": "2026-12-19T06:06:28.498553+08:00",
+  "created": "2026-12-21",
+  "created_at": "2026-12-21T06:06:24.575878+08:00",
   "target": "2026-12-21",
   "raw": 2115.96,
-  "shadow": 2118.13,
+  "shadow": 2118.15,
   "base": 2125.0,
-  "a": 0.45,
-  "b": 0.8092,
-  "n_train": 143,
+  "a": 0.474,
+  "b": 0.8104,
+  "n_train": 144,
   "forecast_version": "prob-v2",
   "mz_rule": "delta-mz-hac-v1",
   "versions": {
@@ -13741,8 +13749,8 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "d5a792e942f3"
+   "git_sha": "33a1a1bbf0d6"
   },
-  "git_sha": "d5a792e942f3"
+  "git_sha": "33a1a1bbf0d6"
  }
 ]

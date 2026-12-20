@@ -4999,6 +4999,81 @@
     "name": "財經M平方",
     "episodes": [
       {
+        "guid": "6bb61750-ce31-4b72-92ed-d7479859185c",
+        "title": "After Meeting EP. 226｜大漲價時代結束？製造業週期我們怎麼看",
+        "title_key": "aftermeetingep226大漲價時代結束製造業週期我們怎麼看",
+        "published": "Sat, 19 Dec 2026 23:00:00 GMT",
+        "processed_at": "2026-12-20T14:05:54Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "來賓用「賽局理論」形容科技巨頭的資本支出競賽：AI 看好時對手砸錢、不跟不行，但情緒一反轉，只剩自己上修資本支出反而會被市場懲罰；她並以 Oracle 單季資本支出增加卻未上修全年、以及費城聯準會未來資本支出預期指數（調查未來六個月展望）由近三年高位急墜約 16 點為證據。她認為這是「情緒先動、再自我實現」的起點，可能回頭改變基本面。",
+            "她認為前三個季度由 AI 生產力循環帶動的主動補庫存無庸置疑，但 11 月起政策與 AI 需求雜音使長短料破口開始發酵，2027 年製造業將進入「分歧」：AI 吃緊、交期長的短料仍有機會維持主動補庫存，先前因漲價而囤貨的環節與本來就弱的消費性則轉為被動補庫存、下半年甚至可能主動去庫存；台灣 PMI 連電力機械設備新訂單也轉降，是研究團隊在 11 月轉趨保守的關鍵。",
+            "她並描出長料風險的傳導路徑：囤料出不去→折價清庫存或壓縮現金流→採購協議難履行→動用現金或融資→最後砍單，一路沿供應鏈往上砍。目前出貨遞延預估僅約 5-10%、供應鏈還沒聽到砍單屬正常（時間與空間都還不夠），但等到砍到台積電時「就來不及了」（2022 年台積是最後一個下修、股市隨後落底）。",
+            "來賓明確表示「大漲價時代」已近尾聲：買方成本敏感度提高，使賣方絕對定價權削弱，上游到中游的價值分配將從倒三角形回歸常態；漲價兩條路徑中，靠供給排擠的「間接受惠」最危險、會先反轉（明年 NAND Flash 報價可能由漲轉跌），直接受 AI 需求帶動的較能守住價格，且交期越長者議價力越強。",
+            "她提出兩個判斷關卡：一是聯準會必須轉向（今年已升息兩碼，再往上就進入限制性領域，最快第一季中下旬、最慢第二季初釋出寬鬆訊號，否則沒有現金緩衝的廠商會滾雪球）；二是 AI 的 token 總支出（單價×量）停滯必須被打破——目前 token 單價續降、數量在增，但總支出已見停滯，可能受假期與企業預算週期影響，明年第一季較明朗；若停滯持續，連原本吃緊的環節也會鬆動。"
+          ],
+          "tickers": [
+            {
+              "name": "Oracle",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "財報業績仍強，但 RPO 本季下降（反映 11 月政策開始影響訂單）、利息費用加速侵蝕自由現金流，且單季資本支出上升卻未上修全年，是 AI 融資風險下要持續觀察的標的。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "他這一季單季的資本支出是上升的,可是他全年卻沒有上修,我覺得這件事情要留意就是,當然他講到說是因為他支出提前做了嘛,可是前幾季或者說去年都是提前做了,然後今年再上修,所以我覺得這個就是比較需要去擔心的。",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "輝達（NVIDIA）",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓提到若輝達改變商業模式、需認列更多資產折舊，維持一年一代產品節奏的壓力會越來越大，能否維持這個速度「打上問號」，屬疑慮而非明確買賣立場。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "目前供應鏈沒聽到砍單、台積被問到時仍說供不應求，但來賓提醒 2022 年台積是最後一個下修的環節，等砍單傳到這裡股市已落底，是循環位置的觀察點而非直接多空判斷。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "來賓認為製造業循環已從前三季的明確向上轉為 2027 年的「分歧」，大漲價時代接近尾聲；底部位置看聯準會是否轉向，上檔空間看 AI token 總支出能否重新加速。",
+          "action_view": "現在不再是「有跌就買、回檔都是買點」，而要挑著買：選產業節點寡占／獨占、客戶分散、在手訂單能越快轉成營收的供應鏈（前兩點決定基本面支撐、第三點決定估值上限）；若中游 CSP 撐過資金壓力並開始變現，反而可在這波修正中往中下游佈局。",
+          "notable_quote": "就是說我們認為巨頭他其實陷入了一個賽局理論,就是說這些hyperscaler他們有點進退兩難的這種軍備競賽,就是當大家覺得AI產業好的時候呢,那這個時候你的對手在繼續砸錢,你就不能不跟著砸",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "就是說我們認為巨頭他其實陷入了一個賽局理論,就是說這些hyperscaler他們有點進退兩難的這種軍備競賽,就是當大家覺得AI產業好的時候呢,那這個時候你的對手在繼續砸錢,你就不能不跟著砸"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "322b0e80-97b9-4eb4-9f01-bbcc5e37fc23",
         "title": "After Meeting EP. 225｜製造業天崩開局穿越整治鷹派聯準會",
         "title_key": "aftermeetingep225製造業天崩開局穿越整治鷹派聯準會",
@@ -5847,81 +5922,6 @@
           }
         },
         "shown_at": "2026-10-12T00:49:42Z"
-      },
-      {
-        "guid": "c28bebf8-df0d-49ee-a163-a1d0ec2fc6c8",
-        "title": "After Meeting EP. 216｜AI 供應鏈下一棒在哪？晶片、散熱還是電力？",
-        "published": "Sat, 03 Oct 2026 23:00:00 GMT",
-        "processed_at": "2026-10-04T07:26:40Z",
-        "digest": {
-          "summary_points": [
-            "主持人 Vivian 認為電力（缺電、缺地）是 AI 供應鏈下一棒也是雙面刃：多數人擔心沒資料中心可蓋會導致供應鏈砍單，但需求硬生生擺在那邊，反而可能逼出技術突破、提升每 GW 能產生的價值（即晶片效率），成為供應鏈接下來最主要的動力。她引述論壇整理的資料指出，模型商的支出中電力占比不到 5%，資源主要砸在研發人員與 AI 晶片。",
-            "電力部署預估極度分歧：2030 年累計部署有人喊 200GW、有人喊到 300GW，但實際已動工的到 2030 年可能只有 100GW 出頭，落差非常大。主持人指出，摩爾定律撞牆後晶片越做越大，封裝難度提高、載板良率下降，加上關鍵節點多為寡占甚至獨占，供給開不出來，使得過去「需求好→擴產→過剩→去庫存」的循環越來越不明顯，產業更集中到少數做得出來的公司，這些公司又能守住資本支出紀律。",
-            "美光在錄音前幾小時公布財報：獲利創歷史新高、超越上次財測，部分業務毛利率高達九成，但公司預告下一季毛利率會下滑，市場仍有疑慮（公司解釋與獎金發放、銷貨成本差異有關），行情因此沒有那麼大。主持人認為市場從頭到尾的疑問只有一個——這樣的高獲利能持續多久，只能等記憶體廠自己用數字證明。",
-            "台積電法說前瞻：7、8 月美元營收已達成上次財測約七成，Q3 幾乎不存在 miss 的可能；觀察重點包括是否再上調全年美元營收成長（上次調高到「高於 40%」）、資本支出是否更激進與是否提到未來兩到四年規劃、N2 量產對毛利率 3-4 個百分點的稀釋效應，以及市場傳的漲價能否被驗證並部分抵銷稀釋。",
-            "主持人推薦三張必追蹤圖：一是庫存週期，現在供應鏈存貨金額普遍飆升，要搭配周轉天數、營收相對庫存的成長強度來辨別是主動備貨還是被動堆積（基礎建設層營收相對庫存往下，是因為還在備料、尚未出貨）；二是毛利率變動，供應鏈價值往上游堆，散熱、CCL、ABF 毛利率都已創高，唯一在下降的是組裝廠，資金可能就不會往那邊移；三是資本支出覆蓋率，盯資本支出本身已無意義，重點是資本支出往上時 RPO 有沒有同步，若出現死亡交叉就要擔心。",
-            "NVIDIA VR200 先前卡在散熱架構，目前已差不多要進入量產、首批應該已經出貨，主持人預期第四季基礎建設層數據應會好轉；並以 8 月出口年增率拉升（來自電子零組件）佐證量產疏通，因 5-7 月出口年增率持平但外銷訂單持續創高。光通訊、ABF 載板、電源管理、CCL、PCB 也都走同一模式：營收與毛利率在題材真正發酵前就先創高、存貨天數維持低檔，主持人建議用數據確認是否有結構性改變，不要被市場鬼故事或小作文打亂決策腳步。"
-          ],
-          "tickers": [
-            {
-              "name": "美光",
-              "code": "MU",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "財報獲利創新高並超越財測，但公司預告下一季毛利率下滑，市場對高獲利能否持續仍有疑慮，需靠後續數字證明。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "市場的疑問其實從頭到尾就只有一個,就是這樣的高獲利到底可以持續多久,那這只能等記憶體廠後面自己用數字去證明他們產業的情況。",
-                "direction": ""
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人聚焦法說會觀察重點：全年營收成長是否再上調、資本支出是否更激進、N2 量產對毛利率的稀釋效應，以及市場傳的漲價能否被驗證。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "VR200 先前卡在散熱架構，如今量產準備已差不多、首批應已出貨，主持人預期第四季基礎建設層數據將好轉。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "那目前看到量產的準備已經準備了差不多,然後可以開始出貨了,那其實手皮應該也是已經出貨了啦,好,那沒意外的話,第四季理論上基礎建設這邊,我們就應該要看到整個數據的好轉",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人強調升息本身並不是利空，要看聯準會為什麼升、步調怎麼升；若是因為經濟太好而升息，對行情影響不大，歷史上首次升息後一個月股市可能下跌，但六個月後又漲起來。她也提到過去一個多月多國公債殖利率持續創高、美元指數不斷墊高等環境訊號。",
-          "action_view": "操作上建議用三張圖（庫存週期、毛利率變動、資本支出覆蓋率）動態追蹤供應鏈，並以數據確認趨勢、不要被市場突發的鬼故事或小作文亂了決策腳步；毛利率唯一在下降的組裝廠相對風險較不確定，資金可能不會往那邊移。",
-          "notable_quote": "升息它本身並不是利空,就是你要搞清楚到底它為什麼升,跟它升息的步調會怎麼升",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "升息它本身並不是利空,就是你要搞清楚到底它為什麼升,跟它升息的步調會怎麼升"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 3,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-10-05T00:21:56Z"
       }
     ]
   },
@@ -8562,6 +8562,80 @@
     "name": "All-In Podcast",
     "episodes": [
       {
+        "guid": "d9f3c696-ac10-49e2-a5a7-b86cae0625cb",
+        "title": "Lutnick Testifies, Market Rallies, RSI Potential, Buffett's Leaked Will",
+        "title_key": "lutnicktestifiesmarketralliesrsipotentialbuffettsleakedwill",
+        "published": "Sat, 19 Dec 2026 00:45:00 +0000",
+        "processed_at": "2026-12-20T14:17:05Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為參議院聽證是政治表演、指控不成立：Sacks 指出 CBS 把 Nvidia「2020 年秘密交易」當成規避出口管制的新聞，但出口管制 2022 年才上路；CNBC 用合法可賣的 A800、「16 顆晶片訓練前沿模型」的伊朗衛星故事也經不起檢驗；聽證後 NVDA 漲近 12%、Nasdaq 漲逾 4%、S&P 漲逾 3%，Chamath 稱之為「Lutnick 行情」。",
+            "Chamath 提出本集核心分岔：市場真正要問的是 Nvidia 是否「過度獲利」（over-earning）——若其獨特性成立，股價可回到 9、10 月的水準；若軟體層讓硬體失去差異性，記憶體與 AI 晶片股將回吐大量漲幅。他並引用 Anthropic 公布的遞迴自我改進數據：5,300 名員工 31 天的產出，到 10 月只需 3.8 小時就能複製，並說衡量 RSI 的北極星指標是「每百萬美元營收需要多少人」。",
+            "Friedberg 認為中國終究會自行做出晶片，出口管制長期效果有限、技術已「發射離地」攔不住；Sacks 引 AEI 研究（Ryan Fedasiuk）指領先優勢大約 2 至 3 年、中國 2030 年將達成半導體自給，並舉 DeepSeek 為例說外界一直低估中國；他同時批評一邊說要贏中國、一邊阻擋資料中心興建的政治人物自相矛盾。",
+            "紐約市通過《外送保護法》規範亞馬遜 DSP 承包商：Jason 認為 DSP 模式是亞馬遜用來規避事故責任的設計（DSP 外送員受傷率是業界平均 2.5 倍），屬「權貴資本主義」，反而助長反資本主義情緒，主張外送員應該是正式員工；亞馬遜則揚言停止在紐約市營運。Friedberg 主張先讓法案上路，再比較前後結果並問責。",
+            "巴菲特遺囑曝光：1,600 億美元中 99.9% 交由三名子女在十年內捐出，妻子得 1 億美元、三名子女各 2,000 萬美元、九名孫輩各 50 萬美元；主持人批評這是「討好訃聞」，Friedberg 更主張廢除所有非營利組織的免稅地位（哈佛捐贈基金 680 億美元免稅），並以 Benioff 為夏威夷教師、警消購屋捐入土地信託作對照。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人普遍認為聽證會的走私指控站不住腳、股價單日大漲近 12%，但 Chamath 提出「是否過度獲利」的分岔，認為走向取決於軟體層是否讓硬體失去差異性。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "In more market language, the key question is, has NVIDIA been over-earning? And is that period of over-earning at an end? And if the answer is no, they're not over-earning because they have something that's extremely unique, then the stocks is going to find its way back to where it was maybe in September, October. And it'll erase what Saks talked about, which is about $3 trillion of losses.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "Jason 表示自己是自上市以來的股東、喜歡這家公司，但痛批 DSP 外包模式是規避責任的權貴資本主義，認為應把外送員納為正式員工並給股票與福利；亞馬遜揚言退出紐約市。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I'm a shareholder of Amazon. I've been day one with Amazon since the beginning. These people should be able to move up in the organization. They should be Amazon employees. They should get all those benefits.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Berkshire Hathaway",
+              "code": "BRK.B",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人批評巴菲特把 99.9% 財富交給子女主導的慈善基金是「討好訃聞」，並說巴菲特與蒙格一生其實是「做空創新」，報酬亮眼但不認為這是值得效法的傳承。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Buffett and Munger, they never said good things about Elon because they never invested in anything that was truly risky or innovative or disruptive. They invested in the things that they thought were undisruptible. They basically were short innovation their entire careers. And they did brilliantly with that strategy.",
+                "direction": "neutral"
+              }
+            }
+          ],
+          "market_view": "主持人以「Lutnick 行情」形容當天反彈（NVDA 漲近 12%、Nasdaq 逾 4%、S&P 逾 3%），認為市場先前被晶片走私的媒體狂熱嚇到；Chamath 則說真正的關鍵分歧是硬體股是否正在結束「過度獲利」的那一段。",
+          "action_view": "Chamath 主張先回答「軟體層是否已強到讓硬體失去差異性」，再決定記憶體與 AI 晶片股的方向；Sacks 認為出口管制短期有效但不是萬靈丹，不該當成贏得 AI 競賽的保證。",
+          "notable_quote": "the press was engaged in a feeding frenzy. And I do not think they cared that much about the truth. Their objective was to put out the next story that furthered the frenzy.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "the press was engaged in a feeding frenzy. And I do not think they cared that much about the truth. Their objective was to put out the next story that furthered the frenzy."
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "2be9e3fa-fac9-46bc-bdf3-0787b6ac11d2",
         "title": "Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
         "title_key": "andyjassyamazonsaibuildout1tawsopensourcenycvsamazonthedatacenterfight",
@@ -9371,65 +9445,6 @@
           }
         },
         "shown_at": "2026-09-16T00:00:09Z"
-      },
-      {
-        "guid": "a089255b-32f1-4957-af7d-4c5b3ab018f4",
-        "title": "AI Kills Everybody or Doomer Psyop? OpenAI's Math Breakthrough, Nike's $200B Collapse",
-        "published": "Fri, 11 Sep 2026 23:32:00 +0000",
-        "processed_at": "2026-09-12T06:31:03Z",
-        "digest": {
-          "summary_points": [
-            "Sacks 主張這位 Anthropic 前研究員的辭職風波是「一場精心策劃的末日論心理戰」：該帳號毫無追蹤者與歷史貼文、WSJ 在推文風暴前幾分鐘就發稿（embargo 洩漏），且貼文在 15 分鐘內被三家遊說團體（Encode AI、AI Policy Network、AI Futures Project）同步放大，而這三家都由 Anthropic A 輪共同領投人 Jaan Tallinn 資助——目的是推聯邦 AI 監管機構（FDA AI），最終目標是禁止開源模型。",
-            "Sacks 認為此事直接衝擊 Anthropic 的 IPO：真正有法律殺傷力的不是離職者的推文，而是仍在職的對齊科學主管 Evan Hubinger 附和並加碼「十年內滅絕機率逾 10%」，等於自家高層承認核心產品未解且可能毀滅文明，形成 S1 揭露與產品責任的兩難；Anthropic 只能二選一：切割此人，或承認其說法而落入 Bernie Sanders 的停止開發立場。",
-            "Chamath 指出整個末日論劇本的核心是「以生存威脅換取集中控制權」——從宗教、核武到 COVID 皆然；而開源是這場權力遊戲的真正標靶，因為開源權重一旦釋出就無法被中央監控與回滾，FDA AI 最終會以「一視同仁的標準」變相禁止開源，造就與政府結盟的雙頭壟斷。",
-            "Friedberg 把 AI 末日論類比為歷史上的群體恐慌（Al Gore 的 IPCC 預測、Fauci 的 COVID、三哩島核災），並列舉末日論者戰績 0 勝 4 敗：GPT-2 太危險、推理模型太危險、AI 將癱瘓銀行系統、白領失業潮與失業率 10-15% 全都沒發生。",
-            "Friedberg 解讀 OpenAI 解出 Navier-Stokes 相關難題的意義：這不是 AI 的神來一筆，而是 1 萬個 agent、1300 億 output token 的暴力窮舉，換算約 5 萬至 50 萬人年的工作量；結論是 AI 是「人類槓桿工具」而非凌駕人類的神，未來飛機機翼、引擎、能源系統設計可從數年壓縮到數秒。",
-            "Chamath 對企業 AI 資料主權提出警告：OpenAI 自己都承認無法排除數學家使用資料（去識別化後）回饋訓練模型，而 ZDR（零資料保留）只是「瑞士起司般漏洞百出」的表面保障；他預測未來一年會有 CIO 因誤簽標準 API 合約、洩漏核心 IP 而被開除，正解是走 on-prem／自有 VPC 的客製化算力（如 AWS、Nebius、Fireworks），並透露大型 AI 應用客戶正從前沿模型撤出，對前沿模型是逆風。",
-            "Sacks 主張 AI 資料隱私法規必須強化：目前 AI 對話資料的保護標準連email 都不如，政府只要傳票或法院命令即可取得，而 email 需搜索令與相當理由；人們已把 AI 當律師、醫生、心理師用，應至少提升到 email 等級甚至更高。",
-            "Nike 被踢出 S&P 100、改由 Palo Alto Networks 遞補。Sacks 稱之為「go woke, go broke」的又一案例，痛批其 Colin Kaepernick 廣告等行銷偏離品牌核心；Chamath 認為真正殺傷力在於 North Star 從「卓越與精通」變成敘事主導、直銷策略摧毀零售夥伴關係、產品品質下滑，但只要回歸卓越主軸，Nike 仍是「壓縮的彈簧」；並以巴菲特旗下的 Brooks（連九年雙位數成長至 16 億美元營收）為產品優先的正例。"
-          ],
-          "tickers": [
-            {
-              "name": "Anthropic",
-              "code": "",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為其高層附和滅絕風險說法，造成 IPO 揭露與產品責任的結構性矛盾，短期難以上市。"
-            },
-            {
-              "name": "Nike",
-              "code": "NKE",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "被踢出 S&P 100，品牌 North Star 流失、零售關係與產品品質雙雙受損，股價自高點跌約八成。"
-            },
-            {
-              "name": "On Holding",
-              "code": "ONON",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "Chamath 表示因 Roger Federer 代表的卓越形象而從 Nike 轉買 On。"
-            },
-            {
-              "name": "Palo Alto Networks",
-              "code": "PANW",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "遞補 Nike 進入 S&P 100，主持人僅致賀未深入評論基本面。"
-            },
-            {
-              "name": "Nvidia",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "Jensen 在 Goldman 會議上公開反駁 Coxon 的末日言論，稱其言論離譜且深深不實。"
-            }
-          ],
-          "market_view": "主持人整體不認同 AI 末日論，認為這是誇大的社會恐慌與監管奪權的工具；同時警告 AI 前沿模型正面臨企業客戶因資料外洩疑慮而流失的逆風，並看好開源與地端部署的長期趨勢。",
-          "action_view": "Chamath 建議企業若有敏感 IP，不要簽標準 API 合約，應改採 on-prem 或自有 VPC 的客製化算力（AWS、Nebius、Fireworks 等）；他自己已訂購兩台 Mac Studio 並把大量敏感工作移出雲端。",
-          "notable_quote": "This is a doomer PSYOP, and the ultimate target is open source."
-        },
-        "shown_at": "2026-09-12T23:01:18Z"
       }
     ]
   },
@@ -11532,6 +11547,37 @@
   "mindiworld": {
     "name": "敏迪選讀",
     "episodes": [
+      {
+        "guid": "f962d0af-e5b8-4ec2-9672-89bd28626f0a",
+        "title": "敏迪選讀 12/21 G20交易大賽、以色列新總理：艾森科特、沙烏地阿拉伯與美國核協議、《袒裎相見》心得",
+        "title_key": "敏迪選讀1221g20交易大賽以色列新總理艾森科特沙烏地阿拉伯與美國核協議袒裎相見心得",
+        "published": "Sun, 20 Dec 2026 10:52:52 GMT",
+        "processed_at": "2026-12-20T13:57:12Z",
+        "digest": {
+          "summary_points": [
+            "主持人定調本屆 G20 不是發聯合公報的峰會，而是「川普式交易市場」：普丁只視訊現身、俄烏戰爭零進展，川習會也無實質突破（AI 護欄因中方不要而不了了之）；她認為真正該看的是各國私下的雙邊交易，這些小交易拼起來就是「重新配線的世界經濟版圖」。",
+            "印度與越南都以「採購換關稅穩定」：印度承諾 5 年買 5000 億美元美國商品，換臨時貿易協定與關稅可望由 25% 降至 17%，同時守住乳製品、穀物與基改食品紅線；越南開放美國肉品、接受美國汽車安全標準、買 26 億美元農產品與 20 架波音 777，換取可預期的關稅稅率。主持人認為越南是花錢買製造基地的穩定，企業在猶豫東南亞設廠時可留意越南。",
+            "土耳其是這次最具體的受益者：川普公開表示土耳其「完全有資格」重返 F-35 計畫（前提是處置俄羅斯 S400，傳聞將轉售印尼，值得後續觀察），另加入從中亞到歐洲的「川普國際和平與繁榮路線」運輸走廊。主持人評估 F-35 成案機率大。",
+            "加拿大、墨西哥、巴西另行宣布三方合作架構，涵蓋貿易、糧食安全、關鍵礦物、氣候變遷與跨境執法。主持人解讀這是高姿態對抗關稅者的「組隊分散風險」：巴西有礦、加拿大有加工、墨西哥有製造，可自成美洲供應鏈；而日本、英國、歐盟等傳統盟友在 family photo 被排到後排。",
+            "以色列變天：納坦雅胡下台，艾森科特以 54 票同意、50 票反對組成少數政府，主持人認為這個從右派到極端正統派的聯盟是「牙籤蓋的」，納坦雅胡回鍋不容易、需要時間，且他另有貪腐案與 10 月 7 日調查委員會（民調 70% 民眾支持）牽制。艾森科特雖同樣反對兩國論但較願意外交談判，可能讓卡在巴勒斯坦建國問題的美沙 123 核協議出現分階段推進的空間，牽動美國與中國、俄羅斯在中東的影響力。"
+          ],
+          "tickers": [],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "越南真的要的就是我付一點錢我換一個可預期的美國關稅稅率",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "越南真的要的就是我付一點錢我換一個可預期的美國關稅稅率"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "afd28cdc-8ebd-4e81-80f4-25206cbbc30d",
         "title": "敏迪選讀 12/14 黃仁勳第一週聽證會、印尼被MSCI考慮降兩級的經濟連鎖效應、紀錄片《飛吧！熊鷹》",

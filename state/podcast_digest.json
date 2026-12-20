@@ -7439,6 +7439,81 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "21877052-1600-4b38-a090-0c1ba96d9daa",
+        "title": "科技早餐 12/21｜微軟後量子加密目標提前兩年！摩根大通傳拚明年 7 月導入",
+        "title_key": "科技早餐1221微軟後量子加密目標提前兩年摩根大通傳拚明年7月導入",
+        "published": "Sun, 20 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-20T22:42:21Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "AI 加速找出加密技術弱點，企業後量子加密時程被迫提前：微軟把關鍵產品導入混合式加密的目標由 2029 年提前到 2027 年底，摩根大通也要在明年 7 月前讓部分系統上線。節目點出，AI 帶來的不只是新商機，也在改變企業 IT 投資的優先順序；摩根大通財務長更坦言，這項升級會排擠原本要投入新產品與服務的資源。",
+            "NVIDIA 正把影響力從晶片銷售延伸到算力服務營運。除了要求算力出租業者追查「透過客戶取得算力」的終端企業並持續審查，NVIDIA 也向海外區域型雲端業者提出多年期租賃方案：NVIDIA 保留設備所有權，若以每顆 GPU 每小時 8 美元計算，NVIDIA 約拿 5 美元、雲端業者拿 3 美元，超過 8 美元的部分再由雙方分潤，條件尚未定案。",
+            "人形機器人進入產線的觀察重點改變：Boston Dynamics 的 Atlas 在現代汽車美國廠測試，零件依組裝順序放入推車的完成率達 98%，但其中包含人員協助的任務，平均約每 20 分鐘就需要人員介入一次，作業速度仍待提升。節目提醒，評估人形機器人投資效益時，不能只看任務完成率，還要計算維持機器人運作必須額外投入的人力。",
+            "記憶體產能布局：美光計畫投資 250 億美元在紐約州興建美國首座 HBM 先進封裝廠，預計 2031 年投產。節目的解讀是，美光正逐步在美國建立起從晶圓製造到 HBM 先進封裝一貫的生產體系，而 HBM 需求升溫是因 AI 推論任務日益複雜、晶片需要更快速存取大量資料。",
+            "AI 基礎設施思維轉向「讓算力靠近能源」：美聯社報導一家美國新創規劃明年初在挪威外海測試浮動式資料中心，把風力發電機與資料中心整合在同一座浮動平台，用海水散熱並以電網加電池做備援；今年 5 月上海一座離岸風電供電、海水散熱的水下資料中心已商轉。不過海上資料中心能否比陸上更快取得電力、是否具備營運成本優勢，仍有待驗證。 Note：節目亦提及美國 12 月 18 日生效的新出口管制名單新增 47 個對象，包含 10 家台灣企業與 2 名個人，但未进一步評論其產業影響。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目描述 NVIDIA 透過算力租賃與客戶審查，把影響力由晶片銷售延伸到算力服務市場的營運，但未給出明確的股價方向判斷。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "美光",
+              "code": "MU",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "宣布 250 億美元紐約 HBM 先進封裝廠、2031 投產，節目僅解讀其逐步在美建立晶圓到 HBM 封裝的生產體系，未表態看多看空。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "摩根大通",
+              "code": "JPM",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "後量子加密升級要在明年 7 月前完成部分系統，財務長坦言會排擠新產品開發資源，屬成本面訊息，主持人未作投資判斷。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "AI 帶來的不只是新的應用商機也正在改變企業 IT 投資的優先順序",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "AI 帶來的不只是新的應用商機也正在改變企業 IT 投資的優先順序"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 3,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "e62788ed-a7d3-43ae-a605-9b02e660df1c",
         "title": "【全新一週】2027 趨勢－簡立峰：AI 模型商品化，淘汰賽開打！當知識按鍵盤就有，矽谷掀起的「軟體定義硬體」革命將如何影響台灣製造業？│EP245",
         "title_key": "全新一週2027趨勢簡立峰ai模型商品化淘汰賽開打當知識按鍵盤就有矽谷掀起的軟體定義硬體革命將如何影響台灣製造業ep245",
@@ -8215,42 +8290,6 @@
           "market_view": "",
           "action_view": "",
           "notable_quote": ""
-        }
-      },
-      {
-        "guid": "a5571202-4e42-4eb2-827f-9d5f8cb26cd3",
-        "title": "科技早餐 7/13｜SK 海力士赴美募資 265 億美元，示警 2027 年記憶體最缺貨",
-        "published": "Sun, 12 Jul 2026 21:30:00 GMT",
-        "processed_at": "2026-07-13T05:32:12Z",
-        "digest": {
-          "summary_points": [
-            "SK海力士在NASDAQ發行ADR募資約265億美元，創外國企業赴美最大規模，獲超7倍認購。",
-            "SK海力士CEO預測全球記憶體可能在2027年面臨史上最嚴重供應短缺，需求到2030年後仍高於供給。",
-            "Meta計劃今年9月生產第四代自研AI晶片Iris，與博通合作並由台積電生產，以降低對NVIDIA和AMD的依賴。",
-            "Meta計劃今年部署7集碼運算基礎設施，明年擴大到14集碼，顯示AI算力競爭加劇。",
-            "OpenAI和Google向阿里巴巴、百度、騰訊新加坡子公司提供先進AI模型，可能繞過美國管制，凸顯管制缺口。",
-            "美國開放對阿聯的AI晶片出口管制，G42等公司可獲許可豁免，加速中東AI算力建設。",
-            "歐盟初步認定Meta的Facebook和Instagram設計違反數位服務法，可能面臨全球年營收6%罰款。"
-          ],
-          "tickers": [
-            {
-              "name": "SK海力士",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "CEO預測記憶體供應短缺，需求強勁，ADR獲超額認購。"
-            },
-            {
-              "name": "Meta",
-              "code": "META",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "歐盟認定違規可能面臨全球年營收6%罰款。"
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "全球記憶體可能在2027年面臨史上最嚴重的供應短缺"
         }
       }
     ]

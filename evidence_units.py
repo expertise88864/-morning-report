@@ -63,8 +63,8 @@ _CJK_D = "[一二兩三四五六七八九]"
 _CJK_NUM = (rf"(?:{_CJK_D}千(?:{_CJK_D}百(?:{_CJK_D}十{_CJK_D}?|零{_CJK_D})?|零(?:{_CJK_D}十{_CJK_D}?|{_CJK_D}))?"
         rf"|{_CJK_D}百(?:{_CJK_D}十{_CJK_D}?|零{_CJK_D})?|{_CJK_D}?十{_CJK_D}?|{_CJK_D})")
 #: 整段由大到小(兆→億→萬),後面**緊接元或幣別**才轉;前面是數字、小數點、英文字母、星期/序數的不轉
-#: (「一點五億元」「Q4兩億元」「週三億光」「第一千萬」)。「一萬五千元」「兩萬億元」這類不轉,寧可標未核實。
-_CJK_AMOUNT = re.compile(rf"(?<![\d.．點A-Za-z零〇一二兩三四五六七八九十百千萬億兆週周期拜初唯之第])"
+#: (「一點五億元」「Q4兩億元」「週三億光」「數十億」);「一萬五千元」「兩萬億元」「一兆五千萬元」也不轉(外審 PR #92)。
+_CJK_AMOUNT = re.compile(rf"(?<![\d.．點A-Za-z零〇一二兩三四五六七八九十百千萬億兆數幾週周期拜初唯之第])"
                          rf"(?:({_CJK_NUM})兆)?(?:({_CJK_NUM})億)?(?:({_CJK_NUM})萬)?(?=元|{_CUR})")
 
 
@@ -84,7 +84,7 @@ def cjk_amounts(text) -> str:
     只用在**來源**那一側(報告本文不轉,避免多核對、標不回原文的位置)。12-21 實信:引用的自由時報寫
     「台北市由七千萬元提高至八千萬元」,撰稿寫「7,000 萬元」被標成「未核實」。整段不合標準寫法就原樣保留。"""
     def value(m) -> str:
-        if not any(m.groups()):
+        if not any(m.groups()) or (m.group(1) and m.group(3) and not m.group(2)):
             return m.group(0)
         return "".join(f"{_cjk_int(g)}{mag}" for g, mag in zip(m.groups(), "兆億萬") if g)
     return _CJK_AMOUNT.sub(value, str(text or ""))

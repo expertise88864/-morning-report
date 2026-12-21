@@ -842,6 +842,95 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2460873672",
+        "title": "2026/12/21(一)晶片禁令再升級 外資放假 台股集氣 台股封關拚四萬?【早晨財經速解讀】",
+        "title_key": "20261221一晶片禁令再升級外資放假台股集氣台股封關拚四萬早晨財經速解讀",
+        "published": "Mon, 21 Dec 2026 01:09:05 +0000",
+        "processed_at": "2026-12-21T17:23:27Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為年底因外資休假、成交量萎縮，加上退休基金再平衡的長線買盤緩衝，美股與台股傾向量縮盤整；若急跌長線資金會進場穩盤，但難期待急拉或放量。",
+            "主持人指出2026年最大矛盾是標普500企業獲利年增約33%、美股卻只漲約4%，主因市場擔憂六大科技廠資本支出2027年再增57%、2028年因融資受限可能驟降至8%，AI資本支出能否回收仍高度不確定。",
+            "主持人引述匯豐與小摩看法並表示：若AI資本支出放緩，半導體會先被砍單；費半本波修正從高點回落約40%，歷史下行週期通常6-9個月、跌幅25-46%，目前可能再跌5-10%就接近滿足，但要留意庫存修正是否遞延到2027年。",
+            "主持人認同美銀Hartnett「還沒跌完」的觀點：雖然已有約88-91%股票超賣或跌破均線，但ETF存股族尚未出現投降式賣壓，台股主動型ETF贖回力道也不夠大，因此尚未見到恐慌性底部訊號。",
+            "主持人技術面認為反彈優先看那斯達克與費半：那指還有約5-10%空間往26000點以上套牢區挑戰，SOXX要挑戰155-157壓力，S&P與道瓊則接近密集套牢區；因此對左側投資者是「看多不追多」。",
+            "主持人示警美國晶片出口管制正從行政措施轉向制度化，台灣遭列12家黑名單只是第一波；真正風險是管制往上燒到伺服器系統廠，可能威脅台灣AI終端產品出口地位，投資人應回頭檢視持股公司是否踩線。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人技術面認為輝達站穩125-127美元密集區，有反彈機會，但衍生性避險需求可能放大波動。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "輝達這一波應該是站穩了,因為現在125-127這一波的成交密集區,也很明顯,說明的市場共識就卡在這個位置",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "台積電ADR",
+              "code": "TSM",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為台積電ADR上方約370美元有密集成交區壓力，突破後壓力才減輕。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "台積電的部分,壓力就比較大,因為上方還有一股密集的成交區",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "蘋果",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為蘋果市值4.9兆美元、上方幾乎無套牢賣壓，仍在帶頭走強，是市場未系統性下殺的指標。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "蘋果現在市值4.9兆,它慢慢跟Google微軟跟輝達,已經拉開距離了",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "費城半導體ETF",
+              "code": "SOXX",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為費半從128反彈至148後，有條件挑戰155-157中長期均線壓力。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "現在就是要準備挑戰,當時相對高點,155-157的中長期均線壓力",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為年底因量縮與退休基金再平衡，美股與台股傾向盤整，但市場尚未出現投降式賣壓，底部可能還差一步；反彈結構上以那斯達克與費半較有空間，S&P與道瓊接近套牢區。",
+          "action_view": "主持人建議左側投資者現階段「看多不追多」，理想是以盤待變；若年底反彈過快，反而會對明年初構成壓力。",
+          "notable_quote": "行情好的時候上求目標價,行情不好的時候下求目標價,你看起來是在預測未來,實質上只是在解釋現在而已",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "行情好的時候上求目標價,行情不好的時候下求目標價,你看起來是在預測未來,實質上只是在解釋現在而已"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2459327625",
         "title": "2026/12/18(五)輝達狂飆12% 年底還有戲?央行全面鬆綁!房市能起死回生？【早晨財經速解讀】",
         "title_key": "20261218五輝達狂飆12年底還有戲央行全面鬆綁房市能起死回生早晨財經速解讀",
@@ -1731,72 +1820,43 @@
           }
         },
         "shown_at": "2026-12-08T22:17:47Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2451317637",
-        "title": "2026/12/7(一)輝達跌出價值 還是跌出危機?反彈遇阻 年底行情還有戲?【早晨財經速解讀】",
-        "published": "Mon, 07 Dec 2026 01:06:51 +0000",
-        "processed_at": "2026-12-07T01:51:16Z",
-        "digest": {
-          "summary_points": [
-            "主持人判斷本輪美股下跌的根本原因不是 AI 需求改變，而是「全球超額流動性消失」：市場資金大量投入資料中心，已無足夠流動性買股票；後續需靠 AI 生產力回饋與 FOMC 轉寬鬆才能創造新一波預期流動性。",
-            "主持人認為輝達真正的利空不是政治調查或司法部無罪說，而是延後提交財報與內控重大缺失，可能衍生營收認列錯誤與更嚴格出口管制，台廠伺服器組裝是潛在破口；但輝達本益比已剩 8 倍、較大盤折價約 56%，若需求未消失則估值不算貴。",
-            "主持人以估值數據反駁 2000 年網路泡沫類比：標普前瞻本益比從 23 倍降至 17.1 倍，科技股相對本益比約 0.9 倍，遠低於泡沫時期 2.1 倍，且今年基本面獲利上升速度遠大於股價。",
-            "主持人對比特幣的看法是雖從高點重挫約六成、四周跌 45%，但歷史暴跌後一年平均反彈 156%，不宜在此時離開；長期壓力在於年輕世代新鮮感消退，以及與黃金避險屬性脫鉤。",
-            "主持人從資金流觀察，上週半導體 ETF 雖承受賣壓仍吸引近 10 億美元流入，標普最強 20 檔中 14 檔是科技股，顯示市場是資產輪動而非系統性撤退，仍有抄底意願。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為輝達本益比只剩 8 倍、較大盤折價約 56%，但財報延後與內控缺失是真正利空，需觀察是否演變成營收認列與出口管制風險。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "這個是一個很大的壓力喔,因為我們不確定他到底是,因為出口管制的問題,沒有把產地的問題給理清楚,還是在融資循環當中,其實充滿了極大的變因,這個是我認為,真正比較大的利空,相對於那些政治的分佬喔,那些都是作秀而已,也沒有真實形式上的指控喔,那都是去推測黃仁勳的想法,但是這個根本上喔,對於財務的衝擊,我認為壓力是比較大的喔",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人指出外資持有台積電 67%，股價跌到一定程度後外資因成本考量也不願再賣，對台積電股價有支撐。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "台積電有67%的持股是外資持有,你跌到一定程度以後,那畢竟是他自己的部位,他也不會想賣了喔",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "主持人提醒美股 23 小時交易等於把煞車片拿掉，市場波動會放大，不要因單日暴漲暴跌把現金水位打光；資產配置要保留現金餘裕，不要誤以為同時持有比特幣、黃金、美股、輝達就是分散風險。",
-          "notable_quote": "投資最難克服的喔,從來不是說你的報酬率不夠高,是你的慾望成長速度",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "投資最難克服的喔,從來不是說你的報酬率不夠高,是你的慾望成長速度"
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-07T22:24:24Z"
       }
     ]
   },
   "statementdog": {
     "name": "財報狗",
     "episodes": [
+      {
+        "guid": "cmxvz0kvw071001rwdqoq4ld4",
+        "title": "589.【台股美股提款機】NAND 產業：2027 上半年消費性加速下滑，下半年企業級 SSD 轉向供需平衡",
+        "title_key": "589台股美股提款機nand產業2027上半年消費性加速下滑下半年企業級ssd轉向供需平衡",
+        "published": "Sun, 20 Dec 2026 23:02:19 GMT",
+        "processed_at": "2026-12-21T17:39:34Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為現貨價跌主要反映消費性記憶體需求轉弱，是手機/PC支出移轉至AI的典範轉移，不代表整體經濟走弱或AI/伺服器需求必然下滑。",
+            "主持人指出美國民主黨政府不蓋資料中心又限制海外，透過政治扭曲供需，可能造成資料中心需求短暫下滑或延遲，是2028年最大風險。",
+            "主持人判斷NAND Flash供需比DRAM差：長江存儲擴產50-60%且良率無虞，先重創消費性市場，再迫使大廠將產能轉向企業級SSD，使企業級SSD在2027年中至下半年轉為供需平衡。",
+            "主持人認為中國因GPU管制砍單時，會優先砍外部共享企業級SSD而非本機Server DRAM，因外部SSD非伺服器必要元件，屬多多益善，故企業級SSD需求較DRAM差。",
+            "主持人預期2027上半年消費性NAND Flash現貨續跌、企業級SSD尚有支撐；下半年NAND Flash供需平衡，2028有供過於求風險；DRAM 2027仍供不應求、缺口縮小。"
+          ],
+          "tickers": [],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "NAND FLASH的供給和需求都比DRAM差",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "NAND FLASH的供給和需求都比DRAM差"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "cmxrn2vk8032g01tch2oq78t6",
         "title": "588.【財經時事放大鏡】美國算力出租中心夢",
@@ -2542,80 +2602,6 @@
           }
         },
         "shown_at": "2026-11-16T22:17:44Z"
-      },
-      {
-        "guid": "cmwdn5qya009x01s2230n6qej",
-        "title": "577.【財經時事放大鏡】AI命犯桃花 x 成材趨勢觀察",
-        "published": "Thu, 12 Nov 2026 23:02:07 GMT",
-        "processed_at": "2026-11-13T00:59:44Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為黃仁勳若下台對台灣 AI 供應鏈有實質影響，不只股價波動，因為供應鏈合作高度依賴其個人關係與文化默契，換執行長可能改變重心。",
-            "主持人認為台積電入股 OpenAI 與另一家 AI 公司的策略意義在於直接掌握終端需求，減少供應鏈長鞭效應的資訊不對稱，並有機會提供算力，對台積電長期有利。",
-            "主持人從 CoreWeave 法說看到 AI 算力需求極強：舊款 GPU 租金一季內漲約 35%、投資回收期 6-18 個月；但 CoreWeave 本身像創業公司，現金流仍流出，FCF 不佳，未來成長放緩時估值可能大幅收斂。",
-            "主持人認為 AI 成長的真正瓶頸在於電力與基礎設施交付而非需求，許可/施工延後可能造成數據中心上線遞延一至兩季，導致供應鏈砍單與波動，上游供應商受影響較大。",
-            "主持人觀察先進封裝/CPO 趨勢：CPO 技術路線尚未收斂，台積電仍需要 OSAT 支援，測試環節因規格變化快而需更緊密合作，OSAT 有機會。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為黃仁勳醜聞與可能下台為公司前景及台灣供應鏈帶來不確定性，但未明確看多或看空。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人認為晶片缺貨且台積電為龍頭，受需求遞延影響低，且入股 AI 公司有助直接掌握終端需求，長期策略有利。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "CoreWeave",
-              "code": "",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為其需求強勁但現金流仍在流出，公司像創業公司玩現金流，FCF 不理想，未來成長停滯時估值可能大幅收斂。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為高估值下面臨突發事件風險，市場對 AI 供應鏈擔憂升溫，但終端需求仍強，瓶頸在供給而非需求。",
-          "action_view": "當前資訊混亂且供應鏈波動大，應持續追蹤政策與地緣變化；晶片缺貨下龍頭廠商相對抗跌，可留意新應用落地與海外數據中心地點選擇。",
-          "notable_quote": "你永遠不知道打爆你的是哪一根棒啊",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "你永遠不知道打爆你的是哪一根棒啊"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 3,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-13T22:16:19Z"
       }
     ]
   },
@@ -11805,6 +11791,94 @@
     "name": "下班經濟學",
     "episodes": [
       {
+        "guid": "2593c37f-eeab-49bd-95d4-57d2ba342b08",
+        "title": "【下班經濟學_股票】高盛喊台積電目標價5000元！阿斯匹靈逆風示警：明年恐難破前高！曝產業3大隱憂！ft. 阿斯匹靈",
+        "title_key": "下班經濟學股票高盛喊台積電目標價5000元阿斯匹靈逆風示警明年恐難破前高曝產業3大隱憂ft阿斯匹靈",
+        "published": "Mon, 21 Dec 2026 11:15:00 GMT",
+        "processed_at": "2026-12-21T17:42:11Z",
+        "digest": {
+          "summary_points": [
+            "他認為落底訊號已浮現：臺股群組異常冷靜、美股 VIX 三度來到極度恐慌，且全世界最不該跌的兩檔股票台積電與輝達同步破底補跌；融資已出現兩波斷頭，他個人估算扣除 ETF 後融資維持率跌破130%即屬全面斷頭，籌碼因此洗得相當乾淨。",
+            "操作節奏：11月初大盤跌破季線時他順勢放空，第一次落底先回補空單但不翻多，11月底融資大斷頭後勇敢進場五成，反彈至月線附近減半，上週第二次打底、融資再斷也斷不下去時重新買回五成；他預計1月持續加碼，若成交量回升、外資回頭且自營商單日買超一百到兩百億元，不排除提高到滿倉。",
+            "他預測中東戰爭有機會結束，原油已領先下跌，布蘭特原油、原油裂解價差與 RBOB 汽油成本同步大跌，美國密西根通膨預期也開始下滑；他認為若後續 CPI 持續走低，1月升息可能是最後一次、甚至不升息，一旦升息預期下修，股市將出現很強的反彈波。",
+            "AI 泡沫風險：他指 AA 級債券違約機率攀升並超越 BBB，等於好公司借太多錢，而 AI 全靠借錢過日子，借不到錢進度就會減緩；他並預測美國新政府上任後對 AI 加稅、限制電力與設廠等不利法案約在明年6月後陸續通過，因此1月到6月反而是空窗反彈期，之後市場對 AI 降速的擔憂會越來越重，臺灣 AI 供應鏈未來獲利也會被下修。",
+            "硬體端與族群輪動：他認為台積電明年折舊上升、美國資料中心蓋廠受限、輝達含間接算力對中國比重可能達三到四成，需求下滑將壓抑台積電，因此不但高盛 3500 目標價難突破，2026 年高點 2590 也很難過；記憶體如同過去的被動元件與航運，在「看不到盡頭」之後見頂，股價已在反映 2029 供過於求、2030 報價大跌，資金可望轉向 ASIC／IC 設計，他點名創意有機會成為股王、聯發科有機會挑戰萬元股，並認為外資與大戶放假正是投資人小量佈局的時機。"
+          ],
+          "tickers": [
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "bearish",
+              "reason": "他認為 AI 硬體支出減緩、折舊上升、輝達需求下滑，2026 年高點 2590 與高盛 3500 目標價都很難突破，下方供應鏈同步走弱。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "台積電不但很難突破高盛目標價三千五百2026的高點、2590都很難突破",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "他指美國禁令若把間接算力也計入，中國相關比重可能達三到四成，輝達需求將降低，並進一步拖累台積電晶片銷售。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "創意",
+              "code": "3443",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "他認為明年 ASIC／IC 設計當道，創意有機會成為股王。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "那創意我認為有一點機會會成為股王股王",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "聯發科",
+              "code": "2454",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "他認為它是 IC 設計實質股王，有機會挑戰萬元股價，且外資與大戶放假時可小量佈局。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "他認為大盤已出現破底翻與籌碼洗淨的落底條件，年底自營商、大戶與外資放假使量能萎縮，1月法人回來後有行情；但中期隱憂是 AI 硬體支出在 2029 至 2031 年減速，市場會提前反映。",
+          "action_view": "以五成部位打底、不追高，等1月成交量回升與自營商大買再擴倉甚至滿倉；ASIC／IC 設計族群可趁外資放假小量佈局。",
+          "notable_quote": "我們交易是交易未來未來半年會發生什麼事",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我們交易是交易未來未來半年會發生什麼事"
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "06f1434e-3ac2-448c-8f84-10a9906ca4c6",
         "title": "【下班經濟學＿理財】存夠退休金就能安心養老？小心失智、詐騙、子女爭產掏空積蓄！專家揭退休規劃3大關鍵！ft.邱玉清、羅檍晴｜謝哲青、張瓊方",
         "title_key": "下班經濟學理財存夠退休金就能安心養老小心失智詐騙子女爭產掏空積蓄專家揭退休規劃3大關鍵ft邱玉清羅檍晴謝哲青張瓊方",
@@ -12316,6 +12390,83 @@
   "profg": {
     "name": "Prof G Markets",
     "episodes": [
+      {
+        "guid": "429ef9e8-d172-11f1-81d3-d3c62764b70f",
+        "title": "The Stock Market’s Wild Ride To Nowhere",
+        "title_key": "thestockmarketswildridetonowhere",
+        "published": "Mon, 21 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-21T17:48:37Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "主持人認為 Nvidia 在聽證會當日大漲約一成與 Lutnick 的證詞無關：AMD、Intel、Micron 同步走揚，純粹是晶片股波動大、投資人趁 Nvidia 幾週內腰斬後尋找進場點的結果；另一主持人則認為市場解讀成「沒有人會關掉供水閥」，但這種短線思維很可能是錯的。",
+            "主持人指出聽證會最傷的事實，是 2025 年出口黑名單新增家數從每年 440 家驟降至僅 7 家、以及 Lutnick 坦承一年多前就知情 Megaspeed 疑似走私晶片卻未列入黑名單；主持人預測 Lutnick 會在 3 月底前離任，民主黨掌控監督權後聽證會只會更難看。",
+            "主持人把 2026 年總結為「跑了一場馬拉松卻回到自家車道」：標普全年大幅震盪後僅小幅收紅，但等權重指數報酬約 12.3%、遠高於市值加權的約 4.1%，顯示 AI 巨頭集中度下降、平均個股表現較好，反而是健康訊號。",
+            "主持人強調美國家庭今年最重要的數字是連續六個月實質薪資下滑、勞工占國民所得比重跌破 50%（1929 年以來最低）、億萬富翁財富卻增加約 25%，加上 28% 失業者已待業超過七個月、首購族平均年齡升到 40 歲、房市成交量可能低於 1995 年，認為 2026 對實體經濟是失敗的一年。",
+            "兩位主持人一致把大型科技股列為 2027 年風險調整後的最佳押注：資料中心相關公投限制反而保護已握有算力的既有巨頭；並預測第一家宣布大幅下修 AI 資本支出的公司（點名 OpenAI）股價反而會大漲。",
+            "主持人認為 2027 年股市會是正報酬、不會出現大崩盤或大蕭條，但實質薪資、房市凍結與財富分配這些真正痛點今年反而惡化，明年看不到改善。",
+            "主持人主張，要維持中產階級需要累進稅制與所得重分配，並認為把分配說成社會主義是錯誤框架；美國目前財富不平等程度已回到 18 世紀法國的 0.83 水準。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為當日大漲是超跌反彈與晶片股普漲、並非聽證會利多，質疑市場把政治風險當成已解除；但也提到以最近一季 100% 成長、預估本益比僅約 8 倍來看，估值並不貴。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think investors are probably looking at the price. They're figuring out at what point do I consider this a buy? Where is my entry point? They see Nvidia down, been cut in half within a few weeks.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Microsoft",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人看多 2027 年大型科技股，認為資料中心限制反而對已經取得算力的既有巨頭有利。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "And that is big tech already has their compute. Yeah, they're like go after open AI, go after Anthropic, go after the new guys. I'm Microsoft. I'm already pretty good. I've already got my compute.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "OpenAI",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人預測第一家宣布大幅刪減 AI 資本支出的公司，股價反而會被市場解讀為利多。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think the biggest uptick in the private markets and maybe the public markets from an AI company is if they announce a massive CapEx cut. I think of open AI where to say tomorrow we are reconfiguring our commitments and massively cutting our CapEx. I think the market absolutely loves it.",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為 2027 年股市不會大崩盤、仍會是正報酬，但美國經濟的基本面問題——實質薪資下滑、房市凍結、財富分配惡化——今年反而加劇，明年也看不到改善。",
+          "action_view": "兩位主持人一致將大型科技股列為 2027 年風險調整後的最佳押注，並點名宣布大幅削減 AI 資本支出的公司是潛在正向催化劑。",
+          "notable_quote": "the analogy, or what I heard that I thought summarized it perfectly, was the market ran a marathon to finish at its driveway. And it just, a lot of ups and downs, a lot of exhaust, a lot of effort, and kind of ended up where it started.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "the analogy, or what I heard that I thought summarized it perfectly, was the market ran a marathon to finish at its driveway. And it just, a lot of ups and downs, a lot of exhaust, a lot of effort, and kind of ended up where it started."
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "be2e6b98-b8ef-11f1-a392-fb06c065b5fd",
         "title": "Ed Elson: Life Is Short — Here’s What I’m Changing In 2027",

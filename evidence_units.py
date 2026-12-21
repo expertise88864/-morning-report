@@ -50,34 +50,46 @@ def normalize(text) -> str:
     return unicodedata.normalize("NFKC", commas(text)).replace("仟", "千")
 
 
-_CJK_DIGIT = {"零": 0, "〇": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
-#: 緊接萬/億/兆、且含 1–9 的國字數字。只有十百千的(「千萬不要」「百萬富翁」「十萬火急」)不動。
-_CJK_AMOUNT = re.compile(r"(?<![零〇一二兩三四五六七八九十百千])([零〇一二兩三四五六七八九十百千]*"
-                         r"[一二兩三四五六七八九][零〇一二兩三四五六七八九十百千]*)(?=[萬億兆])")
-
-
-def cjk_amounts(text) -> str:
-    """新聞來源裡國字寫的金額換成阿拉伯數字:「七千萬元」→「7000萬元」、「一億兩千萬」→「1億2000萬」。
-
-    只用在**來源**那一側(報告本文不轉,避免多核對、標不回原文的位置)。12-21 實信:引用的自由時報寫
-    「台北市由七千萬元提高至八千萬元」,撰稿寫「7,000 萬元」被標成「未核實」。"""
-    def value(m) -> str:
-        if re.search("[一二兩三四五六七八九]{2}", m.group(1)):   # 「四五千萬」是概數,不替任何一個值背書
-            return m.group(0)
-        total = current = 0
-        for ch in m.group(1):
-            if ch in _CJK_DIGIT:
-                current = _CJK_DIGIT[ch]
-            else:
-                total, current = total + (current or 1) * {"十": 10, "百": 100, "千": 1000}[ch], 0
-        return str(total + current)
-    return _CJK_AMOUNT.sub(value, str(text or ""))
-
-
 _INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
 
 
 _CUR = "美元|美金|新台幣|台幣|人民幣|日圓|日元|日幣|歐元|港元|港幣|韓元"   # 與 legacy_evidence._ZH_CUR 相同(測試釘住)
+
+
+_CJK_DIGIT = {"零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CJK_D = "[一二兩三四五六七八九]"
+#: 標準寫法的 1–9999:千>百>十由大到小、各至多一次,跳位要寫「零」(「一千零五」);「兩千五」「一百五」
+#: 這類省略寫法、「七千八千」概數、「二〇〇」位值寫法都不算(外審 PR #92)。
+_CJK_NUM = (rf"(?:{_CJK_D}千(?:{_CJK_D}百(?:{_CJK_D}十{_CJK_D}?|零{_CJK_D})?|零(?:{_CJK_D}十{_CJK_D}?|{_CJK_D}))?"
+        rf"|{_CJK_D}百(?:{_CJK_D}十{_CJK_D}?|零{_CJK_D})?|{_CJK_D}?十{_CJK_D}?|{_CJK_D})")
+#: 整段由大到小(兆→億→萬),後面**緊接元或幣別**才轉;前面是數字、小數點、英文字母、星期/序數的不轉
+#: (「一點五億元」「Q4兩億元」「週三億光」「第一千萬」)。「一萬五千元」「兩萬億元」這類不轉,寧可標未核實。
+_CJK_AMOUNT = re.compile(rf"(?<![\d.．點A-Za-z零〇一二兩三四五六七八九十百千萬億兆週周期拜初唯之第])"
+                         rf"(?:({_CJK_NUM})兆)?(?:({_CJK_NUM})億)?(?:({_CJK_NUM})萬)?(?=元|{_CUR})")
+
+
+def _cjk_int(text: str) -> int:
+    total = current = 0
+    for ch in text:
+        if ch in _CJK_DIGIT:
+            current = _CJK_DIGIT[ch]
+        else:
+            total, current = total + (current or 1) * {"十": 10, "百": 100, "千": 1000}[ch], 0
+    return total + current
+
+
+def cjk_amounts(text) -> str:
+    """新聞來源裡國字寫的金額換成阿拉伯數字:「七千萬元」→「7000萬元」、「一億兩千萬元」→「1億2000萬元」。
+
+    只用在**來源**那一側(報告本文不轉,避免多核對、標不回原文的位置)。12-21 實信:引用的自由時報寫
+    「台北市由七千萬元提高至八千萬元」,撰稿寫「7,000 萬元」被標成「未核實」。整段不合標準寫法就原樣保留。"""
+    def value(m) -> str:
+        if not any(m.groups()):
+            return m.group(0)
+        return "".join(f"{_cjk_int(g)}{mag}" for g, mag in zip(m.groups(), "兆億萬") if g)
+    return _CJK_AMOUNT.sub(value, str(text or ""))
+
+
 _NOUN = "人次|人|用戶|戶|名|張|股|件|台|輛|支|次|位|個|顆|片|噸|桶|架|艘"
 _LAST = r"(?:\d{1,4}|\d,\d{3})(?![\d.]|,\d)"
 _FRAC = r"(?:\d{1,4}|\d,\d{3})(?:\.\d+)?(?![\d.]|,\d)"   # 「1兆217.31億元」(12-15 金管會資料)

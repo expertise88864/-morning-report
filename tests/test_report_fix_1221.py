@@ -41,22 +41,40 @@ def test_a_number_the_article_does_not_have_is_still_marked():
 
 @pytest.mark.parametrize("text,expected", [
     ("台北市由七千萬元提高至八千萬元", "台北市由7000萬元提高至8000萬元"),
-    ("七千萬至八千萬元有七十七件", "7000萬至8000萬元有七十七件"),
+    ("七千萬至八千萬元有七十七件", "七千萬至8000萬元有七十七件"),   # 沒緊接元的那個不轉
     ("全數上調一千萬元", "全數上調1000萬元"),
     ("一億兩千萬元", "1億2000萬元"),
-    ("一千零五萬", "1005萬"),
-    ("二十一萬", "21萬"),
+    ("募資十億五千萬元", "募資10億5000萬元"),
+    ("一千零五萬元", "1005萬元"),
+    ("二十一萬元", "21萬元"),
     ("三十億美元", "30億美元"),
-    ("兩萬人", "2萬人"),
 ])
-def test_chinese_numeral_amounts_become_digits(text, expected):
+def test_standard_chinese_numeral_amounts_become_digits(text, expected):
     assert evidence_units.cjk_amounts(text) == expected
 
 
-@pytest.mark.parametrize("text", ["千萬不要", "百萬富翁", "十萬火急", "萬一", "第一季營收", "十二月十八日起",
-                                  "九成", "四五千萬元", "七十七件"])
-def test_idioms_ranges_and_non_amounts_are_left_alone(text):
+@pytest.mark.parametrize("text", [
+    # 成語、概數、不是金額
+    "千萬不要", "百萬富翁", "十萬火急", "萬一", "第一季營收", "十二月十八日起", "九成", "四五千萬元", "七十七件", "兩萬人",
+    # 外審 PR #92:小數、多層或帶尾數、萬億
+    "資本額一點五億元", "虧損零點五億元", "補貼一萬五千元", "兩萬八千五百九十元", "斥資兩億五", "規模達兩萬億元人民幣",
+    # 前面接阿拉伯數字/英文(含全形)
+    "2千五百萬元", "出貨GB200一萬台", "Q4兩億元", "Ｑ４兩億元", "H2五千萬元", "12/18七千萬元",
+    # 不合標準寫法:概數、省略零、位值寫法
+    "二十三十萬元", "七千八千萬元", "一千二萬元", "兩千五萬元", "一百五萬元", "二〇〇萬元", "五零五億元",
+    # 星期/序數接股名或成語
+    "週一萬海漲停", "週三億光法說會", "週五兆豐金除息", "週三千萬別追高", "週三百萬人上街", "第一千萬元",
+])
+def test_anything_not_cleanly_an_amount_is_left_alone(text):
+    """整段不合標準寫法就原樣保留:寧可多標「未核實」,也不替寫錯的數字背書。"""
     assert evidence_units.cjk_amounts(text) == text
+
+
+def test_a_wrong_claim_is_not_backed_by_a_misread_decimal():
+    """外審 PR #92 第 1 項:「一點五億元」不可替「5 億元」背書。"""
+    source = {"title": "增資", "link": "https://news.example/a", "excerpt": "某公司資本額一點五億元。"}
+    out, stats = _run("**【某公司】增資**：資本額 5 億元", [source])
+    assert "5 億元" + le.MARK in out and stats["failed"] == 1
 
 
 def test_only_the_source_side_is_converted():

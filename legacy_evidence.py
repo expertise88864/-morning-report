@@ -278,9 +278,9 @@ def _mark(block: str, claims: list[tuple]) -> str:
 
 
 def _sources() -> dict[str, list[tuple]]:
-    """編號 → 那則新聞的數字;觀測站表格「單位：億元」下的數字也算來源(12-15 實信)。"""
+    """編號 → 那則新聞的數字;觀測站表格「單位：億元」下的數字、國字金額(12-21)也算來源(12-15 實信)。"""
     return {i: _quantities(t) + evidence_units.table_quantities(t, _SCALE) for i, t in
-            ((i, _item_text(item)) for i, item in _REGISTRY.items())}
+            ((i, evidence_units.cjk_amounts(_item_text(item))) for i, item in _REGISTRY.items())}
 
 
 def _check(block: str, market: list[float], missing: list | None = None, others: list | None = None, src=None,

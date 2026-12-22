@@ -87,7 +87,8 @@ OVERRIDES = {
 
 #: 括號裡出現這些字就是開發註記(哪天、誰要求、從哪裡拆出),地圖不列。
 _DEV_NOTE = r"使用者|實信|抽出|搬出|外審|A5-|G1|20\d\d-\d\d"
-_PAREN = r"[((][^(())]*(?:[((][^(())]*[))][^(())]*)*[))]"
+_OPEN, _CLOSE = "(\uff08", ")\uff09"   # 半形與全形括號;全形用碼位寫,避免編輯時被轉成半形
+_PAREN = "[{o}][^{o}{c}]*(?:[{o}][^{o}{c}]*[{c}][^{o}{c}]*)*[{c}]".format(o=_OPEN, c=_CLOSE)
 
 
 def _drop_dev_notes(text: str) -> str:
@@ -95,14 +96,14 @@ def _drop_dev_notes(text: str) -> str:
 
 
 def summary(path: Path) -> str:
-    """模組說明的第一句(去掉粗體記號、模組自稱與句號)。"""
+    """模組說明第一行的第一句(去掉粗體記號、模組自稱與句號)。第一行要自成一句,測試會檢查括號成對。"""
     if path.stem in OVERRIDES:
         return OVERRIDES[path.stem]
     doc = (ast.get_docstring(ast.parse(path.read_text(encoding="utf-8"))) or "").strip()
     first = (doc.splitlines() or [""])[0]
     first = _drop_dev_notes(re.split(r"。", first, maxsplit=1)[0].replace("**", ""))
     first = re.sub(r"^%s(?:\.py)?\s*[—-]+\s*" % re.escape(path.stem), "", first)
-    return first.rstrip(";:,; ").replace("|", "\\|")
+    return first.rstrip(";:, \uff1b\uff1a\uff0c").replace("|", "\\|")
 
 
 def modules() -> set[str]:

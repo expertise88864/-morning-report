@@ -290,7 +290,7 @@ HTML 元件、手機閱讀與信件大小。
 
 | 模組 | 負責什麼 |
 |---|---|
-| [`sports_season`](../sports_season.py) | 賽季感知的體育整理:季後賽系列戰況、昨日比分、今日焦點(不自行連網、不碰 state |
+| [`sports_season`](../sports_season.py) | 賽季感知的體育整理:季後賽系列戰況、昨日比分、今日焦點 |
 | [`sports_quality`](../sports_quality.py) | 體育資料的來源狀態與數字顯示輔助;不推測結果、不連網 |
 | [`sports_news_selection`](../sports_news_selection.py) | 體育新聞在顯示上限之前的挑選;不推測比賽結果 |
 | [`nba_scoreboard`](../nba_scoreboard.py) | NBA 賽程與比分:有限次數的補抓、辨識比賽狀態、輸出前跳脫 HTML |

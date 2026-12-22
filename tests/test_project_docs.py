@@ -35,6 +35,14 @@ def test_every_module_explains_itself_in_chinese():
 def test_development_notes_stay_out_of_the_map():
     assert gm._drop_dev_notes("公司名稱(使用者 2026-11-10:「核對(官方)資料」)對照") == "公司名稱對照"
     assert gm._drop_dev_notes("財務評分(9 分)") == "財務評分(9 分)"
+    assert gm._drop_dev_notes("模組用途\uff08使用者 2026-12-22\uff09") == "模組用途"
+
+
+def test_every_summary_is_a_complete_phrase():
+    """說明的第一行要自成一句:換行切在括號中間時,地圖會出現半句話。"""
+    texts = {m: gm.summary(_ROOT / f"{m}.py") for m in gm.modules()}
+    assert [m for m, t in texts.items()
+            if sum(map(t.count, "(\uff08")) != sum(map(t.count, ")\uff09"))] == []
 
 
 @pytest.mark.parametrize("name", DOCS)

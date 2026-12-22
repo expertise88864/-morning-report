@@ -37,7 +37,7 @@ python -m pytest -q
 | 調整寫作要求 | `writing_rules.py`，以及主程式的 `_build_prompt` | 能由程式保證的，不要只寫在提示詞裡 |
 | 補強數字核對 | `evidence_units.py` | 先用真實信件的句子寫測試 |
 | 新增信件區塊 | 階段 1～4 抓資料，`render_html` 排版 | 排版函式不得連網 |
-| 新增狀態檔 | `_git_commit_and_push_state` 的檔名清單 | 漏登記的檔案不會被保存 |
+| 新增狀態檔 | 主程式 `_state_push_paths()` 的檔名清單 | 漏登記的檔案不會被保存 |
 | 新增根目錄模組 | `tools/gen_module_map.py` 分組，`tests/test_module_size_freeze.py` 登記行數 | 接著執行 `python tools/gen_module_map.py` |
 | 更換模型 | [README 的模型設定表](../README.md) | 設在 GitHub 的 Variables，不是 Secrets |
 

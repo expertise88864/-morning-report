@@ -176,6 +176,11 @@ def enrich(ctx, directory, *, sanitize, atomic_write, fetch_feed, make_url,
 
 
 def legacy(quotes, news, *, sanitize) -> str:
+    import release_series
+    return _legacy(quotes, news, sanitize=sanitize) + release_series.prompt_block(news, quotes.get("NEWS_MEMORY"))
+
+
+def _legacy(quotes, news, *, sanitize) -> str:
     if not news and not quotes.get("NEWS_RESEARCH_SOURCES"):
         return ""
     try:

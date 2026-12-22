@@ -31,7 +31,8 @@ def test_related_sources_are_dated_bounded_and_not_stance(monkeypatch, tmp_path)
     output = render._render_podcast_html(episodes, [], html, as_of=NOW, related_sources=context)
     assert '相關報導 2026-09-19' in output
     assert '未核對公司身分或證實觀點' in output
-    assert '[看多]' not in output and '[看空]' not in output
+    assert '[看多]' not in output and '[看空]' not in output and '未確認多空表態' not in output
+    assert 'AMD' not in output      # 沒有相關報導、也沒有表態:不列
 
 
 def test_context_corruption_propagates_to_caller(monkeypatch, tmp_path):

@@ -740,7 +740,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
     import brief_blocks
     from podcast_stance import direction as attributed_direction
     dir_label = {"bullish": ("看多", "#dc2626"), "bearish": ("看空", "#16a34a"),
-                 "neutral": ("中性", "#64748b"), "unknown": ("提及，未確認多空表態", "#64748b")}
+                 "neutral": ("中性", "#64748b")}
     # 國際快訊壓到 6 條,把版面留給台股(iPhone Gmail 102KB);其餘(含未知/新增節目)維持 15 條
     cards = []
     for ep in episodes[:max(1, max_episodes)]:
@@ -752,8 +752,11 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
             f"<li style='margin:0 0 12px;'>{brief_blocks.point(str(p))}</li>"
             for p in (d.get("summary_points") or [])[:max_pts])
         ticker_rows = ""
-        for t in (d.get("tickers") or [])[:8]:
-            label, color = dir_label[attributed_direction(t)]
+        # 只列有明確多空或中性看法的個股;只是被提到、沒有表態的不上信(2026-12-22 使用者),原始資料照留。
+        # 例外:星期日附了相關報導的那幾檔留著(否則報導連結會一起消失),但不標多空。
+        for t in [t for t in (d.get("tickers") or []) if attributed_direction(t) in dir_label
+                  or (related_sources or {}).get(str(t.get("name") or "").strip())][:8]:
+            label, color = dir_label.get(attributed_direction(t), ("", ""))
             name = htmllib.escape(str(t.get("name", "")))
             code = htmllib.escape(str(t.get("code", "")).strip())
             disp = f"{name}（{code}）" if code else name
@@ -769,7 +772,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
                                    f"<a href='{link}'>{title}</a>（標題含此名稱，未核對公司身分或證實觀點）</div>")
             ticker_rows += (
                 f"<div style='padding:10px 0;border-top:1px solid #e2e8f0;font-size:15px;line-height:1.6;'>"
-                f"<b>{disp}</b> <span style='color:{color};font-size:13px;'>[{label}]</span>"
+                f"<b>{disp}</b>" + (f" <span style='color:{color};font-size:13px;'>[{label}]</span>" if label else "") +
                 f"<div style='color:#475569;'>{htmllib.escape(str(t.get('reason', '')))}</div>"
                 f"{check_html}</div>")
         extras = ""

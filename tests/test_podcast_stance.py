@@ -63,17 +63,22 @@ def test_changed_direction_does_not_reuse_old_evidence():
     assert stance.direction(result) == 'unknown'
 
 
-def test_legacy_comment_is_preserved_without_alignment_or_bullish_label():
+def test_mentions_without_a_stance_are_left_out_of_the_mail():
+    """2026-12-22 使用者:「提及，未確認多空表態」的個股要隱藏;同一集有表態的照列,原始資料不動。"""
     import html
     import render_utils as render
     row = {'name': '示例公司', 'code': '1234', 'market': 'TW',
            'direction': 'bullish', 'reason': '主持人喜歡這家公司的產品。'}
     snapshot = [{'code': '1234', 'foreign_30d_lot': 100, 'pct_5d': 2}]
     assert '一致' not in render._podcast_ticker_crosscheck(row, snapshot)
+    quote = '有表態公司是我明確看好的投資標的。'
+    held = stance.validate_ticker({'name': '有表態公司', 'direction': 'bullish', 'stance_basis': 'investment_view',
+                                   'stance_quote': quote, 'reason': '看好'}, quote)
     output = render._render_podcast_html([
-        {'show': '節目', 'title': '一集', 'digest': {'tickers': [row]}}], snapshot, html)
-    assert '[看多]' not in output
-    assert '提及，未確認多空表態' in output and row['reason'] in output
+        {'show': '節目', 'title': '一集', 'digest': {'tickers': [row] * 8 + [held]}}], snapshot, html)
+    assert '未確認多空表態' not in output and row['reason'] not in output
+    assert '有表態公司' in output and output.count('[看多]') == 1      # 先濾掉沒表態的,才取前八檔
+    assert row['direction'] == 'bullish'
 
 
 def test_evidence_projection_cannot_reintroduce_legacy_bullish():

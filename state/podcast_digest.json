@@ -12159,6 +12159,35 @@
     "name": "Semi Doped",
     "episodes": [
       {
+        "guid": "Buzzsprout-20309415",
+        "title": "How Crusoe Fits a 1,000-GPU AI Data Center in a Shipping Container",
+        "title_key": "howcrusoefitsa1000gpuaidatacenterinashippingcontainer",
+        "published": "Tue, 22 Dec 2026 08:00:00 -0800",
+        "processed_at": "2026-12-22T20:07:33Z",
+        "digest": {
+          "summary_points": [
+            "主持人指出 Crusoe 的垂直整合讓它能依實際推論負載與 GPU 功耗曲線「超額配置」GPU，並把可中斷工作挪移，使同一電力足跡塞進更多硬體；他稱這是單純代管業者做不到、外界也較少討論的優勢。",
+            "主持人預測，當電力成為固定上限，業者最終會被迫提前淘汰舊 GPU（如 Ampere），換上每 MW 能產出更多 token 的新硬體；來賓同意核心指標是「每 MW 能變現多少」。",
+            "主持人認為，AI 從訓練轉向推論後，資料中心會更分散、更小；他關注 Crusoe 的模組化貨櫃 Spark（500 kW–3.5 MW、約 1000 顆 GPU/3 MW）能否在大型園區面臨社區阻力時，快速部署到電力來源或工廠旁，服務低延遲推論與機器人中央大腦。"
+          ],
+          "tickers": [],
+          "market_view": "主持人認為，電力是當前 AI 發展最關鍵的瓶頸與稀缺資源；在大型資料中心越來越難獲社區同意時，分散式、模組化的電力與算力部署會更有吸引力。",
+          "action_view": "",
+          "notable_quote": "if I'm constrained with power, that that's what's going to force me to eventually like retire old hardware, like say ampere hardware, not because it's not useful, but just because I have fixed power.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "if I'm constrained with power, that that's what's going to force me to eventually like retire old hardware, like say ampere hardware, not because it's not useful, but just because I have fixed power."
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "Buzzsprout-20291737",
         "title": "Eliyan: Building Interfaces for BiDi SerDes, Slow & Wide Optics",
         "title_key": "eliyanbuildinginterfacesforbidiserdesslowwideoptics",

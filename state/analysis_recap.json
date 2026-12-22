@@ -375,51 +375,76 @@
    "created": "2026-12-21",
    "last_reviewed": "",
    "deadline": "2026-12-22"
+  },
+  {
+   "trigger": "外資台指期淨空能否由 -107,488 口收斂回 -9 萬口以內(觀察期:5 天內)",
+   "trigger_full": "外資台指期淨空能否由 -107,488 口收斂回 -9 萬口以內(觀察期:5 天內)",
+   "trigger_key": "t2213a242e0bd4e64",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w221",
+   "status": "open",
+   "created": "2026-12-22",
+   "last_reviewed": "",
+   "deadline": "2026-12-27"
+  },
+  {
+   "trigger": "2330 今日開盤相對合理價 2,212 元的偏離能否收斂在 1% 內，且成交金額不再萎縮(觀察期:今日)",
+   "trigger_full": "2330 今日開盤相對合理價 2,212 元的偏離能否收斂在 1% 內，且成交金額不再萎縮(觀察期:今日)",
+   "trigger_key": "t53551cd389de3c20",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w222",
+   "status": "open",
+   "created": "2026-12-22",
+   "last_reviewed": "",
+   "deadline": "2026-12-23"
+  },
+  {
+   "trigger": "眾院通過的出口管制法案送交川普簽署後，中國是否宣布反制、美商務部是否再公布新實體清單(觀察期:5 天內)",
+   "trigger_full": "眾院通過的出口管制法案送交川普簽署後，中國是否宣布反制、美商務部是否再公布新實體清單(觀察期:5 天內)",
+   "trigger_key": "td0112d9e4665acbe",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w223",
+   "status": "open",
+   "created": "2026-12-22",
+   "last_reviewed": "",
+   "deadline": "2026-12-27"
   }
  ],
- "watch_seq": 220,
+ "watch_seq": 223,
  "legacy_report": {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市佔逾九成）**：英特爾 Nova Lake 運算模組將改用 2 奈米製程由台積電代工。這代表 N2 客戶群再增一家，且是競爭對手把自家運算模組委外，會排擠同製程其他客戶的投片順位。量級判斷：報導未揭露投片量、時程與價格，現階段看不出對營收的具體貢獻時點，只能確認先進製程需求端多一個新客戶。**[A 級・信心:中]**　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE92SDFWWmVVXzZfWmh2Mm9rVlQyQ0g4d1otaGdURUZzR1NMbHdJNHBtYWItc0pTSklVN2EtZlgwVkplTGh4SV9GZVFkLVBuci1hVllTc21EUmdFQQ?oc=5)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市佔逾九成）**：延續 12 月 20 日摩根大通（小摩）下修 CoWoS（把多顆晶片疊在一起、當成一顆用的先進封裝）需求預測的報導，今日進一步傳出 Rubin 放量時程延後、輝達、AMD、Google 的需求同步洗牌。CoWoS 是 2330 承接 AI 加速器的最後一站，時程後延會先反映在先進封裝稼動率與擴產節奏，其次才輪到晶圓投片。報導未揭露下修幅度與金額，**目前看不出量級**，但 2330 五日已漲 7.07%、距月線僅 1.8%，這條屬於尚未被定價的下檔風險。**[B 級・信心:低-中，資訊有限]**　[科技新報](https://news.google.com/rss/articles/CBMif0FVX3lxTE0xc2pjdkgwNktZbUxJb2kwZ09Ydm45THVqZXoyS1hBdWVmYm1CMUlQbDZjUWlNTUZCRmNWdXMtWkZTVFdQYk85NlVTU05ZMEZwRzRBTHFoTmZ4VUZEcGtmWUlheG9USDI1TzljS28yazBLbjFzbW9oV2xPTE9WaUU?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE92SDFWWmVVXzZfWmh2Mm9rVlQyQ0g4d1otaGdURUZzR1NMbHdJNHBtYWItc0pTSklVN2EtZlgwVkplTGh4SV9GZVFkLVBuci1hVllTc21EUmdFQQ?oc=5"
+     "https://news.google.com/rss/articles/CBMif0FVX3lxTE0xc2pjdkgwNktZbUxJb2kwZ09Ydm45THVqZXoyS1hBdWVmYm1CMUlQbDZjUWlNTUZCRmNWdXMtWkZTVFdQYk85NlVTU05ZMEZwRzRBTHFoTmZ4VUZEcGtmWUlheG9USDI1TzljS28yazBLbjFzbW9oV2xPTE9WaUU?oc=5"
     ]
    },
    {
-    "statement": "**緯創（3231，筆電與 AI 伺服器代工廠）**：董事會通過 223.45 億元資本支出，其中 209.99 億元用於擴充 AI 產能，13.46 億元用於網通產能，廠區涵蓋台灣、北美與越南。代工廠擴線意味著 AI 伺服器出貨能見度往外延伸，但組裝產能不等於晶圓投片，對 2330 的傳導要經過 GPU 與 ASIC 的拉貨才能成立。量級方面金額清楚、投產時程未揭露，還算不出對先進封裝稼動率的貢獻。這與上一條同向，都是需求端往上游擠的訊號。**[B 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6699826)",
+    "statement": "**記憶體：伺服器 DDR5 模組現貨跌近四成**：NAND 與記憶體模組現貨價同步走弱，伺服器 DDR5 模組現貨跌幅近四成，南亞科明年資本支出仍上看 3,028 億元。現貨價反映的是模組與通路的短線供需，與 DRAM 合約價走勢不同步，因此對南亞科、華邦電的毛利影響要等合約價開出才成立。這條與 2330 沒有直接關聯，HBM 與先進製程的排程也不受模組現貨影響，**不要把記憶體現貨殺價套到 2330 身上**。**[B 級・信心:中-低，資訊有限]**　[優分析](https://news.google.com/rss/articles/CBMiVkFVX3lxTE02TVM3QkhpblZJc21OYjJMMWpwMlItSmJLMGZscEVXazZyRmptMmN5dEE1R2dYM2RlTlIxdTBQaXNJSHJTTk1SY2JBT3VKYm12eFBMOHpR?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6699826"
+     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE02TVM3QkhpblZJc21OYjJMMWpwMlItSmJLMGZscEVXazZyRmptMmN5dEE1R2dYM2RlTlIxdTBQaXNJSHJTTk1SY2JBT3VKYm12eFBMOHpR?oc=5"
     ]
    },
    {
-    "statement": "**華碩（2357，全球前三大 PC 品牌，AI 伺服器新進者）**：董事長施崇棠澄清沒有輝達對華碩暫停出貨一事，但公司已主動暫停對美國出口管制東南亞 D:1 國家組別的專案出貨、待申請核准，產能優先供歐美雲端客戶。合規分流讓部分地區營收延後認列，代價是交期重排而非訂單取消。對 2330 沒有直接關聯；對伺服器組裝鏈則是法遵成本上升、出貨地區結構改變，公司同時表示 AI 伺服器訂單仍快速擴展。**[B 級・信心:中]**　[中央社](https://www.cna.com.tw/news/afe/202612200140.aspx) [鉅亨台股](https://news.cnyes.com/news/id/6699826)",
+    "statement": "**【航運｜台灣】貨櫃航運**：南美東岸線運價四周內漲七成，攬貨公司認為是船東減班所致，SCFI（上海出口集裝箱運價指數）續創逾四年新高。運價上漲來自供給端的減班而非需求擴張，這決定它的持續性偏脆弱；短線上則是有利長榮、陽明、萬海上半年的營收基期。同一時間萬海向中國黃埔文沖訂 6 艘 2,500 箱船，台船明年恢復接單也鎖定同級，表明中期運力仍在增加。減班一旦結束，運價就會回吐。**[B 級・信心:中-低]**　[ETtoday](https://news.google.com/rss/articles/CBMiUkFVX3lxTFB5eElQVUVYTUJhSHFRNXljb3ppNko0WVFTaEMtcmVqWlZxZVB0d1llRGg2R3dJZ1Z1dXQwMkFhREZfdEYtLWVaVkFIaUZXN01fWFHSAVBBVV95cUxPS0pZWXJFazZCLWowUU1Sb0xXTVk0TmpnRHItclM2SDlqNDg2akVhLTg2dXh1dHdUbDdKcGpoTHpBU3JrWkNQemR2Y09EUmtTTA?oc=5) [富聯網](https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMm1lRmZ0YzdQQzFqU0VQOXpFUG9MNkNkV0hEX1Z5VUxNZU1JS3RpbENmT29pbG83M0RaUjdHZldIMXlObTFYdFhrQmJnT2JiVEhGSEpHRG5Nb1JzNEhzbTIxaXJ5RTE4ZU1VckxycXFPSEpDUlNnb2Rjd2s2bGhULWZDemxvVkNu?oc=5) [ETtoday](https://finance.ettoday.net/news/3292639)",
     "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612200140.aspx",
-     "https://news.cnyes.com/news/id/6699826"
+     "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB5eElQVUVYTUJhSHFRNXljb3ppNko0WVFTaEMtcmVqWlZxZVB0d1llRGg2R3dJZ1Z1dXQwMkFhREZfdEYtLWVaVkFIaUZXN01fWFHSAVBBVV95cUxPS0pZWXJFazZCLWowUU1Sb0xXTVk0TmpnRHItclM2SDlqNDg2akVhLTg2dXh1dHdUbDdKcGpoTHpBU3JrWkNQemR2Y09EUmtTTA?oc=5",
+     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMm1lRmZ0YzdQQzFqU0VQOXpFUG9MNkNkV0hEX1Z5VUxNZU1JS3RpbENmT29pbG83M0RaUjdHZldIMXlObTFYdFhrQmJnT2JiVEhGSEpHRG5Nb1JzNEhzbTIxaXJ5RTE4ZU1VckxycXFPSEpDUlNnb2Rjd2s2bGhULWZDemxvVkNu?oc=5",
+     "https://finance.ettoday.net/news/3292639"
     ]
    },
    {
-    "statement": "**Anthropic（AI 模型開發商，12 月 21 日納入那斯達克 100）**：上週五股價上漲 12.8% 收 155.07 美元，市值 2.07 兆美元，超越台積電 ADR 與 Meta，單週累計上漲 27%，指數權重估約 2.8%。被動基金必須在生效前最後一個收盤日買進，這是尾盤急拉的來源。這解釋了上週五 QQQ 漲 1.57% 而 TSM ADR 反跌 0.56%，部分屬成分股權重挪移的機械性賣壓，跟台積電基本面無關，但會透過 ADR 折溢價傳到本地股：2330 今日合理價 2,115.96 元，加權模型估開盤 38,649 點。這也與上一條連成同一件事——AI 資金正在集中到少數新納入指數的標的。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6699129)",
+    "statement": "**【房市政策｜台灣】央行**：結束連 10 次凍結、升息半碼，同時鬆綁房市信用管制，第二戶房貸放寬、豪宅認定門檻調高。第二戶放寬會增加換屋與中高總價買方的資金調度空間，對建商去化是局部利多；升息半碼則同步拉高房貸成本，兩股力量互相抵銷。央行另稱預售屋解約已明顯收斂、投資客退場是主因。缺的是第二戶貸款成數上限與豪宅門檻的實際金額級距，**無法判斷受惠量體**。**[B 級・信心:中-低]**　[鏡週刊](https://news.google.com/rss/articles/CBMiW0FVX3lxTE9OTjd5V0htQjRtTW9xRmRUUFJoUEFLc2E1UzlKcTZpZ0ZrX0w3SURlZFA5THg1UEdyQ3c5azh3dWpWTlR1YWFaT0JCX2owTkY5TUhyeUtQSUxWM2M?oc=5) [蕃新聞](https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KaWVpVzhDcndUR1lOb080VTRMeUdGaTBGVFR2Yzh5Q2JNSkVhV19uVks2cXVWakg5bVQzNGhSazVFRGh3czVKbS1WcjByTGxabVE?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTFAxMXE3Y0tGRnUzd2NwZjJ5VlFTMTQySWx1dFZIa1dlQU1yTWdRUXZVM3lJZVk1Sl9XVlZTZ1dIVFhZNGNRYkpZTTdENFYzQUhKQ2NwVnpKOXVOZ1VtbXZB?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6699129"
-    ]
-   },
-   {
-    "statement": "**【航運｜全球】貨櫃運價**：上海出口集裝箱運價指數（SCFI，反映即期貨櫃運價的週指數）續漲 97.28 點至 3,812.91 點、週漲 2.62%，為連四週反彈，四大遠洋航線同步走揚；歐美線長約價也看漲。即期與長約同步往上，有利長榮、陽明、萬海明年上半年的營收基期，但長約實際簽約價尚未公布。成本端參考 WTI 上週五收 80.69 美元、單日下跌 1.01%，燃油壓力略有緩解。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6699826) [UDN](https://news.google.com/rss/articles/CBMiUEFVX3lxTE9mcEVEU1ZaRUdUeFlyT2lhWUJaZjFjMWMyVlpqM25ZSzl2UkNocWdmVEdjR0RnVFRCNjVJdEZFMERoTUFqRjRWcUpmVFNIQk1J0gFWQVVfeXFMTV9UM0pObW1DYWw2dmNsV1pRN3FMNVJIUnFYZkNnUGw0bTRrUS1TMUNXNzBJOXpRamtiZktiWEhFUFFGcV9YQXFBS2tRMGEtdERmT1FpZmc?oc=5)",
-    "source_urls": [
-     "https://news.cnyes.com/news/id/6699826",
-     "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9mcEVEU1ZaRUdUeFlyT2lhWUJaZjFjMWMyVlpqM25ZSzl2UkNocWdmVEdjR0RnVFRCNjVJdEZFMERoTUFqRjRWcUpmVFNIQk1J0gFWQVVfeXFMTV9UM0pObW1DYWw2dmNsV1pRN3FMNVJIUnFYZkNnUGw0bTRrUS1TMUNXNzBJOXpRamtiZktiWEhFUFFGcV9YQXFBS2tRMGEtdERmT1FpZmc?oc=5"
-    ]
-   },
-   {
-    "statement": "**【房市政策｜台灣】高價住宅限貸門檻**：央行 12 月 18 日起調高豪宅認定標準，台北市由 7,000 萬元（未核實）提高至 8,000 萬元（未核實）、新北市由 6,000 萬元（未核實）提高至 7,000 萬元（未核實）、其他地區由 4,000 萬元（未核實）提高至 5,000 萬元（未核實），貸款成數由三成提高到四成。這是逾 12 年來罕見調整，受惠的是中高總價買方與台中、新竹等總價帶建案，首購族未受惠，同日其他信用管制並未鬆綁。對營建股屬局部利多，實質量體要看調整後實際成交件數，目前還沒有。**[A 級・信心:中]**　[自由財經](https://ec.ltn.com.tw/article/paper/1783005) [自由時報](https://news.google.com/rss/articles/CBMiUEFVX3lxTE90aC1LbC01X0xTRVgtT1BfRlV0LU9JcEw0N1VvcFdPQlB1UUlXYVQzd3VoWWNFWWZWUjlYR3pBMnpsR0xGVi1aZVdnZTBtQ0li?oc=5)",
-    "source_urls": [
-     "https://ec.ltn.com.tw/article/paper/1783005",
-     "https://news.google.com/rss/articles/CBMiUEFVX3lxTE90aC1LbC01X0xTRVgtT1BfRlV0LU9JcEw0N1VvcFdPQlB1UUlXYVQzd3VoWWNFWWZWUjlYR3pBMnpsR0xGVi1aZVdnZTBtQ0li?oc=5"
+     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9OTjd5V0htQjRtTW9xRmRUUFJoUEFLc2E1UzlKcTZpZ0ZrX0w3SURlZFA5THg1UEdyQ3c5azh3dWpWTlR1YWFaT0JCX2owTkY5TUhyeUtQSUxWM2M?oc=5",
+     "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KaWVpVzhDcndUR1lOb080VTRMeUdGaTBGVFR2Yzh5Q2JNSkVhV19uVks2cXVWakg5bVQzNGhSazVFRGh3czVKbS1WcjByTGxabVE?oc=5",
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTFAxMXE3Y0tGRnUzd2NwZjJ5VlFTMTQySWx1dFZIa1dlQU1yTWdRUXZVM3lJZVk1Sl9XVlZTZ1dIVFhZNGNRYkpZTTdENFYzQUhKQ2NwVnpKOXVOZ1VtbXZB?oc=5"
     ]
    }
   ]

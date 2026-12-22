@@ -822,52 +822,66 @@ def _mask_malformed_numbers(text: str) -> str:
 
 
 _TSMC_NAME = re.compile(r"台積電|台積|(?<![\d.,])2330(?!\d)|TSMC|(?<![A-Za-z])TSM(?![A-Za-z])")
-#: 「名稱（代號」:四到六位數字或一到五個大寫字母的代號。(ADR)(TSM) 與媒體名稱不是別家公司;其餘認不準的
-#: 縮寫((AI))寧可當成別家 —— 後果只是不改寫。
-_LISTED_CODE = re.compile(r"[（(]\s*(?!2330(?!\d)|(?:TSM|ADR|UDN|CNBC|MOPS|TWSE|BBC|CNA|LTN|RFI|SCMP)(?![A-Za-z]))(?:\d{4,6}[A-Z]?|[A-Z]{1,5})(?=\s*(?:-[A-Z]{2}\s*)?[，,）)])")
-_LINE_LEAD = re.compile(r"^[\s\-*]*\*\*([^*\n]{1,80})\*\*\s*[：:]")
-#: 漲跌額、股利、每股盈餘本來就遠低於股價,不是寫錯的股價。「跌破 425 元」是價位,不在此列。
-_NOT_A_PRICE = re.compile(r"(?:漲|跌|挫|彈|價差|股利|股息|配息|盈餘|EPS)\s*(?:了|約|近|逾|達|為)?\s*$")
+#: 「名稱（代號」:四到六位數字或一到五個大寫字母,可帶 .TW／.TWO／-US 後綴。(ADR)(TSMC) 與媒體名稱不是別家公司;
+#: 其餘認不準的縮寫((AI))寧可當成別家 —— 後果只是不改寫。
+_LISTED_CODE = re.compile(r"[（(]\s*(?!2330(?!\d)|(?:TSMC?|ADR|UDN|CNBC|MOPS|TWSE|BBC|CNA|LTN|RFI|SCMP)(?![A-Za-z]))"
+                          r"(?:[A-Z]{4,6}\s*[:：]\s*)?(?:\d{4,6}[A-Z]?|[A-Z]{1,5})(?:\s*[-.][A-Z]{2,3})?\s*(?=[，,、;；）)])")
+#: 條目標題:可帶【類股｜地區】或編號,冒號在粗體內外都算。
+_LINE_LEAD = re.compile(r"^(?:[\s\-*]|\d+[.、]|【[^】\n]*】)*\*\*([^*\n]{1,80}?)(?:[：:]\s*\*\*|\*\*\s*[：:])")
+_OWN_LEAD = re.compile(r"(?:台積電|台積|TSMC?|2330|\s)+(?=$|[（(，,])")
+_AMOUNT = r"\d[\d,]*(?:\.\d+)?\s*元"
+#: **只認這些字**可以夾在「台積電」與金額之間(正面表列;排除法永遠列不完別家公司與漲跌、股利的寫法,外審 PR #96)。
+_PRICE_WORD = (r"(?:[\s*]|[（(]\s*(?:ADR|TSMC?|2330)\s*[）)]|ADR|2330|今日|今天|明日|昨日|昨|短線|盤中|開盤|收盤|收在|收|現價|股價|"
+               r"關鍵|價位|合理價|除息參考價|參考價|目標價|中樞|預估|預測|換算後|換算|先看|能否|若|則|再|上看|下看|看|下探|守穩|守住|守|"
+               r"站上|站穩|站回|重返|突破|跌破|失守|回測|(?:漲|跌|升|調升|調高|上調|上修|調降|下調|下修)[至到]|漲破|來到|達到|達|"
+               r"為|在|於|約|近|逾|支撐|壓力|[：:])")
+_AFTER_AMOUNT = rf"(?:{_PRICE_WORD}|{_AMOUNT}|轉強|轉弱|偏強|偏弱|強|弱|至|到|[，,、])"
+_SUBJECT = r"(?:台積電|台積|(?<![\d.,])2330(?!\d)|TSMC|(?<![A-Za-z])TSM(?![A-Za-z]))"
+#: 「台積電 今日先看 430 元」:名稱後面全是價位用語。前面是「與、和」時分不出是誰的價格。
+_DIRECT_PRICE = re.compile(rf"(?<![與和及跟、]){_SUBJECT}{_PRICE_WORD}*+$")
+#: 「2330 守穩 430 元為強，跌破 425 元」:名稱是子句開頭,第一個金額之後才可以跨逗號。
+_CHAINED_PRICE = re.compile(rf"(?:^|[。；;！？，,：:])[\s\-*]*{_SUBJECT}{_PRICE_WORD}*+{_AMOUNT}{_AFTER_AMOUNT}*+$")
+_BARE_PRICE = re.compile(rf"^{_PRICE_WORD}*+$")
+_NOT_A_PRICE_AFTER = re.compile(r"\s*元?\s*的?(?:現金)?(?:股利|股息|配息|價差|漲幅|跌幅|盈餘)")
 
 
 def _names_other_company(text: str) -> bool:
-    """這段文字有沒有提到台積電以外的公司(代號括號,或 `entity_alias` 登錄的名稱)。"""
+    """這段文字有沒有提到台積電以外的公司(代號括號,或 `entity_alias`／`company_profiles` 登錄的名稱)。"""
+    from company_profiles import PROFILES
     from entity_alias import ALIAS_GROUPS
     if _LISTED_CODE.search(text):
         return True
-    for group in ALIAS_GROUPS:
-        if "2330" in group:
-            continue
-        for name in group:
-            if name.isdigit():
-                continue   # 裸的四位數分不出代號與數字
-            if re.search(rf"(?<![A-Za-z]){re.escape(name)}(?![A-Za-z])" if name.isascii() else re.escape(name), text):
-                return True
-    return False
+    names = [n for g in ALIAS_GROUPS if "2330" not in g and "聯準會" not in g for n in g]
+    names += [n for code, row in PROFILES.items() if code != "TSM" for n in (code, row[0].removesuffix(" ADR"))]
+    return any(re.search(rf"(?<![A-Za-z]){re.escape(n)}(?![A-Za-z])" if n.isascii() else re.escape(n), text)
+               for n in names if not n.isdigit())   # 裸的四位數分不出代號與數字
 
 
-def _is_tsmc_price(line: str, start: int) -> bool:
+def _is_tsmc_price(line: str, start: int, end: int, header: str = "") -> bool:
     """這個金額確定是在講台積電的股價嗎。**認不準就回 False**:寧可漏修 ADR 誤植,也不改掉別家的正確數字。
 
     2026-12-22 實信:環球晶轉換價 900 元,同一行後面提到「2330 的晶圓成本」,就被改成台積電預測價 2212 元;
     同因還有穩懋 700(11-02)、日月光 908(11-27)、欣興 710(12-01)。
+    `header` 是上一行單獨成行的公司標題(卡片是「**公司**：」換行再接「本報解讀：」)。
     """
-    if _NOT_A_PRICE.search(line[:start]):
-        return False
-    lead = _LINE_LEAD.match(line)
-    own_lead = bool(lead and _TSMC_NAME.search(lead.group(1)))
-    if lead and not own_lead and _names_other_company(lead.group(1)):
-        return False                                   # 整條在講別家公司
-    left = max(line.rfind(c, 0, start) for c in "。；;！？") + 1
-    ends = [i for i in (line.find(c, start) for c in "。；;！？") if i >= 0]
-    sentence = line[left:min(ends)] if ends else line[left:]
-    if _names_other_company(sentence):
-        return False                                   # 同一句有別家公司,分不出是誰的價格
-    if _TSMC_NAME.search(line[left:start]):
-        return True
-    # 這一句沒寫主詞:往前承接,但整行只能有台積電一家,而且標題不是別的主題
     before = line[:start]
-    return bool(_TSMC_NAME.search(before)) and (own_lead or not lead) and not _names_other_company(before)
+    if _NOT_A_PRICE_AFTER.match(line[end:]):
+        return False
+    if _DIRECT_PRICE.search(before) or _CHAINED_PRICE.search(before):
+        return True
+    # 這一句沒寫主詞(「今日先看 430 元」):整句只有價位用語,而且標題或前一句的主詞就是台積電、全文沒有別家公司
+    left = max(before.rfind(c) for c in "。；;！？") + 1
+    lead = _LINE_LEAD.match(line)
+    body = before[lead.end() if lead else 0:]
+    title = lead.group(1) if lead else header
+    if not left and not lead or not _BARE_PRICE.match(before[max(left, lead.end() if lead else 0):]):
+        return False
+    if _names_other_company(title + "\n" + body):
+        return False
+    if title:
+        return bool(_OWN_LEAD.match(title))
+    previous = re.split(r"[。；;！？]", before[:left - 1])[-1]
+    return bool(re.match(rf"\s*(?:本報解讀[：:])?\s*{_SUBJECT}", previous))
 
 
 def _sanitize_llm_2330_prices(text: str, predictions: dict) -> str:
@@ -890,23 +904,28 @@ def _sanitize_llm_2330_prices(text: str, predictions: dict) -> str:
     # 畸形千分位:合法格式逗號後必為恰 3 位(如 22,182);「2,2182」這種是 LLM 排版幻覺
     malformed_re = _re.compile(r"(?<![\d.])(\d{1,3},\d{4,}(?:\.\d+)?)\s*元")
 
-    def _fix_line(line: str) -> str:
-        if ("2330" not in line and "台積電" not in line) or "元" not in line:
+    def _fix_line(line: str, header: str) -> str:
+        if ("2330" not in header + line and "台積電" not in header + line) or "元" not in line:
             return line
         line = malformed_re.sub(
-            lambda m: f"{target} 元" if _is_tsmc_price(m.string, m.start()) else m.group(0), line)
+            lambda m: f"{target} 元" if _is_tsmc_price(m.string, m.start(), m.end(), header) else m.group(0), line)
 
         def _sub(m):
             try:
                 v = float(m.group(1))
             except ValueError:
                 return m.group(0)
-            if lo <= v <= hi and _is_tsmc_price(line, m.start()):
+            if lo <= v <= hi and _is_tsmc_price(line, m.start(), m.end(), header):
                 return m.group(0).replace(m.group(1), target)
             return m.group(0)
         return num_re.sub(_sub, line)
 
-    return "\n".join(_fix_line(ln) for ln in text.split("\n"))
+    out, header = [], ""
+    for ln in text.split("\n"):
+        out.append(_fix_line(ln, header))
+        lead = _LINE_LEAD.match(ln)
+        header = lead.group(1) if lead and lead.end() == len(ln.rstrip()) else ""   # 只管緊接的下一行
+    return "\n".join(out)
 
 
 

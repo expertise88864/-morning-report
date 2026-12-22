@@ -281,18 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
-   "trigger_full": "外資台指期淨空能否由 -99,571 口收斂回 -9 萬口以內(觀察期:5 天內)",
-   "trigger_key": "tfb4486f8e2818490",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w210",
-   "status": "open",
-   "created": "2026-12-17",
-   "last_reviewed": "2026-12-21",
-   "deadline": "2026-12-22"
-  },
-  {
    "trigger": "外資台指期淨空 -101,935 口能否收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_full": "外資台指期淨空 -101,935 口能否收斂至 -9 萬口以內（觀察期：5 天內）",
    "trigger_key": "t3a8e13e38d2f1372",
@@ -301,20 +289,8 @@
    "watch_id": "w214",
    "status": "open",
    "created": "2026-12-18",
-   "last_reviewed": "2026-12-21",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-23"
-  },
-  {
-   "trigger": "12/21 開盤後加權能否站上模型估計的 38,649 點並維持，若開高後回落跌破 38,437.38 點的 12/18 收盤，代表夜盤 +2.17% 只是一次性反應（觀察期：今日）",
-   "trigger_full": "12/21 開盤後加權能否站上模型估計的 38,649 點並維持，若開高後回落跌破 38,437.38 點的 12/18 收盤，代表夜盤 +2.17% 只是一次性反應（觀察期：今日）",
-   "trigger_key": "t4ddc0dce20ca6fac",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w215",
-   "status": "open",
-   "created": "2026-12-21",
-   "last_reviewed": "",
-   "deadline": "2026-12-22"
   },
   {
    "trigger": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期：5 天內）",
@@ -325,7 +301,7 @@
    "watch_id": "w216",
    "status": "open",
    "created": "2026-12-21",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-26"
   },
   {
@@ -337,7 +313,7 @@
    "watch_id": "w217",
    "status": "open",
    "created": "2026-12-21",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-26"
   },
   {
@@ -349,32 +325,8 @@
    "watch_id": "w218",
    "status": "open",
    "created": "2026-12-21",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-26"
-  },
-  {
-   "trigger": "美東週一眾院表決 5 項晶片與 AI 出口管制法案的結果（觀察期:48 小時內）",
-   "trigger_full": "美東週一眾院表決 5 項晶片與 AI 出口管制法案的結果（觀察期:48 小時內）",
-   "trigger_key": "t1e4337530b21f7f6",
-   "why": "",
-   "horizon": "",
-   "watch_id": "w219",
-   "status": "open",
-   "created": "2026-12-21",
-   "last_reviewed": "",
-   "deadline": "2026-12-26"
-  },
-  {
-   "trigger": "2330 開盤價相對合理價 2,115.96 元的偏離能否收斂在 1% 內，且成交金額不低於上週五的 10,597 億元（觀察期:今日）",
-   "trigger_full": "2330 開盤價相對合理價 2,115.96 元的偏離能否收斂在 1% 內，且成交金額不低於上週五的 10,597 億元（觀察期:今日）",
-   "trigger_key": "tf70fd366064a1299",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w220",
-   "status": "open",
-   "created": "2026-12-21",
-   "last_reviewed": "",
-   "deadline": "2026-12-22"
   },
   {
    "trigger": "外資台指期淨空能否由 -107,488 口收斂回 -9 萬口以內(觀察期:5 天內)",
@@ -385,7 +337,7 @@
    "watch_id": "w221",
    "status": "open",
    "created": "2026-12-22",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-27"
   },
   {
@@ -397,54 +349,83 @@
    "watch_id": "w222",
    "status": "open",
    "created": "2026-12-22",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-23",
    "deadline": "2026-12-23"
   },
   {
-   "trigger": "眾院通過的出口管制法案送交川普簽署後，中國是否宣布反制、美商務部是否再公布新實體清單(觀察期:5 天內)",
-   "trigger_full": "眾院通過的出口管制法案送交川普簽署後，中國是否宣布反制、美商務部是否再公布新實體清單(觀察期:5 天內)",
-   "trigger_key": "td0112d9e4665acbe",
+   "trigger": "外資台指期淨空能否由 -105,166 口收斂至 -10 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨空能否由 -105,166 口收斂至 -10 萬口以內（觀察期：5 天內）",
+   "trigger_key": "tb41e0ed49f1cd59b",
    "why": "",
    "horizon": "1-5d",
-   "watch_id": "w223",
+   "watch_id": "w224",
    "status": "open",
-   "created": "2026-12-22",
+   "created": "2026-12-23",
    "last_reviewed": "",
-   "deadline": "2026-12-27"
+   "deadline": "2026-12-28"
+  },
+  {
+   "trigger": "川普是否在 10 天期限內簽署晶片出口管制法案、中國是否宣布稀土反制（觀察期：5 天內）",
+   "trigger_full": "川普是否在 10 天期限內簽署晶片出口管制法案、中國是否宣布稀土反制（觀察期：5 天內）",
+   "trigger_key": "t03d0336b1809658d",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w225",
+   "status": "open",
+   "created": "2026-12-23",
+   "last_reviewed": "",
+   "deadline": "2026-12-28"
+  },
+  {
+   "trigger": "2330 今日開盤相對合理價 2,107 元的偏離能否收斂在 2% 內，且成交金額不再萎縮至 6,000 億元以下（觀察期：今日）",
+   "trigger_full": "2330 今日開盤相對合理價 2,107 元的偏離能否收斂在 2% 內，且成交金額不再萎縮至 6,000 億元以下（觀察期：今日）",
+   "trigger_key": "t56d899927b76c970",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w226",
+   "status": "open",
+   "created": "2026-12-23",
+   "last_reviewed": "",
+   "deadline": "2026-12-24"
   }
  ],
- "watch_seq": 223,
+ "watch_seq": 226,
  "legacy_report": {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球晶圓代工龍頭，先進製程市佔逾九成）**：延續 12 月 20 日摩根大通（小摩）下修 CoWoS（把多顆晶片疊在一起、當成一顆用的先進封裝）需求預測的報導，今日進一步傳出 Rubin 放量時程延後、輝達、AMD、Google 的需求同步洗牌。CoWoS 是 2330 承接 AI 加速器的最後一站，時程後延會先反映在先進封裝稼動率與擴產節奏，其次才輪到晶圓投片。報導未揭露下修幅度與金額，**目前看不出量級**，但 2330 五日已漲 7.07%、距月線僅 1.8%，這條屬於尚未被定價的下檔風險。**[B 級・信心:低-中，資訊有限]**　[科技新報](https://news.google.com/rss/articles/CBMif0FVX3lxTE0xc2pjdkgwNktZbUxJb2kwZ09Ydm45THVqZXoyS1hBdWVmYm1CMUlQbDZjUWlNTUZCRmNWdXMtWkZTVFdQYk85NlVTU05ZMEZwRzRBTHFoTmZ4VUZEcGtmWUlheG9USDI1TzljS28yazBLbjFzbW9oV2xPTE9WaUU?oc=5)",
+    "statement": "**台積電（2330，全球晶圓代工龍頭）**：公司在公開資訊觀測站提升價值專區公布 2024 至 2029 年的預測性財測，以美元計價營收年複合成長率接近 25%、長期營業毛利率 56% 以上、股東權益報酬率接近 30%。這是跨景氣循環的長期區間，不是本季指引——對照官方 2026 年前三季累計毛利率 66.79%，56% 的下限已預留海外廠稀釋與折舊空間。傳導機制是這個毛利率錨決定市場願意給 2330 多少倍評價，若 N2 與 A16 定價能力撐不住，倍數會被往區間下緣拉。缺的是海外廠對毛利率的分年影響數字，目前無法判斷落差會在幾年內填滿。**[A 級・信心:中]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTFBmX3Z2WjE1UGJtWVJ5cTE1cElsWmdhQ29aRjB6bWNqbXh1cFhJZmFDUkFIVWl4UE1UMHM4eHNGSVlzVWlaSnVSMHRTZGc4OUhYYld0M0VvX0Y0MlR0T1VF?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMif0FVX3lxTE0xc2pjdkgwNktZbUxJb2kwZ09Ydm45THVqZXoyS1hBdWVmYm1CMUlQbDZjUWlNTUZCRmNWdXMtWkZTVFdQYk85NlVTU05ZMEZwRzRBTHFoTmZ4VUZEcGtmWUlheG9USDI1TzljS28yazBLbjFzbW9oV2xPTE9WaUU?oc=5"
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBmX3Z2WjE1UGJtWVJ5cTE1cElsWmdhQ29aRjB6bWNqbXh1cFhJZmFDUkFIVWl4UE1UMHM4eHNGSVlzVWlaSnVSMHRTZGc4OUhYYld0M0VvX0Y0MlR0T1VF?oc=5"
     ]
    },
    {
-    "statement": "**記憶體：伺服器 DDR5 模組現貨跌近四成**：NAND 與記憶體模組現貨價同步走弱，伺服器 DDR5 模組現貨跌幅近四成，南亞科明年資本支出仍上看 3,028 億元。現貨價反映的是模組與通路的短線供需，與 DRAM 合約價走勢不同步，因此對南亞科、華邦電的毛利影響要等合約價開出才成立。這條與 2330 沒有直接關聯，HBM 與先進製程的排程也不受模組現貨影響，**不要把記憶體現貨殺價套到 2330 身上**。**[B 級・信心:中-低，資訊有限]**　[優分析](https://news.google.com/rss/articles/CBMiVkFVX3lxTE02TVM3QkhpblZJc21OYjJMMWpwMlItSmJLMGZscEVXazZyRmptMmN5dEE1R2dYM2RlTlIxdTBQaXNJSHJTTk1SY2JBT3VKYm12eFBMOHpR?oc=5)",
+    "statement": "**台積電（2330）**：外媒報導兩位董事與營運長近期在 ADR 357 至 375 美元區間合計買進逾 80 萬美元自家股票，但昨日外資在台股反手賣超 2330 達 6,570 張、提款 141.75 億元。這是兩個市場、兩種主體：內部人買 ADR 屬長期籌碼，外資賣現貨是對法案的短線反應。今天要驗證的是 2330 開盤跌幅有沒有小於 ADR 的 3.06%，若明顯較輕，代表本地買盤把內部人訊號當成下檔依據——這也與上一條的長期毛利率錨指向同一個結論。**[A 級・信心:中]**　[經濟日報](https://news.google.com/rss/articles/CBMiXEFVX3lxTE9MZ1U1SUkycWZyOWs3eS1iU3lnbXdDY1VYay12UHVzSUhpYzFMWjU5Qm5leFdtWnFmUDdNcFBQSFU0QjB1dTAyNEZURmxKUk9UU2xkLVB6Z0VHRVNt0gFiQVVfeXFMTXBUT1dOTEtsZlJMTmRVM0VBOFg2bDdCRGRsVUhTSTFyeFdTS00xODF1VzZ3cENnbER1aGVxQ3c0RGdUTE9ZWkgtZkd2MXFLQ19uZk95NHVCa2JLcWFkYTBrWWc?oc=5) [鉅亨台股](https://news.cnyes.com/news/id/6701855)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiVkFVX3lxTE02TVM3QkhpblZJc21OYjJMMWpwMlItSmJLMGZscEVXazZyRmptMmN5dEE1R2dYM2RlTlIxdTBQaXNJSHJTTk1SY2JBT3VKYm12eFBMOHpR?oc=5"
+     "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9MZ1U1SUkycWZyOWs3eS1iU3lnbXdDY1VYay12UHVzSUhpYzFMWjU5Qm5leFdtWnFmUDdNcFBQSFU0QjB1dTAyNEZURmxKUk9UU2xkLVB6Z0VHRVNt0gFiQVVfeXFMTXBUT1dOTEtsZlJMTmRVM0VBOFg2bDdCRGRsVUhTSTFyeFdTS00xODF1VzZ3cENnbER1aGVxQ3c0RGdUTE9ZWkgtZkd2MXFLQ19uZk95NHVCa2JLcWFkYTBrWWc?oc=5",
+     "https://news.cnyes.com/news/id/6701855"
     ]
    },
    {
-    "statement": "**【航運｜台灣】貨櫃航運**：南美東岸線運價四周內漲七成，攬貨公司認為是船東減班所致，SCFI（上海出口集裝箱運價指數）續創逾四年新高。運價上漲來自供給端的減班而非需求擴張，這決定它的持續性偏脆弱；短線上則是有利長榮、陽明、萬海上半年的營收基期。同一時間萬海向中國黃埔文沖訂 6 艘 2,500 箱船，台船明年恢復接單也鎖定同級，表明中期運力仍在增加。減班一旦結束，運價就會回吐。**[B 級・信心:中-低]**　[ETtoday](https://news.google.com/rss/articles/CBMiUkFVX3lxTFB5eElQVUVYTUJhSHFRNXljb3ppNko0WVFTaEMtcmVqWlZxZVB0d1llRGg2R3dJZ1Z1dXQwMkFhREZfdEYtLWVaVkFIaUZXN01fWFHSAVBBVV95cUxPS0pZWXJFazZCLWowUU1Sb0xXTVk0TmpnRHItclM2SDlqNDg2akVhLTg2dXh1dHdUbDdKcGpoTHpBU3JrWkNQemR2Y09EUmtTTA?oc=5) [富聯網](https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMm1lRmZ0YzdQQzFqU0VQOXpFUG9MNkNkV0hEX1Z5VUxNZU1JS3RpbENmT29pbG83M0RaUjdHZldIMXlObTFYdFhrQmJnT2JiVEhGSEpHRG5Nb1JzNEhzbTIxaXJ5RTE4ZU1VckxycXFPSEpDUlNnb2Rjd2s2bGhULWZDemxvVkNu?oc=5) [ETtoday](https://finance.ettoday.net/news/3292639)",
+    "statement": "**輝達（NVDA，AI 加速器龍頭）**：標普把長期信評由 AA 下調至 AA-、展望負面，理由包含潛在出口管制違規與執行長監督缺失；同日黃仁勳表示對流向存疑的客戶改採租賃供貨、保留設備所有權，並首度聘用美國情報界資深人士。若租賃比重拉高，供應鏈認列會由一次賣斷轉為長期服務收入，台廠 AI 伺服器鏈的季度出貨波動方式會被改寫。目前缺的是租賃占出貨比重與定價，尚無法估出對廣達、緯穎的營收影響。**[A 級・信心:中]**　[CNBC](https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html) [鉅亨](https://news.cnyes.com/news/id/6702078)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB5eElQVUVYTUJhSHFRNXljb3ppNko0WVFTaEMtcmVqWlZxZVB0d1llRGg2R3dJZ1Z1dXQwMkFhREZfdEYtLWVaVkFIaUZXN01fWFHSAVBBVV95cUxPS0pZWXJFazZCLWowUU1Sb0xXTVk0TmpnRHItclM2SDlqNDg2akVhLTg2dXh1dHdUbDdKcGpoTHpBU3JrWkNQemR2Y09EUmtTTA?oc=5",
-     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMm1lRmZ0YzdQQzFqU0VQOXpFUG9MNkNkV0hEX1Z5VUxNZU1JS3RpbENmT29pbG83M0RaUjdHZldIMXlObTFYdFhrQmJnT2JiVEhGSEpHRG5Nb1JzNEhzbTIxaXJ5RTE4ZU1VckxycXFPSEpDUlNnb2Rjd2s2bGhULWZDemxvVkNu?oc=5",
-     "https://finance.ettoday.net/news/3292639"
+     "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html",
+     "https://news.cnyes.com/news/id/6702078"
     ]
    },
    {
-    "statement": "**【房市政策｜台灣】央行**：結束連 10 次凍結、升息半碼，同時鬆綁房市信用管制，第二戶房貸放寬、豪宅認定門檻調高。第二戶放寬會增加換屋與中高總價買方的資金調度空間，對建商去化是局部利多；升息半碼則同步拉高房貸成本，兩股力量互相抵銷。央行另稱預售屋解約已明顯收斂、投資客退場是主因。缺的是第二戶貸款成數上限與豪宅門檻的實際金額級距，**無法判斷受惠量體**。**[B 級・信心:中-低]**　[鏡週刊](https://news.google.com/rss/articles/CBMiW0FVX3lxTE9OTjd5V0htQjRtTW9xRmRUUFJoUEFLc2E1UzlKcTZpZ0ZrX0w3SURlZFA5THg1UEdyQ3c5azh3dWpWTlR1YWFaT0JCX2owTkY5TUhyeUtQSUxWM2M?oc=5) [蕃新聞](https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KaWVpVzhDcndUR1lOb080VTRMeUdGaTBGVFR2Yzh5Q2JNSkVhV19uVks2cXVWakg5bVQzNGhSazVFRGh3czVKbS1WcjByTGxabVE?oc=5) [工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTFAxMXE3Y0tGRnUzd2NwZjJ5VlFTMTQySWx1dFZIa1dlQU1yTWdRUXZVM3lJZVk1Sl9XVlZTZ1dIVFhZNGNRYkpZTTdENFYzQUhKQ2NwVnpKOXVOZ1VtbXZB?oc=5)",
+    "statement": "**記憶體（南亞科、華邦電、旺宏，DRAM／NAND 製造）**：延續上週美光財報創新高後台廠反向走弱這條線，通路端 DDR5 現貨價跌逾 17% 是新的壓力點，美光財報的正面數字未能改變台灣記憶體股的賣壓。現貨反映模組與通路短線供需，與 DRAM 合約價不同步，對華邦電、南亞科的毛利影響要等合約價開出才成立。昨日籌碼已現分歧：華邦電外資買超 10,355 張、股價小漲 0.48%，但 30 日外資仍累計淨賣 11,318 張、股價單月跌 39.18%，屬跌深反彈而非趨勢翻轉。**[B 級・信心:中-低]**　[優分析](https://news.google.com/rss/articles/CBMiVkFVX3lxTFBuYjdDcHVYMEtnclVGQmRpVk5vV1hGOERyTzJxX09ULVl3WWtQR0RVc2xRMk90ekVHZk56SE4tSUNReGtKd05IMldhc1YyVkM2Zm9zbmVn?oc=5) [鉅亨號](https://news.google.com/rss/articles/CBMiSEFVX3lxTE01M3NZMEg3Wm5hMHktOUZBZFFlZ0Z5ZW5aX2ZXMHRudktLMVRwS29hM05yU1dPU19ETjNWYUpmUW41SFRZclBuTw?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9OTjd5V0htQjRtTW9xRmRUUFJoUEFLc2E1UzlKcTZpZ0ZrX0w3SURlZFA5THg1UEdyQ3c5azh3dWpWTlR1YWFaT0JCX2owTkY5TUhyeUtQSUxWM2M?oc=5",
-     "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9KaWVpVzhDcndUR1lOb080VTRMeUdGaTBGVFR2Yzh5Q2JNSkVhV19uVks2cXVWakg5bVQzNGhSazVFRGh3czVKbS1WcjByTGxabVE?oc=5",
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTFAxMXE3Y0tGRnUzd2NwZjJ5VlFTMTQySWx1dFZIa1dlQU1yTWdRUXZVM3lJZVk1Sl9XVlZTZ1dIVFhZNGNRYkpZTTdENFYzQUhKQ2NwVnpKOXVOZ1VtbXZB?oc=5"
+     "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBuYjdDcHVYMEtnclVGQmRpVk5vV1hGOERyTzJxX09ULVl3WWtQR0RVc2xRMk90ekVHZk56SE4tSUNReGtKd05IMldhc1YyVkM2Zm9zbmVn?oc=5",
+     "https://news.google.com/rss/articles/CBMiSEFVX3lxTE01M3NZMEg3Wm5hMHktOUZBZFFlZ0Z5ZW5aX2ZXMHRudktLMVRwS29hM05yU1dPU19ETjNWYUpmUW41SFRZclBuTw?oc=5"
+    ]
+   },
+   {
+    "statement": "**台系 ASIC 業者（世芯-KY、創意，客製化 AI 晶片設計）**：美國新管制規範把責任往晶片設計端延伸，業者的市場定位成為變數。若設計者須對終端用途負擔更多舉證責任，客製化案件的合規審查與交付週期會拉長，改變的是認列時點而非最終需求。世芯-KY 昨日小跌 0.64%、五日仍漲 14.06%、月營收年增 520.9%，市場目前把它當成 ASIC 取代 GPU 的受惠者，與上一條輝達的信評風險形成對比——但這條管制線仍未被定價。**[B 級・信心:低-中]**　[DIGITIMES](https://news.google.com/rss/articles/CBMijgFBVV95cUxNS09sRDZoOWpKa1ZDVmFKTC1DaFFPSUhYaHRPbVI3cjRuX0twdWFDaF9RRmVlaGVMa1MzaGRzZEV3RzdMWjNjeXFjNXU1aDhIWGhuNmx3RkhxRXBtWGxYSUMxWm95dDhGOVJwYW9pckFTZmRfd1JmVjZWcm5KWFRVd19uUVhOYXNQa3o4dXZn?oc=5)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMijgFBVV95cUxNS09sRDZoOWpKa1ZDVmFKTC1DaFFPSUhYaHRPbVI3cjRuX0twdWFDaF9RRmVlaGVMa1MzaGRzZEV3RzdMWjNjeXFjNXU1aDhIWGhuNmx3RkhxRXBtWGxYSUMxWm95dDhGOVJwYW9pckFTZmRfd1JmVjZWcm5KWFRVd19uUVhOYXNQa3o4dXZn?oc=5"
     ]
    }
   ]

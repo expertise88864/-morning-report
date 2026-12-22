@@ -325,3 +325,46 @@ def test_resume_carries_the_local_verification_and_rejects_diffs(monkeypatch):
     monkeypatch.setenv("CODEX_REVIEW_VERIFICATION", "diff --git a/x b/x\n@@ -1 +1 @@\n")
     with pytest.raises(g.Fail):
         g.resume_prompt(2, "b" * 40)
+
+
+def _quota_run(*steps, error="Individual quota reached. Please upgrade your subscription. Resets in 3h20m14s.", **result):
+    """2026-12-22 審 PR 99 時額度用完,CLI 實際輸出的事件形狀。"""
+    events = _run(*steps, {"event": "step_update", "step_update": {
+        "conversation_id": CID, "step_index": 165, "state": "DONE", "step_type": "error_message"}})
+    events[-1]["result"].update({"status": "ERROR", "response": "", "error": error, **result})
+    return events
+
+
+AGY_429 = ('error: Individual quota reached.\nAGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota '
+           'reached.","status":"RESOURCE_EXHAUSTED","error_code":429,"retryable":true}')
+
+
+def test_an_exhausted_account_quota_is_pending_not_an_error():
+    with pytest.raises(g.Fail) as failed:
+        g.audit(_quota_run(_step("read_file")))
+    assert failed.value.code == 5 and g.quota_error(_quota_run(), AGY_429) is True
+
+
+@pytest.mark.parametrize("events, stderr", [
+    (_quota_run(error="internal error"), AGY_429),
+    (_quota_run(status="SUCCESS"), AGY_429),
+    (_quota_run(response="APPROVE"), AGY_429),
+    (_quota_run(denied_actions=[{"action": "command"}]), AGY_429),
+    (_quota_run(), "error: connection reset"),
+    (_quota_run(), AGY_429 + "\nerror: connection reset"),
+    (_quota_run(), AGY_429.replace("429,", "500,")),
+    (_quota_run(), "AGY_ERROR: not json"),
+    (_quota_run() + _quota_run()[-1:], AGY_429),
+])
+def test_other_failed_runs_are_never_quota(events, stderr):
+    assert g.quota_error(events, stderr) is False
+
+
+def test_an_error_note_never_hides_a_forbidden_step():
+    with pytest.raises(g.Fail) as failed:
+        g.audit(_quota_run(_step("write_to_file")))
+    assert failed.value.code == 6
+    good = _run({"event": "step_update", "step_update": {"conversation_id": CID, "state": "DONE", "step_type": "error_message"}})
+    with pytest.raises(g.Fail) as failed:   # 有裁決的一輪出現錯誤訊息:照舊擋下
+        g.audit(good)
+    assert failed.value.code == 6

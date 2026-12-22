@@ -315,6 +315,10 @@ def audit(events: list[dict]) -> tuple[str, str, dict]:
         # runs nothing; 2026-12-19 實測). Anything that names a tool is checked below.
         if step.get("step_type") == "system_message" and not step.get("tool_name"):
             continue
+        # error_message: the CLI's own note that the run failed (2026-12-22 實測:額度用完). Such a run has no
+        # verdict and ends at the status check below; every other step is still audited.
+        if step.get("step_type") == "error_message" and not step.get("tool_name") and result.get("status") == "ERROR":
+            continue
         if step.get("step_type") not in (None, "user_input", "agent_response") and step.get("state") != "ACTIVE":
             tool = step.get("tool_name")
             if step.get("step_type") != "tool" or tool not in READ_TOOLS:
@@ -375,13 +379,30 @@ _QUOTA = re.compile(r"\bRESOURCE_EXHAUSTED\b|\bquota (?:exceeded|exhausted)\b|"
 _RETRYING = re.compile(r"retry|retrying|will try again|backing off", re.I)
 
 
+#: The account's own quota, as the CLI words it in the result event (2026-12-22 實測), not a passing rate limit.
+_ACCOUNT_QUOTA = re.compile(r"\bquota (?:reached|exceeded|exhausted)\b", re.I)
+
+
 def quota_error(events: list[dict], stderr: str) -> bool:
-    """Quota-pending needs affirmative evidence: the run produced no result event at all,
-    and the last line the CLI itself wrote to stderr is a terminal quota error. Reviewed
-    content, agent messages, IDs or a retried rate limit never qualify (fail closed)."""
-    if any(e.get("event") == "result" for e in events):
-        return False
+    """Quota-pending needs affirmative evidence from the CLI itself: either no result event and a
+    terminal quota error as the last stderr line, or one ERROR result without a response that names
+    the account quota and a last stderr line `AGY_ERROR: {json}` with the 429. Reviewed content,
+    agent messages, IDs or a retried rate limit never qualify (fail closed)."""
+    results = [e.get("result") or {} for e in events if e.get("event") == "result"]
     lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    if results:
+        if len(results) != 1 or not lines or not lines[-1].startswith("AGY_ERROR:"):
+            return False
+        result = results[0]
+        try:
+            error = json.loads(lines[-1].removeprefix("AGY_ERROR:"))
+        except ValueError:
+            return False
+        return (result.get("status") == "ERROR" and not str(result.get("response") or "").strip()
+                and not result.get("denied_actions")
+                and bool(_ACCOUNT_QUOTA.search(str(result.get("error") or "")))
+                and isinstance(error, dict) and error.get("status") == "RESOURCE_EXHAUSTED"
+                and error.get("error_code") == 429)
     return bool(lines) and bool(_QUOTA.search(lines[-1])) and not _RETRYING.search(lines[-1])
 
 

@@ -7370,6 +7370,52 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "1f65fcec-5bdc-4b99-9f87-0816312cef76",
+        "title": "科技早餐 12/23｜OpenAI 頂尖 AI 模型限量開放！三星 HBM 出貨量明年有望超越 SK 海力士",
+        "title_key": "科技早餐1223openai頂尖ai模型限量開放三星hbm出貨量明年有望超越sk海力士",
+        "published": "Tue, 22 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-22T23:57:56Z",
+        "digest": {
+          "summary_points": [
+            "OpenAI 新計畫讓特定企業與研究機構優先使用更先進的內部模型，合作夥伴包含 AMD、Shopify、Epic Games；節目引述其測試稱新模型可自主設計晶片、開發遊戲，並可改善軟體提升既有 GPU 效率，推估相同 AI 流量下硬體支出可由 1 億美元降至最低 2,800 萬美元。",
+            "節目引述 Counterpoint 預測三星 HBM 出貨市佔率將由今年 31% 升至明年 40%、超越 SK 海力士，並引述 PwC 指出 AI 需求轉向推論後記憶體速度與容量更重要；其分析認為美國限制先進 GPU 出口中國未必能緩解全球記憶體短缺，因中國自產 HBM 需大量一般 DRAM 產能，改用一般 DRAM 支援 AI 也會增加需求。",
+            "現代汽車集團將新萬金 AI 資料中心投資由近 43 億美元提高到近 74 億美元，2027 年動工、2029 年完工，支援自動駕駛、人形機器人與智慧製造；9 家銀行參與 GPU 融資，將以集團旗下企業訂閱服務收入償還貸款，並規劃年產 3 萬台機器人。",
+            "Anthropic 完成 14 天安全等候期試驗，期間新模型投入提升下一代 AI 能力研究的算力佔比僅 0.3%，前代同期為 12%；並公布 Claude 代理行為準則，要求發現不當行為時向人類通報、必要時尋求核准。",
+            "AI 代理自主行動與複雜網攻提高保險業評估風險難度，標普全球評級預估明年全球網路安全保險保費最多增加 5%；保險業須釐清 AI 代理未經授權操作的損失屬網路安全事件或營運損失，以及是否在保單保障範圍。"
+          ],
+          "tickers": [
+            {
+              "name": "AMD",
+              "code": "AMD",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "節目僅將 AMD 列為 OpenAI 新模型合作夥伴，並引述其說法稱新模型可處理過去 AI 無法完成的複雜晶片設計任務，未給出投資評價。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "未來能否優先取得最先進的 AI 能力可能成為企業競爭的新變數",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "未來能否優先取得最先進的 AI 能力可能成為企業競爭的新變數"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "0a79e735-9226-4091-a1b6-0d3fde1024ce",
         "title": "科技早餐 12/22｜12 家 AI 供應鏈台廠營收增 51%，自由現金流卻負 9,869 億元",
         "title_key": "科技早餐122212家ai供應鏈台廠營收增51自由現金流卻負9869億元",
@@ -8238,67 +8284,6 @@
           }
         },
         "shown_at": "2026-12-12T22:08:47Z"
-      },
-      {
-        "guid": "739699c1-79e5-489f-ab35-4b840d8d3523",
-        "title": "科技早餐 12/9｜AI 代理不再綁定單一平台？NVIDIA、微軟、OpenAI 等四大業者推動資料互通",
-        "title_key": "科技早餐129ai代理不再綁定單一平台nvidia微軟openai等四大業者推動資料互通",
-        "published": "Tue, 08 Dec 2026 21:30:00 GMT",
-        "processed_at": "2026-12-11T07:29:58Z",
-        "digest": {
-          "summary_points": [
-            "主持人指出，NVIDIA、微軟、OpenAI 與一家生產力工具業者共同提出 AI 代理互通倡議，要讓不同平台的代理共享知識庫、工作指令、技能與外掛；他認為，若跨平台標準落實，企業更換平台的成本會下降，對單一業者的依賴也會降低，這是企業導入 AI 時目前最痛的成本結構問題。",
-            "主持人引述紐約時報調查：東南亞 85 座大型資料中心中，至少 29 座與中國企業有股權或客戶關係，美國金融機構等投資者已投入近 75 億美元；他的判斷是，美國晶片出口管制收緊下，中國正以「境外算力＋國產晶片」兩條路徑補足 AI 算力需求。",
-            "中國 GPU 業者摩爾線程公告完成單一叢集 2 萬張 GPU 交付、設備已安裝並通電，主要用於大型模型訓練，但主持人保留一句「實際訓練效能仍有待驗證」，沒有把交付量等同於可用算力。",
-            "主持人對 AI 雲端採購給出明確判斷：除了算力、價格與效能，供應商的漏洞修補速度與防止攻擊擴散的能力也應納入評估；這是從韓國 AI 資料中心遭駭、疑似與 GPU 驅動程式漏洞有關的事件延伸出的結論。",
-            "AI 訓練資料整理成為獨立商機：主持人舉一家資料整理新創完成 1 億美元募資、估值達 10 億美元，年度經常性營收從年初不到 300 萬美元增至超過 3000 萬美元，反映企業用自有資料打造專屬模型的需求正在爆發。",
-            "特斯拉與 SpaceX 合併談判終止，主持人引述馬斯克個人預估：長期 Optimus 可能占特斯拉營收 80%、Robotaxi 占 15%，但他強調這只是執行長自己的估計，從研發投入到規模化生產與獲利才是下一階段考驗。"
-          ],
-          "tickers": [
-            {
-              "name": "特斯拉",
-              "code": "TSLA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "合併談判破局後，主持人引述分析指特斯拉須更有力證明自駕計程車與人形機器人的商業價值，馬斯克提出的九成營收占比僅屬其個人估計。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "同時出現在 AI 代理互通倡議的發起名單，以及韓國 AI 資料中心遭駭、疑似與其 GPU 驅動程式漏洞有關的事件中，節目未對股價方向表態。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "對採用 AI 雲端服務的企業而言除了算力、價格與效能供應商的漏洞修補速度以及防止攻擊擴散的能力也應該納入採購評估",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "對採用 AI 雲端服務的企業而言除了算力、價格與效能供應商的漏洞修補速度以及防止攻擊擴散的能力也應該納入採購評估"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 1,
-            "unverified": 1,
-            "invalid": 0
-          }
-        }
       }
     ]
   },

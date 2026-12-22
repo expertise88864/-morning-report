@@ -526,7 +526,7 @@ def test_state_schema_contract_has_a_daily_trigger():
     assert "tests/test_state_schema_contract.py" in text, \
         "每日 workflow 沒有執行 state schema 契約 —— 它只會在有人 push 時被跑到"
     # 必須在跑完晨報**之後**(信已寄出),否則契約失敗會擋掉當天的信
-    assert text.index("python morning_report.py") < \
+    assert text.index("native_crash_retry.py morning_report.py") < \
         text.index("tests/test_state_schema_contract.py"), \
         "契約排在晨報之前 —— 失敗會擋掉當天的信,違反「晨報不可斷」"
 

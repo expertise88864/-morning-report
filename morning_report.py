@@ -6140,8 +6140,8 @@ def _extract_article_text(html: str) -> tuple[str, bool]:
     global _TRAFILATURA_UNAVAILABLE
     if not _TRAFILATURA_UNAVAILABLE:
         try:
-            import trafilatura
-            text = (trafilatura.extract(html, favor_precision=True) or "").strip()
+            from fulltext_fetch import extract_article
+            text = extract_article(html).strip()
             if len(text) >= _ARTICLE_MIN_CHARS:
                 return text, True
             # r13(Codex):**短但有效的正文不該被含樣板的整頁版本取代**。
@@ -6157,7 +6157,7 @@ def _extract_article_text(html: str) -> tuple[str, bool]:
                 return _strip_html(html), False
         except ImportError:
             _TRAFILATURA_UNAVAILABLE = True
-            print("[news_full] 未安裝 trafilatura,改用去標籤法(素材含版面雜訊)",
+            print("[news_full] 未安裝或已停用 trafilatura,改用去標籤法(素材含版面雜訊)",
                   file=sys.stderr)
             _DEGRADED_STEPS.append("article_extractor")
         except Exception as e:

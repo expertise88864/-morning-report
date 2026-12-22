@@ -308,7 +308,8 @@ jobs:
           TZ: Asia/Taipei
           STATE_PUSH_DEFERRED: "1"
         id: report
-        run: python morning_report.py
+        # 原生當機(12-22 segfault,exit 139)而信還沒寄 → 同一班立刻重跑一次;其他結果照原樣
+        run: python tools/native_crash_retry.py morning_report.py
 
       # **收據的交棒不可以排在契約後面**(Codex 2026-09-04 P1)。它回答的是
       # 「今天到底寄出去了沒有」,而備援班在讀不到它時是 fail-open(照寄)。

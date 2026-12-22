@@ -14,10 +14,26 @@
 """
 from __future__ import annotations
 
+import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 #: 同時抓幾篇。夠把額度加倍而不拉長步驟,又不會對單一媒體一次開太多連線。
 WORKERS = 6
+
+#: 下載並行、**抽正文一次一篇**:trafilatura 的解析器與 XPath 是整個模組共用的 lxml(C)物件,
+#: 2026-12-22 晨報就在這一步 segfault 整班沒信。48 篇逐篇抽只多幾秒。
+_EXTRACT_LOCK = threading.Lock()
+
+
+def extract_article(html: str) -> str:
+    """trafilatura 抽正文。`ARTICLE_EXTRACTOR=off`(當機後重跑,見 `tools/native_crash_retry.py`)
+    時視同沒安裝:呼叫端走既有的去標籤備援並記降級。"""
+    if os.environ.get("ARTICLE_EXTRACTOR") == "off":
+        raise ImportError("ARTICLE_EXTRACTOR=off")
+    with _EXTRACT_LOCK:
+        import trafilatura
+        return trafilatura.extract(html, favor_precision=True) or ""
 
 
 def fetch_targets(news, targets, fetch_one, seconds_left, floor: float,

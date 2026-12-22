@@ -842,6 +842,66 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2461781988",
+        "title": "2026/12/22(二)2027大矛盾 AI需求無限 資金卻有限?全球資安告急 AI紅利剩多少？【早晨財經速解讀】",
+        "title_key": "20261222二2027大矛盾ai需求無限資金卻有限全球資安告急ai紅利剩多少早晨財經速解讀",
+        "published": "Tue, 22 Dec 2026 01:11:22 +0000",
+        "processed_at": "2026-12-22T02:15:17Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為本輪美股回調不是經濟衰退，而是「錢太貴、玩不下去」的估值回調；他引用 AI 代理每週 token 使用量從 2 兆暴增至 50 兆，認為算力過剩還很遠，真正卡關在融資成本，需等聯準會停止升息或明確放鬆流動性才能緩解。",
+            "主持人提出美股落底四階段：輝達先止跌→半導體落底→科技股回穩→大盤復甦；他判斷輝達 141 美元附近上方有 150–157、165–175、195–205、215–230 四層套牢壓力，短期收復月線但需以時間換空間慢慢消化。",
+            "主持人解讀美國眾院以 331 票對 0 票通過晶片出口管制與 AI 監督等法案，長臂管轄使台灣 ODM 廠需主動向美方匯報；他判斷等民主黨上任政策底定後，不確定性會轉化為確定性，那時才有利空出盡。",
+            "主持人觀察今年散戶交易行為轉變：整體每日股票/ETF 淨買入由年初 23 億美元降至 11 月 5 億美元，預期 12 月更低；散戶只願意逢跌買輝達（77%），其他熱門資產轉為減碼，過去「買黑不買紅」已變成「恐慌性減碼」。",
+            "主持人以新納入納斯達克、市值超越台積電的 AI 公司為例，指其替資料中心開發商分攤 52 億美元垃圾債利息（利率約 11%），甲骨文擔保債利率升到 12–13%；他形容這是融資風險外溢，AI 不成功就會連鎖違約，因此這次只能期待 AI 成功。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達（NVIDIA）",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人技術面判斷輝達 141 美元附近上方有四層套牢壓力，需以時間換空間消化，是美股落底順序的第一關。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "VanEck Semiconductor ETF",
+              "code": "SMH",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為 SMH 在 410–425 由壓力轉為支撐，但上方 M 頭套牢區壓力仍大，反彈需時間消化。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "主持人操作思路：與其糾結是不是衰退，不如等聯準會停止升息或流動性打開、輝達止跌站回上方均線再評估；韓國槓桿 ETF 的例子顯示，今年多數人受傷不是指數重挫，而是槓桿放大。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2460873672",
         "title": "2026/12/21(一)晶片禁令再升級 外資放假 台股集氣 台股封關拚四萬?【早晨財經速解讀】",
         "title_key": "20261221一晶片禁令再升級外資放假台股集氣台股封關拚四萬早晨財經速解讀",
@@ -1703,123 +1763,6 @@
           }
         },
         "shown_at": "2026-12-09T22:20:42Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2452066080",
-        "title": "2026/12/8(二)輝達風暴擴大 台股還要跌多久?散戶人踩人 誰在倒貨?【早晨財經速解讀】",
-        "published": "Tue, 08 Dec 2026 01:10:43 +0000",
-        "processed_at": "2026-12-08T03:24:10Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為費半的50日均線已跌破200日均線形成死亡交叉，統計上訊號後20個交易日有八成下跌、報酬中位數約-8.83%，代表未來上攻需要更長時間，宜以盤代跌。",
-            "主持人解讀輝達延遲10Q與出口管制為中期回調插曲，不是需求泡沫；若黃仁勳在位能穩住大勢，10月就不會先跌，接下來的關鍵是12月FOMC能否釋放流動性改變短線變數。",
-            "主持人指出AI伺服器供應鏈自由現金流轉負、存貨升高是訂單擴大下的備貨，不是資金周轉不靈；需求端AI agent用量比聊天機器人高出10到15倍，因此判斷目前較像供給瓶頸與融資成本問題，而非算力需求消失。",
-            "台股融資單日大減93.4億元至4276億元，較10月高峰約6500億元蒸發2200億元、降幅34%，但外資僅賣超107億元、國安基金與公股未明顯護盤，主持人認為是內資恐慌與信心潰敗，而非外資系統性賣壓。",
-            "主持人引述高盛估算，趨勢追蹤基金過去三個月累計拋售約2000億美元股票，未來一個月量化與ETF定期定額可望貢獻950億美元買盤，若上漲可擴大到1500至1900億美元；目前反彈主要來自賣壓減輕，缺乏主動型基金進場。",
-            "台美AI監管外溢方面，主持人認為台灣本島伺服器出貨未見暫停跡象，但泰國、新加坡、馬來西亞、印尼、巴西等第三地廠需更謹慎；美國製造業復興推升資本支出，但AI資本支出放緩主因是融資收緊而非需求消失。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為股價已回到200週均線附近、技術面過熱消化大半，但延遲10Q與董事會爭議使利空難一次釋放，短線關鍵看均線能否守住及FOMC流動性。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "2330",
-              "market": "TW",
-              "direction": "bullish",
-              "reason": "主持人認為即使市場擔憂AI資本支出放緩，魏哲家仍表示產能非常緊繃，台積電是觀察半導體缺貨是否鬆動的關鍵，需求面短期仍強。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "魏哲家就特別表示,台積電在美國累積投資規模是2650億美元,已經創下了美國單一外商投資金額的最高紀錄,而且即便建了這個廠,產能仍然非常緊繃",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "微軟",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人指出微軟已失去穩盤角色，股價從高點修正近18%接近熊市區間，且大型雲端業者CDS利差擴大，債市疑慮升溫。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "微軟股價從11月的高點555塊一路回測到450塊左右,修正幅度大概也18%,也快要進入到熊市區間了。",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "甲骨文",
-              "code": "ORCL",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人提到甲骨文CDS利差擴張至400個基點、股價從高點跌約70%，市場擔心資料中心投資規模侵蝕現金流。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "甲骨文的信用違約交換利差更是擴張到400個基點,這說明債券市場的疑慮也持續在升溫。",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "博通",
-              "code": "AVGO",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人指出博通因客製化AI晶片需求，過去三年已成為台積電前三大客戶之一，ASIC及非輝達客戶市占快速擴大。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "博通過去三年,已經成為台積電的前三大客戶之一了。",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "廣達",
-              "code": "2382",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人強調在主要AI伺服器供應商中，目前僅廣達自由現金流仍為正值，庫存增加是備貨所致，市場不應與Meta、Google等資本支出直接類比。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為美股目前仍在年線上下徘徊，費半死亡交叉後上攻時間拉長，但連續三個月重挫在歷史上不易發生；台股主要是內資信心疲憊與融資清洗，外資尚未見大規模系統性賣壓，後續關鍵在FOMC流動性與國際股市賣壓是否解除。",
-          "action_view": "操作上主持人偏向以盤代跌、等待估值修復與時間消化，左側投資不宜一次把資金全部投入，需做好資金控管；短線觀察點是12月FOMC能否提供流動性，以及外資是否不再逢高調節。",
-          "notable_quote": "投資最怕的不是學不會啦,是學得有模有樣,結果忘記自己原本達成的目的是什麼",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "投資最怕的不是學不會啦,是學得有模有樣,結果忘記自己原本達成的目的是什麼"
-          },
-          "direction_quality": {
-            "attributed": 4,
-            "non_investment": 0,
-            "unverified": 2,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-08T22:17:47Z"
       }
     ]
   },

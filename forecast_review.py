@@ -8,6 +8,7 @@ import html as htmllib
 import sys
 
 from brief_theme import SUB
+from corporate_splits import match
 from market_table import _cell, table
 
 #: 顯示名 → (預測欄位, 實際開盤, 前一日收盤)
@@ -42,8 +43,11 @@ def backfill_prev(history: list | None, closes) -> int:
         days = sorted(series)
         for record in missing:
             prior = [d for d in days if d < record["target_session_date"]]
-            if prior and record["target_session_date"] in series and _near(series[prior[-1]], record[opened]):
-                record[field] = round(series[prior[-1]], 2)
+            if not prior or record["target_session_date"] not in series:
+                continue
+            close = match(symbol, record[opened], series[prior[-1]])     # 分割前的紀錄是舊刻度,序列已換成新刻度
+            if _near(close, record[opened]):
+                record[field] = round(close, 2)
                 filled += 1
     return filled
 
@@ -65,7 +69,7 @@ def review(history: list | None, today: str) -> dict:
         moved = [(p - c) * (a - c) > 0 for p, a, c in paired if p != c and a != c]
         enough = len(paired) >= MIN_DAYS
         last = max(days)
-        out[name] = {"n": len(rows), "last_day": last, "last_error": (days[last][0] / days[last][1] - 1) * 100,
+        out[name] = {"n": len(paired if enough else rows), "last_day": last, "last_error": (days[last][0] / days[last][1] - 1) * 100,
                      # 兩個平均誤差要用同一批交易日,否則比較不成立
                      "mae": _mean(abs(p / a - 1) for p, a, _ in (paired if enough else rows)),
                      "naive": _mean(abs(c / a - 1) for _, a, c in paired) if enough else None,

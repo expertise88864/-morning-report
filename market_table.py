@@ -57,7 +57,9 @@ def measure(rows: list, close: float | None = None, session: str = "") -> dict:
     if session:
         past = [r for r in rows if r[0] < session]
     else:
-        past = rows[:-1] if abs(rows[-1][1] / close - 1) < 0.004 else rows
+        same = abs(rows[-1][1] / close - 1) < 0.004
+        # 最後一筆就是要顯示的那一天:用它的日期判斷「今年」,新年第一個交易日才不會算成去年
+        past, session = (rows[:-1], rows[-1][0]) if same else (rows, "")
     if len(past) < 30:
         return {}
     values = [v for _, v in past]
@@ -81,7 +83,7 @@ def _known(quotes: dict, key: str) -> tuple[float | None, float | None, str]:
     row = (quotes.get("TSM") if key == "TSM" else (quotes.get("MACRO") or {}).get(key)) or {}
     if "error" in row or row.get("stale"):
         return None, None, ""
-    return row.get("close"), row.get("prev_close"), ""
+    return row.get("close"), row.get("prev_close"), str(row.get("observed_on") or row.get("date") or "")[:10]
 
 
 def rows(quotes: dict, label=lambda key, name: name) -> list:

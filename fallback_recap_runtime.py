@@ -5,6 +5,7 @@ import sys
 from bs4 import BeautifulSoup
 
 import fallback_recap as fr
+from brief_blocks import reading
 from render_utils import _md_to_html
 
 
@@ -25,7 +26,8 @@ def delivered(html, context, path, manifest, atomic_write):
         visible = _plain(html)
         links = {a.get('href') for a in BeautifulSoup(html, 'html.parser').find_all('a')}
         record['items'] = [item for item in record.get('items', [])
-                           if _plain(_md_to_html(item['statement'])) in visible
+                           # 信裡的新聞會重排:原樣或用同一支排版函式排過,有一種對得上就算有寄出
+                           if any(_plain(form(_md_to_html(item['statement']))) in visible for form in (str, reading))
                            and set(item['source_urls']).issubset(links)]
         if not record['items']:
             from fallback_delivered import extract

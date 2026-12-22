@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """2026-12-22 使用者選定的新版版面:配色、前段區塊、跨市場表與預測檢討。"""
+import datetime as dt
+import json
 import re
+
+import pytest
 
 import brief_blocks as bb
 import brief_theme as bt
@@ -225,3 +229,81 @@ def test_the_prompt_asks_for_exactly_what_the_renderer_reads():
         if line.startswith("- 跨市場"):
             assert bb._CROSS.match(line)
     assert "- 情境｜" in bb.NEWS_LAYOUT and "維持整段敘述" in bb.NEWS_LAYOUT
+
+
+# ---- 外審 PR #104 第 1 輪 ----
+ITEM = ("**台積電（2330，全球晶圓代工龍頭，先進製程市佔逾九成）公布財測**：" + "先進封裝的需求下修，時程延後會先反映在稼動率與擴產節奏上面。" * 4
+        + " **[B 級・信心:中]**　[科技新報](https://x.example/a)")
+
+
+@pytest.mark.parametrize("linked_by_model", [True, False])
+def test_rearranged_news_is_still_remembered_for_the_next_day(tmp_path, linked_by_model):
+    """新聞改排後,寄出後的跨日回顧仍要找得到(否則隔天「敘事變化」無從比較)。"""
+    import fallback_recap_runtime as runtime
+    shown = "## 八、科技板塊脈動\n" + ITEM + "\n\n## 九、其他類股資訊\n- " + ITEM.replace("2330", "2454") + "\n"
+    quotes = {"MACRO": {}, "NEWS_MEMORY": [{"url": "https://x.example/a"}]}
+    page = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, shown, "2026-12-22", "每日報")
+    assert page.count('data-item="1"') == 2
+    # 模型沒有自己附網址時,由寄出的信裡取回
+    text = shown if linked_by_model else shown.replace("(https://x.example/a)", "")
+    context = {"text": text, "news": [{"link": "https://x.example/a"}], "date": "2026-12-22", "origin": "legacy_primary"}
+    writes, manifest = [], {}
+    runtime.delivered(page, context, tmp_path / "recap.json", manifest, lambda _, body: writes.append(json.loads(body)))
+    items = writes[-1]["legacy_report"]["items"]
+    assert len(items) == 2 and manifest["llm"]["fallback_recap_items"] == 2
+    assert all("公布財測" in i["statement"] and i["source_urls"] == ["https://x.example/a"] for i in items)
+
+
+def _days(start, n):
+    day, out = dt.date.fromisoformat(start), []
+    while len(out) < n:
+        if day.weekday() < 5:
+            out.append(day.isoformat())
+        day += dt.timedelta(days=1)
+    return out
+
+
+def test_year_to_date_restarts_on_the_first_session_of_the_year():
+    days = [d for d in _days("2025-12-01", 300) if d <= "2027-01-04" and d != "2027-01-01"]
+    series = [(d, 100.0 if d < "2026-01-01" else 200.0) for d in days[:-1]] + [("2027-01-04", 210.0)]
+    assert mt.measure(series, 210.0)["ytd"] == (210.0, 200.0)
+    assert mt.measure(series, 210.0, "2027-01-04")["ytd"] == (210.0, 200.0)
+
+
+def test_the_base_uses_the_session_of_the_displayed_close():
+    days = _days("2026-10-01", 60)
+    series = [(d, 30.0 + i / 1000) for i, d in enumerate(days)]
+    # 官方匯率比 Yahoo 舊一天:同一天與更新的都不能當基準
+    late = {"MACRO": {"USDTWD": {"close": 30.05, "prev_close": 30.0, "observed_on": days[-2]}}, "MARKET_HISTORY": {"USDTWD": series}}
+    assert mt.measure(series, *mt._known(late, "USDTWD")[::2])["d1"][1] == series[-3][1]
+    # 亞股比 Yahoo 日線新一天、漲跌又小:最後一筆日線是有效的前一日,不可丟掉
+    early = {"MACRO": {"N225": {"close": series[-1][1], "prev_close": series[-1][1], "observed_on": "2027-06-01"}}}
+    assert mt.measure(series, *mt._known(early, "N225")[::2])["d5"][1] == series[-5][1]
+
+
+def test_lead_keeps_comparison_signs_and_long_bold_text():
+    out = bb.lead("一句話", "VIX < 15 顯示市場偏樂觀。" + "**" + "外資期貨空單續增。" * 14 + "**", [])
+    assert "VIX &lt; 15" in out and "**" not in out and out.count("<b>") == out.count("</b>")
+    assert bb.paragraphs("VIX < 15 樂觀。") == ["VIX < 15 樂觀。"]
+
+
+def test_pre_split_records_get_a_previous_close_on_their_own_scale():
+    history = [{"target_session_date": "2026-05-15", "actual_open_00662": 120.05},
+               {"target_session_date": "2026-11-18", "actual_open_00662": 23.5}]
+    closes = {"2026-05-14": 24.0, "2026-05-15": 24.1, "2026-11-17": 23.4, "2026-11-18": 23.6}
+    fr.backfill_prev(history, lambda symbol, span: closes)
+    assert [r["prev_close_00662"] for r in history] == [120.0, 23.4]
+
+
+def test_the_day_count_matches_the_days_that_were_averaged():
+    days = _days("2026-06-01", 60)
+    history = [{"target_session_date": d, "weighted_final_2330": 100.0, "actual_open_2330": 101.0,
+                **({"prev_close_2330": 99.0} if i >= 35 else {})} for i, d in enumerate(days)]
+    assert fr.review(history, "2026-12-22")["台積電"]["n"] == 25
+
+
+def test_the_grade_note_survives_a_heading_with_a_small_second_line():
+    import report_polish
+    page = '<div data-brief="1"></div><h2 style="x">八、科技板塊脈動（半導體／AI）</h2><p>內文</p><h2>九、其他類股資訊</h2>'
+    out = report_polish.display_pass(page)
+    assert out.count("A 級＝") == 1 and out.index("A 級＝") < out.index("內文")

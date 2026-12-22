@@ -19,13 +19,15 @@ def extract(html, news, date, origin):
     for node in soup(['script', 'style', 'head']):
         node.decompose()
     active, items = False, []
-    for node in soup.find_all(['h1', 'h2', 'h3', 'p', 'li']):
+    for node in soup.find_all(lambda t: t.name in ('h1', 'h2', 'h3', 'p', 'li') or t.has_attr('data-item')):
         if node.name.startswith('h'):
             active = node.get_text().strip() in {'八、科技板塊脈動', '九、其他類股資訊'}
             continue
-        if not active or node.find_parent(['p', 'li']):
+        if not active or node.find_parent(lambda t: t.name in ('p', 'li') or t.has_attr('data-item')):
             continue
-        statement = node.get_text().strip()
+        # 新版排版一則分成幾行(標題、簡介、短段、來源):行與行之間要留分隔
+        rows = node.find_all('div', recursive=False) if node.has_attr('data-item') else []
+        statement = '\n'.join(r.get_text().strip() for r in rows) or node.get_text().strip()
         links = list(dict.fromkeys(a.get('href') for a in node.find_all('a')))
         if (not statement or len(statement) > fr.MAX_CHARS or not links
                 or len(links) > 12 or any(link not in urls for link in links)

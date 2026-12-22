@@ -97,8 +97,8 @@ def lead(summary: str, rest: str, tiles: list) -> str:
     head = (f'<div style="font-size:21px;font-weight:700;line-height:1.45;margin:22px 0 10px;">{_inline(summary)}</div>'
             if summary else "")
     lines = [ln.strip().lstrip(">").strip() for ln in str(rest or "").split("\n")]
-    body = "".join(f'<div style="font-size:17px;line-height:1.75;margin-bottom:10px;">{_inline(ln)}</div>'
-                   for line in lines if line for ln in paragraphs(line))
+    body = "".join(f'<div style="font-size:17px;line-height:1.75;margin-bottom:10px;">{ln}</div>'
+                   for line in lines if line for ln in paragraphs(_inline(line)))
     cells = "".join(f'<td style="padding:10px 12px;font-size:13px;color:{SUB};">{htmllib.escape(name)}'
                     f'<div style="font-size:17px;font-weight:700;color:{INK};">{htmllib.escape(value)}{_tone(pct)}</div></td>'
                     for name, value, pct in tiles if value)
@@ -154,7 +154,7 @@ _LEAD = re.compile(r"\s*<strong\b[^>]*>(.*?)</strong>\s*[：:，,。]?\s*", re.S
 _ABOUT = re.compile(r"（((?:\d{4,6}[A-Z]?|[A-Z][A-Z.]{0,5}))，([^（）<>]{4,}(?:（[^（）<>]*）[^（）<>]*)*)）")
 _GRADE = re.compile(r"<strong\b[^>]*>\s*\[([A-D] ?級[^<\]]*)\]\s*</strong>")
 _SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；　]{1,16}|\s)+)$")
-_TOKEN = re.compile(r"<[^>]+>|[^<]+")
+_TOKEN = re.compile(r"</?[a-zA-Z][^>]*>|[^<]+|<")   # 單獨的「<」(VIX < 15)是文字,不可丟掉
 _STOP = re.compile(r"[。！？][」』）]?|；")
 #: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。
 _PARA_MAX, _PARA_MIN = 96, 24
@@ -168,7 +168,7 @@ def paragraphs(html: str) -> list[str]:
     """在句尾把長段落分成短段;一個字都不改,標籤(粗體、連結)裡面不切。"""
     sentences, current, depth = [], "", 0
     for token in _TOKEN.findall(html):
-        if token.startswith("<"):
+        if token.startswith("<") and token != "<":
             depth += 0 if token.startswith("<br") else -1 if token.startswith("</") else 1
             current += token
             continue
@@ -231,7 +231,7 @@ def reading(html: str) -> str:
             return match[0].replace("font-size:14px", "font-size:17px")
         kind = "li" if match[1] == "li" else "div"
         plain = "list-style:none;" if kind == "li" else ""
-        return f'<{kind} style="{plain}{css}">{_item(match[2])}</{kind}>'
+        return f'<{kind} data-item="1" style="{plain}{css}">{_item(match[2])}</{kind}>'
 
     def whole_list(match: re.Match) -> str:
         inner = match[2]

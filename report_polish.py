@@ -40,9 +40,9 @@ def order_sections(text: str) -> str:
     return "".join(parts).rstrip("\n") + ("\n" if str(text).endswith("\n") else "")
 
 
-_GRADE_NOTE = ('<div style="font-size:12px;color:#64748b;margin:0 0 8px;">'
+_GRADE_NOTE = ('<div style="font-size:13px;line-height:1.6;color:#5b6675;margin:0 0 8px;">'
                "※ A 級＝有具體數字或正式公告；B 級＝只有方向性訊號、資訊有限。信心＝對這個判斷的把握。標「未核實」的數字＝在引用的新聞、行情與官方營收財報裡都對不到。</div>")
-_TECH_H = re.compile(r"(<h[1-6]\b[^>]*>\s*科技板塊脈動[^<]*</h[1-6]>)")
+_TECH_H = re.compile(r"(<h[1-6]\b[^>]*>\s*科技板塊脈動(?:(?!</h[1-6]>).)*</h[1-6]>)", re.S)
 
 
 def display_pass(html: str) -> str:

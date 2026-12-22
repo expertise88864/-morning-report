@@ -90,7 +90,6 @@ flowchart LR
 
 以下保留決策過程，**內容不一定符合現況**：
 
-- [OPTIMIZATION_PLAN.md](../OPTIMIZATION_PLAN.md)：過去的改善計畫
 - [ARCHITECTURE_REVIEW_2026-07.md](../ARCHITECTURE_REVIEW_2026-07.md)、[CODE_REVIEW_2026-09-05.md](../CODE_REVIEW_2026-09-05.md)、[CODE_REVIEW_2026-10-09.md](../CODE_REVIEW_2026-10-09.md)：歷次檢視
 - [NEWS_QUALITY_2026-09-06.md](../NEWS_QUALITY_2026-09-06.md)、[NEWS_RESEARCH_DESIGN.md](NEWS_RESEARCH_DESIGN.md)：新聞品質與研究功能的設計
 - [LUNA_EXPERIMENT.md](LUNA_EXPERIMENT.md)、[20d_horizon_design.md](20d_horizon_design.md)：模型比較與較長期預測的研究

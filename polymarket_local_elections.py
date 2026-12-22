@@ -159,6 +159,11 @@ def _label(row: dict) -> str:
 HIDDEN = ("全年累計升息幅度", "決議完成前 Fed 再升息")
 
 
+def _outcomes(detail) -> str:
+    """一個結果一行:手機上擠在同一行會折在數字中間(2026-12-23 實信)。只在百分比之後的「・」換行。"""
+    return re.sub(r"(%[^・%]*)・", r"\1<br>", html.escape(str(detail)))
+
+
 def render_pulse(rows: list[dict], divergence_note: str = "") -> str:
     """Existing pulse card, with source links and a local-election price legend."""
     rows = [r for r in rows or [] if not any(h in str(r.get("label", "")) for h in HIDDEN)]
@@ -168,7 +173,7 @@ def render_pulse(rows: list[dict], divergence_note: str = "") -> str:
         f"<tr><td style='padding:8px 14px;border-bottom:1px solid #e2e8f0;"
         f"font-size:13px;color:#0f172a;font-weight:700;'>{_label(r)}</td>"
         f"<td style='padding:8px 14px;border-bottom:1px solid #e2e8f0;text-align:right;"
-        f"font-size:13px;color:#b45309;font-weight:700;'>{html.escape(str(r.get('detail', '')))}"
+        f"font-size:13px;line-height:1.6;color:#0f172a;'>{_outcomes(r.get('detail', ''))}"
         + (f"<br><span style='font-size:12px;color:#475569;'>本週回顧"
            f"（{html.escape(str(r.get('weekly_baseline_label', '較週一')))}）："
            f"{html.escape(str(r['weekly_detail']))}</span>" if r.get("weekly_detail") else "")

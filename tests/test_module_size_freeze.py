@@ -206,7 +206,7 @@ MODULE_CEILINGS = {
     "watch_assessment.py": 60,
     "watch_expiry.py": 30,
     "fallback_watch_gap.py": 96,   # +休市日期限的上一交易日回顧(2026-10-24)
-    "weather_dedupe.py": 55,
+    "weather_dedupe.py": 75,   # +組信前補抓(2026-12-23 天氣被限流而整塊消失);前值 55
     "schedule_window.py": 30,
     "taiex_close.py": 45,   # Yahoo 少一天時以證交所昨收為準(2026-12-09)   # 被拖過午夜的前一天排程不寄(2026-12-03)   # 天氣卡片重複訊息(2026-10-24)
     "official_numbers.py": 178,   # +官方累計毛利率對照(2026-12-22);前值 135;官方營收/財報佐證與更正(2026-11-10)
@@ -216,7 +216,7 @@ MODULE_CEILINGS = {
     "mover_news.py": 75,   # 大漲大跌權值股補查新聞(2026-10-30)
     "announcement_filter.py": 110,   # 觀測站例行公告不上卡(2026-10-29);募資、法說、生技(10-30)
     "brief_theme.py": 175,   # 信件的統一配色、字型與字級(2026-12-22 新版版面;手機閱讀)
-    "brief_blocks.py": 280,   # 信頭、導言、三個判斷、情境表與新聞的手機排版
+    "brief_blocks.py": 310,   # 信頭、導言、三個判斷、情境表與新聞的手機排版;+模型自訂主題的判斷、來源獨立一行、分段規則(2026-12-23 實信);前值 280
     "market_table.py": 205,   # 跨市場表現表
     "forecast_review.py": 140,   # 預測與檢討表
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)

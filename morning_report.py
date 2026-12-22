@@ -21995,8 +21995,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                     # 第 3 行:數據明細小字
                     f"<div style='margin-top:5px;font-size:12px;color:#94a3b8;'>{metrics_line}</div>"
                     # 第 3.5 行:一句話解讀(**只描述不建議**;無話可說則整行不出現)
-                    + (f"<div style='margin-top:6px;font-size:13px;color:#334155;"
-                       f"line-height:1.6;'>{_htmllib.escape(_readout)}</div>"
+                    + (f"<div style='margin-top:6px;font-size:16px;color:#334155;"
+                       f"line-height:1.7;'>{_htmllib.escape(_readout)}</div>"
                        if _readout else "")
                     +
                     # 基本面/估值/籌碼擴充(與股癌雷達同口徑,純參考、不計入排名分數)
@@ -25359,6 +25359,8 @@ def _phase_render(ctx) -> Optional[int]:
     except Exception as e:      # noqa: BLE001 — 晨報不可斷
         print(f"[render] 來源連結索引建置失敗(改無連結): {e}", file=sys.stderr)
         quotes["NEWS_LINK_INDEX"] = []
+    import weather_dedupe
+    weather_dedupe.refetch(quotes, fetch_weather, len(WEATHER_LOCATIONS))   # 開場被限流時,組信前再抓一次(12-23 實信)
     try:
         html = render_html(quotes, fair, predictions, analysis, report_date, mode)
     except Exception as e:      # noqa: BLE001 — 晨報不可斷

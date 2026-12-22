@@ -97,10 +97,10 @@ def _text(page):
 def test_news_items_get_a_title_line_short_paragraphs_and_a_source_line():
     out = bb.reading(NEWS)
     assert ">台積電（2330）公布財測</div>" in out and ">全球晶圓代工龍頭（先進製程）</div>" in out
-    paragraphs = re.findall(r'<div style="margin-top:8px;">(.*?)</div>', out)
+    paragraphs = re.findall(r'<div style="margin-top:14px;">(.*?)</div>', out)
     assert len(paragraphs) >= 2 and all(len(_text(p)) <= bb._PARA_MAX + bb._PARA_MIN for p in paragraphs)
     assert all(p.endswith("。") for p in paragraphs) and "<strong>粗體。還沒結束</strong>" in out   # 粗體裡面不切
-    assert 'B 級・信心:中　<a href="https://x.example/a">科技新報</a> CMoney</div>' in out
+    assert 'B 級・信心:中　來源：<a href="https://x.example/a">科技新報</a> CMoney</div>' in out
     assert "list-style:none" in out and out.count("<li") == out.count("</li>") == 1
     # 只重新排列:正文逐字相同
     body = "先進封裝的需求下修，時程延後會先反映在稼動率與擴產節奏上面。" * 5
@@ -112,7 +112,7 @@ def test_short_lines_and_items_without_title_or_source_keep_their_words():
     plain = "<p>" + "沒有標題也沒有來源的一段話，照樣要完整顯示在信裡面。" * 4 + "</p>"
     assert _text(bb.reading(plain)) == _text(plain)
     link = '<p>' + "這一段的來源沒有可信度標記，只有連結放在最後面的位置。" * 3 + '　<a href="https://x.example/b">中央社</a></p>'
-    assert "中央社</a></div>" in bb.reading(link) and _text(bb.reading(link)) == _text(link)
+    assert "中央社</a></div>" in bb.reading(link) and _text(bb.reading(link)).replace("來源：", "") == _text(link)
 
 
 def test_podcast_points_break_long_sentences_and_escape_text():

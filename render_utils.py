@@ -749,7 +749,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
         if compact_points is not None:               # 局部縮減:進一步壓低每集條數
             max_pts = min(max_pts, compact_points)
         points = "".join(
-            f"<li style='margin:0 0 12px;'>{brief_blocks.point(str(p))}</li>"
+            f"<li style='margin:0 0 18px;'>{brief_blocks.point(str(p))}</li>"
             for p in (d.get("summary_points") or [])[:max_pts])
         ticker_rows = ""
         # 只列有明確多空或中性看法的個股;只是被提到、沒有表態的不上信(2026-12-22 使用者),原始資料照留。
@@ -779,7 +779,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
         for key, label in (("market_view", "大盤觀點"), ("action_view", "操作思路")):
             val = str(d.get(key) or "").strip()
             if val and val not in (d.get("summary_points") or [])[:max_pts]:
-                extras += (f"<div style='font-size:13px;color:#334155;margin-top:6px;'>"
+                extras += (f"<div style='font-size:16px;line-height:1.7;color:#334155;margin-top:12px;'>"
                            f"<b>{label}：</b>{htmllib.escape(val)}</div>")
         from podcast_quotes import display_quote
         quote = display_quote(d)

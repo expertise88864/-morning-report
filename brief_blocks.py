@@ -12,8 +12,8 @@ from brief_theme import DOWN, INK, LINE, NAVY, PALE, SUB, UP
 from market_table import table
 
 #: 立場段第 3 行起的格式指令(由 `_STANCE_FORMAT_BLOCK` 引用;只寫一份)。
-STANCE_LINES = """**第 3 行 — 導言（2～3 句）**：昨天台股與美股發生什麼，哪幾項訊號互相確認、哪幾項矛盾。每句必附數據，不重複下面的判斷。
-**第 4 行起 — 三個判斷**：恰好三行，每行照這個格式，用全形直線分成四格，不換行：
+STANCE_LINES = """**第 3 行 — 導言（2～3 句）**：昨天台股與美股發生什麼，哪幾項訊號互相確認、哪幾項矛盾。每句必附數據並以句號結束，不用分號串接，不重複下面的判斷。
+**第 4 行起 — 三個判斷**：恰好三行，每行照這個格式，用全形直線分成四格，不換行；第一格固定寫「判斷」兩個字，不可換成主題名稱：
 - 判斷｜結論｜理由｜看錯條件
 結論 20 字內，要說得出位置、時間或動作，不可只寫「偏多」。理由 1～2 句，附數據並寫出「傳導機制」：把指標一路推到本報涵蓋的個股與 ETF，例：「VIX 16.2(低檔)→成長股估值折扣收斂→台股科技類股定價偏多」。看錯條件寫一個看得到的數字或事件（例：收盤站上某價位、某數據高於預期），不可寫「情況改變」。
 三行依序回答：2330 或大盤今天的位置與區間；今明兩天最可能改變走勢的事件或數據；資金、籌碼或利率透露的風險。
@@ -32,13 +32,42 @@ NEWS_LAYOUT = """
 _CALL = re.compile(r"^[\s>*\-•]*判斷\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+)$")
 _CROSS = re.compile(r"^[\s>*\-•]*跨市場\s*\**\s*[｜|:：]\s*(.+)$")
 _SCENE = re.compile(r"^[\s>*\-•]*情境\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+)$")
+#: 模型常把「判斷」換成自己的主題(2026-12-23 實信:「- 加權與 2330 今日位置｜…」),照樣要認得。
+_ROW = re.compile(r"^[\s>]*([-*•]\s+|\d+[.、)]\s*)?\**([^|｜\s][^|｜]*[｜|].+)$")
 _LABEL_PREFIX = re.compile(r"^(?:結論|理由|看錯條件|什麼情況代表看錯)\s*[:：]\s*")
 _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+_TAIL_LINKS = re.compile(r"(?:\s*\[[^\]\n]+\]\(https?://[^)\s]+\))+\s*$")
+
+
+_ECHO = ["結論", "理由", "看錯條件"]
 
 
 def _cells(text: str) -> list[str]:
     parts = [_LABEL_PREFIX.sub("", p.strip().strip("*").strip()) for p in re.split(r"[｜|]", text)]
     return [p for p in parts if p]
+
+
+def _call_cells(line: str) -> list[str]:
+    """一行判斷的各格;第一格是主題時併進結論,不讓主題或直線漏在信上。不是判斷就回空。"""
+    call = _CALL.match(line)
+    if call:
+        return _cells(call[1])
+    row = _ROW.match(line)
+    cells = _cells(row[2]) if row else []
+    if len(cells) >= 4 and len(cells[0]) <= 16:
+        return cells[1:] if cells[1:4] == _ECHO else [f"{cells[0].rstrip("：:")}：{cells[1]}", *cells[2:]]
+    return cells if row and row[1] and len(cells) >= 2 else []
+
+
+def _cut_sources(text: str) -> tuple[str, list[str]]:
+    """段尾的來源連結與正文分開(實信:結論段末突然接著「自由財經」)。"""
+    tail = _TAIL_LINKS.search(text)
+    return (text[:tail.start()], [name for name, _ in _LINK.findall(tail[0])]) if tail else (text, [])
+
+
+def _source_line(names: list[str]) -> str:
+    return (f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:0 0 10px;">來源：{htmllib.escape("、".join(dict.fromkeys(names)))}</div>'
+            if names else "")
 
 
 def _drop_repeat(detail: str) -> str:
@@ -56,15 +85,15 @@ def split_stance(detail: str) -> dict:
     calls, rest, cross = [], [], ""
     detail = _drop_repeat(str(detail or ""))
     for line in detail.split("\n"):
-        call, wide = _CALL.match(line), _CROSS.match(line)
-        cells = _cells(call[1]) if call else []
-        if cells[:3] == ["結論", "理由", "看錯條件"]:
+        wide = _CROSS.match(line)
+        cells = [] if wide else _call_cells(line)
+        if cells[:3] == _ECHO:
             continue                    # 模型把格式說明抄回來
         if len(cells) >= 3 and len(calls) < 3:
             calls.append((cells[0], cells[1], "；".join(cells[2:])))
         elif wide and not cross:
-            cross = wide[1].strip().strip("*").strip()
-        elif call:
+            cross = _cut_sources(wide[1])[0].strip().strip("*").strip()
+        elif cells:
             rest.append("。".join(c.rstrip("。") for c in cells) + "。")
         else:
             rest.append(line)
@@ -96,9 +125,12 @@ def lead(summary: str, rest: str, tiles: list) -> str:
     """今日結論:一句標題、導言,以及立場與開盤預估三格。`tiles`:[(名稱, 值, 漲跌%)]。"""
     head = (f'<div style="font-size:21px;font-weight:700;line-height:1.45;margin:22px 0 10px;">{_inline(summary)}</div>'
             if summary else "")
-    lines = [ln.strip().lstrip(">").strip() for ln in str(rest or "").split("\n")]
-    body = "".join(f'<div style="font-size:17px;line-height:1.75;margin-bottom:10px;">{ln}</div>'
-                   for line in lines if line for ln in paragraphs(_inline(line)))
+    lines, sources = [], []
+    for line in str(rest or "").split("\n"):
+        line, names = _cut_sources(re.sub(r"^[\s>]*(?:[-*•]\s+)?", "", line))
+        lines, sources = lines + [line.strip()], sources + names
+    body = "".join(f'<div style="font-size:17px;line-height:1.7;margin-bottom:18px;">{ln}</div>'
+                   for line in lines if line for ln in paragraphs(_inline(line))) + _source_line(sources)
     cells = "".join(f'<td style="padding:10px 12px;font-size:13px;color:{SUB};">{htmllib.escape(name)}'
                     f'<div style="font-size:17px;font-weight:700;color:{INK};">{htmllib.escape(value)}{_tone(pct)}</div></td>'
                     for name, value, pct in tiles if value)
@@ -110,12 +142,17 @@ def lead(summary: str, rest: str, tiles: list) -> str:
 def calls(items: list) -> str:
     if not items:
         return ""
-    rows = "".join(
-        f'<tr><td style="width:24px;vertical-align:top;font-size:17px;font-weight:700;color:{NAVY};">{i}</td>'
-        f'<td style="padding-bottom:22px;"><div style="font-size:17px;font-weight:700;line-height:1.5;">{_inline(title)}</div>'
-        f'<div style="font-size:17px;line-height:1.75;margin:4px 0 6px;">{_inline(why)}</div>'
-        f'<div style="font-size:15px;line-height:1.6;color:{SUB};"><b>什麼情況代表看錯</b><br>{_inline(wrong)}</div></td></tr>'
-        for i, (title, why, wrong) in enumerate(items, 1))
+    rows = ""
+    edge = f"vertical-align:top;border-bottom:1px solid {LINE};padding:16px 0 20px;"
+    for i, (title, why, wrong) in enumerate(items, 1):
+        cut = [_cut_sources(x) for x in (title, why, wrong)]
+        title, why, wrong = (_inline(text.strip()) for text, _ in cut)
+        why += "。" if re.search(r"[\u4e00-\u9fff\w%）]$", why) else ""
+        reason = "".join(f'<div style="font-size:17px;line-height:1.7;margin-top:12px;">{p}</div>' for p in paragraphs(why))
+        rows += (f'<tr><td style="{edge}width:28px;font-size:21px;font-weight:700;color:{NAVY};">{i}</td><td style="{edge}">'
+                 f'<div style="font-size:17px;font-weight:700;line-height:1.5;color:{NAVY};">{title}</div>{reason}'
+                 f'<div style="font-size:15px;line-height:1.6;margin:14px 0 8px;padding:8px 12px;background:{PALE};color:{INK};">'
+                 f'<b>什麼情況代表看錯</b><br>{wrong}</div>{_source_line([n for _, names in cut for n in names])}</td></tr>')
     title = "三個" if len(items) == 3 else "兩個" if len(items) == 2 else ""
     return (f"<h2>今天的{title}判斷</h2>"
             f'<table role="presentation" style="width:100%;border-collapse:collapse;">{rows}</table>')
@@ -155,38 +192,49 @@ _ABOUT = re.compile(r"（((?:\d{4,6}[A-Z]?|[A-Z][A-Z.]{0,5}))，([^（）<>]{4,}
 _GRADE = re.compile(r"<strong\b[^>]*>\s*\[([A-D] ?級[^<\]]*)\]\s*</strong>")
 _SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；　]{1,16}|\s)+)$")
 _TOKEN = re.compile(r"</?[a-zA-Z][^>]*>|[^<]+|<")   # 單獨的「<」(VIX < 15)是文字,不可丟掉
-_STOP = re.compile(r"[。！？][」』）]?|；")
-#: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。
-_PARA_MAX, _PARA_MIN = 96, 24
+#: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。單句超過 _LONG 才在分號處斷。
+_PARA_MAX, _PARA_MIN, _LONG = 96, 24, 130
 
 
 def _visible(html: str) -> int:
     return len(re.sub(r"<[^>]+>", "", html).strip())
 
 
-def paragraphs(html: str) -> list[str]:
-    """在句尾把長段落分成短段;一個字都不改,標籤(粗體、連結)裡面不切。"""
-    sentences, current, depth = [], "", 0
+def _cut(html: str, stops: str) -> list[str]:
+    """在 `stops` 之後切開;標籤(粗體、連結)與括號、引號裡面不切。"""
+    plain = re.sub(r"<[^>]+>", "", html)
+    paired = sum(map(plain.count, "（「『")) == sum(map(plain.count, "）」』"))
+    pieces, current, tag, quote, last = [], "", 0, 0, ""
     for token in _TOKEN.findall(html):
         if token.startswith("<") and token != "<":
-            depth += 0 if token.startswith("<br") else -1 if token.startswith("</") else 1
+            tag += 0 if token.startswith("<br") else -1 if token.startswith("</") else 1
             current += token
             continue
-        start = 0
-        for stop in (_STOP.finditer(token) if depth == 0 else ()):
-            sentences.append(current + token[start:stop.end()])
-            current, start = "", stop.end()
-        current += token[start:]
-    if current.strip():
-        sentences.append(current)
+        for char in token:
+            current += char
+            closing = char in "）」』"
+            if paired:
+                quote = max(0, quote + (char in "（「『") - closing)
+            if tag == quote == 0 and (char in stops or (closing and last == "。")):
+                pieces.append(current)
+                current = ""
+            last = char
+    return pieces + [current] if current.strip() else pieces
+
+
+def paragraphs(html: str) -> list[str]:
+    """長段落在句尾分成短段,文字不變;只有過長的單句才在分號處斷,那個分號改成句號
+    (2026-12-23 實信:段落停在「同向；」,看起來像話沒說完)。"""
     out: list[str] = []
-    for sentence in sentences:
-        size = _visible(sentence)
-        if out and (_visible(out[-1]) + size <= _PARA_MAX or size < _PARA_MIN or _visible(out[-1]) < _PARA_MIN):
-            out[-1] += sentence
-        else:
-            out.append(sentence)
-    return [p.strip() for p in out if p.strip()]
+    for sentence in _cut(html, "。！？"):
+        for part in (_cut(sentence, "；") if _visible(sentence) > _LONG else [sentence]):
+            size, held = _visible(part), _visible(out[-1]) if out else 0
+            if out and (held + size <= _PARA_MAX + (_PARA_MIN if size < _PARA_MIN else 0) or held < _PARA_MIN):
+                out[-1] += part
+            else:
+                out.append(part)
+    out = [p.strip() for p in out if p.strip()]
+    return [p[:-1] + "。" if p.endswith("；") else p for p in out[:-1]] + out[-1:]
 
 
 def point(text: str) -> str:
@@ -194,7 +242,7 @@ def point(text: str) -> str:
     parts = paragraphs(htmllib.escape(text))
     if parts:
         parts[0] = re.sub(r"^([^：。，；]{2,14}：)", r"<b>\1</b>", parts[0])
-    return parts[0] + "".join(f'<div style="margin-top:6px;">{p}</div>' for p in parts[1:]) if parts else ""
+    return parts[0] + "".join(f'<div style="margin-top:12px;">{p}</div>' for p in parts[1:]) if parts else ""
 
 
 def _item(body: str) -> str:
@@ -212,19 +260,19 @@ def _item(body: str) -> str:
         about = _ABOUT.search(title)
         if about:
             title = f"{title[:about.start()]}（{about[1]}）{title[about.end():]}"
-        out = f'<div style="font-weight:700;line-height:1.5;">{title}</div>'
+        out = f'<div style="font-weight:700;line-height:1.5;color:{NAVY};">{title}</div>'
         if about:
             out += f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{about[2]}</div>'
-    out += "".join(f'<div style="margin-top:8px;">{p}</div>'
+    out += "".join(f'<div style="margin-top:14px;">{p}</div>'
                    for p in paragraphs(body))
-    meta = "　".join(x for x in (grade[1] if grade else "", sources) if x)
-    return out + (f'<div style="font-size:13px;line-height:1.6;margin-top:8px;color:{SUB};">{meta}</div>' if meta else "")
+    meta = "　".join(x for x in (grade[1] if grade else "", f"來源：{sources}" if sources else "") if x)
+    return out + (f'<div style="font-size:13px;line-height:1.6;margin-top:12px;color:{SUB};">{meta}</div>' if meta else "")
 
 
 def reading(html: str) -> str:
     """分析段落改成適合手機讀的樣子;文字、連結與則數不變,失敗回原文。"""
-    css = (f"margin:0 0 20px;padding:0 0 20px;border-bottom:1px solid {LINE};"
-           f"font-size:17px;line-height:1.75;color:{INK};")
+    css = (f"margin:0 0 26px;padding:0 0 24px;border-bottom:1px solid {LINE};"
+           f"font-size:17px;line-height:1.7;color:{INK};")
 
     def swap(match: re.Match) -> str:
         if _visible(match[2]) < 60:         # 短句(清單、說明)照原樣

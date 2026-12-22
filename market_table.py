@@ -166,8 +166,9 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
             body.append((_name(r["name"]), _close(r),
                          *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1", "ytd")),
                          "–" if r["rank"] is None else str(r["rank"])))
-    note = (f'<div style="font-size:17px;line-height:1.75;margin-top:14px;"><b>怎麼讀</b>　{htmllib.escape(reading)}</div>'
-            if reading else "")
+    from brief_blocks import paragraphs   # brief_blocks 用到這裡的 table,放函式內避免循環
+    note = "".join(f'<div style="font-size:17px;line-height:1.7;margin-top:16px;">{p}</div>'
+                   for p in paragraphs("<b>怎麼讀</b>　" + htmllib.escape(reading, quote=False))) if reading else ""
     return ("<h2>跨市場表現</h2>"
             f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點<span class="mail-wide">；位置＝一年內的百分位，100 是一年最高</span></div>'
             + table(("", "收盤", "1 日", "5 日", "1 個月", "今年", "位置"), body, "28%", (4, 6)) + note

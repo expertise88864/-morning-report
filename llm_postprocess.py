@@ -821,11 +821,60 @@ def _mask_malformed_numbers(text: str) -> str:
     return out
 
 
+_TSMC_NAME = re.compile(r"台積電|台積|(?<![\d.,])2330(?!\d)|TSMC|(?<![A-Za-z])TSM(?![A-Za-z])")
+#: 「名稱（代號」:四到六位數字或一到五個大寫字母的代號。(ADR)(TSM) 與媒體名稱不是別家公司;其餘認不準的
+#: 縮寫((AI))寧可當成別家 —— 後果只是不改寫。
+_LISTED_CODE = re.compile(r"[（(]\s*(?!2330(?!\d)|(?:TSM|ADR|UDN|CNBC|MOPS|TWSE|BBC|CNA|LTN|RFI|SCMP)(?![A-Za-z]))(?:\d{4,6}[A-Z]?|[A-Z]{1,5})(?=\s*(?:-[A-Z]{2}\s*)?[，,）)])")
+_LINE_LEAD = re.compile(r"^[\s\-*]*\*\*([^*\n]{1,80})\*\*\s*[：:]")
+#: 漲跌額、股利、每股盈餘本來就遠低於股價,不是寫錯的股價。「跌破 425 元」是價位,不在此列。
+_NOT_A_PRICE = re.compile(r"(?:漲|跌|挫|彈|價差|股利|股息|配息|盈餘|EPS)\s*(?:了|約|近|逾|達|為)?\s*$")
+
+
+def _names_other_company(text: str) -> bool:
+    """這段文字有沒有提到台積電以外的公司(代號括號,或 `entity_alias` 登錄的名稱)。"""
+    from entity_alias import ALIAS_GROUPS
+    if _LISTED_CODE.search(text):
+        return True
+    for group in ALIAS_GROUPS:
+        if "2330" in group:
+            continue
+        for name in group:
+            if name.isdigit():
+                continue   # 裸的四位數分不出代號與數字
+            if re.search(rf"(?<![A-Za-z]){re.escape(name)}(?![A-Za-z])" if name.isascii() else re.escape(name), text):
+                return True
+    return False
+
+
+def _is_tsmc_price(line: str, start: int) -> bool:
+    """這個金額確定是在講台積電的股價嗎。**認不準就回 False**:寧可漏修 ADR 誤植,也不改掉別家的正確數字。
+
+    2026-12-22 實信:環球晶轉換價 900 元,同一行後面提到「2330 的晶圓成本」,就被改成台積電預測價 2212 元;
+    同因還有穩懋 700(11-02)、日月光 908(11-27)、欣興 710(12-01)。
+    """
+    if _NOT_A_PRICE.search(line[:start]):
+        return False
+    lead = _LINE_LEAD.match(line)
+    own_lead = bool(lead and _TSMC_NAME.search(lead.group(1)))
+    if lead and not own_lead and _names_other_company(lead.group(1)):
+        return False                                   # 整條在講別家公司
+    left = max(line.rfind(c, 0, start) for c in "。；;！？") + 1
+    ends = [i for i in (line.find(c, start) for c in "。；;！？") if i >= 0]
+    sentence = line[left:min(ends)] if ends else line[left:]
+    if _names_other_company(sentence):
+        return False                                   # 同一句有別家公司,分不出是誰的價格
+    if _TSMC_NAME.search(line[left:start]):
+        return True
+    # 這一句沒寫主詞:往前承接,但整行只能有台積電一家,而且標題不是別的主題
+    before = line[:start]
+    return bool(_TSMC_NAME.search(before)) and (own_lead or not lead) and not _names_other_company(before)
+
+
 def _sanitize_llm_2330_prices(text: str, predictions: dict) -> str:
     """最後防線:LLM 若把 2330 寫成台積電 ADR 的美元價(約 400-500),用 Python 中樞值改回。
     2330 本地價約數千元(mid);台積電 ADR 美元價 ≈ mid 的 ~19%(約 mid×0.10~0.45 區間)。
-    只在「同一行有提到 2330 / 台積電」且數字落在該離譜區間時保守改寫,避免誤傷 00662(約120)、
-    0050(約100,落在更低、不在區間)或其他正常 2330 價(約 mid,落在區間之上)。"""
+    只在金額**確定是台積電的股價**(`_is_tsmc_price`)且落在該離譜區間時改寫,避免誤傷別家公司、
+    00662(約120)、0050(約100,落在更低、不在區間)或其他正常 2330 價(約 mid,落在區間之上)。"""
     import re as _re
     if not isinstance(text, str) or not isinstance(predictions, dict):
         return text
@@ -844,14 +893,15 @@ def _sanitize_llm_2330_prices(text: str, predictions: dict) -> str:
     def _fix_line(line: str) -> str:
         if ("2330" not in line and "台積電" not in line) or "元" not in line:
             return line
-        line = malformed_re.sub(f"{target} 元", line)
+        line = malformed_re.sub(
+            lambda m: f"{target} 元" if _is_tsmc_price(m.string, m.start()) else m.group(0), line)
 
         def _sub(m):
             try:
                 v = float(m.group(1))
             except ValueError:
                 return m.group(0)
-            if lo <= v <= hi:
+            if lo <= v <= hi and _is_tsmc_price(line, m.start()):
                 return m.group(0).replace(m.group(1), target)
             return m.group(0)
         return num_re.sub(_sub, line)

@@ -17,6 +17,7 @@ TOP = "七、"
 EXCERPT = 450
 _ID = re.compile(r"\[(N\d{1,4})\]")
 _SHOWN: set[int] = set()
+_HIDDEN: set[int] = set()   # 有內文但沒給模型看的:對模型來說仍是只有標題
 
 RULES = ("- 標「" + BADGE + "」的新聞抓不到內文:**不得**寫進「七、昨夜三大重點」。只有兩種例外:同一事件另有一則有內文的新聞可引用,"
          "或是 R11 規定必寫的重大地緣事件。引用時數字、日期、當事人只能用標題寫明的;影響照常分析,"
@@ -27,6 +28,7 @@ RULES = ("- 標「" + BADGE + "」的新聞抓不到內文:**不得**寫進「�
 
 def reset() -> None:
     _SHOWN.clear()
+    _HIDDEN.clear()
 
 
 def _plain(text) -> str:
@@ -35,7 +37,9 @@ def _plain(text) -> str:
 
 def title_only(item) -> bool:
     """Google 新聞轉址、沒有內文、摘要也只是把標題重複一次。"""
-    if not isinstance(item, dict) or item.get("fulltext") or not gnews_resolve.article_id(item):
+    if not isinstance(item, dict) or not gnews_resolve.article_id(item):
+        return False
+    if item.get("fulltext") and id(item) not in _HIDDEN:
         return False
     title, body = _plain(item.get("title")), _plain(item.get("summary") or item.get("excerpt"))
     return len(body) < len(title) + 20
@@ -48,6 +52,7 @@ def badge(item) -> str:
 def shown(item) -> bool:
     """記下這則的內文已經整段給過模型(同一份提示詞不重複給)。恆回 True。"""
     _SHOWN.add(id(item))
+    _HIDDEN.discard(id(item))
     return True
 
 
@@ -55,10 +60,11 @@ def excerpt(item, clean, limit: int = EXCERPT) -> str:
     """接在標題行後面的內文摘錄;沒有內文、或同一份提示詞已經給過就回空字串。"""
     if not isinstance(item, dict) or not item.get("fulltext") or id(item) in _SHOWN:
         return ""
-    shown(item)
     text = " ".join(clean(item["fulltext"]).split())[:limit]
     if content_risk._HIGH.search(text):   # 多給的摘錄不可以害整份提示詞被供應商拒收(11-14 實信);標題照舊
-        return ""
+        _HIDDEN.add(id(item))
+        return badge(item)
+    shown(item)
     return "\n  [內文摘錄]：" + text
 
 

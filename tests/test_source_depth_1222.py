@@ -62,6 +62,13 @@ def test_a_missing_answer_does_not_shift_the_others():
     assert "resolved_url" not in a and b["resolved_url"] == "https://b.tw/1"
 
 
+@pytest.mark.parametrize("bad", [["garturlres", None, 1], ["garturlres", 2], ["er", 1], [], {"a": 1}])
+def test_one_broken_answer_does_not_drop_the_batch(bad):
+    rows = [["wrb.fr", "Fbv4je", json.dumps(bad), None, None, None, "0"],
+            ["wrb.fr", "Fbv4je", json.dumps(["garturlres", URL, 1]), None, None, None, "1"]]
+    assert gr.parse_batch(json.dumps(rows)) == {1: URL}
+
+
 @pytest.mark.parametrize("url", ["javascript:alert(1)", "https://news.google.com/x", "http://localhost/x", "ftp://a.tw/x"])
 def test_unusable_targets_are_ignored(url):
     item = _item()
@@ -178,10 +185,24 @@ def test_an_unresolved_link_does_not_take_a_slot():
 
 def test_late_candidate_news_is_resolved_only_when_it_can_be_fetched(monkeypatch):
     seen = []
-    monkeypatch.setattr(guard, "resolve", lambda items, left, floor, limit: seen.extend(items))
-    news = [_item(importance="high"), _item(importance="normal")]
-    assert guard.resolve_late(news, lambda: 1e9, 0) is news
-    assert seen == [news[0]]
+    monkeypatch.setattr(guard, "resolve", lambda items, left, floor, limit: seen.extend(items) or items)
+    old = [_item(importance="high", source_item_id=f"n{i}") for i in range(30)]
+    late = [_item(importance="high"), _item(importance="normal")]
+    assert guard.resolve_late(old + late, lambda: 1e9, 0) == late      # 前面的舊新聞不占名額
+    assert seen == [late[0]]
+
+
+def test_the_backfill_reaches_late_news_behind_many_old_ones(monkeypatch):
+    """外審 PR #95:從頭掃的話,8 個名額會被前面同事件的舊新聞吃光。"""
+    monkeypatch.setattr(guard, "resolve", lambda items, *a: items)
+    fetched = []
+    monkeypatch.setattr(mr, "_fetch_one_fulltext", lambda n, *a: fetched.append(n["title"]) or True)
+    old = [_item(title=f"舊 {i}", importance="high", source_item_id=f"n{i}") for i in range(12)]
+    mr.fetch_news_fulltext(guard.resolve_late(old + [_item(title="晚到", importance="high")], lambda: 1e9, 0),
+                           max_critical=3, max_high=8)
+    assert fetched == ["晚到"]
+    import inspect
+    assert "            fetch_news_fulltext(_legacy_actor_guard.resolve_late(" in inspect.getsource(mr)   # 不可覆蓋 news
 
 
 # ---------- 僅標題 ----------
@@ -228,7 +249,32 @@ def test_geopolitical_must_write_rule_wins_over_the_title_only_rule():
 
 def test_a_sensitive_body_is_not_added_to_the_prompt():
     sd.reset()
-    assert sd.excerpt(_item(fulltext="習近平發表談話"), str) == ""
+    item = _item(fulltext="習近平發表談話")
+    assert sd.excerpt(item, str) == sd.BADGE       # 模型沒看到內文,就要當成只有標題
+    assert sd.title_only(item)
+    sd.shown(item)                                  # 重大新聞整段給過 → 不是只有標題
+    assert not sd.title_only(item)
+
+
+def _prompt(news):
+    import pathlib
+    fixture = json.loads((pathlib.Path(__file__).parent / "fixtures" / "legacy_prompt_input.json").read_text(encoding="utf-8"))
+    return mr._build_prompt(fixture["quotes"], fixture["fair"], fixture["predictions"], news, fixture["tw0050"])
+
+
+def test_a_general_news_body_reaches_the_prompt():
+    """外審 PR #95:一般新聞抓到內文卻沒給模型,「僅標題」標示也跟著消失。"""
+    prompt = _prompt([_item(source="Google-財經", importance="normal", summary="", fulltext="獨家內文甲乙丙")])
+    assert prompt.count("獨家內文甲乙丙") == 1
+
+
+def test_company_lines_cut_off_by_the_limit_do_not_use_up_the_excerpt():
+    news = [_item(f"{A}{i:03d}", title=f"公司新聞第 {i} 則不同內容 {i * 7919}", source="類股-航運", importance="normal", summary="摘要",
+                  company_label=f"{3000 + i}", fulltext=f"內文編號{i:03d}號") for i in range(60)]
+    prompt = _prompt(news)
+    listed = [i for i in range(60) if f"公司新聞第 {i} 則" in prompt]
+    assert len(listed) >= 42
+    assert all(prompt.count(f"內文編號{i:03d}號") == 1 for i in listed)
 
 
 def test_the_manifest_records_how_many_links_were_resolved():
@@ -287,6 +333,11 @@ def test_the_real_case_gets_the_official_number_beside_it(margins):
     "- **美光（MU，記憶體）**：毛利率 70%，對台積電（2330，晶圓代工）有利。",           # 主體是別家
     "- **台積電（2330，晶圓代工）**：營收年增 30%。",
     "- **台積電（2330，晶圓代工）**：第三季毛利率 59.5%。",                          # 單季實績,不和累計比
+    "- **台積電（2330，晶圓代工）**：重申長期毛利率目標 56% 以上。官方累計毛利率已達 66.79%。",
+    "- **台積電（2330，晶圓代工）**：第三季毛利率 59.5%，優於預期。",
+    "- **台積電（2330，晶圓代工）**：第三季毛利率 59.5% 優於市場預期。",
+    "- **台積電（2330，晶圓代工）**：第三季毛利率 59.5%，第四季營收展望正向。",
+    "- **台積電（2330，晶圓代工）**：長期毛利率展望佳\n預期市占率達 30%。",
     "- **台積電（2330，晶圓代工）**：預期毛利率年增 3%。",                            # 增減幅度
 ])
 def test_no_note_when_it_is_not_needed(margins, block):

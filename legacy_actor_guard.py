@@ -44,10 +44,11 @@ def resolve(items, seconds_left, floor: float, limit: int = gnews_resolve.LIMIT)
 
 
 def resolve_late(news, seconds_left, floor: float):
-    """分群抓完之後才併入的候選股新聞:重大與高權重的也還原(補抓全文只看這兩級)。"""
-    resolve([n for n in news or [] if isinstance(n, dict) and n.get("importance") in ("critical", "high")],
-            seconds_left, floor, 24)
-    return news
+    """回傳分群抓完之後才併入的新聞(還沒有 `source_item_id`),重大與高權重的先還原連結。
+    只看晚到的:從頭掃會把名額花在同一事件的重複報導上,候選股一篇都抓不到(外審 PR #95)。"""
+    late = [n for n in news or [] if isinstance(n, dict) and not n.get("source_item_id")]
+    resolve([n for n in late if n.get("importance") in ("critical", "high")], seconds_left, floor, 24)
+    return late
 
 
 def correct_investment_target_headings(text: str, news: list[dict], *,

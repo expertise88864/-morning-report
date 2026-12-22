@@ -64,9 +64,10 @@ def parse_batch(text: str) -> dict[int, str]:
                 if row[0] != "wrb.fr" or row[1] != "Fbv4je" or not row[2]:
                     continue
                 kind, url = json.loads(row[2])[:2]
+                if kind != "garturlres" or not isinstance(url, str):
+                    continue   # 一則換不出來不可以拖累同一批的其他則(外審 PR #95)
                 host = (urlparse(url).hostname or "").lower()
-                if (kind == "garturlres" and url.startswith(("https://", "http://")) and "." in host
-                        and not host.endswith("google.com")):
+                if url.startswith(("https://", "http://")) and "." in host and not host.endswith("google.com"):
                     out[int(row[6])] = url
             except (ValueError, TypeError, IndexError, KeyError):
                 continue

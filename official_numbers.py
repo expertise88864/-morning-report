@@ -131,10 +131,14 @@ def margin_note(block: str) -> str:
     if not text:
         return ""
     gm = _DATA[subject[0]]["gm"]
-    aims = [s for s in re.split(r"[。；;\n]", str(block)) if re.search(r"長期|目標|挑戰|上看|展望|財測|可達|預期", s)]
-    said = [float(x) for x in re.findall(r"毛利率[^%\d增減升降滑]{0,14}(\d{1,2}(?:\.\d+)?)\s*%", "\n".join(aims))]
-    said += [gm] if f"{gm:.1f}" in str(block) else []
-    if not said or any(abs(x - gm) < 2 for x in said):
+    figure = re.compile(r"毛利率[^%\d增減升降滑]{0,14}(\d{1,2}(?:\.\d+)?)\s*%")
+    said, aimed = [], False
+    for clause in re.split(r"[，,。；;\n]", str(block)):   # 逐小句看:「第三季毛利率 59.5%，優於預期」是實績
+        found = [float(x) for x in figure.findall(clause)]
+        said += found
+        clause = re.sub(r"(?:優於|高於|低於|符合|超過|超越|超|不如|遜於)(?:市場|法人)?(?:預期|財測|目標|展望)", "", clause)
+        aimed = aimed or bool(found and re.search(r"長期|目標|挑戰|上看|展望|財測|可達|預期", clause))
+    if not aimed or any(abs(x - gm) < 2 for x in said) or any(f"{gm:.{d}f}%" in str(block) for d in (1, 2)):
         return ""
     return f"（對照：{text}）"
 

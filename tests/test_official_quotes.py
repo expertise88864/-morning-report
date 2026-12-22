@@ -118,6 +118,12 @@ def _day_with_index(close=38000.0):
     return payload
 
 
+def test_a_failed_alignment_keeps_the_original_bars():
+    _expect("2026-12-16")
+    broken = pd.DataFrame({"Close": [1.0]}, index=["不是日期"])
+    assert oq.align(broken, "2330", []) is broken
+
+
 def test_repair_rewrites_prices_once_and_keeps_other_features(monkeypatch):
     monkeypatch.setattr(oq, "KNOWN_WRONG_SESSIONS", frozenset({"2026-12-15"}))
     history = {

@@ -215,7 +215,7 @@ MODULE_CEILINGS = {
     "fulltext_fetch.py": 64,   # +抽正文一次一篇、當機重跑時可停用(2026-12-22 segfault);前值 60;全文並行抓取(2026-10-30)
     "mover_news.py": 75,   # 大漲大跌權值股補查新聞(2026-10-30)
     "announcement_filter.py": 110,   # 觀測站例行公告不上卡(2026-10-29);募資、法說、生技(10-30)
-    "official_quotes.py": 290,   # 個股行情的日期核對與歷史修復(2026-12-22)
+    "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)
     "tw_holidays.py": 60,   # 證交所休市日表(2026-10-26);上一個交易日(2026-11-18 連假累計)
     "conclusion_guard.py": 45,
     "local_news_routing.py": 55,   # +分類尾綴去重(2026-10-26)

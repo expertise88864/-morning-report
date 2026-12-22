@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 import sys
+import time
 from typing import Callable, Optional
 
 import pandas as pd
@@ -35,6 +36,8 @@ KNOWN_WRONG_SESSIONS = frozenset({
 AUDIT_FROM = "2026-12-16"
 #: 一班最多核對幾天(每天一次請求);做不完的下一班接著做。
 CHECKS_PER_RUN = 12
+#: 連續核對之間的間隔(秒):證交所會限流,被擋下會連累同一班後面的抓取。
+PAUSE_SECONDS = 2.0
 
 #: 本班應該用哪一天的行情(`expect` 填)與實際核對到的日期(`ensure` 填)。
 EXPECTED: Optional[str] = None
@@ -170,6 +173,15 @@ def unverified(session: Optional[str]) -> bool:
 
 
 def align(bars: pd.DataFrame, code: str, rows) -> pd.DataFrame:
+    """`_align` 的安全外殼:一檔對齊失敗就沿用原資料,不可讓整個股票池跟著消失。"""
+    try:
+        return _align(bars, code, rows)
+    except Exception as exc:            # noqa: BLE001
+        print(f"[quotes] {code} 日 K 對齊失敗,沿用原資料: {type(exc).__name__}", file=sys.stderr)
+        return bars
+
+
+def _align(bars: pd.DataFrame, code: str, rows) -> pd.DataFrame:
     """Yahoo 日 K 對齊到已核對的交易日:去掉更晚的盤中 K 棒,缺的那天用證交所補上。
 
     同一天兩邊都有時只校正開收盤價,成交量維持 Yahoo —— 兩邊的成交量口徑不同
@@ -251,8 +263,10 @@ def repair(existing: dict[str, dict], get: Callable, errors: list) -> int:
     first = [d for d in pending if d in KNOWN_WRONG_SESSIONS or existing[d].get("quotes_unverified")]
     todo = first + [d for d in pending if d >= AUDIT_FROM and d not in first]
     fixed = []
-    for day in todo[:CHECKS_PER_RUN]:
+    for i, day in enumerate(todo[:CHECKS_PER_RUN]):
         record = existing[day]
+        if i:
+            time.sleep(PAUSE_SECONDS)
         try:
             payload = fetch_payload(day, get)
             rows, taiex = parse_day(payload), taiex_close(payload)

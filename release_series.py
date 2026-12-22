@@ -61,7 +61,7 @@ SERIES = (
            re.compile(r"(?s)(?=.*證券商)(?=.*(?:淨利|獲利))")),
     Series("台灣外銷訂單", "億美元", _rx(r"{M}\s*外銷訂單[^。；;前累較]{0,24}?{N}\s*億美元"), _NONE, _NONE, re.compile(r"外銷訂單")),
     Series("外資集中市場單週買賣超", "億元", _rx(r"上週外資在集中市場(?P<s>買超|賣超)\s*{N}\s*億元"), _NONE, _NONE,
-           re.compile(r"(?s)(?=.*外資)(?=.*(?:集中市場|單週|上週|全週))")),
+           re.compile(r"(?s)(?=.*外資)(?=.*(?:集中市場|[單上全當前][週周]))")),
     Series("美國初領失業金人數", "萬人", _rx(r"初領失業(?:救濟)?金[^，,。；;前續]{0,14}?{N}\s*萬"), re.compile(r"美國|美"), re.compile(r"續領|均"),
            re.compile(r"初領失業"), dt.timedelta(days=3, hours=20, minutes=30)),
     Series("美國非農新增就業", "萬人", _rx(r"{M}\s*(?:美國)?(?:新增)?(?:非農|就業)[^，,。；;前較修年]{0,10}?(?P<s>增加|新增|減少|增|減)(?:就業)?\s*{N}\s*(?P<k>[萬千])?\s*人"),
@@ -96,6 +96,16 @@ def _agreed(values: list[float], share: float) -> float | None:
 
 def _same(a: float, b: float) -> bool:
     return abs(a - b) <= 0.005 * max(abs(a), abs(b))
+
+
+def _week(stamp: dt.datetime, release: dt.timedelta) -> tuple:
+    """這則報導屬於哪一個公布週。美國週四逢假日時(感恩節等)初領失業金提前一天公布。"""
+    if release:
+        thursday = stamp.date() + dt.timedelta(days=3 - stamp.weekday())
+        if (thursday.month, thursday.day) in ((1, 1), (6, 19), (7, 4), (12, 25)) or (
+                thursday.month == 11 and 22 <= thursday.day <= 28):
+            release -= dt.timedelta(days=1)
+    return tuple((stamp - release).isocalendar()[:2])
 
 
 def _stated_year(before: str, day: dt.date) -> int | None:
@@ -145,7 +155,7 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
                         _stated_year(text[left:m.start("m")], day) not in (None, period[0]):
                     continue   # 當月還沒結束不會有實績;回顧舊月份或寫明是別的年份的也不收
             else:
-                period = tuple((stamp - series.release).isocalendar()[:2])
+                period = _week(stamp, series.release)
             found.setdefault(period, []).append(round(value, 4))
         for period, values in found.items():
             value = _agreed(values, 0.999)   # 同一篇裡同一期寫了兩個不同數字:不用

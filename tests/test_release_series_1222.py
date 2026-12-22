@@ -105,7 +105,8 @@ def test_prior_periods_count_as_evidence_only_when_listed():
     assert le._check(claim, []) == []
     assert any("75.2" in p for p in le._check(claim.replace("證券商", "某公司"), []))   # 沒提到該指標的條目不適用
     rs._FACTS["外資集中市場單週買賣超"] = [350.0]
-    assert "350" not in rs.facts("某公司：外資報告估資本支出 350 億元") and "350" in rs.facts("外資上週賣超 350 億元")
+    assert "350" not in rs.facts("某公司：外資報告估資本支出 350 億元") and all(
+        "350" in rs.facts(f"外資{w}賣超 350 億元") for w in ("上週", "上周", "12/14 當週", "前周"))
     le.reset()
 
 
@@ -139,6 +140,14 @@ def test_weekly_claims_recap_before_the_next_release_is_not_a_new_period():
     assert "18.1" in rs.lines([archive[1]], archive[:1])[0]
     out = rs.lines([_row("美國初領失業金人數升至20.5萬人", "2026-12-25")], archive + [recap])
     assert out[0].endswith("20.5") and out[0].count("→") == 2
+
+
+def test_thanksgiving_claims_come_out_on_wednesday():
+    before = _row("美國初領失業金人數21.3萬人", "2026-11-20")
+    early = {**_row("美國初領失業金人數22.5萬人", ""), "published_at": "2026-11-25T21:30:00+00:00"}   # 台北週四清晨
+    assert rs.lines([early], [before])[0].endswith("22.5")
+    after = _row("美國初領失業金人數升至23萬人", "2026-12-04")
+    assert rs.lines([after], [before, early])[0].count("→") == 2
 
 
 def test_other_years_are_told_apart():

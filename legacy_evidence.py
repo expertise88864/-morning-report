@@ -296,7 +296,9 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
         problems.append("編號不存在:" + "、".join(unknown[:3]))
     src = src or _sources()
     news = [q for i in ids if known(i) for q in (evidence_autocite.strict(src[i]) if i in strict else src[i])]
-    cited = news + _quantities(official_numbers.facts(block))   # 官方營收、EPS、稅後淨利也算來源
+    import release_series
+    # 官方營收、EPS、稅後淨利,以及提示詞列過的定期數據前幾期也算來源
+    cited = news + _quantities(official_numbers.facts(block)) + _quantities(release_series.facts(block))
     everything = [q for qs in src.values() for q in qs]
     text = _ID.sub(" ", _META.sub(" ", block))
     import target_price

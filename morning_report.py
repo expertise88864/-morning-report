@@ -23960,10 +23960,9 @@ def analyze_weekend_policy(gazette_records) -> str:
     prompt = _build_weekend_policy_prompt(gazette_records)
     if not prompt:
         return ""
-    # 這裡走 `_call_llm_text`,它**有跨 provider 備援**(主供應商掛掉會轉
-    # Gemini),所以「任一把金鑰」才是對的語意 —— 缺的只是 OPENAI。
-    # (抽取器那一處不同:它是明確分派、沒有跨 provider 備援,
-    #  所以要驗被選中的那一個,見 `_llm_key_available` 的呼叫點。)
+    # `_call_llm_text` 只分派給 LLM_PROVIDER 選定的一家,**沒有跨供應商備援**
+    # (使用者政策 2026-08-19)。這裡只先擋「一把金鑰都沒有」;選定的那家缺金鑰時,
+    # 由呼叫拋錯、整段省略。
     if not any((DEEPSEEK_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY,
                 OPENAI_API_KEY)):
         print("[weekend] 無 LLM 金鑰,略過政策深度解析", file=sys.stderr)

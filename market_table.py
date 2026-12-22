@@ -129,27 +129,27 @@ def _close(row: dict) -> str:
     return f"{value:.2f}%" if row["rate"] else f"{value:,.0f}" if value >= 1000 else f"{value:,.2f}"
 
 
-def table(head: tuple, body: list, first: str) -> str:
-    """數字表共用樣式。`data-mobile-layout=table`:手機上維持表格,不拆成一張張卡片。"""
-    def cells(kind: str, row, css: str) -> str:   # 字級放在表格上、對齊用屬性:每格少一段樣式,整表省約四成大小
-        return "".join(f'<{kind} align={"right" if i else "left"} style="padding:7px 3px;{css}'
-                       f'{f"width:{first};" if kind == "th" and not i else ""}">{c}</{kind}>'
-                       for i, c in enumerate(row))
-    lines = [f'<tr>{cells("th", head, f"font-size:12px;font-weight:600;color:{SUB};border-bottom:1px solid {INK};")}</tr>']
+def table(head: tuple, body: list, first: str, wide: tuple = ()) -> str:
+    """數字表共用樣式。`data-mobile-layout=table`:手機上維持表格,不拆成一張張卡片。
+    `wide`:只在電腦上顯示的欄位序號(手機放不下)。"""
+    # 留白用 cellpadding、框線放在列上:每格不帶樣式,整張表省下一半以上的大小
+    def cells(kind: str, row) -> str:
+        return "".join(f'<{kind}{" class=mail-wide" if i in wide else ""}{" align=right" if i else ""}'
+                       f'{f" width={first}" if kind == "th" and not i else ""}>{c}</{kind}>' for i, c in enumerate(row))
+    lines = [f'<tr align=left style="font-size:13px;color:{SUB};border-bottom:1px solid {INK};">{cells("th", head)}</tr>']
     for row in body:
         if len(row) == 1:
-            lines.append(f'<tr><td colspan={len(head)} style="padding:12px 3px 4px;font-size:12px;'
-                         f'font-weight:700;color:{NAVY};">{row[0]}</td></tr>')
+            lines.append(f'<tr><td colspan={len(head)} style="padding-top:16px;font-weight:700;color:{NAVY};">{row[0]}</td></tr>')
         else:
-            lines.append(f'<tr>{cells("td", row, f"border-bottom:1px solid {LINE};")}</tr>')
-    return ('<table data-mobile-layout="table" style="width:100%;border-collapse:collapse;font-size:14px;'
-            f'font-variant-numeric:tabular-nums;">{"".join(lines)}</table>')
+            lines.append(f'<tr style="border-bottom:1px solid {LINE};">{cells("td", row)}</tr>')
+    return ('<table data-mobile-layout="table" cellpadding=4 style="width:100%;border-collapse:collapse;font-size:15px;'
+            f'line-height:1.6;font-variant-numeric:tabular-nums;">{"".join(lines)}</table>')
 
 
 def _name(text: str) -> str:
     """括號裡的時點說明(今日盤中、官方匯率日期)另起一行小字,手機上才不會擠成四行。"""
     main, sep, note = text.partition("（")
-    small = f'<div style="font-size:12px;color:{SUB};">{htmllib.escape(note.rstrip("）"))}</div>' if sep else ""
+    small = f'<div style="font-size:13px;color:{SUB};">{htmllib.escape(note.rstrip("）"))}</div>' if sep else ""
     return htmllib.escape(main.strip()) + small
 
 
@@ -164,12 +164,12 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
             body.append((_name(r["name"]), _close(r),
                          *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1", "ytd")),
                          "–" if r["rank"] is None else str(r["rank"])))
-    note = (f'<div style="font-size:15px;line-height:1.75;margin-top:12px;"><b>怎麼讀</b>　{htmllib.escape(reading)}</div>'
+    note = (f'<div style="font-size:17px;line-height:1.75;margin-top:14px;"><b>怎麼讀</b>　{htmllib.escape(reading)}</div>'
             if reading else "")
     return ("<h2>跨市場表現</h2>"
-            f'<div style="font-size:12px;color:{SUB};margin:-6px 0 6px;">位置：一年內的百分位，100 是一年最高；1bp＝0.01 個百分點</div>'
-            + table(("", "收盤", "1 日", "5 日", "1 個月", "今年", "位置"), body, "25%") + note
-            + "".join(f'<div style="font-size:12px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點<span class="mail-wide">；位置＝一年內的百分位，100 是一年最高</span></div>'
+            + table(("", "收盤", "1 日", "5 日", "1 個月", "今年", "位置"), body, "28%", (4, 6)) + note
+            + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
                       for n in notes if n))
 
 

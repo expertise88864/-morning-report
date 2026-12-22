@@ -16,7 +16,7 @@ def test_rotation_keeps_one_rectangular_table_on_mobile():
         render_utils._render_sector_rotation_table(rot, {}) + '</body></html>')
     table = html.split('<table', 1)[1].split('</table>')[0]
     assert 'data-mobile-layout' in table and 'mail-stack' not in table
-    assert table.count('<th ') == 5 and table.count('<td ') == 5
+    assert table.count('<th ') == 4 and table.count('<td ') == 4   # 12-22:相對大盤併入第二欄
     assert '+5.4%' in table and 'white-space:nowrap' not in table
 
 

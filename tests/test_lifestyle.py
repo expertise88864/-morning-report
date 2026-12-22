@@ -3621,11 +3621,11 @@ def test_weather_card_renders_the_week_and_cwa_alerts(monkeypatch):
     # 2026-12-22 使用者:天氣留在前面 → 改成一地一列、一天一欄,縮短高度。
     # 判準只看**那張表**:警特報標題本來就帶「08/23」,整張卡比對會誤判。
     table = h[h.index("<table"):h.index("</table>")]
-    assert "08/23" not in table and "08/24" in table, "今天混進一週列"
+    assert "<br>23</th>" not in table and "<br>24</th>" in table, "今天混進一週列"
     # **未來要真的是七天**(r1 外審的 off-by-one 教訓:格數要數出來)
     assert table.count("<tr>") == 1 + len(mr.WEATHER_LOCATIONS)
-    assert table.count("~") == 7 * len(mr.WEATHER_LOCATIONS)
-    assert "08/24" in table and "彰化市" in table and "台中北區" in table
+    assert table.count("%</span>") == 7 * len(mr.WEATHER_LOCATIONS)
+    assert "彰化市" in table and "台中北區" in table
     assert "豪雨特報" in h and "海上颱風警報" in h
     assert "🌀" in h and "#b91c1c" in h, "颱風沒有紅字標記"
     # 天氣源掛掉 → 警特報仍在

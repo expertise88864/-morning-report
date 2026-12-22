@@ -1,4 +1,4 @@
-"""信件最前面的幾塊與新聞的三段寫法(2026-12-22 使用者選定的新版樣張)。
+"""信件最前面的幾塊與新聞的手機排版(2026-12-22 使用者選定的新版樣張)。
 
 模型照 `STANCE_LINES` / `NEWS_LAYOUT` 的格式寫,這裡解析成版面;模型沒照格式寫時,
 內容仍以一般段落顯示,不會消失。純文字處理,不做網路呼叫。
@@ -23,10 +23,9 @@ STANCE_LINES = """**第 3 行 — 導言（2～3 句）**：昨天台股與美�
 #: 放在整份指示的最後,蓋過前面各段的句式要求。
 NEWS_LAYOUT = """
 ## 版面定案（2026-12-22 使用者；與上面各段的格式說明衝突時，以這裡為準）
-七、七之二、八、九、十的每一則，正文固定依序寫三個標籤，寫在同一段、不換行：
-**主體（簡介）**：事實：發生什麼＋關鍵數字＋來源。影響：影響誰、透過什麼、多久看得到。觀察：接下來要盯的具體訊號或缺少的數字。
-- 三個標籤一個都不能少，也不可另加標籤。前情、與其他條目的關係寫在「影響」裡；A/B 級與信心照舊放在最後面。各段原本要求的則數、取材範圍與排除規則不變。
-- 「影響」要先講結論。缺金額或時程時，把缺的那個數字寫進「觀察」；「看不出量級」「資訊有限」「影響有限」這類句子整封信合計不超過兩次。
+- 七、七之二、八、九、十維持整段敘述，不加「事實／影響／觀察」之類的標籤；則數、取材範圍、排除規則與 A/B 級標示照舊。
+- 讀者主要用手機看。每則第一句就寫發生什麼事與關鍵數字，第二句寫對誰有什麼影響；背景放後面。一句只講一件事，盡量在 45 字內以句號結束，不用分號或破折號把三件事串成一句。
+- 「看不出量級」「資訊有限」「影響有限」這類句子整封信合計不超過兩次；缺金額或時程時，直接寫出缺的是哪個數字。
 - 七之三只寫未來 48 小時最重要的一件事，沒有就整段省略。標題後第一行寫「時間｜事件｜預期｜前值」，接著恰好三行，每行寫「- 情境｜結果｜先動的市場｜台股可能反應」。不寫機率，結果門檻只能用清單裡的預期值與前值。
 """
 
@@ -82,26 +81,26 @@ def _tone(pct: float | None) -> str:
         return ""
     shown = f"{pct:+.1f}%"
     color = SUB if float(shown[:-1]) == 0 else UP if pct > 0 else DOWN
-    return f' <span style="font-size:14px;color:{color};">{"0.0%" if color == SUB else shown}</span>'
+    return f' <span style="font-size:15px;color:{color};">{"0.0%" if color == SUB else shown}</span>'
 
 
 def header(report_date: str, weekday: str, clock: str) -> str:
     """白底信頭:日期、產出時間與報名。"""
     when = "　".join(x for x in (str(report_date), weekday, f"產出 {clock}" if clock else "") if x)
     return (f'<div style="padding:0 0 12px;border-bottom:3px solid {NAVY};margin-bottom:14px;">'
-            f'<div style="font-size:13px;color:{SUB};">{htmllib.escape(when)}</div>'
-            f'<h1 style="margin:2px 0 0;font-size:24px;color:{NAVY};">台股晨報</h1></div>')
+            f'<div style="font-size:13px;color:{SUB};" data-brief="1">{htmllib.escape(when)}</div>'
+            f'<h1 style="margin:2px 0 0;font-size:26px;color:{NAVY};">台股晨報</h1></div>')
 
 
 def lead(summary: str, rest: str, tiles: list) -> str:
     """今日結論:一句標題、導言,以及立場與開盤預估三格。`tiles`:[(名稱, 值, 漲跌%)]。"""
-    head = (f'<div style="font-size:19px;font-weight:700;line-height:1.5;margin:18px 0 8px;">{_inline(summary)}</div>'
+    head = (f'<div style="font-size:21px;font-weight:700;line-height:1.45;margin:22px 0 10px;">{_inline(summary)}</div>'
             if summary else "")
     lines = [ln.strip().lstrip(">").strip() for ln in str(rest or "").split("\n")]
-    body = "".join(f'<div style="font-size:15px;line-height:1.75;margin-bottom:6px;">{_inline(ln)}</div>'
-                   for ln in lines if ln)
-    cells = "".join(f'<td style="padding:10px 12px;font-size:12px;color:{SUB};">{htmllib.escape(name)}'
-                    f'<div style="font-size:16px;font-weight:700;color:{INK};">{htmllib.escape(value)}{_tone(pct)}</div></td>'
+    body = "".join(f'<div style="font-size:17px;line-height:1.75;margin-bottom:10px;">{_inline(ln)}</div>'
+                   for line in lines if line for ln in paragraphs(line))
+    cells = "".join(f'<td style="padding:10px 12px;font-size:13px;color:{SUB};">{htmllib.escape(name)}'
+                    f'<div style="font-size:17px;font-weight:700;color:{INK};">{htmllib.escape(value)}{_tone(pct)}</div></td>'
                     for name, value, pct in tiles if value)
     strip = (f'<table role="presentation" class="mail-kpi" style="width:100%;border-collapse:collapse;background:{PALE};margin:12px 0 4px;">'
              f'<tr>{cells}</tr></table>' if cells else "")
@@ -112,10 +111,10 @@ def calls(items: list) -> str:
     if not items:
         return ""
     rows = "".join(
-        f'<tr><td style="width:24px;vertical-align:top;font-size:16px;font-weight:700;color:{NAVY};">{i}</td>'
-        f'<td style="padding-bottom:14px;"><div style="font-size:16px;font-weight:700;line-height:1.5;">{_inline(title)}</div>'
-        f'<div style="font-size:15px;line-height:1.7;">{_inline(why)}</div>'
-        f'<div style="font-size:14px;line-height:1.6;color:{SUB};"><b>什麼情況代表看錯</b>　{_inline(wrong)}</div></td></tr>'
+        f'<tr><td style="width:24px;vertical-align:top;font-size:17px;font-weight:700;color:{NAVY};">{i}</td>'
+        f'<td style="padding-bottom:22px;"><div style="font-size:17px;font-weight:700;line-height:1.5;">{_inline(title)}</div>'
+        f'<div style="font-size:17px;line-height:1.75;margin:4px 0 6px;">{_inline(why)}</div>'
+        f'<div style="font-size:15px;line-height:1.6;color:{SUB};"><b>什麼情況代表看錯</b><br>{_inline(wrong)}</div></td></tr>'
         for i, (title, why, wrong) in enumerate(items, 1))
     title = "三個" if len(items) == 3 else "兩個" if len(items) == 2 else ""
     return (f"<h2>今天的{title}判斷</h2>"
@@ -150,40 +149,110 @@ def take_scenarios(text: str) -> tuple[str, str]:
                   f'<div style="font-size:13px;color:{SUB};margin:-6px 0 6px;">{_inline("　".join(event))}</div>' + body)
 
 
-_BLOCK = re.compile(r"(<(p|li)\b[^>]*>)(.*?)(</\2>)", re.S)
-_LABEL = re.compile(r"\s*(?:<strong[^>]*>\s*)?(事實|影響|觀察)\s*[:：]\s*(?:</strong>\s*[:：]?)?\s*")
+_ITEM = re.compile(r"<(p|li)\b[^>]*>(.*?)</\1>", re.S)
+_LEAD = re.compile(r"\s*<strong\b[^>]*>(.*?)</strong>\s*[：:，,。]?\s*", re.S)
+_ABOUT = re.compile(r"（((?:\d{4,6}[A-Z]?|[A-Z][A-Z.]{0,5}))，([^（）<>]{4,}(?:（[^（）<>]*）[^（）<>]*)*)）")
+_GRADE = re.compile(r"<strong\b[^>]*>\s*\[([A-D] ?級[^<\]]*)\]\s*</strong>")
+_SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；　]{1,16}|\s)+)$")
+_TOKEN = re.compile(r"<[^>]+>|[^<]+")
+_STOP = re.compile(r"[。！？][」』）]?|；")
+#: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。
+_PARA_MAX, _PARA_MIN = 96, 24
 
-_GRADE = re.compile(r"<strong[^>]*>\s*(\[[AB] ?級[^<\]]*\])\s*</strong>")
+
+def _visible(html: str) -> int:
+    return len(re.sub(r"<[^>]+>", "", html).strip())
 
 
-def label_rows(html: str) -> str:
-    """「事實：…影響：…觀察：…」排成三段。三個標籤依序各出現一次才動,其餘段落原樣。
-    A／B 級與信心是註記,改成灰色小字。"""
-    def split(match: re.Match) -> str:
-        body = match[3]
-        found = list(_LABEL.finditer(body))
-        if [m[1] for m in found] != ["事實", "影響", "觀察"]:
-            return match[0]
-        # 標籤前只能是句尾、標題或開頭,句中的「對毛利的影響：」不算
-        if any(body[:m.start()].rstrip() and not re.search(r"[。！？!?；;：:）)\]>」』]$", body[:m.start()].rstrip())
-               for m in found):
-            return match[0]
-        title = re.sub(r"\s*[:：]\s*((?:</strong>)?)\s*$", r"\1", body[:found[0].start()].rstrip())
-        out = title
-        for i, m in enumerate(found):
-            end = found[i + 1].start() if i < 2 else len(body)
-            out += (("<br>" if out else "") + f'<b style="color:{NAVY};">{m[1]}</b>　' + body[m.end():end].strip())
-        return match[1] + out + match[4]
-    return _GRADE.sub(rf'<span style="font-size:12px;color:{SUB};">\1</span>', _BLOCK.sub(split, html))
+def paragraphs(html: str) -> list[str]:
+    """在句尾把長段落分成短段;一個字都不改,標籤(粗體、連結)裡面不切。"""
+    sentences, current, depth = [], "", 0
+    for token in _TOKEN.findall(html):
+        if token.startswith("<"):
+            depth += 0 if token.startswith("<br") else -1 if token.startswith("</") else 1
+            current += token
+            continue
+        start = 0
+        for stop in (_STOP.finditer(token) if depth == 0 else ()):
+            sentences.append(current + token[start:stop.end()])
+            current, start = "", stop.end()
+        current += token[start:]
+    if current.strip():
+        sentences.append(current)
+    out: list[str] = []
+    for sentence in sentences:
+        size = _visible(sentence)
+        if out and (_visible(out[-1]) + size <= _PARA_MAX or size < _PARA_MIN or _visible(out[-1]) < _PARA_MIN):
+            out[-1] += sentence
+        else:
+            out.append(sentence)
+    return [p.strip() for p in out if p.strip()]
+
+
+def point(text: str) -> str:
+    """Podcast 的一點:長句在句號或分號處斷行,開頭的短主題(「AI 眼鏡：」)加粗。"""
+    parts = paragraphs(htmllib.escape(text))
+    if parts:
+        parts[0] = re.sub(r"^([^：。，；]{2,14}：)", r"<b>\1</b>", parts[0])
+    return parts[0] + "".join(f'<div style="margin-top:6px;">{p}</div>' for p in parts[1:]) if parts else ""
+
+
+def _item(body: str) -> str:
+    """一則新聞:標題獨立一行、公司簡介小字、短段落、最後一行放把握程度與來源。"""
+    grade = _GRADE.search(body)
+    if grade:
+        body, sources = body[:grade.start()], body[grade.end():].strip(" 　。\n")
+    else:
+        tail = _SOURCES.search(body)
+        sources = tail[1].strip() if tail else ""
+        body = body[:tail.start()] if tail else body
+    lead, out = _LEAD.match(body), ""
+    if lead:
+        title, body = lead[1].strip().rstrip("：:"), body[lead.end():]
+        about = _ABOUT.search(title)
+        if about:
+            title = f"{title[:about.start()]}（{about[1]}）{title[about.end():]}"
+        out = f'<div style="font-weight:700;line-height:1.5;">{title}</div>'
+        if about:
+            out += f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{about[2]}</div>'
+    out += "".join(f'<div style="margin-top:8px;">{p}</div>'
+                   for p in paragraphs(body))
+    meta = "　".join(x for x in (grade[1] if grade else "", sources) if x)
+    return out + (f'<div style="font-size:13px;line-height:1.6;margin-top:8px;color:{SUB};">{meta}</div>' if meta else "")
+
+
+def reading(html: str) -> str:
+    """分析段落改成適合手機讀的樣子;文字、連結與則數不變,失敗回原文。"""
+    css = (f"margin:0 0 20px;padding:0 0 20px;border-bottom:1px solid {LINE};"
+           f"font-size:17px;line-height:1.75;color:{INK};")
+
+    def swap(match: re.Match) -> str:
+        if _visible(match[2]) < 60:         # 短句(清單、說明)照原樣
+            return match[0].replace("font-size:14px", "font-size:17px")
+        kind = "li" if match[1] == "li" else "div"
+        plain = "list-style:none;" if kind == "li" else ""
+        return f'<{kind} style="{plain}{css}">{_item(match[2])}</{kind}>'
+
+    def whole_list(match: re.Match) -> str:
+        inner = match[2]
+        items = _ITEM.findall(inner)
+        return ('<ul style="margin:0;padding:0;list-style:none;">' if items and all(_visible(i[1]) >= 60 for i in items)
+                else match[1]) + inner + "</ul>"
+    try:
+        return _ITEM.sub(swap, re.sub(r"(<ul\b[^>]*>)(.*?)</ul>", whole_list, html, flags=re.S))
+    except Exception as exc:  # noqa: BLE001 - 版面不可讓晨報斷
+        print(f"::warning::brief_reading_failed:{type(exc).__name__}", flush=True)
+        return html
 
 
 _NUMBERED = re.compile(r"(<h2\b[^>]*>\s*)[一二三四五六七八九十]+(?:之[一二三四五六七八九十]+)?、")
 
 
+#: 標題尾巴的括號說明另起一行小字,手機上標題才不會折成兩行。
+_ASIDE = re.compile(r"(<h2\b[^>]*>[^<（]{2,}?)\s*（([^<]*)）\s*(</h2>)")
+
+
 def plain_headings(html: str) -> str:
     """標題不編號:隱藏過的段落讓編號跳號,讀者也用不到。只用在寄出去的那一份。"""
-    return _NUMBERED.sub(r"\1", html).replace("昨夜三大重點", "昨夜重點")
-
-
-def divider() -> str:
-    return f'<div style="margin:36px 0 0;border-top:1px solid {LINE};"></div>'
+    html = _NUMBERED.sub(r"\1", html).replace("昨夜三大重點", "昨夜重點")
+    return _ASIDE.sub(rf'\1<span style="display:block;font-size:13px;font-weight:400;color:{SUB};">\2</span>\3', html) if "data-brief" in html else html

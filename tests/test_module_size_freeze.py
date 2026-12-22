@@ -215,8 +215,8 @@ MODULE_CEILINGS = {
     "fulltext_fetch.py": 64,   # +抽正文一次一篇、當機重跑時可停用(2026-12-22 segfault);前值 60;全文並行抓取(2026-10-30)
     "mover_news.py": 75,   # 大漲大跌權值股補查新聞(2026-10-30)
     "announcement_filter.py": 110,   # 觀測站例行公告不上卡(2026-10-29);募資、法說、生技(10-30)
-    "brief_theme.py": 140,   # 信件的統一配色與字級(2026-12-22 新版版面)
-    "brief_blocks.py": 205,   # 信頭、導言、三個判斷、情境表與新聞三段寫法
+    "brief_theme.py": 175,   # 信件的統一配色、字型與字級(2026-12-22 新版版面;手機閱讀)
+    "brief_blocks.py": 280,   # 信頭、導言、三個判斷、情境表與新聞的手機排版
     "market_table.py": 205,   # 跨市場表現表
     "forecast_review.py": 140,   # 預測與檢討表
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)

@@ -129,7 +129,7 @@ def taiex_card_text(pred: dict | None, pct: float | None) -> str:
     if pct is None or not close:
         return ""
     color = "#dc2626" if pct > 0 else "#16a34a" if pct < 0 else "#64748b"
-    return f'加權指數 <b>{close:,.0f}</b> <b style="color:{color};">{pct:+.2f}%</b>　｜ '
+    return f'加權指數 <b>{close:,.0f}</b> <b style="color:{color};">{pct:+.2f}%</b><br>'
 
 
 def big_move_rule(pct: float | None, breadth: dict | None, when: str = "昨日") -> str:

@@ -12,9 +12,12 @@ import re
 INK, SUB, LINE, NAVY = "#16202e", "#5b6675", "#dfe4ea", "#12305a"
 UP, DOWN, PALE = "#b4232a", "#1c7a4a", "#f5f7fa"   # 台股慣例:紅漲綠跌
 PALETTE = frozenset({INK, SUB, LINE, NAVY, UP, DOWN, PALE, "#ffffff"})
-H2 = (f"margin:32px 0 12px;padding:12px 0 0;border-top:2px solid {NAVY};color:{NAVY};"
-      "font-size:19px;font-weight:700;line-height:1.4;")
-H3 = f"margin:20px 0 8px;color:{INK};font-size:16px;font-weight:700;line-height:1.5;"
+H2 = (f"margin:44px 0 16px;padding:14px 0 0;border-top:3px solid {NAVY};color:{NAVY};"
+      "font-size:21px;font-weight:700;line-height:1.35;")
+H3 = f"margin:24px 0 8px;color:{INK};font-size:17px;font-weight:700;line-height:1.5;"
+#: 各裝置內建、為螢幕閱讀設計的黑體:iPhone 蘋方、Android 思源黑體、Windows 微軟正黑體。
+#: Gmail 不會下載網頁字型,也不保證留下 <body> 的樣式,所以寫在內容容器上。
+FONT = "-apple-system,BlinkMacSystemFont,Roboto,'Segoe UI','PingFang TC','Noto Sans TC','Microsoft JhengHei UI','Microsoft JhengHei',sans-serif"
 #: 圖表靠深淺分辨最新一格,換色會看不出來;帶這個屬性的元素不改。
 KEEP = "data-chart"
 
@@ -64,18 +67,41 @@ def _ground(value: str) -> str:
     return PALE if light > 0.75 else NAVY
 
 
-def _size(match: re.Match) -> str:
-    size = float(match[1])
+_FONT_SIZE = re.compile(r"(?:^|;)\s*font-size\s*:\s*(\d+(?:\.\d+)?)px")
+_LEADING = re.compile(r"(?:^|;)\s*line-height\s*:\s*(\d(?:\.\d+)?)\s*(?=;|$)")
+
+
+def _size(size: float, prose: bool) -> str:
+    """字級只留 13(註記)、15(表格)、16(次要內文)、17(新聞內文)、21、26。
+
+    手機是主要閱讀環境:小於 13 的字一律放大;行高 1.65 以上代表整段文字,至少 16。
+    """
     if size < 10:
-        return match[0]           # 收件匣預覽字刻意縮到看不見
-    for limit, target in ((12.5, 12), (13.5, 13), (14.5, 14), (15.5, 15), (17.5, 16), (22, 19)):
+        return f"{size:g}px"      # 收件匣預覽字刻意縮到看不見
+    if size <= 12.5:
+        return "13px"
+    if size <= 15.5 and prose:
+        return "16px"
+    for limit, target in ((13.5, 13), (15.5, 15), (16.5, 16), (18, 17), (22, 21)):
         if size <= limit:
             return f"{target}px"
-    return "24px"
+    return "26px"
+
+
+_WHITE_CARD = re.compile(r"(?=.*(?:^|;)\s*border:1px solid)(?=.*background:\s*#(?:fff|ffffff)\b)", re.S | re.I)
+_CARD_ROW = re.compile(r"(10px) 14px")   # 在地快訊的主題列
 
 
 def _style(css: str) -> str:
     out = []
+    if _WHITE_CARD.match(css):        # 白底外框只會吃掉手機的寬度:拿掉框線與左右留白
+        css = re.sub(r"(?:^|;)\s*(?:border|padding):[^;]*", "", css)
+    elif "border-bottom" in css and "background" not in css:
+        css = _CARD_ROW.sub(r"\1 0", css)
+    leading = _LEADING.search(css)
+    prose = bool(leading) and float(leading[1]) >= 1.65
+    size = _FONT_SIZE.search(css)
+    note = prose and bool(size) and float(size[1]) <= 12.5
     for part in css.split(";"):
         name, sep, value = part.partition(":")
         key = name.strip().lower()
@@ -94,7 +120,9 @@ def _style(css: str) -> str:
         elif key.startswith("border"):
             value = _HEX.sub(lambda m: NAVY if m[0].lower() == NAVY else INK if m[0].lower() == INK else LINE, value)
         elif key == "font-size":
-            value = _SIZE.sub(_size, value)
+            value = _SIZE.sub(lambda m: _size(float(m[1]), prose), value)
+        elif key == "line-height" and note:
+            value = "1.6"         # 註記的行高收緊,才不會被當成內文
         out.append(f"{key}:{value}")
     return ";".join(dict.fromkeys(out)) + (";" if out else "")
 
@@ -111,6 +139,8 @@ def _retag(match: re.Match) -> str:
 
     def swap(m: re.Match) -> str:
         css = _style(m[3])
+        if name in ("strong", "b"):
+            css = css.replace(f"color:{NAVY}", f"color:{INK}")   # 粗體用黑色,深藍只留給標題
         return f"{m[1]}{m[2]}{css}{m[2]}" if css else ""
     return _STYLE.sub(swap, tag)
 

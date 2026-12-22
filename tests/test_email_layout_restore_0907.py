@@ -85,7 +85,7 @@ def test_final_price_table_is_not_mobile_cards(monkeypatch):
     assert "mail-stack" not in table.get("class", [])
     assert not table.select(".mail-label")
     assert len(table.find_all("tr")) == 5
-    assert all(len(row.find_all(["td", "th"])) == 7 for row in table.find_all("tr"))
+    assert all(len(row.find_all(["td", "th"])) == 4 for row in table.find_all("tr"))   # 12-22:手機上七欄太擠,次要數字改放第二行
     assert "120.54" in table.text and "2,440" in table.text
     assert soup.select('table[role="presentation"].mail-reading')
 

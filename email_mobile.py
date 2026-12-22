@@ -33,6 +33,14 @@ _CSS = """<style id="morning-mobile">
 .mail-ma200 td{text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:3px 10px!important;border:0!important;}
 }
 </style>"""
+#: 新版版面(`brief_blocks.header` 帶 data-brief)的字級已寫在行內,手機只需要收掉寬欄位;
+#: 舊規則會把 17px 的內文壓回 15px。星期日的信仍用上面那一組。
+_BRIEF_CSS = (_CSS.replace("@media screen and (max-width:600px){\n", ".mail-reading td,.mail-reading th{font-family:inherit;}\n@media screen and (max-width:600px){\n").replace(".mail-reading p,.mail-reading li{font-size:15px!important;line-height:1.7!important;word-wrap:break-word;}\n",
+                           ".mail-wide{display:none!important;}\n.mail-reading p,.mail-reading li{word-wrap:break-word;}\n")
+              .replace(".mail-reading h2{font-size:19px!important;line-height:1.45!important;}\n", "")
+              .replace(".mail-reading h3{font-size:16px!important;line-height:1.45!important;}\n", "")
+              .replace("font-size:14px!important;padding:8px 5px!important", "font-size:15px!important;padding:8px 5px!important")
+              .replace("font-size:12px!important;line-height:1.5!important;font-weight:600", "font-size:13px!important;line-height:1.5!important;font-weight:600"))
 _CLASS = re.compile(r'\bclass\s*=\s*([\'"])(.*?)\1', re.I | re.S)
 
 
@@ -139,4 +147,4 @@ def enhance(html: str) -> str:
                 decorate(cell, suffix=suffix)
     for offset, size, value in sorted(edits, reverse=True):
         html = html[:offset] + value + html[offset + size:]
-    return html.replace("</head>", _CSS + "</head>", 1)
+    return html.replace("</head>", (_BRIEF_CSS if "data-brief" in html else _CSS) + "</head>", 1)

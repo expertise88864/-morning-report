@@ -120,4 +120,4 @@ def margin_card_text(margin: dict | None, session: str = "") -> str:
         return ""
     change, day = margin.get("margin_change_100m_twd"), str(margin.get("date") or "").replace("/", "-")
     label = f"（{day[5:].replace('-', '/')} 資料）" if day and day != str(session or "") else ""
-    return f"　｜ 融資餘額{label} <b>{balance:,.1f} 億</b>" + (f"（{change:+,.1f} 億）" if change is not None else "")
+    return f"<br>融資餘額{label} <b>{balance:,.1f} 億</b>" + (f"（{change:+,.1f} 億）" if change is not None else "")

@@ -674,12 +674,10 @@ def _render_event_calendar_html(events: list[dict]) -> str:
                    time=_h.escape(str(e.get("time") or "")))
               for e in events]
     rows = "".join(
-        f"<tr><td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;"
-        f"font-weight:700;white-space:nowrap;font-size:13px;'>"
-        f"{e['date'].strftime('%m/%d')}（{'一二三四五六日'[e['date'].weekday()]}）{e.get('time', '')}</td>"
-        f"<td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;"
-        f"color:{'#b91c1c' if e.get('impact') == 'high' else '#475569'};'>{e['title']}"
-        + (f"<span style='color:#94a3b8;font-size:12px;'>　{e['note']}</span>" if e.get("note") else "")
+        f"<tr><td style='padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:15px;line-height:1.6;'><b>"
+        f"{e['date'].strftime('%m/%d')}（{'一二三四五六日'[e['date'].weekday()]}）{e.get('time', '')}</b><br>"
+        f"<span style='color:{'#b91c1c' if e.get('impact') == 'high' else '#1f2937'};'>{e['title']}</span>"
+        + (f"<div style='color:#94a3b8;font-size:12px;'>{e['note']}</div>" if e.get("note") else "")
         + "</td></tr>"
         for e in events[:12])
     return (
@@ -739,6 +737,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
     預設維持原行為(14 集、台系 15 條)。"""
     if not episodes:
         return ""
+    import brief_blocks
     from podcast_stance import direction as attributed_direction
     dir_label = {"bullish": ("看多", "#dc2626"), "bearish": ("看空", "#16a34a"),
                  "neutral": ("中性", "#64748b"), "unknown": ("提及，未確認多空表態", "#64748b")}
@@ -750,7 +749,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
         if compact_points is not None:               # 局部縮減:進一步壓低每集條數
             max_pts = min(max_pts, compact_points)
         points = "".join(
-            f"<li style='margin:4px 0;'>{htmllib.escape(str(p))}</li>"
+            f"<li style='margin:0 0 12px;'>{brief_blocks.point(str(p))}</li>"
             for p in (d.get("summary_points") or [])[:max_pts])
         ticker_rows = ""
         for t in (d.get("tickers") or [])[:8]:
@@ -769,11 +768,9 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
                     check_html += (f"<div style='font-size:12px;color:#64748b;'>相關報導 {date}："
                                    f"<a href='{link}'>{title}</a>（標題含此名稱，未核對公司身分或證實觀點）</div>")
             ticker_rows += (
-                f"<div style='padding:6px 0;border-bottom:1px dashed #e2e8f0;'>"
-                f"<b style='color:{color};'>[{label}]</b> "
-                f"<b>{disp}</b>"
-                f"<span style='color:#475569;font-size:13px;'>"
-                f" — {htmllib.escape(str(t.get('reason', '')))}</span>"
+                f"<div style='padding:10px 0;border-top:1px solid #e2e8f0;font-size:15px;line-height:1.6;'>"
+                f"<b>{disp}</b> <span style='color:{color};font-size:13px;'>[{label}]</span>"
+                f"<div style='color:#475569;'>{htmllib.escape(str(t.get('reason', '')))}</div>"
                 f"{check_html}</div>")
         extras = ""
         for key, label in (("market_view", "大盤觀點"), ("action_view", "操作思路")):
@@ -787,14 +784,13 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
             extras += (f"<div style='font-size:12px;color:#64748b;margin-top:6px;"
                        f"font-style:italic;'>「{htmllib.escape(quote)}」</div>")
         cards.append(
-            f"<div style='border:1px solid #e2e8f0;border-radius:10px;padding:14px;"
-            f"margin:10px 0;background:#ffffff;'>"
-            f"<div style='font-size:14px;font-weight:700;color:#0f172a;'>"
+            f"<div style='margin:0 0 28px;'>"
+            f"<div style='padding:8px 12px;background:#f1f5f9;font-size:17px;font-weight:700;color:#0f172a;'>"
             f"{htmllib.escape(str(ep.get('show', '')))}"
-            f"<span style='font-weight:400;color:#64748b;font-size:12px;'> ・ "
+            f"<div style='font-weight:400;color:#64748b;font-size:13px;line-height:1.5;'>"
             f"{htmllib.escape(str(ep.get('title', '')))}"
-            f"{_episode_age_tag(ep, as_of)}</span></div>"
-            f"<ul style='margin:8px 0;padding-left:20px;font-size:13px;color:#1f2937;"
+            f"{_episode_age_tag(ep, as_of)}</div></div>"
+            f"<ul style='margin:12px 0;padding-left:20px;font-size:16px;color:#1f2937;"
             f"line-height:1.7;'>{points}</ul>"
             f"{ticker_rows}{extras}</div>")
     return (
@@ -829,12 +825,10 @@ def _render_sector_rotation_table(rot: dict, heat: dict) -> str:
     def _col(v) -> str:
         return "#dc2626" if (v or 0) >= 0 else "#16a34a"
 
-    def _cell(txt, *, color="", bold=False, align="right", muted=False) -> str:
-        style = ("padding:5px 6px;border-bottom:1px solid #f1e6d2;font-size:12px;"
-                 f"text-align:{align};white-space:normal;overflow-wrap:anywhere;"
-                 + (f"color:{color};" if color else ("color:#94a3b8;" if muted else ""))
+    def _cell(txt, *, color="", bold=False, align="right", muted=False) -> str:   # 留白與框線在表格與列上
+        style = ((f"color:{color};" if color else ("color:#94a3b8;" if muted else ""))
                  + ("font-weight:700;" if bold else ""))
-        return f"<td style='{style}'>{txt}</td>"
+        return f"<td align={align}" + (f" style='{style}'" if style else "") + f">{txt}</td>"
 
     trs = []
     for r in rows:
@@ -852,32 +846,31 @@ def _render_sector_rotation_table(rot: dict, heat: dict) -> str:
             except (TypeError, ValueError):
                 lead = ""
         name_cell = (f"{tag}{_h.escape(ind)}"
-                     + (f"<div style='font-size:11px;color:#94a3b8;font-weight:400;'>成交代表 {lead}</div>"
+                     + (f"<div style='font-size:11px;color:#94a3b8;font-weight:400;'>{lead}</div>"
                         if lead else ""))
         if s:
             share = s.get("value_share_pct")
             inst = s.get("inst_net_yi")
             today = (f"{float(share):.1f}%" if isinstance(share, (int, float)) else "—")
-            today += (f"・法人 {float(inst):+,.0f} 億" if isinstance(inst, (int, float)) else "")
+            today += (f"<div style='font-size:11px;color:#94a3b8;'>法人 {float(inst):+,.0f} 億</div>" if isinstance(inst, (int, float)) else "")
         else:
             today = "—"
         trs.append(
-            "<tr>" + _cell(name_cell, align="left", bold=True)
-            + _cell(f"{med:+.1f}%", color=_col(med), bold=True)
-            + _cell(f"{rel:+.1f}", color=_col(rel))
+            "<tr style='border-bottom:1px solid #f1e6d2;'>" + _cell(name_cell, align="left", bold=True)
+            + _cell(f"<b>{med:+.1f}%</b><div style='font-size:11px;'>{rel:+.1f}</div>", color=_col(med))
             + _cell(f"{int(r.get('up_5d') or 0)}/{int(r.get('members') or 0)}")
             + _cell(today, muted=not s) + "</tr>")
     head = "".join(
-        f"<th style='padding:5px 6px;font-size:11px;color:#92400e;text-align:{a};"
+        f"<th align='{a}' style='padding:5px 3px;font-size:11px;color:#475569;"
         f"border-bottom:1px solid #fcd9b6;white-space:normal;'>{t}</th>"
-        for t, a in (("類股", "left"), ("5 日中位", "right"), ("相對大盤", "right"),
-                     ("5 日上漲/檔", "right"), ("今日成交占比・法人", "right")))
+        for t, a in (("類股・成交代表", "left' width='40%"), ("5 日中位<br>相對大盤", "right' width='20%"),
+                     ("上漲/檔", "right' width='16%"), ("成交占比<br>法人", "right' width='24%")))
     mm = float((rot or {}).get("market_median") or 0)
     return (
-        "<div style='margin:4px 0 14px;padding:10px 12px;background:#fffbeb;border-radius:8px;'>"
+        "<div style='margin:4px 0 24px;'>"
         "<div style='font-size:13px;font-weight:600;color:#92400e;margin-bottom:6px;'>"
         f"近 5 日資金輪動（各類股中位漲幅 vs 大盤中位 {mm:+.1f}%；▲ 強勢 / ▼ 轉弱）</div>"
-        "<div><table data-mobile-layout='table' style='width:100%;table-layout:fixed;border-collapse:collapse;'>"
+        "<div><table data-mobile-layout='table' style='width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.5;' cellpadding=4>"
         f"<tr>{head}</tr>{''.join(trs)}</table></div>"
         "<div style='font-size:11px;color:#94a3b8;margin-top:6px;'>"
         "※ 5 日中位 / 相對大盤 / 上漲檔數＝晨報 universe 成分股口徑（相對 &gt;0＝股價相對表現較強，不代表資金淨流入）；"
@@ -1304,18 +1297,21 @@ def _render_sports_html(sports: dict, htmllib) -> str:
              "季前賽進行中(賽果不列;例行賽開打後恢復完整賽況)</div>" + _nba_poly_lines() + "</div>")
         _nba_champ_shown = True
     elif nba:
+        notes = {str(g.get("note") or "") for g in nba[-8:]}
+        shared = notes.pop() if len(notes) == 1 else ""   # 每場註記都一樣時只在標題寫一次,手機上少一半行數
         rows = "".join(
-            f"<div style='font-size:13px;color:#334155;line-height:1.9;'>"
-            f"{g.get('date', '')}　{_nba_zh(g['text'])}"
+            f"<div style='font-size:15px;color:#334155;line-height:1.6;margin-top:4px;'>"
+            f"<span style='color:#94a3b8;'>{g.get('date', '')}</span> {_nba_zh(g['text'])}"
             + (f"　<span style='color:#b91c1c;font-weight:700;'>{htmllib.escape(_nba_zh(g['series']))}</span>"
                if g.get("series") else "")
             + (f"<div style='font-size:12px;color:#94a3b8;'>{htmllib.escape(g['note'])}</div>"
-               if g.get("note") else "")
+               if g.get("note") and not shared else "")
             + "</div>"
             for g in nba[-8:])   # 11-05 使用者:賽果最多 8 場,留最新的
         _mark("NBA")
         _add(
-            f"<div style='margin:8px 0;'><b style='color:#0f172a;'>NBA 最新賽況（台北時間）</b>{rows}"
+            "<div style='margin:8px 0;'><b style='color:#0f172a;'>NBA 最新賽況（台北時間）</b>"
+            + (f"<span style='font-size:12px;color:#94a3b8;'>　{htmllib.escape(shared)}</span>" if shared else "") + rows
             + _nba_poly_lines() + "</div>")
         _nba_champ_shown = True
     if nba_fav:

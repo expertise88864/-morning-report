@@ -15490,7 +15490,7 @@ def _render_weather_html(locs: list[dict],
     if not locs and not suspension and not alerts:
         return ""
     import html as _h
-    parts = "　|　".join(
+    parts = "<br>".join(
         f"<b>{loc['name']}</b> {loc['t_min']}~{loc['t_max']}°C {loc['label']}・降雨 {loc['rain_prob']}%"
         for loc in locs) if locs else "(天氣資料暫缺)"
     # 未來一週(2026-08-23 使用者要一週;2026-09-03:兩地各一行七格在
@@ -15510,14 +15510,14 @@ def _render_weather_html(locs: list[dict],
         # 2026-12-22 新版:天氣留在最前面,改成一地一列、一天一欄,手機上只佔三列高。
         _td = "text-align:center;padding:3px 0;"
         head = "".join(f"<th style='{_td}font-weight:400;color:#475569;'>"
-                       f"{next(by[d] for _, by in cols if d in by).get('wd', '')}<br>{d[5:].replace('-', '/')}</th>" for d in dates)
+                       f"{next(by[d] for _, by in cols if d in by).get('wd', '')}<br>{int(d[8:])}</th>" for d in dates)
         rows = "".join(
             f"<tr><td style='padding:3px 0;color:#475569;'>{_h.escape(n)}</td>" + "".join(
-                f"<td style='{_td}white-space:nowrap;'>{by[d]['t_min']}~{by[d]['t_max']}<br>"
+                f"<td style='{_td}'><b>{by[d]['t_max']}</b><br>{by[d]['t_min']}<br>"
                 f"<span style='color:#0369a1;'>{by[d]['rain_prob']}%</span></td>" if d in by
                 else f"<td style='{_td}color:#94a3b8;'>—</td>" for d in dates) + "</tr>" for n, by in cols)
-        return ("<table data-mobile-layout='table' style='width:100%;border-collapse:collapse;font-size:12px;"
-                f"line-height:1.4;margin-top:6px;'><tr><th style='width:15%;'></th>{head}</tr>{rows}</table>")
+        return ("<table data-mobile-layout='table' style='width:100%;border-collapse:collapse;font-size:15px;"
+                f"line-height:1.4;margin-top:6px;'><tr><th style='width:20%;'></th>{head}</tr>{rows}</table>")
 
     week_html = _week_table(locs)
     # CWA 警特報(颱風紅字、其餘橙字;可點官方頁;無警報日自動消失)。
@@ -15547,8 +15547,8 @@ def _render_weather_html(locs: list[dict],
     return (
         f"<div style='background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;"
         f"padding:12px 16px;margin:0 0 14px;font-size:13px;color:#0c4a6e;line-height:1.8;'>"
-        f"<b>早安!</b>　{parts}<br>"
-        f"<span style='color:#0369a1;'>{_weather_advice(locs)}</span>"
+        f"{parts}<br>"
+        f"<span style='color:#0369a1;'>早安!{_weather_advice(locs)}</span>"
         f"{week_html}{alerts_html}{signal_html}{susp_html}</div>")
 
 
@@ -22096,10 +22096,9 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         <div style="background:#f1f5f9;border-radius:10px;padding:14px 18px;margin:12px 0;">
           <div style="font-size:13px;color:#475569;font-weight:700;margin-bottom:6px;">大盤成交額與市場廣度{_lts_label}</div>
           <div style="font-size:14px;color:#0f172a;line-height:1.7;">
-            {_polish.taiex_card_text(taiex_pred, quotes.get('TAIEX_SESSION_PCT'))}成交金額 <b>{quotes.get('TAIEX_SESSION_VALUE_YI') or breadth.get('total_value_yi',0):,.0f} 億</b>　｜
-            上漲 <b style="color:#dc2626;">{adv}</b> 檔・下跌 <b style="color:#16a34a;">{dec}</b> 檔・平盤 {unch} 檔　|
-            上漲佔比 <b style="color:{b_color};">{adv_ratio:.1f}%</b>
-            <span style="font-size:12px;color:{b_color};margin-left:8px;">（{b_label}）</span>{_fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION"))}
+            {_polish.taiex_card_text(taiex_pred, quotes.get('TAIEX_SESSION_PCT'))}成交金額 <b>{quotes.get('TAIEX_SESSION_VALUE_YI') or breadth.get('total_value_yi',0):,.0f} 億</b><br>
+            上漲 <b style="color:#dc2626;">{adv}</b>・下跌 <b style="color:#16a34a;">{dec}</b>・平盤 {unch} 檔<br>
+            上漲佔比 <b style="color:{b_color};">{adv_ratio:.1f}%</b>，{b_label}{_fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION"))}
           </div>
         </div>
         """
@@ -22438,7 +22437,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 比不出來就維持原樣的淡化文字。索引缺席(舊測試/降級運行)= no-op。
     analysis_html = _link_source_citations(
         analysis_html, quotes.get("NEWS_LINK_INDEX") or [])
-    analysis_html = _bb.label_rows(_wrap_stance(analysis_html))
+    analysis_html = _bb.reading(_wrap_stance(analysis_html))
     # (llm_label 已隨信尾三行移除而不再需要,2026-07-14)
 
     _p_mid = predictions.get("mid") if isinstance(predictions, dict) else None
@@ -22527,7 +22526,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         <table role="presentation" class="mail-container" style="max-width:680px;width:100%;border-collapse:collapse;background:#ffffff;border-radius:12px;box-shadow:0 4px 20px rgba(15,23,42,0.06);overflow:hidden;">
 
           <!-- BODY(手機版兩側 16px:28px 在 390px 寬會吃掉 15% 可用寬度)-->
-          <tr><td style="padding:20px 16px 8px;">
+          <tr><td lang="zh-Hant-TW" style="padding:20px 16px 8px;font-family:{_theme.FONT};">
 
             {truncation_notice}
 

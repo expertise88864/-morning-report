@@ -69,7 +69,7 @@ SCENE = ("## 七、昨夜三大重點\n- 甲\n\n## 七之三、未來 48 小時�
 def test_scenarios_become_a_three_row_table_and_leave_the_body():
     left, page = bb.take_scenarios(SCENE)
     assert "情境" not in left and "## 七、昨夜三大重點" in left and "## 八、科技板塊脈動" in left
-    assert page.count("<tr>") == 4 and "核心 PCE" in page and "電子續強" in page
+    assert page.count("<tr") == 4 and "核心 PCE" in page and "電子續強" in page
 
 
 def test_incomplete_or_prose_scenarios_stay_hidden():
@@ -81,18 +81,57 @@ def test_incomplete_or_prose_scenarios_stay_hidden():
     assert bb.take_scenarios("## 八、科技\n乙") == ("## 八、科技\n乙", "")
 
 
-def test_news_labels_split_only_in_the_agreed_order():
-    good = "<li><strong>標題</strong>：事實：甲。影響：乙。觀察：丙。</li>"
-    out = bb.label_rows(good)
-    assert out.count("<br>") == 3 and "標題</strong><br>" in out
-    for same in ("<p>對毛利的影響：有限。</p>", "<p>影響：乙。事實：甲。觀察：丙。</p>",
-                 "<p>事實：甲，對毛利的影響：乙。觀察：丙。</p>"):
-        assert bb.label_rows(same) == same
+NEWS = ('<ul style="margin:14px 0 18px;padding-left:24px;"><li><strong>台積電（2330，全球晶圓代工龍頭（先進製程））公布財測</strong>：'
+        + "先進封裝的需求下修，時程延後會先反映在稼動率與擴產節奏上面。" * 5
+        + '這裡有<strong>粗體。還沒結束</strong>的句子。<strong>[B 級・信心:中]</strong>　<a href="https://x.example/a">科技新報</a> CMoney</li></ul>')
 
 
-def test_grade_tags_become_small_grey_notes():
-    out = bb.label_rows("<p>內文。<strong>[A 級・信心:中]</strong><strong>重點</strong></p>")
-    assert out.count("<strong>") == 1 and ">[A 級・信心:中]</span>" in out
+def _text(page):
+    return re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", page))
+
+
+def test_news_items_get_a_title_line_short_paragraphs_and_a_source_line():
+    out = bb.reading(NEWS)
+    assert ">台積電（2330）公布財測</div>" in out and ">全球晶圓代工龍頭（先進製程）</div>" in out
+    paragraphs = re.findall(r'<div style="margin-top:8px;">(.*?)</div>', out)
+    assert len(paragraphs) >= 2 and all(len(_text(p)) <= bb._PARA_MAX + bb._PARA_MIN for p in paragraphs)
+    assert all(p.endswith("。") for p in paragraphs) and "<strong>粗體。還沒結束</strong>" in out   # 粗體裡面不切
+    assert 'B 級・信心:中　<a href="https://x.example/a">科技新報</a> CMoney</div>' in out
+    assert "list-style:none" in out and out.count("<li") == out.count("</li>") == 1
+    # 只重新排列:正文逐字相同
+    body = "先進封裝的需求下修，時程延後會先反映在稼動率與擴產節奏上面。" * 5
+    assert body in _text(out)
+
+
+def test_short_lines_and_items_without_title_or_source_keep_their_words():
+    assert _text(bb.reading("<p>今日無重大事件。</p>")) == "今日無重大事件。"
+    plain = "<p>" + "沒有標題也沒有來源的一段話，照樣要完整顯示在信裡面。" * 4 + "</p>"
+    assert _text(bb.reading(plain)) == _text(plain)
+    link = '<p>' + "這一段的來源沒有可信度標記，只有連結放在最後面的位置。" * 3 + '　<a href="https://x.example/b">中央社</a></p>'
+    assert "中央社</a></div>" in bb.reading(link) and _text(bb.reading(link)) == _text(link)
+
+
+def test_podcast_points_break_long_sentences_and_escape_text():
+    out = bb.point("AI 眼鏡：<b>" + "上半年全球出貨量大幅成長，主流機種市佔很高" * 4 + "；下一階段競爭延伸到作業系統與應用服務的整合能力上面，廠商各自布局。")
+    assert out.startswith("<b>AI 眼鏡：</b>") and "&lt;b&gt;" in out and out.count("<div") == 1
+    assert bb.point("") == ""
+
+
+def test_reading_sizes_are_large_enough_for_phones():
+    prose = bt.apply('<div style="margin-top:8px;font-size:13px;line-height:1.8;">內文</div>')
+    assert "font-size:16px" in prose and "line-height:1.8" in prose      # 留白的 8px 不會被當成字級
+    assert "font-size:13px" in bt.apply('<div style="font-size:11px;">註</div>')
+    page = '<div style="border:1px solid #e2e8f0;padding:6px 16px;background:#ffffff;">x</div>'
+    assert "border" not in bt.apply(page) and "padding" not in bt.apply(page)
+    assert bt.apply(prose) == prose
+
+
+def test_the_mail_sets_a_chinese_reading_font_on_the_content_and_hides_wide_columns_on_phones():
+    page = mr.render_html({"MACRO": {"SOX": {"close": 10126.0, "prev_close": 10197.0}}}, {"error": "x"}, {"error": "x"},
+                          "x", "2026-12-22", "每日報")
+    assert 'lang="zh-Hant-TW"' in page or "lang=zh-Hant-TW" in page
+    assert "PingFang TC" in page and "Noto Sans TC" in page
+    assert ".mail-wide{display:none!important;}" in page and "font-size:15px!important;line-height:1.7" not in page
 
 
 def _series(n=300, start=100.0, step=0.1):
@@ -185,4 +224,4 @@ def test_the_prompt_asks_for_exactly_what_the_renderer_reads():
             assert bb._CALL.match(line)
         if line.startswith("- 跨市場"):
             assert bb._CROSS.match(line)
-    assert all(label in bb.NEWS_LAYOUT for label in ("事實：", "影響：", "觀察：", "- 情境｜"))
+    assert "- 情境｜" in bb.NEWS_LAYOUT and "維持整段敘述" in bb.NEWS_LAYOUT

@@ -92,6 +92,10 @@ def _note(stats: dict, shown: list) -> str:
     return text
 
 
+def _small(text: str) -> str:
+    return f'<div style="font-size:13px;font-weight:400;color:{SUB};">{text}</div>' if text else ""
+
+
 def _price(value: float) -> str:
     return f"{value:,.0f}" if value >= 1000 else f"{value:,.2f}"
 
@@ -104,16 +108,16 @@ def render(history: list | None, current: list, report_day: str, last_session: s
         s = stats.get(name) or {}
         fresh = s and (not last_session or s["last_day"] == last_session)
         shown += [name] if fresh else []
-        estimate = (f"{_price(pred)}<br>{_cell((pred / prev - 1) * 100, False)}" if prev and pred
-                    else f'<span style="font-size:12px;color:{SUB};">{htmllib.escape(reason)}</span>')
-        body.append((htmllib.escape(name), _price(prev) if prev else "–", estimate,
-                     f"{s['last_error']:+.1f}%" if fresh else "–",
-                     f"{s['mae']:.2f}%" if s else "–",
-                     f"{s['naive']:.2f}%" if s and s["naive"] is not None else "–",
-                     f"{s['hit']}%" if s and s["hit"] is not None else "–"))
+        estimate = (f"<b>{_price(pred)}</b><br>{_cell((pred / prev - 1) * 100, False)}" if prev and pred
+                    else _small(htmllib.escape(reason)))
+        body.append((f"<b>{htmllib.escape(name)}</b>" + _small(f"昨收 {_price(prev)}" if prev else ""), estimate,
+                     (f"{s['mae']:.2f}%" if s else "–")
+                     + _small(f"用昨收 {s['naive']:.2f}%" if s and s["naive"] is not None else ""),
+                     (f"{s['hit']}%" if s and s["hit"] is not None else "–")
+                     + _small(f"上次 {s['last_error']:+.1f}%" if fresh else "")))
     note = _note(stats, shown)
     return ("<h2>預測與檢討</h2>"
-            f'<div style="font-size:12px;color:{SUB};margin:-6px 0 6px;">{htmllib.escape(report_day)} 開盤預估；00662 是公允價。「用昨收」＝直接拿前一日收盤當預測的平均誤差</div>'
-            + table(("標的", "昨收", "今日<br>預估", "上次<br>誤差", "平均<br>誤差", "用<br>昨收", "方向<br>命中"), body, "19%")
-            + "".join(f'<div style="font-size:13px;line-height:1.7;color:{SUB};margin-top:8px;">{t}</div>'
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">{htmllib.escape(report_day)} 開盤預估；00662 是公允價。「用昨收」＝直接拿前一日收盤當預測的平均誤差，「上次」＝上一個交易日的預測誤差</div>'
+            + table(("標的", "今日預估", "平均誤差", "方向命中"), body, "31%")
+            + "".join(f'<div style="font-size:15px;line-height:1.6;color:{SUB};margin-top:10px;">{t}</div>'
                       for t in (htmllib.escape(note), extra) if t))

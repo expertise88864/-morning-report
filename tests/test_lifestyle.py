@@ -2062,16 +2062,14 @@ def _quotes_for_night():
 
 
 def test_night_txf_embedded_in_taiex_section():
-    """夜盤台指期併入「五、加權指數開盤預測」表格;第五段存在時不再出現獨立夜盤卡。"""
+    """夜盤台指期併在「預測與檢討」表格下方,不再出現獨立夜盤卡。"""
     q = {**_quotes_for_night(),
          "TAIEX_PRED": {"pred_open": 46200, "last_close": 46000, "weighted_pct": 0.4,
                         "ci_lower": 45900, "ci_upper": 46500, "consensus": "偏多"},
          "NIGHT_TXF": {"date": "2026/07/14", "night_close": 45058.0, "night_pct": -1.11}}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-07-14", "每日報")
-    i5 = html.find("加權指數開盤預測")
-    i_n = html.find("夜盤台指期")
-    i6 = html.find("個股開盤預測")
-    assert 0 < i5 < i_n < i6                 # 夜盤列位於第五段內
+    assert 0 < html.find("預測與檢討") < html.find("夜盤台指期")
+    assert html.count("夜盤台指期") == 1
     assert "45058" in html and "-1.11%" in html
 
 
@@ -3620,13 +3618,12 @@ def test_weather_card_renders_the_week_and_cwa_alerts(monkeypatch):
               {"title": "08/24 08:30 發布海上颱風警報", "link": "https://cwa/y",
                "typhoon": True}]
     h = mr._render_weather_html(locs, [], alerts)
-    assert "未來一週" in h
-    # 2026-09-03 使用者:兩地各一行七格在 iPhone 上讀不了 → 一天一列、一地一欄。
+    # 2026-12-22 使用者:天氣留在前面 → 改成一地一列、一天一欄,縮短高度。
     # 判準只看**那張表**:警特報標題本來就帶「08/23」,整張卡比對會誤判。
     table = h[h.index("<table"):h.index("</table>")]
     assert "08/23" not in table and "08/24" in table, "今天混進一週列"
-    # **未來要真的是七列**(r1 外審的 off-by-one 教訓:格數要數出來)
-    assert table.count("<tr>") == 1 + 7, table.count("<tr>")
+    # **未來要真的是七天**(r1 外審的 off-by-one 教訓:格數要數出來)
+    assert table.count("<tr>") == 1 + len(mr.WEATHER_LOCATIONS)
     assert table.count("~") == 7 * len(mr.WEATHER_LOCATIONS)
     assert "08/24" in table and "彰化市" in table and "台中北區" in table
     assert "豪雨特報" in h and "海上颱風警報" in h

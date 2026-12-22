@@ -42,7 +42,8 @@ def test_backfill_actual_opens_fills_matured_targets(monkeypatch):
         {"date": future, "target_session_date": future},
     ]
     filled = mr.backfill_actual_opens(history)
-    assert filled == 5   # 4 個 open + 1 個加權前收
+    assert filled == 7   # 4 個 open + 加權前收 + 2330 與 00662 的前收(2026-12-22 預測檢討用)
+    assert history[0]["prev_close_2330"] == 999.0 and history[0]["prev_close_00662"] == 99.0
     assert history[0]["actual_open_2330"] == 1001.0
     assert history[0]["actual_open_taiex"] == 20001.0
     assert history[0]["actual_taiex_prev_close"] == 19999.0   # prev_day 的收盤(20001-2)

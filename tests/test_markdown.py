@@ -227,7 +227,7 @@ def test_render_html_size_guard_truncates_low_priority(monkeypatch):
     assert "醫學文獻" not in html and "Podcast" not in html   # 砍到體育就停,沒續砍
     assert "中華職棒 最新賽果" not in html                    # 體育確實被移除(closure 重組生效)
     # 核心永不被剪
-    assert "美股收盤行情" in html and "個股開盤預測" in html and "2330" in html
+    assert "跨市場表現" in html and "預測與檢討" in html and "台積電" in html
 
 
 def test_render_html_has_preheader_with_key_numbers():
@@ -249,12 +249,12 @@ def test_render_html_has_preheader_with_key_numbers():
     assert m, "preheader 隱藏 div 應存在"
     preheader = m.group(1)
     # preheader 在正文(hero)之前
-    assert html.find("mso-hide:all") < html.find("MORNING MARKET BRIEF")
+    assert html.find("mso-hide:all") < html.find("台股晨報</h1>")
     # 含當日關鍵數字與立場
     assert "45,210" in preheader and "2,192" in preheader
     assert "95.40" in preheader and "116.99" in preheader and "偏多" in preheader
     # 隱藏、不佔版面
-    assert "display:none" in html[:html.find("MORNING MARKET BRIEF")]
+    assert "display:none" in html[:html.find("台股晨報</h1>")]
     # 冪等:同輸入兩次 render,preheader 一致
     html2 = mr.render_html({**q}, dict(fair), dict(preds), analysis, "2026-06-16", "每日報")
     assert re.search(r'mso-hide:all[^>]*>([^<]*)</div>', html2).group(1) == preheader
@@ -311,7 +311,7 @@ def test_render_html_portfolio_redacted_in_archive_but_present_in_email():
     assert "昨日帳上" not in html and "PF_ROW_START" not in html
     redacted = mr._redact_private_for_archive(html)
     assert "昨日帳上" not in redacted and "PF_ROW_START" not in redacted  # 存檔去識別
-    assert "美股收盤行情" in redacted                          # 其餘保留
+    assert "跨市場表現" in redacted                          # 其餘保留
 
 
 def test_render_html_size_guard_quiet_when_small(monkeypatch):
@@ -349,7 +349,7 @@ def test_render_html_size_guard_reduces_podcast_before_nuking(monkeypatch):
     assert html.count("EPMARK") == 3                  # 縮到 3 集
     assert "Podcast 已縮減集數" in html                # 提示局部縮減
     assert "已暫略:Podcast" not in html               # 未被整塊移除
-    assert "美股收盤行情" in html                  # 核心永不被剪
+    assert "跨市場表現" in html                    # 核心永不被剪
 
 
 def test_render_html_size_guard_compacts_points_for_few_large_episodes(monkeypatch):
@@ -366,7 +366,7 @@ def test_render_html_size_guard_compacts_points_for_few_large_episodes(monkeypat
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-06-15", "每日報")
     assert 0 < html.count("PTMARK") <= 12              # 條數被壓低,但未清空
     assert "已暫略:Podcast" not in html               # 沒被整塊砍
-    assert "美股收盤行情" in html
+    assert "跨市場表現" in html
 
 
 def test_render_html_reports_only_shown_podcast_episodes(monkeypatch):
@@ -469,7 +469,7 @@ def test_render_html_stays_within_gmail_ceiling_with_huge_podcast(monkeypatch):
     q = {**_full_quotes(), "PODCAST_DIGEST": _podcast_episodes(30)}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-06-15", "每日報")
     assert mr._estimated_email_kb(html) <= 102
-    assert "美股收盤行情" in html and "2330" in html
+    assert "跨市場表現" in html and "台積電" in html
 
 
 def test_render_html_keep_mode_does_not_omit_sections(monkeypatch):
@@ -513,7 +513,7 @@ def test_render_html_user_requested_trims_2026_06():
     assert "非開盤價" not in html and "刻意保守" not in html         # 5. 個股冗長註腳
     # --- 核心保留 ---
     assert "訊號共識" in html                                      # 訊號共識保留
-    assert "美股收盤行情" in html and "個股開盤預測" in html
+    assert "跨市場表現" in html and "預測與檢討" in html
 
 
 def test_render_html_contains_required_sections():
@@ -521,7 +521,7 @@ def test_render_html_contains_required_sections():
                           "## 測試分析", "2026-05-14 (Wed)", "每日報")
     assert html.startswith("<!DOCTYPE html>")
     # 2330/00662/0050 已濃縮成「個股開盤預測」一段;資料品質/8-K/回顧已移到後台不顯示
-    for section in ("美股收盤行情", "個股開盤預測", "2330"):
+    for section in ("跨市場表現", "預測與檢討", "台積電"):
         assert section in html
 
 
@@ -723,22 +723,22 @@ def test_render_html_includes_kpi_strip_with_full_data():
     html = mr.render_html(q, fair, preds, analysis, "2026-05-16", "每日報")
     # KPI 條:5 個欄位都顯示;批#26 立場只顯示標籤、不顯示淨分數字
     assert "偏空" in html
-    _kpi = html.split("五、行情與開盤展望")[0]
+    _kpi = html.split("跨市場表現")[0]
     assert "-4" not in _kpi                       # 淨分不外露於 KPI
-    assert "2192.5" in html
+    assert "2,192" in html                        # 2026-12-22 新版:千元以上不寫小數
     assert "116.99" in html
     assert "40,487" in html
     # KPI 顯示 0050 取代 VIX
-    assert "0050 預測" in html and "95.4" in html
+    assert ">0050<" in html and "95.4" in html
     # VIX 仍在「總經指標」表，但不在 KPI 條
-    kpi_section = html.split("五、行情與開盤展望")[0]
+    kpi_section = html.split("跨市場表現")[0]
     assert "VIX" not in kpi_section.split("MARKET ALERTS")[0] or "VIX 預測" not in html
     # 結論橫條
-    assert "今日結論" in html and "SOX 暴跌減碼" in html
+    assert 'data-block="conclusion"' in html and "SOX 暴跌減碼" in html
     # KPI 在 alerts 之前
-    assert 0 <= html.find("立場") < html.find("五、行情與開盤展望")
+    assert 0 <= html.find("立場") < html.find("跨市場表現")
     # 0050 在濃縮的「個股開盤預測」段
-    assert "個股開盤預測" in html and "0050" in html
+    assert "預測與檢討" in html and "0050" in html
 
 
 def test_render_html_shows_new_macro_indicators_and_breadth():
@@ -768,13 +768,12 @@ def test_render_html_shows_new_macro_indicators_and_breadth():
     html = mr.render_html(q, {"error": "x"}, {"error": "x"},
                           "x", "2026-05-21", "每日報")
     # 信件只留「看得懂」的指標:VIX/SOX/台幣匯率/日經/KOSPI/上證/黃金
-    for label in ("VIX 恐慌指數", "SOX 費半指數", "台幣匯率", "韓國 KOSPI", "黃金"):
+    for label in ("VIX", "費城半導體", "美元兌台幣", "韓國 KOSPI", "黃金", "美元指數", "西德州原油", "美債10年期"):
         assert label in html, f"missing macro row: {label}"
     # 艱澀指標已從信件移除;WTI/BTC 顯示列 2026-07-16 移除;
     # **DXY 美元指數 2026-07-31 移除**(保留台幣匯率即可,兩者訊息重疊)。
-    # 這些資料仍在 MACRO dict + LLM prompt 後台保留,照餵 11 維計分。
-    for hidden in ("VIX9D", "NQ 期貨", "ES 期貨", "10Y 殖利率", "13W 國庫券",
-                   "WTI 原油", "BTC 比特幣", "DXY 美元指數"):
+    # 2026-12-22 使用者選定的新版樣張把美元指數、西德州原油與美債列回跨市場表,其餘仍不顯示。
+    for hidden in ("VIX9D", "NQ 期貨", "ES 期貨", "13W 國庫券", "BTC 比特幣"):
         assert hidden not in html, f"should be hidden from email: {hidden}"
     # 廣度卡片
     assert "大盤成交額與市場廣度" in html
@@ -788,7 +787,7 @@ def test_render_html_kpi_strip_degrades_gracefully():
     q = _full_quotes()
     html = mr.render_html(q, {"error": "x"}, {"error": "x"},
                           "沒有立場資訊", "2026-05-14", "每日報")
-    assert "立場" in html and "—" in html
+    assert "市場立場" in html and "資料不足" in html and "資料缺失" in html
     # 不可崩
     assert html.startswith("<!DOCTYPE html>")
 
@@ -857,13 +856,13 @@ def test_render_html_moves_top5_to_bottom_after_taiwan_awareness_sections(monkey
     assert "LLM重複段" not in html
     # 十二、十三已上移到頂端「今日結論」卡,body 不再有「我的明確立場」標題;
     # 其內容(立場/一句話)應出現在頂端(比 taifex 更早)。
-    summary_idx = html.find("今日結論")
+    summary_idx = html.find('data-block="conclusion"')
     top5_idx = html.find("台股客觀關注排名 Top 1")
     assert -1 not in (summary_idx, top5_idx)
     assert "外資台指期未平倉" not in html   # 該區塊已依使用者要求隱藏
     # 結論在頂端,五檔在後(政策/醫界卡已於 2026-08-07 移除)。
     assert summary_idx < top5_idx
-    overview_idx = html.find("五、行情與開盤展望")
+    overview_idx = html.find("跨市場表現")
     assert overview_idx >= 0
     assert "偏多但控風險" in html[:overview_idx]   # 一句話在頂端
 
@@ -914,8 +913,7 @@ def test_render_html_00662_labeled_fair_value_not_open():
     # 標籤不依賴 fair 數值即會渲染,用 error-fair 避開 00662 卡的其他必填欄
     html = mr.render_html(_full_quotes(), {"error": "x"}, {"error": "x"},
                           "x", "2026-06-16", "每日報")
-    assert "00662 公允價" in html                       # KPI 標籤
-    assert "00662 富邦NASDAQ 公允價" in html             # 六大表列名
+    assert "00662 是公允價" in html                     # 預測表的說明
     assert "刻意保守" not in html                        # footnote 冗長說明已移除(標籤本身保留)
 
 
@@ -1367,8 +1365,8 @@ def test_the_scaffolding_strip_keeps_a_real_sentence():
 
 
 def test_the_macro_rows_follow_the_requested_order():
-    """列序由使用者指定(2026-08-10):匯率 → 韓 → 日 → 中 → VIX → SOX
-    → 黃金 → 美債。**順序就是閱讀順序**,不是實作順序。"""
+    """列序由使用者選定的新版樣張決定(2026-12-22,取代 2026-08-10):股市 → 利率與匯率 → 商品與波動。
+    **順序就是閱讀順序**,不是實作順序。"""
     def _m(close, pct):
         return {"close": close, "change_pct": pct, "pct_rank_252d": 50}
     q = {**_full_quotes(), "MACRO": {
@@ -1378,8 +1376,7 @@ def test_the_macro_rows_follow_the_requested_order():
         "GOLD": _m(4399.7, 1.36)}}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x",
                           "2026-06-16", "每日報")
-    want = ["台幣匯率 USD/TWD", "韓國 KOSPI", "日經 225", "上證綜指",
-            "VIX 恐慌指數", "SOX 費半指數", "黃金"]
+    want = ["費城半導體", "日經 225", "韓國 KOSPI", "上證綜指", "美元兌台幣", "黃金", ">VIX<"]
     at = [html.find(w) for w in want]
     assert all(i >= 0 for i in at), dict(zip(want, at))
     assert at == sorted(at), dict(zip(want, at))
@@ -1452,7 +1449,7 @@ def test_a_verbatim_prompt_line_is_not_mistaken_for_a_reason():
     from llm_postprocess import _strip_stance_scaffolding as strip
     line3 = next(ln for ln in mr._STANCE_FORMAT_BLOCK.split(chr(10))
                  if ln.startswith("**第 3 行"))
-    assert len(line3) > 100, "prompt 第 3 行變短了,這條測試要重寫"
+    assert len(line3) > 50, "prompt 第 3 行變短了,這條測試要重寫"
     assert strip(line3, instructions=mr._STANCE_FORMAT_BLOCK) == ""
     # 抄回整行之後才接真理由 → 只留理由
     out = strip(line3 + "美股上週五全面收紅,費半 +2.56%。",

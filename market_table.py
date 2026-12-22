@@ -1,0 +1,185 @@
+"""跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置(2026-12-22 新版版面)。
+
+收盤與單日漲跌沿用總經資料(那邊已處理換月、亞股盤中與官方匯率);這裡只補較長期間的比較基準。
+資料來源與總經指標相同(Yahoo Finance),抓不到就少那幾欄,不影響晨報。不進計分與模型。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html as htmllib
+import sys
+
+from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
+
+#: 分組 → (顯示名, 鍵, 代號, 是否為利率)
+GROUPS: tuple = (
+    ("股市", (("加權指數", "TAIEX", "^TWII", False), ("S&P 500", "GSPC", "^GSPC", False),
+              ("那斯達克100", "NDX", "^NDX", False), ("費城半導體", "SOX", "^SOX", False),
+              ("台積電 ADR", "TSM", "TSM", False), ("日經 225", "N225", "^N225", False),
+              ("韓國 KOSPI", "KOSPI", "^KS11", False), ("上證綜指", "SSE", "000001.SS", False))),
+    ("利率與匯率", (("美債10年期", "10Y", "^TNX", True), ("美債30年期", "30Y", "^TYX", True),
+                    ("美元指數", "DXY", "DX-Y.NYB", False), ("美元兌台幣", "USDTWD", "TWD=X", False))),
+    ("商品與波動", (("西德州原油", "WTI", "CL=F", False), ("黃金", "GOLD", "GC=F", False),
+                    ("VIX", "VIX", "^VIX", False))),
+)
+PERIODS = (("d5", 5), ("m1", 21))
+_SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows}
+
+
+def fetch(yf) -> dict:
+    """{鍵: [(日期, 收盤), …]};整批一次抓。失敗回空,表格只剩收盤與單日漲跌。"""
+    try:
+        frame = yf.download(list(_SYMBOLS.values()), period="13mo", group_by="ticker",
+                            auto_adjust=False, progress=False, threads=True)
+        out = {}
+        for key, symbol in _SYMBOLS.items():
+            if symbol not in frame.columns.get_level_values(0):
+                continue
+            closes = frame[symbol]["Close"].dropna()
+            rows = [(d.strftime("%Y-%m-%d"), float(v)) for d, v in closes.items() if v > 0]
+            if len(rows) >= 30:
+                out[key] = rows
+        return out
+    except Exception as exc:  # noqa: BLE001 - 少幾欄不可讓晨報斷
+        print(f"[market-table] 較長期間的價格抓取失敗: {type(exc).__name__}", file=sys.stderr)
+        return {}
+
+
+def measure(rows: list, close: float | None = None, session: str = "") -> dict:
+    """由歷史收盤算各期間變化。`close` 是信裡要顯示的值,`session` 是它的交易日。
+
+    比較基準一定要落在 `close` 之前:歷史最後一筆就是同一天時不能拿它當前一日。
+    """
+    if not rows:
+        return {}
+    if not close:
+        close, session = rows[-1][1], rows[-1][0]
+    if session:
+        past = [r for r in rows if r[0] < session]
+    else:
+        past = rows[:-1] if abs(rows[-1][1] / close - 1) < 0.004 else rows
+    if len(past) < 30:
+        return {}
+    values = [v for _, v in past]
+    out = {"close": close, "d1": (close, values[-1])}
+    for name, back in PERIODS:
+        out[name] = (close, values[-back])
+    year = (session or dt.date.fromisoformat(past[-1][0]).isoformat())[:4]
+    before = [v for d, v in past if d[:4] < year]
+    if before:
+        out["ytd"] = (close, before[-1])
+    window = (values + [close])[-252:]
+    out["rank"] = round(sum(v <= close for v in window) / len(window) * 100)
+    return out
+
+
+def _known(quotes: dict, key: str) -> tuple[float | None, float | None, str]:
+    """信裡其他地方已採用的收盤、前收與交易日,同一封信不可出現兩個數字。"""
+    if key == "TAIEX":
+        return ((quotes.get("TAIEX_PRED") or {}).get("last_close"), None,
+                str(quotes.get("LAST_TRADING_SESSION") or ""))
+    row = (quotes.get("TSM") if key == "TSM" else (quotes.get("MACRO") or {}).get(key)) or {}
+    if "error" in row or row.get("stale"):
+        return None, None, ""
+    return row.get("close"), row.get("prev_close"), ""
+
+
+def rows(quotes: dict, label=lambda key, name: name) -> list:
+    """[(分組, [列])];每列帶顯示名、收盤與各期間變化。整列沒有收盤就略過。"""
+    history = quotes.get("MARKET_HISTORY") or {}
+    out = []
+    for group, members in GROUPS:
+        lines = []
+        for name, key, _, is_rate in members:
+            close, prev, session = _known(quotes, key)
+            series = history.get(key) or []
+            if key in ("TSM",) and (quotes.get("TSM") or {}).get("stale"):
+                continue
+            data = measure(series, close, session)
+            close = close or data.get("close")
+            if not close:
+                continue
+            if prev:
+                data["d1"] = (close, prev)
+            lines.append({"name": label(key, name), "key": key, "close": close, "rate": is_rate,
+                          "rank": data.get("rank"),
+                          **{p: change(data.get(p), is_rate) for p in ("d1", "d5", "m1", "ytd")}})
+        if lines:
+            out.append((group, lines))
+    return out
+
+
+def change(pair, is_rate: bool) -> float | None:
+    if not pair or not pair[1]:
+        return None
+    return round((pair[0] - pair[1]) * 100) if is_rate else round((pair[0] / pair[1] - 1) * 100, 2)
+
+
+def _cell(value, is_rate: bool) -> str:
+    if value is None:
+        return "–"
+    text = f"{value:+.0f}bp" if is_rate else f"{value:+.1f}%"
+    if float(text.rstrip("bp%")) == 0:
+        return "0bp" if is_rate else "0.0%"
+    return f'<span style="color:{UP if value > 0 else DOWN};">{text}</span>'
+
+
+def _close(row: dict) -> str:
+    value = row["close"]
+    return f"{value:.2f}%" if row["rate"] else f"{value:,.0f}" if value >= 1000 else f"{value:,.2f}"
+
+
+def table(head: tuple, body: list, first: str) -> str:
+    """數字表共用樣式。`data-mobile-layout=table`:手機上維持表格,不拆成一張張卡片。"""
+    def cells(kind: str, row, css: str) -> str:   # 字級放在表格上、對齊用屬性:每格少一段樣式,整表省約四成大小
+        return "".join(f'<{kind} align={"right" if i else "left"} style="padding:7px 3px;{css}'
+                       f'{f"width:{first};" if kind == "th" and not i else ""}">{c}</{kind}>'
+                       for i, c in enumerate(row))
+    lines = [f'<tr>{cells("th", head, f"font-size:12px;font-weight:600;color:{SUB};border-bottom:1px solid {INK};")}</tr>']
+    for row in body:
+        if len(row) == 1:
+            lines.append(f'<tr><td colspan={len(head)} style="padding:12px 3px 4px;font-size:12px;'
+                         f'font-weight:700;color:{NAVY};">{row[0]}</td></tr>')
+        else:
+            lines.append(f'<tr>{cells("td", row, f"border-bottom:1px solid {LINE};")}</tr>')
+    return ('<table data-mobile-layout="table" style="width:100%;border-collapse:collapse;font-size:14px;'
+            f'font-variant-numeric:tabular-nums;">{"".join(lines)}</table>')
+
+
+def _name(text: str) -> str:
+    """括號裡的時點說明(今日盤中、官方匯率日期)另起一行小字,手機上才不會擠成四行。"""
+    main, sep, note = text.partition("（")
+    small = f'<div style="font-size:12px;color:{SUB};">{htmllib.escape(note.rstrip("）"))}</div>' if sep else ""
+    return htmllib.escape(main.strip()) + small
+
+
+def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes: tuple = ()) -> str:
+    groups = rows(quotes, label)
+    if not groups and not any(notes):
+        return ""
+    body = []
+    for group, lines in groups:
+        body.append((group,))
+        for r in lines:
+            body.append((_name(r["name"]), _close(r),
+                         *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1", "ytd")),
+                         "–" if r["rank"] is None else str(r["rank"])))
+    note = (f'<div style="font-size:15px;line-height:1.75;margin-top:12px;"><b>怎麼讀</b>　{htmllib.escape(reading)}</div>'
+            if reading else "")
+    return ("<h2>跨市場表現</h2>"
+            f'<div style="font-size:12px;color:{SUB};margin:-6px 0 6px;">位置：一年內的百分位，100 是一年最高；1bp＝0.01 個百分點</div>'
+            + table(("", "收盤", "1 日", "5 日", "1 個月", "今年", "位置"), body, "25%") + note
+            + "".join(f'<div style="font-size:12px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
+                      for n in notes if n))
+
+
+def prompt_block(quotes: dict) -> str:
+    """給模型寫「怎麼讀」用的同一份數字;模型不可自行計算期間漲跌。"""
+    lines = []
+    for _, members in rows(quotes):
+        for r in members:
+            unit = "bp" if r["rate"] else "%"
+            parts = [f"{zh} {r[p]:+g}{unit}" for zh, p in (("1日", "d1"), ("5日", "d5"), ("1個月", "m1"), ("今年", "ytd"))
+                     if r[p] is not None]
+            lines.append(f"- {r['name']} {_close(r)}：" + "、".join(parts))
+    return "\n".join(lines)

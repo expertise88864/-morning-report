@@ -58,10 +58,9 @@ def test_golden_section_order_stable():
     html = mr.render_html(_golden_quotes(), fair, preds, analysis,
                           "2026-07-14 (Tue)", "每日報")
     markers = [
-        "二、總經指標",           # 總經表
-        "五、行情與開盤展望",     # Unified market overview
-        "美股收盤行情",           # 整合於個股預測上方
-        "個股開盤預測",           # 六、預測與公允價
+        'data-block="conclusion"',  # 2026-12-22 新版順序:結論 → 預測檢討 → 跨市場 → 其餘
+        "預測與檢討",
+        "跨市場表現",
         # G1 曝險卡已依使用者要求刪除(2026-07-15),不再是 golden 合約的一部分
         "長線趨勢參考",           # 200 日均線
         "科技板塊脈動",           # LLM 分析本文(立場段被抽頂,此段留原位)

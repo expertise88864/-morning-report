@@ -155,7 +155,7 @@ import pytest
 #: `_int_env` + `_prompt_profile_for` + `_llm_config_resolved` 的對應條目)、
 #: Responses 呼叫與驗證修補迴圈。它們碰 requests/金鑰/`_RUN_MANIFEST`,
 #: 經 refactor_audit 判 BLOCK —— 實質內容都在七個新葉模組裡(各自有上限)。
-MAIN_MODULE_LINE_CEILING = 26_119  # 2026-12-22 個股行情解析搬到 official_quotes(前值 26_220);2026-12-09 bug fix +2:記下證交所加權收盤的交易日(判準在 taiex_close);2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
+MAIN_MODULE_LINE_CEILING = 25_895  # 2026-12-22 新版版面搬到 brief_*/market_table/forecast_review(前值 26_119);2026-12-22 個股行情解析搬到 official_quotes(前值 26_220);2026-12-09 bug fix +2:記下證交所加權收盤的交易日(判準在 taiex_close);2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
 #: 先前它從 22,243 一路被調到 26,290 —— 每一次都寫了理由,但方向一直往上,
 #: 而 `AGENTS.md` 早就寫著「新功能請開獨立模組,不要再往 morning_report.py
 #: 疊」。外審說得對:**metric 開始反過來控制行為**(我為了進上限而壓註解,
@@ -215,6 +215,10 @@ MODULE_CEILINGS = {
     "fulltext_fetch.py": 64,   # +抽正文一次一篇、當機重跑時可停用(2026-12-22 segfault);前值 60;全文並行抓取(2026-10-30)
     "mover_news.py": 75,   # 大漲大跌權值股補查新聞(2026-10-30)
     "announcement_filter.py": 110,   # 觀測站例行公告不上卡(2026-10-29);募資、法說、生技(10-30)
+    "brief_theme.py": 140,   # 信件的統一配色與字級(2026-12-22 新版版面)
+    "brief_blocks.py": 205,   # 信頭、導言、三個判斷、情境表與新聞三段寫法
+    "market_table.py": 205,   # 跨市場表現表
+    "forecast_review.py": 140,   # 預測與檢討表
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)
     "tw_holidays.py": 60,   # 證交所休市日表(2026-10-26);上一個交易日(2026-11-18 連假累計)
     "conclusion_guard.py": 45,
@@ -300,7 +304,7 @@ MODULE_CEILINGS = {
     "state_store.py": 110,
     "news_events.py": 1_450,  # 2026-08-22 外審 P2-3:兩條入口共用 action→event_type;現況 1425  # 2026-08-22 外審 P1-2:別名/literal 共用 _usable_alias(裸數字不算指名);現況 1409
     "story_ledger.py": 2_000,
-    "render_utils.py": 1_900,
+    "render_utils.py": 1_741,   # 2026-12-22 KPI 條移除(前值 1_900)
     "data_quality.py": 520,   # 2026-10-14 自主檔逐字搬入覆蓋率判準 73 行(主檔淨減 67)
     "model_history_store.py": 600,
     # 批#95:這兩個是批#89–#93 抽出來的接收端。**沒有被列進來就是後門** ——

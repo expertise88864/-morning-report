@@ -21,13 +21,10 @@ _ROOT = Path(mr.__file__).resolve().parent
 
 
 def test_the_taiex_card_shows_the_close_only_once():
-    """藍色大字卡的「較昨收 46331.45」與下方獨立格「加權昨收 46331.45」
-    是同一個數字印兩次 —— 使用者:「不用寫」。"""
-    src = (_ROOT / "morning_report.py").read_text(encoding="utf-8")
-    i = src.index("加權指數開盤預測</h3>")
-    seg = src[max(0, i - 4000):i + 2000]
-    assert "較昨收" in seg
-    assert ">加權昨收<" not in seg, "那一格又回來了"
+    """同一個加權昨收不可印兩次 —— 使用者:「不用寫」。2026-12-22 新版只在預測表出現一次。"""
+    import forecast_review
+    page = forecast_review.render([], [("加權指數", 46331.45, 46500, "資料缺失")], "2026-08-29")
+    assert page.count("46,331") == 1 and "較昨收" not in page
 
 
 def test_world_events_render_as_one_flowing_paragraph():

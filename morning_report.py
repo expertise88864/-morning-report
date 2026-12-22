@@ -123,7 +123,6 @@ from render_utils import (  # A5-Step2/B2:渲染純函式已抽出,re-export 保
     _link_source_citations,
     build_news_link_index,
     _wrap_stance,
-    _render_kpi_strip,
     _render_model_evidence_html,
     _render_event_calendar_html,
     _podcast_ticker_crosscheck,  # noqa: F401 — re-export:test_podcast 經 mr.* 呼叫,morning_report 本體未直接用
@@ -170,6 +169,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _LLM_EVENT_TYPES,  # noqa: F401 — re-export:相容 mr.* 讀取
     _validate_llm_events,
 )
+import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
@@ -10395,6 +10395,10 @@ def backfill_actual_opens(history: list[dict]) -> int:
             if prior:
                 rec["actual_taiex_prev_close"] = closes_taiex[prior[-1]]
                 filled += 1
+    # 2330 / 00662 的前一日收盤,供「預測與檢討」和「直接用昨收」比較(只顯示)
+    filled += _fr.backfill_prev(history, lambda sym, span: {
+        d.strftime("%Y-%m-%d"): float(v) for d, v in _splits.history(
+            yf, sym, period=span, auto_adjust=False)["Close"].dropna().items()})
     if filled:
         print(f"[backfill] 回填 {filled} 個實際開盤欄位至歷史記錄")
     return filled
@@ -11134,8 +11138,7 @@ QQQ X.X% [±1/0]、SOX X.X% [±1/0]、VIX X [±1/0]、TSM ADR X.X% [±1/0]、外
 **第 2 行 — 立場標籤**：
 > **立場：偏多 / 偏空 / 中性 / 資料不足**（{stance_line2_rule}）
 
-**第 3 行 — 理由（3-5 句）**：說明為什麼是這個立場，每句必附數據。**至少一句要寫出「傳導機制」而非只給結論**——把指標一路推到本報涵蓋的個股與 ETF,例:「VIX 16.2(低檔)→成長股估值折扣收斂→台股科技類股定價偏多」「SOX +5.45% → 台積電 ADR 連動 → 2330 開盤有撐」。禁止只寫「VIX 低 → 偏多」這種沒有中間鏈的跳論。
-**批#26 鐵律:理由**只寫「哪些關鍵指標+透過什麼機制+推向什麼結論」,**嚴禁**出現
+""" + _bb.STANCE_LINES + """**批#26 鐵律:理由**只寫「哪些關鍵指標+透過什麼機制+推向什麼結論」,**嚴禁**出現
 「11 維中 X 項偏空/偏多」「N 項偏空僅 M 項偏多」「淨分 ±N」「距門檻多少」這類
 計分內部細節——那是後台計算,讀者只要看到結論與傳導鏈,不要看到幾維幾分。
 
@@ -11981,6 +11984,9 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 【總經指標（昨日收盤值、變動%、252 日歷史百分位）】
 {macro_block}
 
+【跨市場表現（期間漲跌由程式計算，照抄不可自算）】
+{_mt.prompt_block(quotes) or "（今日未取得）"}
+
 判讀規則：
 - VIX < 15 樂觀、15-20 中性、20-25 警戒、>25 恐慌
 - 百分位 < 30% 為低檔（偏多訊號）、> 70% 為高檔（偏空訊號）
@@ -12289,8 +12295,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 {policy_deepdive_section}
 ## 十一、我的明確立場（**最重要段**）
 
-{_stance_format_block}> **主要風險**：1 句話點出最可能讓今日預測失效的單一事件
-
+{_stance_format_block}
 ## 十二、一句話總結
 
 20 字內。給一句**具體可執行**的結論（含立場 + 動作）。
@@ -12300,7 +12305,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
  風險或操作紀律可在動作裡補述,但開頭立場詞要一致）。
 
 範例：「偏多,2330 守穩 {_mid2330_txt} 元逢回加碼、台股科技類股順勢」（**2330 價位請用上方 Python 提供的新台幣中樞值，不可寫成美元 ADR 價**）
-"""
+{_bb.NEWS_LAYOUT}"""
 
 
 #: Gemini 各角色的輸出額度。**`maxOutputTokens` 是「思考 + 答案」的總額**
@@ -12903,7 +12908,7 @@ def _fallback_analysis_text(news: list[dict], err: Exception) -> str:
 
 ## 二、提示
 
-請直接看上方「美股收盤行情」「00662 公允價」「2330 雙模型預測」三個區塊做判斷。
+請直接看上方「預測與檢討」「跨市場表現」兩個區塊做判斷。
 {_fallback_next_step(err)}
 """
 
@@ -15181,34 +15186,6 @@ def _render_stance_attrib_html(attrib: dict, htmllib) -> str:
         f"　變化維度:{segs}</div>")
 
 
-def _render_summary_bar(summary: str, stance_detail: str, htmllib) -> str:
-    """頂端「今日結論」卡:一句話總結(粗體)+ 立場敘述/關鍵價位/操作建議/風險。
-    (使用者要求:十二、十三章內容直接上移到頂端,不在信件中段重複。)"""
-    if not summary and not stance_detail:
-        return ""
-    import re as _re
-
-    def _fmt(text: str) -> str:
-        safe = htmllib.escape(text)
-        safe = _re.sub(r"\*\*([^*\n]+?)\*\*", r"<b>\1</b>", safe)
-        safe = _re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)", r"\1", safe)  # 12-01 實信:來源連結外露;只留名稱,網址未經採集驗證(外審 PR #74)
-        lines = [ln.strip().lstrip("&gt;").strip() for ln in safe.split("\n")]
-        return "<br>".join(ln for ln in lines if ln)
-
-    headline = (f"<div style='font-size:16px;color:#0f172a;font-weight:700;"
-                f"line-height:1.55;'>{htmllib.escape(summary)}</div>" if summary else "")
-    detail = (f"<div style='font-size:14px;color:#334155;line-height:1.7;"
-              f"margin-top:8px;'>{_fmt(stance_detail)}</div>" if stance_detail else "")
-    return f"""
-          <tr>
-            <td style="background:#fef3c7;border-top:3px solid #f59e0b;padding:16px 24px;">
-              <div style="font-size:12px;letter-spacing:2px;color:#92400e;font-weight:700;text-transform:uppercase;margin-bottom:6px;">今日結論</div>
-              {headline}
-              {detail}
-            </td>
-          </tr>"""
-
-
 # ===== 天氣(信件開頭問候卡;Open-Meteo 免金鑰) =====
 WEATHER_LOCATIONS = [
     ("彰化市", 24.0809, 120.5383),
@@ -15530,24 +15507,17 @@ def _render_weather_html(locs: list[dict],
         if not cols:
             return ""
         dates = sorted({d for _, by in cols for d in by})[:7]
-        _th = "font-weight:600;color:#475569;padding:2px 6px;"
-        head = "".join(f"<th style='text-align:right;{_th}'>{_h.escape(n)}</th>"
-                       for n, _ in cols)
-        rows = []
-        for d in dates:
-            lead = next(by[d] for _, by in cols if d in by)
-            label = f"{lead.get('wd', '')} {d[5:].replace('-', '/')}".strip()
-            cells = "".join(
-                (f"<td style='text-align:right;padding:2px 6px;white-space:nowrap;'>"
-                 f"{by[d]['t_min']}~{by[d]['t_max']}° "
-                 f"<span style='color:#0369a1;'>{by[d]['rain_prob']}%</span></td>")
-                if d in by else "<td style='text-align:right;padding:2px 6px;color:#94a3b8;'>—</td>"
-                for _, by in cols)
-            rows.append(f"<tr><td style='color:#475569;padding:2px 6px;"
-                        f"white-space:nowrap;'>{_h.escape(label)}</td>{cells}</tr>")
-        return ("<table style='border-collapse:collapse;font-size:12px;margin-top:6px;'>"
-                f"<tr><th style='text-align:left;{_th}'>未來一週</th>{head}</tr>"
-                + "".join(rows) + "</table>")
+        # 2026-12-22 新版:天氣留在最前面,改成一地一列、一天一欄,手機上只佔三列高。
+        _td = "text-align:center;padding:3px 0;"
+        head = "".join(f"<th style='{_td}font-weight:400;color:#475569;'>"
+                       f"{next(by[d] for _, by in cols if d in by).get('wd', '')}<br>{d[5:].replace('-', '/')}</th>" for d in dates)
+        rows = "".join(
+            f"<tr><td style='padding:3px 0;color:#475569;'>{_h.escape(n)}</td>" + "".join(
+                f"<td style='{_td}white-space:nowrap;'>{by[d]['t_min']}~{by[d]['t_max']}<br>"
+                f"<span style='color:#0369a1;'>{by[d]['rain_prob']}%</span></td>" if d in by
+                else f"<td style='{_td}color:#94a3b8;'>—</td>" for d in dates) + "</tr>" for n, by in cols)
+        return ("<table data-mobile-layout='table' style='width:100%;border-collapse:collapse;font-size:12px;"
+                f"line-height:1.4;margin-top:6px;'><tr><th style='width:15%;'></th>{head}</tr>{rows}</table>")
 
     week_html = _week_table(locs)
     # CWA 警特報(颱風紅字、其餘橙字;可點官方頁;無警報日自動消失)。
@@ -21591,8 +21561,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 「2330 預測:…採簡化版」前言;R18 禁了它照樣出現 —— 指令不是守衛)。
     analysis_for_render = public_sections(_strip_preamble_before_first_heading(analysis))
     analysis_for_render = _strip_llm_watchlist_section(analysis_for_render)
-    # 「多空交鋒」prompt 已刪、模型仍會吐(09-03);七之三使用者 10/16 要求隱藏。兩路徑共用此出口。
-    analysis_for_render = _strip_reader_hidden(analysis_for_render)
     # 9/24 實信把市值變化推成 ETF 申贖，9/23 又把單日股價推成市場
     # 忽略殖利率及未來主導因素；在寄信邊界修正已確認句型。
     # 這不是通用事實查核；特化與備援兩條分析路徑共用此出口。
@@ -21620,6 +21588,10 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 正解:**整句移除**而不是換個說法。這類句子的功能就是交代入選緣由,
     # 不含任何事實,拿掉不會損失資訊。
     analysis_for_render = _strip_selection_rationale(analysis_for_render)
+    # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
+    # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
+    analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
+    analysis_for_render = _strip_reader_hidden(analysis_for_render)
     # 敘述-數字交叉驗證(僅記錄):戲劇性漲跌詞與實際幅度不符 → 印警告供監看
     try:
         _drama = _audit_dramatic_macro_claims(analysis_for_render, quotes.get("MACRO") or {})
@@ -21704,6 +21676,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     stance_detail = _re_echo.sub(   # 容許逗號變體「在此基礎上，明確寫：」(Codex r10)
         r"在此基礎上\s*[，,]?\s*[*_]{0,3}\s*明確寫\s*[*_]{0,3}\s*[:：]?",
         "在此基礎上，", stance_detail)
+    stance_detail = "\n".join(x for x in (_polish.big_move_line(quotes.get("TAIEX_SESSION_PCT"), quotes.get("BREADTH"), _session_wording.yesterday(quotes)), stance_detail) if x)   # 分行:「> 立場」的記號才剝得掉(11-27)
+    _stance_parts = _bb.split_stance(stance_detail)
     analysis_for_render = _strip_llm_sections(
         analysis_for_render, ("我的明確立場", "一句話總結"))
     # 截斷是內容損失,要留痕;Podcast 只比對最後會顯示的分析。
@@ -21747,95 +21721,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     weekly_recap_html = ""   # 2026-11-02 使用者:本週預測回顧改到週日信(見 run_weekend_digest)
     model_evidence_html = _safe_block("模型實證", _render_model_evidence_html, quotes)
 
-    # ===== 1. 行情表格 =====
-    def fmt_quote(q: dict) -> str:
-        # 手機版 3 欄(標的/收盤/漲跌):iPhone Gmail 寬度 ~390px,高低與量在小螢幕沒人看
-        if q.get("stale"):
-            return (f"<tr><td>{_htmllib.escape(str(q.get('ticker', '')))}</td>"
-                    f"<td colspan='2'>{_htmllib.escape(_us_session.stale_quote_label(q))}</td></tr>")
-        if "error" in q:
-            return (f"<tr><td style='padding:10px 14px;border-bottom:1px solid #e2e8f0;'>{q['ticker']}</td>"
-                    f"<td colspan='2' style='padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#dc2626'>{q['error']}</td></tr>")
-        pct = q.get("change_pct") or 0
-        # 台股慣例：紅漲綠跌
-        color = "#dc2626" if pct >= 0 else "#16a34a"
-        sign = "+" if pct >= 0 else ""
-        return (
-            f"<tr>"
-            f"<td style='padding:12px 14px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;font-size:15px;'>{q['ticker']}</td>"
-            f"<td style='padding:12px 14px;border-bottom:1px solid #e2e8f0;text-align:right;font-variant-numeric:tabular-nums;font-size:15px;'>{q['close']:.2f}</td>"
-            f"<td style='padding:12px 14px;border-bottom:1px solid #e2e8f0;text-align:right;color:{color};font-weight:700;font-size:15px;'>{sign}{pct}%</td>"
-            f"</tr>"
-        )
-
-    # 只渲染真正的美股行情標的；quotes 字典還塞了 SEC_FILINGS / TAIFEX_OI / BACKTEST
-    # 等非行情資料（list / str / 巢狀 dict），不能丟給 fmt_quote。
-    quote_rows = "".join(
-        fmt_quote(quotes[k]) for k in ("QQQ", "TSM", "SPY")
-        if isinstance(quotes.get(k), dict)
-    )
-
-    # 總經指標表
     macro = quotes.get("MACRO", {}) or {}
-    def fmt_macro_row(label: str, key: str, hint: str) -> str:
-        m = macro.get(key, {})
-        if "error" in m or not m.get("close"):
-            return ""
-        pct = m.get("change_pct") or 0
-        color = "#dc2626" if pct >= 0 else "#16a34a"  # 紅漲綠跌
-        sign = "+" if pct >= 0 else ""
-        # 252 日百分位顏色：低位綠（買訊）、高位紅（賣訊）
-        rank = m.get("pct_rank_252d")
-        if rank is None:
-            rank_cell = "—"
-        else:
-            if rank < 30:
-                bg = "#dcfce7"
-                tcolor = "#15803d"  # 低位（綠）
-            elif rank > 70:
-                bg = "#fee2e2"
-                tcolor = "#b91c1c"  # 高位（紅）
-            else:
-                bg = "#f1f5f9"
-                tcolor = "#475569"  # 中位
-            rank_cell = (f"<span style='background:{bg};color:{tcolor};"
-                          f"padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;'>"
-                          f"{rank:.0f}%</span>")
-        # 手機版:判讀提示改放第二列小字(原本獨立欄在 390px 寬擠掉數字欄)
-        return (f"<tr>"
-                f"<td style='padding:10px 14px 2px;font-weight:700;color:#0f172a;font-size:14px;'>{label}</td>"
-                f"<td style='padding:10px 14px 2px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;'>{m['close']:,.2f}</td>"
-                f"<td style='padding:10px 14px 2px;text-align:right;color:{color};font-weight:700;font-size:14px;'>{sign}{pct:.2f}%</td>"
-                f"<td style='padding:10px 14px 2px;text-align:center;'>{rank_cell}</td>"
-                f"</tr>"
-                f"<tr><td colspan='4' style='padding:0 14px 8px;border-bottom:1px solid #e2e8f0;"
-                f"color:#94a3b8;font-size:12px;'>{hint}</td></tr>")
-    # 信件只顯示「一般投資人看得懂」的指標;艱澀的 VIX9D / NQ・ES 期貨 / 10Y・13W 殖利率
-    # 已從 email 移除,但仍在 MACRO dict + LLM prompt 內(後台保留餵立場評分與模型,品質不降)。
-    # WTI / BTC 顯示列已刪(2026-07-16 使用者要求);兩者資料照抓、照餵 11 維計分與 prompt。
-    # 列序由使用者指定(2026-08-10):匯率 → 亞股(韓、日、中)→ 波動與半導體
-    # → 黃金 → 美債。**順序就是閱讀順序** —— 與台股開盤最近的先看。
-    macro_rows = (
-            fmt_macro_row(_fresh.fx_label(macro), "USDTWD",
-                      "數字升=台幣貶:利出口商獲利,但外資匯出壓力增") +
-        fmt_macro_row(_fresh.asia_label("KOSPI", "韓國 KOSPI", macro), "KOSPI", "記憶體/半導體出口國,與台股連動") +
-        fmt_macro_row(_fresh.asia_label("N225", "日經 225", macro), "N225", "亞股開盤情緒參考") +
-        fmt_macro_row(_fresh.asia_label("SSE", "上證綜指", macro), "SSE", "中國盤面→台股資金面") +
-        fmt_macro_row("VIX 恐慌指數", "VIX", "<15樂觀 / >25恐慌") +
-        fmt_macro_row("SOX 費半指數", "SOX", "美國半導體,與台積電連動最高") +
-        fmt_macro_row("黃金", "GOLD", "避險情緒,漲多代表避險升溫")
-        # 銅期貨已依使用者要求移除(批#26);COPPER 仍抓取供內部參考,只是不顯示
-        # 美債利率環境緊接在下方 append(表末跨兩欄)
-    )
-    # 美債利率環境:白話結論(隱藏殖利率曲線/倒掛術語,只給結果)。跨兩欄放表末。
-    _yc = _yield_curve_read(macro)
-    if _yc.get("detail"):
-        _yc_color = {"warn": "#b91c1c", "caution": "#a16207", "normal": "#475569"}.get(
-            _yc.get("flag"), "#475569")
-        macro_rows += (
-            f"<tr><td colspan='4' style='padding:10px 14px;border-bottom:1px solid #e2e8f0;'>"
-            f"<span style='font-weight:700;color:#0f172a;font-size:13px;'>美債利率環境　</span>"
-            f"<span style='color:{_yc_color};font-size:13px;'>{_yc['detail']}</span></td></tr>")
     # === 外資台指期未平倉區塊:使用者要求隱藏。===
     #     TAIFEX_OI 資料仍計算並用於 conflict-shrink / 開盤預測的後台判定,只是不再單獨渲染本區塊。
     taifex_html = ""
@@ -21881,84 +21767,12 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
     # === 加權指數預測卡 (Task A) ===
     taiex_pred = quotes.get("TAIEX_PRED", {}) or {}
-    taiex_html = ""
-    # 夜盤台指期列:依使用者要求(2026-07-14)併入「五、加權指數開盤預測」表格,
-    # 不再獨立成卡(第五段缺席的降級運行才退回獨立卡,見下方夜盤區)。
-    _night_for_taiex = quotes.get("NIGHT_TXF", {}) or {}
-    night_row_html = ""
-    if _night_for_taiex.get("night_pct") is not None:
-        _np = _night_for_taiex["night_pct"]
-        _nc = "#dc2626" if _np >= 0 else "#16a34a"
-        _ns = "+" if _np >= 0 else ""
-        # 2026-08-20 使用者:第五段的四格並排把信件左右拉長,iPhone 上
-        # 字被縮小 —— 改 2×2 表格(上下兩列)。flex 在部分郵件客戶端不支援,
-        # min-width×4 會把版面撐到 600px+;表格才是郵件排版的可靠原語。
-        night_row_html = (
-            f"<td style='width:50%;padding:10px 12px;"
-            f"background:#f8fafc;border-radius:8px;vertical-align:top;'>"
-            f"<div style='font-size:12px;color:#64748b;'>夜盤台指期"
-            f"（{_night_for_taiex.get('date','—')}）</div>"
-            f"<div style='font-size:17px;font-weight:700;color:#0f172a;"
-            f"font-variant-numeric:tabular-nums;'>"
-            f"{_night_for_taiex.get('night_close')} "
-            f"<span style='color:{_nc};font-size:14px;'>{_ns}{_np}%</span></div></td>")
-    if taiex_pred.get("pred_open"):
-        # 使用者回饋:SOX/TSM/夜盤個別訊號屬內部計算,信件只顯示最終預測結果
-        signal_rows = ""
-        # 顯示用的「最終漲跌幅」必須從『校正後 pred_open』回推,跟頭條數字一致;
-        # 否則信件會出現「漲跌 +0.18%」但「預測點位 -0.01%」的怪現象（校正改了 pred_open 卻沒改 weighted_pct）。
-        raw_pct = taiex_pred.get("weighted_pct")
-        last_close_val = taiex_pred.get("last_close")
-        final_pred = taiex_pred.get("pred_open")
-        if last_close_val and final_pred:
-            final_pct = (final_pred / last_close_val - 1) * 100
-        else:
-            final_pct = raw_pct if raw_pct is not None else 0
-        pct_sign = "+" if final_pct >= 0 else ""
-        # 若校正讓 raw 與 final 顯著不同(>0.05 pct point),括號內附原始訊號值供參考
-        raw_note = ""
-        if raw_pct is not None and abs(raw_pct - final_pct) > 0.05:
-            raw_sign = "+" if raw_pct >= 0 else ""
-            raw_note = (f' <span style="color:#94a3b8;font-size:12px;font-weight:400;">'
-                        f'(原始訊號 {raw_sign}{raw_pct:.2f}%)</span>')
-        # 使用者要求:開盤預測卡移除「今日立場/短線開盤/操作紀律」整段,以及「區間方法」「已自我校正」
-        # 註腳(相關判定改放後台);卡片只保留 昨收/預測漲跌/預測開盤/合理區間/訊號共識。
-        # **2026-08-18 使用者要求:這一段做得更好閱讀、更人性化。**
-        # 原本是一列一項的兩欄表(昨收 / 夜盤 / 預測漲跌 / 預測開盤 /
-        # 合理區間 / 訊號共識 六列),手機上要滑很久才看得完一個數字。
-        # 改成「一個結論 + 一排資訊格」:最重要的預測開盤點位放大成一句
-        # 白話,其餘四項並排成 flex 格(桌機三欄、手機自動折行)。
-        # **數字與判準都沒有改**,只是排法。
-        # 2026-08-20 使用者:預測漲跌 % 直接接在「今天開盤大約落在 44,719」
-        # 大字後方,不再佔一格 —— 少一格、行寬更收斂,信件不會被左右拉長。
-        # 剩三格(昨收/夜盤/訊號共識)仍走 2×2 表格,夜盤缺席時併成一列。
-        # 「加權昨收」那一格已刪(2026-08-29 使用者:藍色大字卡的
-        # 「較昨收 46331.45」就是同一個數字,再列一格是重複)。
-        _cell_cons = (
-            '<td style="width:50%;padding:10px 12px;background:#f8fafc;'
-            'border-radius:8px;vertical-align:top;">'
-            '<div style="font-size:12px;color:#64748b;">訊號共識</div>'
-            '<div style="font-size:17px;font-weight:700;color:#0f172a;">'
-            f'{taiex_pred["consensus"]}</div></td>')
-        if night_row_html:
-            _pred_grid_rows = f"<tr>{night_row_html}{_cell_cons}</tr>"
-        else:
-            _pred_grid_rows = (f"<tr>{_cell_cons}"
-                               '<td style="width:50%;"></td></tr>')
-        taiex_html = f"""
-        <h3 style="font-size:16px;margin:18px 0 8px;">加權指數開盤預測</h3>
-        {signal_rows}
-        <div style="margin:12px 0;padding:16px;background:#0284c7;background:linear-gradient(135deg,#0284c7,#0ea5e9);border-radius:10px;color:#fff;">
-          <div style="font-size:13px;opacity:.9;">{_htmllib.escape(str(quotes.get('TARGET_SESSION') or '目標交易日'))} 開盤預估</div>
-          <div style="font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;">{taiex_pred['pred_open']:,.0f} <span style="font-size:16px;">({pct_sign}{final_pct:.2f}%)</span></div>
-          <div style="font-size:14px;margin-top:4px;">
-            較昨收 {taiex_pred['last_close']}{raw_note}
-          </div>
-        </div>
-        <table style="width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed;margin:8px 0;">
-          {_pred_grid_rows}
-        </table>
-        """
+    # 預測檢討表下方的一行:夜盤台指期與訊號共識(原本的大字卡與方格在新版併進表格)。
+    _night = quotes.get("NIGHT_TXF", {}) or {}
+    _taiex_facts = [f"夜盤台指期 {_night.get('night_close')}（{_night['night_pct']:+g}%）"
+                    if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else "",
+                    f"加權訊號共識：{taiex_pred['consensus']}"
+                    if taiex_pred.get("pred_open") and taiex_pred.get("consensus") else ""]
 
     # === 0050 ETF 開盤預測卡 ===
     tw0050p_data = quotes.get("TW0050_PRED", {}) or {}
@@ -22250,11 +22064,11 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         </table>
         {track_note}
         {excluded_note}
-        <p style="font-size:12px;color:#94a3b8;margin:6px 0;line-height:1.6;">
-          ※ 分數 <b>≥80 強關注(紅)</b>、≥60 中度關注(橘)、其餘為觀察(藍)。
+        <div style="font-size:12px;color:#94a3b8;margin:6px 0;line-height:1.6;">
+          ※ 分數 <b>≥80 強關注</b>、≥60 中度關注、其餘為觀察。
           大戶 ΔWoW = 大戶持股比例週變化;量比20d = 今日量 / 近 20 日均量(&lt; 0.8 量縮、&gt; 1.5 放量)。<br>
           ※ 排名由固定公式產生並每日回測驗證;此分數僅供觀察參考，不是買進訊號。
-        </p>
+        </div>
         """
 
     # === 大盤成交額 + 市場廣度卡 ===
@@ -22375,22 +22189,17 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         """
     # 台指期與現貨價差(純事實,不下情緒結論;獨立於夜盤資料是否存在)
 
-    macro_table_html = ""
-    if macro_rows:
-        macro_table_html = f"""
-        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#e0f2fe;border-left:5px solid #0284c7;border-radius:4px;">二、總經指標</h2>
-        <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;">
-          <tr style="background:#f1f5f9;">
-            <th style="padding:10px 14px;text-align:left;color:#475569;font-size:12px;letter-spacing:1px;">指標</th>
-            <th style="padding:10px 14px;text-align:right;color:#475569;font-size:12px;letter-spacing:1px;">{"收盤／盤中" if "今日盤中" in macro_rows else "收盤"}</th>
-            <th style="padding:10px 14px;text-align:right;color:#475569;font-size:12px;letter-spacing:1px;">變動</th>
-            <th style="padding:10px 14px;text-align:center;color:#475569;font-size:12px;letter-spacing:1px;">1Y 百分位</th>
-          </tr>
-          {macro_rows}
-        </table>
-        """
+    # 收盤與單日漲跌沿用 MACRO;亞股盤中與官方匯率的標示照舊
+    market_html = _safe_block("跨市場表現", _mt.render, quotes,
+                              lambda key, name: _fresh.fx_label(macro).replace("台幣匯率 USD/TWD", name) if key == "USDTWD"
+                              else _fresh.asia_label(key, name, macro) if key in ("KOSPI", "N225", "SSE") else name,
+                              _stance_parts["cross"],
+                              (*(f"{name} {_us_session.stale_quote_label(quotes[k])}" for k, name in (
+                                  ("TSM", "台積電 ADR"), ("QQQ", "QQQ"), ("SPY", "SPY"))
+                                 if isinstance(quotes.get(k), dict) and quotes[k].get("stale")),
+                               _yield_curve_read(macro).get("detail", "")))   # 美債白話判讀與資料日
     # 預測市場快照(Polymarket;2026-07-16 使用者要求「預測層面資訊」。顯示用不入模型)
-    macro_table_html = (_polish.daily_chart(quotes, report_date) + macro_table_html   # 今日一圖(2026-11-10)
+    macro_table_html = (market_html + _polish.daily_chart(quotes, report_date)   # 今日一圖(2026-11-10)
                         + _render_poly_pulse_html(quotes.get("POLY_PULSE") or [], stance=stance))
     # Forecast Ledger 記分卡:批#26 使用者要求自信件移除顯示——帳本仍在後台
     # 累積結算(state/forecast_ledger.json),要恢復顯示改 True 即可。
@@ -22611,9 +22420,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         """
 
     # ===== 3.7 頂部 KPI 一覽條 + 結論橫條（從 LLM markdown 擷取後渲染） =====
-    kpi_strip = _render_kpi_strip(quotes, fair, predictions, stance)
-    stance_detail = "\n".join(x for x in (_polish.big_move_line(quotes.get("TAIEX_SESSION_PCT"), quotes.get("BREADTH"), _session_wording.yesterday(quotes)), stance_detail) if x)   # 分行:「> 立場」的記號才剝得掉(11-27)
-    summary_bar = _render_summary_bar(summary_text, stance_detail, _htmllib)
     # Decision Attribution 卡:批#26 使用者要求自信件移除顯示——歸因仍在後台
     # 計算(STANCE_ATTRIB 供 log/prompt),要恢復顯示改 True 即可。
     _SHOW_STANCE_ATTRIB_CARD = False
@@ -22621,8 +22427,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         _attrib_html = _render_stance_attrib_html(
             quotes.get("STANCE_ATTRIB") or {}, _htmllib)
         if _attrib_html:
-            summary_bar += (f"<tr><td style='padding:0 8px;'>{_attrib_html}"
-                            f"</td></tr>")
+            macro_table_html += _attrib_html
 
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=collected_urls(quotes))
@@ -22633,59 +22438,39 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 比不出來就維持原樣的淡化文字。索引缺席(舊測試/降級運行)= no-op。
     analysis_html = _link_source_citations(
         analysis_html, quotes.get("NEWS_LINK_INDEX") or [])
-    analysis_html = _wrap_stance(analysis_html)
+    analysis_html = _bb.label_rows(_wrap_stance(analysis_html))
     # (llm_label 已隨信尾三行移除而不再需要,2026-07-14)
-
-    # === 個股開盤預測(2330 / 00662 / 0050 三合一精簡表,置於加權預測下方)===
-    # 取代原本分散的三、四、六大卡;頭部 KPI 已有頭條數字,這裡給昨收/預測/幅度即可。
-    def _pred_row(label: str, last_v, pred_v, pct_v, reason="資料缺失") -> str:
-        if last_v is None or pred_v is None:
-            return (f"<tr><td style='padding:9px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;'>{label}</td>"
-                    f"<td colspan='3' style='padding:9px 12px;border-bottom:1px solid #e2e8f0;color:#dc2626;font-size:13px;'>{_htmllib.escape(reason)}</td></tr>")
-        pc = "#dc2626" if (pct_v or 0) >= 0 else "#16a34a"
-        sg = "+" if (pct_v or 0) >= 0 else ""
-        return (f"<tr>"
-                f"<td style='padding:9px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;'>{label}</td>"
-                f"<td style='padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;color:#64748b;font-variant-numeric:tabular-nums;'>{last_v}</td>"
-                f"<td style='padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;'>{pred_v}</td>"
-                f"<td style='padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:{pc};font-variant-numeric:tabular-nums;'>{sg}{pct_v:.2f}%</td>"
-                f"</tr>")
 
     _p_mid = predictions.get("mid") if isinstance(predictions, dict) else None
     _p_last = predictions.get("last_2330") if isinstance(predictions, dict) else None
-    _p_pct = ((_p_mid / _p_last - 1) * 100) if (_p_mid and _p_last) else None
     _f_price = fair.get("fair_price") if isinstance(fair, dict) else None
     _f_last = fair.get("last_00662_price") if isinstance(fair, dict) else None
-    _f_pct = fair.get("implied_change_pct") if isinstance(fair, dict) else None
     _tw = quotes.get("TW0050_PRED", {}) or {}
     _t_pred = _tw.get("pred_open")
     _t_last = _tw.get("last")
-    _t_pct = ((_t_pred / _t_last - 1) * 100) if (_t_pred and _t_last) else None
-    combined_pred_html = f"""
-        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#e0f2fe;border-left:5px solid #0284c7;border-radius:4px;">五、行情與開盤展望</h2>
-        <h3>美股收盤行情</h3>
-        <table data-mobile-layout="table" style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;">
-          <tr><th>標的</th><th>收盤</th><th>漲跌</th></tr>
-          {quote_rows}
-        </table>
-        {taiex_html}
-        {breadth_html}
-        <h3>個股開盤預測與公允價（2330 / 0050 開盤；00662 公允價）</h3>
-        <table data-mobile-layout="table" style="width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;">
-          <tr style="background:#f1f5f9;">
-            <th style="padding:8px 12px;text-align:left;color:#475569;font-size:12px;">標的</th>
-            <th style="padding:8px 12px;text-align:right;color:#475569;font-size:12px;">昨收</th>
-            <th style="padding:8px 12px;text-align:right;color:#475569;font-size:12px;">預測開盤／公允價</th>
-            <th style="padding:8px 12px;text-align:right;color:#475569;font-size:12px;">預估漲跌</th>
-          </tr>
-          {_pred_row("2330 台積電", _p_last, _p_mid, _p_pct, "TSM ADR 最新收盤未取得，暫停開盤預測" if (quotes.get("TSM") or {}).get("stale") else "資料缺失")}
-          {_pred_row("00662 富邦NASDAQ 公允價", _f_last, _f_price, _f_pct, fair["error"] if isinstance(fair, dict) and fair.get("halted") else "QQQ 最新收盤未取得，暫停公允價估算" if (quotes.get("QQQ") or {}).get("stale") else "資料缺失")}
-          {_pred_row("0050 元大台灣50", _t_last, _t_pred, _t_pct)}
-        </table>
-        {_prediction_delta_note(quotes.get("HISTORY") or [], report_date, {
-            "2330": _p_mid, "加權": (quotes.get("TAIEX_PRED") or {}).get("pred_open"),
-            "00662": _f_price, "0050": _t_pred})}
-        """
+    _tx_last, _tx_pred = taiex_pred.get("last_close"), taiex_pred.get("pred_open")
+    forecast_html = _safe_block("預測與檢討", _fr.render, quotes.get("HISTORY") or [], [
+        ("台積電", _p_last, _p_mid, "TSM ADR 最新收盤未取得，暫停開盤預測"
+         if (quotes.get("TSM") or {}).get("stale") else "資料缺失"),
+        ("加權指數", _tx_last, _tx_pred, "資料缺失"),
+        ("0050", _t_last, _t_pred, "資料缺失"),
+        ("00662", _f_last, _f_price, fair["error"] if isinstance(fair, dict) and fair.get("halted")
+         else "QQQ 最新收盤未取得，暫停公允價估算" if (quotes.get("QQQ") or {}).get("stale") else "資料缺失"),
+    ], str(quotes.get("TARGET_SESSION") or report_date)[:10], str(quotes.get("LAST_TRADING_SESSION") or ""),
+        "　".join(x for x in _taiex_facts if x))
+    forecast_html += _prediction_delta_note(quotes.get("HISTORY") or [], report_date, {
+        "2330": _p_mid, "加權": _tx_pred, "00662": _f_price, "0050": _t_pred})
+
+    def _gap(new, old):
+        return (new / old - 1) * 100 if new and old else None
+
+    front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"))
+                  + weather_html
+                  + _bb.lead(summary_text, _stance_parts["rest"], [
+                      ("市場立場", stance.get("label") or "—", None),
+                      ("台積電開盤", f"{_p_mid:,.0f}" if _p_mid else "", _gap(_p_mid, _p_last)),
+                      ("加權開盤", f"{_tx_pred:,.0f}" if _tx_pred else "", _gap(_tx_pred, _tx_last))])
+                  + _bb.calls(_stance_parts["calls"]))
 
     truncation_notice = ""
 
@@ -22724,7 +22509,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         看到的都是**實際會寄出的大小** —— 否則溢位邏輯會照著虛胖的數字去砍
         區塊,而那些區塊其實塞得下。
         """
-        return _finalize_email(analysis, compact_inline_styles(_assemble_raw()), _RUN_MANIFEST)
+        return _finalize_email(analysis, compact_inline_styles(_theme.apply(_assemble_raw())), _RUN_MANIFEST)
 
     def _assemble_raw() -> str:
         return f"""<!DOCTYPE html>
@@ -22741,41 +22526,30 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
       <td align="center" style="padding:12px 4px;">
         <table role="presentation" class="mail-container" style="max-width:680px;width:100%;border-collapse:collapse;background:#ffffff;border-radius:12px;box-shadow:0 4px 20px rgba(15,23,42,0.06);overflow:hidden;">
 
-          <!-- HERO -->
-          <tr>
-            <td style="background:#0c4a6e;background:linear-gradient(135deg,#0c4a6e,#0284c7);padding:26px 28px 20px;color:#ffffff;">
-              <div style="font-size:13px;letter-spacing:2px;opacity:0.85;margin-bottom:6px;">MORNING MARKET BRIEF</div>
-              <h1 style="margin:0;font-size:26px;font-weight:700;color:#ffffff;line-height:1.3;">美股晨報</h1>
-              <div style="margin-top:6px;font-size:15px;opacity:0.92;">{report_date} ・ <span style="background:rgba(255,255,255,0.18);padding:2px 10px;border-radius:12px;font-size:13px;">{mode}</span></div>
-            </td>
-          </tr>
-
-          <!-- KPI STRIP (2 秒掃完今日重點) -->
-          {kpi_strip}
-
-          <!-- TODAY'S TAKEAWAY (LLM 一句話結論釘頂) -->
-          {summary_bar}
-
           <!-- BODY(手機版兩側 16px:28px 在 390px 寬會吃掉 15% 可用寬度)-->
           <tr><td style="padding:20px 16px 8px;">
 
             {truncation_notice}
 
-            {weather_html}
+            {front_html}
 
             {alerts_html}
 
+            {forecast_html}
+
+            {breadth_html}
+
+            {macro_table_html}
+
             {event_calendar_html}
+
+            {scenario_html}
 
             {event_timeline_html}
 
             {weekly_recap_html}
 
-            {macro_table_html}
-
             {world_evidence_html}
-
-            {combined_pred_html}
 
             {portfolio_risk_html}
 
@@ -24380,6 +24154,7 @@ def _phase_market_and_macro(ctx) -> None:
     print("[main] 抓總經指標…")
     macro = fetch_macro_indicators()
     quotes["MACRO"] = macro
+    quotes["MARKET_HISTORY"] = _mt.fetch(yf)
     # 分析師評等動能(借鏡 yfinance upgrades_downgrades;ADR/美股,前瞻共識轉向)。fail-safe 回 {}
     quotes["ANALYST_MOMENTUM"] = fetch_analyst_rating_momentum()
 

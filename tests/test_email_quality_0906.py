@@ -138,10 +138,11 @@ def test_trim_budget_includes_mobile_markup_not_just_the_raw_table(monkeypatch):
     monkeypatch.setattr(mr, "_DEGRADED_STEPS", [])
     monkeypatch.setattr(mr, "_render_journals_html",
                         lambda *a, **k: "JOURNAL_SENTINEL" + table(5, 70))
+    # The 2026-12-22 layout is smaller, so the filler grew from 16000 to 18000 characters.
     # Before the fix, the raw candidate fits 95 KB but becomes 106.8 KB after
     # adding mobile cell labels. With correct sizing the optional table is cut.
     html = mr.render_html(_golden_quotes(), {"error": "fixture"}, {"error": "fixture"},
-                          "## 八、科技板塊脈動\n" + "測" * 16000, "2026-09-06", "每日報")
+                          "## 八、科技板塊脈動\n" + "測" * 18000, "2026-09-06", "每日報")
     assert "JOURNAL_SENTINEL" not in html
     assert len(html.encode("utf-8")) <= 95 * 1024
     assert mr._RUN_MANIFEST["llm"]["email_html"]["html_bytes"] == len(html.encode("utf-8"))

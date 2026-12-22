@@ -197,4 +197,4 @@ def test_missing_adr_and_qqq_explain_unavailable_predictions_but_keep_0050():
     html = mr.render_html(q, {"error": "stale"}, {"error": "stale"}, "", "2026-10-10", "每日報")
     assert "TSM ADR 最新收盤未取得，暫停開盤預測" in html
     assert "QQQ 最新收盤未取得，暫停公允價估算" in html
-    assert "114.48" in html and "0050 元大台灣50" in html
+    assert "114.48" in html and ">0050<" in html

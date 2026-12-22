@@ -20,7 +20,7 @@ def test_picks_the_most_unusual_series_and_ends_on_today():
     assert chart["key"] == "taifex_foreign_oi" and len(chart["points"]) == dc.BARS
     assert chart["points"][-1] == (rows[-1]["date"], -99000.0)
     page = dc.render(chart, html.escape)
-    assert "今日一圖" in page and page.count("<td") == dc.BARS and page.count("#0369a1") == 1
+    assert "今日一圖" in page and page.count("<td") == dc.BARS and page.count("#12305a") == 1
     assert "外資台指期淨部位 -99,000 口，近 20 個交易日最低（區間 -99,000～-30,000）。" in page
     assert "height:8px" in page and "height:56px" in page   # 最低 8、最高 56
 

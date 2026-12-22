@@ -90,15 +90,17 @@ def test_election_top_two_chinese_names_without_quality_noise():
 
 
 def test_us_quotes_and_tw_forecasts_share_one_section(monkeypatch):
+    """2026-12-22 新版:預測一張表、跨市場一張表,預測在前。"""
     from bs4 import BeautifulSoup
     monkeypatch.setattr(mr, "_RUN_MANIFEST", {})
     quotes = {x: {"ticker": x, "close": 100, "change_pct": 1} for x in ("QQQ", "TSM", "SPY")}
     output = mr.render_html(quotes, {"error": "missing"}, {"error": "missing"},
                             "## 我的明確立場\nPython 模型中性。把表合起來讀：維持觀察。", "2026-10-12", "每日報")
     soup = BeautifulSoup(output, "html.parser")
-    assert "一、美股收盤行情" not in output
-    heading = next(h for h in soup.find_all("h2") if "行情與開盤展望" in h.get_text())
-    tables = heading.find_all_next("table", limit=2)
-    assert all(symbol in tables[0].get_text() for symbol in ("QQQ", "TSM", "SPY"))
-    assert all(symbol in tables[1].get_text() for symbol in ("2330", "0050", "00662"))
+    heads = {h.get_text(): h for h in soup.find_all("h2")}
+    forecast = heads["預測與檢討"].find_next("table").get_text()
+    market = heads["跨市場表現"].find_next("table").get_text()
+    assert all(name in forecast for name in ("台積電", "加權指數", "0050", "00662"))
+    assert "台積電 ADR" in market
+    assert output.index("預測與檢討") < output.index("跨市場表現")
     assert "Python 模型" not in soup.get_text() and "把表合起來讀" not in soup.get_text()

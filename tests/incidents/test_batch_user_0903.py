@@ -70,7 +70,8 @@ def test_the_conclusion_card_keeps_only_stance_reason_and_risk():
     for gone in ("第 4-6 行", "開盤關鍵價位", "00662 操作建議", "0050 操作建議",
                  "上三行的價位數字由 Python 計算"):
         assert gone not in blk, gone
-    assert "主要風險" in _SRC[_SRC.index("{_stance_format_block}"):][:120]
+    # 2026-12-22 新版:「主要風險」併進每個判斷的看錯條件
+    assert "- 判斷｜結論｜理由｜看錯條件" in blk and "- 跨市場｜" in blk
 
 
 # ------------------------------------------------------------------ ⑦⑧
@@ -125,13 +126,14 @@ def test_the_week_forecast_is_a_table_one_day_per_row():
                          for d in range(3, 11)]}
     h = mr._render_weather_html([_loc("彰化市", 24), _loc("台中北區", 23)])
     table = h[h.index("<table"):h.index("</table>")]
-    assert table.count("<tr>") == 8                       # 表頭 + 七天
+    assert table.count("<tr>") == 3                       # 表頭 + 兩地(2026-12-22:一地一列)
+    assert table.count("~") == 14                         # 兩地各七天
     assert "09/03" not in table and "09/04" in table       # 今天不在,明天起
-    assert "24~30°" in table and "23~29°" in table         # 兩地各自一欄
+    assert "24~30" in table and "23~29" in table         # 兩地各自一列
     assert "彰化市" in table and "台中北區" in table
     # 一地缺資料時整張表仍然出得來(不會因為一格而整卡消失)
     h1 = mr._render_weather_html([_loc("彰化市", 24)])
-    assert h1.count("<tr>") == 8
+    assert h1.count("<tr>") == 2
 
 
 # ------------------------------------------------------------------ ④
@@ -191,13 +193,11 @@ def test_the_week_table_aligns_by_date_not_by_index():
     b = dict(a, name="台中北區", week=_wk(23, skip=6))   # 台中缺 09/06
     h = mr._render_weather_html([a, b])
     table = h[h.index("<table"):h.index("</table>")]
-    rows = table.split("<tr>")[2:]                       # 去掉表頭
-    assert len(rows) == 7
-    r06 = next(r for r in rows if "09/06" in r)
-    assert "24~30°" in r06 and "—" in r06, r06              # 彰化有、台中留白
-    r07 = next(r for r in rows if "09/07" in r)
-    assert r07.count("~") == 2 and "23~29°" in r07, r07      # 之後沒有前移
-    assert "23~29°" not in r06
+    head, first, second = [r.split("<td") if i else r.split("<th") for i, r in enumerate(table.split("<tr>")[1:])]
+    at = next(i for i, c in enumerate(head) if "09/06" in c)
+    assert len(head) == len(first) == len(second) == 9       # 開頭 + 地名欄 + 七天
+    assert "24~30" in first[at] and "—" in second[at]       # 彰化有、台中留白
+    assert "09/07" in head[at + 1] and "23~29" in second[at + 1]   # 之後沒有前移
 
 
 def test_the_luna_coherence_rule_names_real_schema_fields():

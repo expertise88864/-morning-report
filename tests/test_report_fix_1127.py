@@ -1,15 +1,14 @@
 """11-27 實信的四個問題。"""
-import html
 
 import journal_selection as js
 import legacy_evidence as le
-import morning_report as mr
 from sports_quality import news_allowed
 
 
 def test_conclusion_card_does_not_leak_the_blockquote_marker():
+    import brief_blocks
     detail = "\n".join(x for x in ("昨日台股大幅波動:加權 +2.50%。", "> **立場：中性**\n理由：甲。") if x)
-    out = mr._render_summary_bar("中性", detail, html)
+    out = brief_blocks.lead("中性", brief_blocks.split_stance(detail)["rest"], [])
     assert "&gt;" not in out and "<b>立場：中性</b>" in out and "大幅波動" in out
 
 

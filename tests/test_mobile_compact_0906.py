@@ -48,8 +48,8 @@ def test_cpbl_tables_keep_original_markup_through_compaction_and_mobile():
 def test_compact_type_sizes_are_mobile_only():
     css = mobile._CSS
     assert "@media screen and (max-width:600px)" in css
-    assert ".mail-reading p,.mail-reading li{font-size:14px!important;line-height:1.7!important" in css
-    assert ".mail-reading h2{font-size:18px!important" in css
+    assert ".mail-reading p,.mail-reading li{font-size:15px!important;line-height:1.7!important" in css
+    assert ".mail-reading h2{font-size:19px!important" in css
     assert ".mail-reading h3{font-size:16px!important" in css
     assert "-webkit-text-size-adjust:100%" in css
 

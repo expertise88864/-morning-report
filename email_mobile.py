@@ -12,8 +12,8 @@ import re
 _CSS = """<style id="morning-mobile">
 @media screen and (max-width:600px){
 .mail-reading{width:100%!important;min-width:0!important;-webkit-text-size-adjust:100%;}
-.mail-reading p,.mail-reading li{font-size:14px!important;line-height:1.7!important;word-wrap:break-word;}
-.mail-reading h2{font-size:18px!important;line-height:1.45!important;}
+.mail-reading p,.mail-reading li{font-size:15px!important;line-height:1.7!important;word-wrap:break-word;}
+.mail-reading h2{font-size:19px!important;line-height:1.45!important;}
 .mail-reading h3{font-size:16px!important;line-height:1.45!important;}
 .mail-reading a{word-wrap:break-word;}
 .mail-data{width:100%!important;table-layout:fixed!important;}

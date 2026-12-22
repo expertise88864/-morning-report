@@ -229,6 +229,10 @@
 | [`reader_prose`](../reader_prose.py) | 產生給讀者看的文字版本;原始分析與稽核資料保持不變 |
 | [`reader_revision`](../reader_revision.py) | 給讀者看的保守修訂,並保護尚未完成檢討的觀察點 |
 | [`reader_selection`](../reader_selection.py) | 挑選要顯示的內容;唯讀,不呼叫模型、不寫 state |
+| [`brief_theme`](../brief_theme.py) | 信件的統一版面:一套顏色、一套字級、一種標題 |
+| [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的三段寫法 |
+| [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
+| [`forecast_review`](../forecast_review.py) | 預測與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較 |
 | [`report_polish`](../report_polish.py) | 信件內容的確定性整理 |
 | [`report_tidy`](../report_tidy.py) | 模型照不照規則不一定,這幾件事由 Python 收尾 |
 | [`news_heading`](../news_heading.py) | 從新聞標題取公司名稱當卡片標籤;不從「受影響標的」反推公司 |

@@ -83,8 +83,8 @@ def render(chart: dict, esc) -> str:
     values = [v for _, v in points]
     low, span = min(values), (max(values) - min(values)) or 1.0
     bars = "".join(   # 樣式越少越好:信件大小離 Gmail 剪信上限不遠
-        f"<td style='padding:0 1px;'><div style='height:{8 + round((v - low) / span * 48)}px;"
-        f"background:{'#0369a1' if i == len(values) - 1 else '#93c5fd'};'></div></td>" for i, v in enumerate(values))
+        f"<td style='padding:0 1px;'><div data-chart style='height:{8 + round((v - low) / span * 48)}px;"
+        f"background:{'#12305a' if i == len(values) - 1 else '#b9c6d8'};'></div></td>" for i, v in enumerate(values))
     return ("<div style='margin:18px 0 6px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;'>"
             "<div style='font-size:14px;font-weight:700;color:#0f172a;'>今日一圖</div>"
             f"<div style='font-size:13px;color:#334155;line-height:1.7;margin:2px 0 8px;'>{esc(_caption(chart))}</div>"

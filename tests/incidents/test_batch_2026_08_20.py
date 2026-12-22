@@ -16,19 +16,12 @@ _SRC = io.open(Path(mr.__file__).resolve().parent / "morning_report.py",
 
 
 def test_taiex_kpi_cells_are_a_table_not_flex():
-    """第五段資訊格是 2×2 表格:flex 在部分郵件客戶端不支援,
-    min-width×4 會把版面撐到 600px+,手機字被縮小(2026-08-20 使用者)。
-
-    第二批把 % 併進大字後,格子改成先組好(`_cell_close`/`_cell_cons`)再塞進
-    模板 —— 探針窗因此從模板抬頭改成涵蓋「組格子 → 模板」整段,斷言不變。"""
-    i = _SRC.index('night_row_html = ""')
-    seg = _SRC[i:_SRC.index("{_pred_grid_rows}") + 200]
-    assert "display:flex" not in seg, "第五段仍在用 flex 並排"
-    assert "table-layout:fixed" in seg, "資訊格沒有走固定欄寬表格"
-    assert seg.count('width:50%') >= 3, "不是兩欄(50%)的 2×2 排法"
-    # 夜盤 cell 也要是 <td>(它插在表格列裡,div 會破表)
-    j = _SRC.index("night_row_html = (")
-    assert "<td" in _SRC[j:j + 400], "夜盤格不是 <td>"
+    """flex 在部分郵件客戶端不支援,min-width×4 會把版面撐到 600px+(2026-08-20 使用者)。
+    2026-12-22 新版把格子換成 `brief_blocks.lead` 的表格,要求不變。"""
+    import brief_blocks
+    page = brief_blocks.lead("中性", "導言。", [("市場立場", "中性", None), ("加權開盤", "39,521", 0.4)])
+    assert "display:flex" not in page and "min-width" not in page
+    assert page.count("<td") == 2 and "+0.4%" in page
 
 
 def test_overstated_corroboration_is_rewritten_to_the_computed_value():

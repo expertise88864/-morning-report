@@ -368,3 +368,38 @@ def test_an_error_note_never_hides_a_forbidden_step():
     with pytest.raises(g.Fail) as failed:   # 有裁決的一輪出現錯誤訊息:照舊擋下
         g.audit(good)
     assert failed.value.code == 6
+
+
+def _installed(monkeypatch, tmp_path, versions: dict[str, str]) -> list[dict]:
+    """假裝裝了幾份 CLI;回傳每次啟動時收到的環境變數。"""
+    seen: list[dict] = []
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    package = (tmp_path / "Microsoft" / "WinGet" / "Packages"
+               / "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe" / "agy.exe")
+    paths = {"link": tmp_path / "agy.exe", "package": package}
+    for name in versions:
+        paths[name].parent.mkdir(parents=True, exist_ok=True)
+        paths[name].write_bytes(b"")
+    by_path = {str(paths[name]): version for name, version in versions.items()}
+    monkeypatch.delenv("GEMINI_REVIEW_AGY", raising=False)
+    monkeypatch.setattr(g.shutil, "which", lambda _: str(paths["link"]) if "link" in versions else None)
+
+    def run(cmd, **kw):
+        seen.append(kw["env"])
+        return g.subprocess.CompletedProcess(cmd, 0, by_path[cmd[0]] + "\n", "")
+    monkeypatch.setattr(g.subprocess, "run", run)
+    return seen
+
+
+def test_a_self_updated_link_does_not_hide_the_pinned_cli(monkeypatch, tmp_path):
+    """2026-12-22:CLI 自己把 Links 裡的執行檔換成 1.6.2,套件資料夾仍是核對過的 1.6.1。"""
+    seen = _installed(monkeypatch, tmp_path, {"link": "1.6.2", "package": g.CLI_VERSION})
+    assert Path(g.agy_binary()).parent.name.startswith("Google.AntigravityCLI")
+    assert all(env["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true" for env in seen)
+
+
+def test_only_unverified_versions_installed_still_fails_closed(monkeypatch, tmp_path):
+    _installed(monkeypatch, tmp_path, {"link": "1.6.2", "package": "1.6.3"})
+    with pytest.raises(g.Fail) as err:
+        g.agy_binary()
+    assert err.value.code == 6 and "1.6.2" in str(err.value) and "1.6.3" in str(err.value)

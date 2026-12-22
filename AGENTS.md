@@ -1,11 +1,11 @@
 # AGENTS.md — 給自動化程式代理(Codex CLI / Claude Code 等)的專案約定
 
-## 最新使用者定案：所有 review 與第二意見一律 Gemini 4 Neon／xhigh（2026-12-19）
+## 最新使用者定案：所有 review 與第二意見一律 Gemini 4 Neon／high（2026-12-23；2026-12-19 起原為 xhigh，因太花額度改 high）
 
-本節優先於下方所有關於審查模型的敘述（下方 gpt-6.3-astra／gpt-6.2-astra／gpt-6.1-sol 一律讀成 Gemini 4 Neon／xhigh）；每個 PR 審一次、read-only、逐條驗證 finding、`--resume` 到 APPROVE、一次 `--rebuttal`、quota-pending、CI 與資料保護等流程不變。
-- diff review、PR review、續審、反駁續審、quota-pending 補審，以及諮詢第二意見，一律 Antigravity CLI（`agy`）的 `gemini-4-neon-xhigh`，經 `tools/pr_review.py` → `tools/gemini_review.py`；第二意見用 `python tools/gemini_review.py ask <問題檔>`。不得 fallback 到其他模型或 effort，不再使用 `codex exec`／`tools/codex_review.sh`。
-- commit status 改為 `gemini-review/gemini-4-neon-xhigh`；推 main 的 hook 只認這個 context。所有 `codex-review/gpt-*` context 的 APPROVE 只代表切換前已審（已合併者不再列待審），不再能放行 main；它們的 quota-pending 以新模型補審。
-- `agy` 沒有唯讀沙箱，wrapper 自己 fail closed：唯讀代理 `ro-reviewer`（只有讀檔與執行指令，無網路搜尋／瀏覽器／子代理／MCP，定義檔逐字比對）、`tools/gemini_review_settings.json`（拒絕寫檔與 URL，只允許純 git 唯讀子指令）、跑完稽核每個工具步驟與 HEAD／工作樹不變，並從本機對話紀錄證明每次生成都是 `gemini-4-neon` + xhigh 代碼；證明不了就不算一輪（exit 6）。
+本節優先於下方所有關於審查模型的敘述（下方 gpt-6.3-astra／gpt-6.2-astra／gpt-6.1-sol 一律讀成 Gemini 4 Neon／high）；每個 PR 審一次、read-only、逐條驗證 finding、`--resume` 到 APPROVE、一次 `--rebuttal`、quota-pending、CI 與資料保護等流程不變。
+- diff review、PR review、續審、反駁續審、quota-pending 補審，以及諮詢第二意見，一律 Antigravity CLI（`agy`）的 `gemini-4-neon-high`，經 `tools/pr_review.py` → `tools/gemini_review.py`；第二意見用 `python tools/gemini_review.py ask <問題檔>`。不得 fallback 到其他模型或 effort，不再使用 `codex exec`／`tools/codex_review.sh`。
+- commit status 改為 `gemini-review/gemini-4-neon-high`；推 main 的 hook 只認這個 context。`gemini-review/gemini-4-neon-xhigh` 與所有 `codex-review/gpt-*` context 的 APPROVE 只代表切換前已審（已合併者不再列待審），不再能放行 main；它們的 quota-pending 以新模型補審。
+- `agy` 沒有唯讀沙箱，wrapper 自己 fail closed：唯讀代理 `ro-reviewer`（只有讀檔與執行指令，無網路搜尋／瀏覽器／子代理／MCP，定義檔逐字比對）、`tools/gemini_review_settings.json`（拒絕寫檔與 URL，只允許純 git 唯讀子指令）、跑完稽核每個工具步驟與 HEAD／工作樹不變，並從本機對話紀錄證明每次生成都是 `gemini-4-neon` + high 代碼；證明不了就不算一輪（exit 6）。
 - 只認 Antigravity CLI 1.6.1（winget `Google.AntigravityCLI`，2026-12-19 安裝並登入 Google AI Pro）；升級前須重新核對模型代碼，否則 fail closed。
 
 ## 舊定案：所有 review 與第二意見一律 gpt-6.3-astra／medium（2026-12-12，已由上方 2026-12-19 取代）

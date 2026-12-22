@@ -13,7 +13,7 @@ import sys
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent
-REVIEW_CONTEXT = "gemini-review/gemini-4-neon-xhigh"   # 使用者 2026-12-19(舊 codex-review/gpt-* 的 APPROVE 不再算數)
+REVIEW_CONTEXT = "gemini-review/gemini-4-neon-high"   # 使用者 2026-12-23(舊 xhigh 與 codex-review/gpt-* 的 APPROVE 不再算數)
 REVIEW_DESCRIPTION = re.compile(r"(APPROVE|quota-pending) base=([0-9a-f]{40})")
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 

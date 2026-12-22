@@ -40,6 +40,7 @@ def _reset_twse_stock_day_all_cache(monkeypatch, tmp_path_factory):
     mr._RSS_CONTENT_CACHE.clear()   # N5:RSS 內容快取也必須測試間清空,避免跨測試污染
     mr._FEED_STATS.clear()          # V2-N1:per-host feed 統計同理
     mr._HTTP_HOST_STATS.clear()     # 批#32:_http_get per-host 熔斷計數同理
+    mr._oq.EXPECTED = mr._oq.VERIFIED = None   # 本班應用哪一天的行情(official_quotes)
     mr._DEGRADED_STEPS.clear()      # 批#32:模組級可變 list,不重置會跨測試污染資料品質區
     monkeypatch.setattr(mr, "_TWSE_RETRY_SLEEP_BASE", 0.0)
     # 批#37:_http_get 的退避用自己的 backoff 參數 + 裸 time.sleep,不受

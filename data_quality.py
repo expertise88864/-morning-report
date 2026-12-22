@@ -458,14 +458,15 @@ def corpact_coverage_ok(days, start: str, end: str) -> bool:
     而我們從來沒有觀察過 D+1 那天新出現的停牌。結算結果又是**永不重算**的,
     所以那是永久錯誤。
 
-    判準刻意最保守:窗口內**每一天**都要有成功收集紀錄。
-    `_record_corpact_span` 目前還量不出 TWTAWU 的保留窗口(往回幾天),
-    在拿到那個分佈之前,任何「收集日 C 可以代表 C-k 那天」的放寬都是猜的。
-    (除權息那邊之所以能用 7 天 lookahead,是因為預告表**往前**看,
-     一次收集就涵蓋未來數十天;停牌表是**回顧性**的,方向相反。)
-
-    抓取失敗當天不會被寫進 `days`(`update_corporate_actions` 沒被呼叫),
-    所以這條判準自動涵蓋了原本的 `fetch_failed` 情境,不需要另一個暫態旗標。
+    判準:窗口內**星期日以外的每一天**,加上結束日之後第一個非星期日,都要有成功收集紀錄。
+      * 不要求星期日:那天寄週末信、不收集。原本照日曆日要求,而 5 個交易日必定跨到
+        星期日,於是 2026-07-31~12-22 到期的 5/20 日成績**全部**作廢。不要求不會漏事件:
+        停牌只發生在交易日,而由 123 天的 run_manifest 還原,這張表會把最近一批停牌留到
+        下一批出現為止(最長看到 89 天)—— 星期日看得到的,星期六已經看得到。
+      * 多要求結束日的隔天:停牌一律在**隔天**早上才首次出現(31 筆中 30 筆差 1 天,
+        另一筆早於開始收集),只收集到結束日當天的話,看不到結束日的停牌。
+    平日漏抓一天仍作廢:那天的停牌可能在下次收集前就被新的一批換掉(除權息預告表往前看,才能用 7 天 lookahead)。
+    抓取失敗當天不會進 `days`,所以這條判準自動涵蓋 `fetch_failed`,不需要另一個暫態旗標。
     """
     have = {str(x) for x in days or [] if x}
     if not (have and start and end):
@@ -477,9 +478,10 @@ def corpact_coverage_ok(days, start: str, end: str) -> bool:
         return False
     if d1 < d0:
         return False
+    last = d1 + dt.timedelta(days=2 if d1.weekday() == 5 else 1)
     day = d0 + dt.timedelta(days=1)
-    while day <= d1:
-        if day.isoformat() not in have:
+    while day <= last:
+        if day.weekday() != 6 and day.isoformat() not in have:
             return False
         day += dt.timedelta(days=1)
     return True

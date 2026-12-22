@@ -170,6 +170,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _LLM_EVENT_TYPES,  # noqa: F401 — re-export:相容 mr.* 讀取
     _validate_llm_events,
 )
+import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
@@ -4022,7 +4023,7 @@ def _fetch_twse_stock_day_all() -> list:
                                       "Accept-Language": "zh-TW,zh;q=0.9",
                                       "Referer": "https://www.twse.com.tw/"})
             r.raise_for_status()
-            data = r.json() or []
+            data = _oq.ensure(r.json() or [], _http_get, _DEGRADED_STEPS)
             if data:
                 _TWSE_STOCK_DAY_ALL_CACHE["data"] = data
                 return data
@@ -4581,7 +4582,7 @@ def fetch_tw0050_snapshot(universe: Optional[dict] = None,
     for code in codes:
         try:
             sub = df_all[f"{code}.TW"].dropna(subset=["Close"])
-            sub = sub[sub["Close"] > 0]
+            sub = _oq.align(sub[sub["Close"] > 0], code, _fetch_twse_stock_day_all())
             if len(sub) < 5:
                 continue
             last = sub.iloc[-1]
@@ -7071,62 +7072,12 @@ def fetch_tw_trading_sessions(months: int = 18) -> list[str]:
     return sorted(sessions)
 
 
-def _parse_twse_historical_market_day(payload: dict) -> list[dict]:
-    """Parse TWSE MI_INDEX daily quote payload into compact stock rows."""
-    tables = payload.get("tables") or []
-    table = next((
-        item for item in reversed(tables)
-        if any("證券代號" in str(field) for field in item.get("fields", []))
-        and any("收盤價" in str(field) for field in item.get("fields", []))
-    ), None)
-    if not table:
-        return []
-    fields = [str(field) for field in table.get("fields", [])]
-
-    def index_of(*tokens: str) -> Optional[int]:
-        return next((index for index, field in enumerate(fields)
-                     if any(token in field for token in tokens)), None)
-
-    code_i = index_of("證券代號")
-    name_i = index_of("證券名稱")
-    volume_i = index_of("成交股數")
-    trade_value_i = index_of("成交金額")
-    open_i = index_of("開盤價")
-    close_i = index_of("收盤價")
-    if code_i is None or close_i is None:
-        return []
-    rows = []
-    for raw in table.get("data", []):
-        code = str(raw[code_i]).strip() if code_i < len(raw) else ""
-        close = _to_float(raw[close_i]) if close_i < len(raw) else None
-        if not (len(code) == 4 and code.isdigit() and close):
-            continue
-        rows.append({
-            "code": code,
-            "name": str(raw[name_i]).strip() if name_i is not None and name_i < len(raw) else code,
-            "volume": _to_float(raw[volume_i]) if volume_i is not None and volume_i < len(raw) else None,
-            "trade_value": _to_float(raw[trade_value_i])
-                           if trade_value_i is not None and trade_value_i < len(raw) else None,
-            "open": _to_float(raw[open_i]) if open_i is not None and open_i < len(raw) else None,
-            "close": close,
-        })
-    return rows
-
-
 def fetch_twse_historical_market_day(session_date: str) -> list[dict]:
     """Fetch one official TWSE all-stock historical daily quote page."""
-    r = _http_get(
-        "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
-        params={"response": "json", "date": session_date.replace("-", ""),
-                "type": "ALLBUT0999"},
-        timeout=20,
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
-    )
-    r.raise_for_status()
-    payload = r.json() or {}
+    payload = _oq.fetch_payload(session_date, _http_get)
     if payload.get("stat") not in (None, "OK"):
         raise RuntimeError(f"TWSE MI_INDEX {session_date}: {payload.get('stat')}")
-    return _parse_twse_historical_market_day(payload)
+    return _oq.parse_day(payload)
 
 
 def load_twse_top100_archive() -> list[dict]:
@@ -7304,6 +7255,7 @@ def save_model_history_records(records: list[dict],
             # r21(Codex):來源日期欄位存在的理由就是日後對帳,壓縮時一併裁掉
             # 等於把它們的用途取消。
             "taifex_chip_source_date", "txo_pcr_source_date",
+            "quotes_unverified", "quotes_checked",
         }
         keep_stock = {
             "code", "name", "industry", "open", "close", "day_pct", "pct_5d",
@@ -7463,6 +7415,8 @@ def backfill_model_history(model_history: list[dict],
         row.setdefault("universe_method", "licensed_point_in_time_archive")
         existing[row["session_date"]] = row
 
+    errors = []
+    repaired = _oq.repair(existing, _http_get, errors)
     desired = sorted(set(sessions))[-MODEL_BACKFILL_TARGET_SESSIONS:]
     missing = [day for day in desired if day not in existing]
     label_refresh = [
@@ -7477,7 +7431,6 @@ def backfill_model_history(model_history: list[dict],
     fetch_targets = (label_refresh + missing)[:max(0, max_days)]
     fetched_days: dict[str, list[dict]] = {}
     estimated: list[dict] = []
-    errors = []
     if fetch_targets:
         try:
             for session_date in fetch_targets:
@@ -7506,12 +7459,13 @@ def backfill_model_history(model_history: list[dict],
     else:
         labels_attached = 0
     merged = sorted(existing.values(), key=lambda item: item.get("session_date", ""))
-    if licensed or fetched_days:
+    if licensed or fetched_days or repaired:
         save_model_history_records(merged)
     report = {
         "licensed_records": len(licensed),
         "estimated_records_added": len(estimated) if fetch_targets else 0,
         "label_records_refreshed": labels_attached,
+        "wrong_session_repaired": repaired,
         "total_records": len(merged),
         "remaining_sessions": max(0, len(desired) - len({
             item.get("session_date") for item in merged})),
@@ -17256,7 +17210,8 @@ def update_top5_ledger(model_history: list, top5: list[dict],
                    if isinstance(r, dict) and r.get("session_date")),
                   key=lambda r: r["session_date"])
     dates = [r["session_date"] for r in recs]
-    by_date = {r["session_date"]: r for r in recs}
+    by_date = {r["session_date"]: r for r in recs if _oq.trusted(r)}   # 價格還沒核對好的日子先不進場、不結算
+    _waiting = {r["session_date"] for r in recs} - set(by_date)
     seq = sorted(str(s) for s in sessions or [] if s)
 
     def _days_past(d: str) -> int:
@@ -17316,25 +17271,32 @@ def update_top5_ledger(model_history: list, top5: list[dict],
                     e["void_reason"] = "entry_prices_incomplete"
                     e["n_priced"] = len(entry)
                     e["n_codes"] = codes_n
-            elif _days_past(tgt) > 10:
+            elif _days_past(tgt) > 10 and tgt not in _waiting:
                 e["status"] = "void"       # 目標日過 10 天仍無紀錄/大盤開盤
         # 2) 結算:entered 後第 h 個 session 收盤(sessions 權威定位)
         if e.get("status") == "entered" and seq:
             tgt = str(e.get("target_session") or "")
-            if tgt not in seq:
+            if tgt not in seq or tgt in _waiting:
                 continue
             i0 = seq.index(tgt)
+            # 清晨班次可能先存到前一天的開盤價,之後歷史才更正;還沒有成績的列,進場價對齊更正後的歷史。
+            _opens = {c: _px(by_date.get(tgt) or {}, c, "open") for c in (e.get("entry") or {})}
+            if _opens and all(_opens.values()) and all(r.get("void") for r in (e.get("res") or {}).values()):
+                e["entry"] = _opens
             for h in (5, 20):
                 hk = str(h)
-                if (e.get("res") or {}).get(hk) is not None:
-                    continue
-                if i0 + h >= len(seq):
+                _old = (e.get("res") or {}).get(hk)
+                _gap = isinstance(_old, dict) and _old.get("reason") == "corpact_coverage_gap"
+                if (_old is not None and not _gap) or i0 + h >= len(seq):
                     continue
                 exit_d = seq[i0 + h]
+                # 覆蓋判準修正(2026-12-22 使用者同意)後,當初只因星期日而作廢的列重新結算;其他結果仍寫一次不重算。
+                if _gap and (_corpact is None or not corpact_coverage_ok(_corpact.get("days"), tgt, exit_d)):
+                    continue
                 rec_h = by_date.get(exit_d)
                 e.setdefault("res", {})
                 if rec_h is None:
-                    if _days_past(exit_d) > 10:
+                    if _days_past(exit_d) > 10 and exit_d not in _waiting:
                         e["res"][hk] = {"void": True, "reason": "record_missing"}
                     continue
                 th = rec_h.get("taiex_close")
@@ -17485,10 +17447,12 @@ def update_top5_ledger(model_history: list, top5: list[dict],
         done = [e["res"][h] for e in ledger
                 if e.get("type") == "top5" and e.get("status") == "entered"
                 and isinstance((e.get("res") or {}).get(h), dict)
-                and not e["res"][h].get("void")][-12:]
+                and not e["res"][h].get("void")]
         if done:
-            ex = [d["excess_pct"] for d in done]
-            stats[h] = {"n": len(done),
+            total = [d["excess_pct"] for d in done]
+            ex = total[-12:]
+            stats[h] = {"n": len(ex), "n_all": len(total), "mean_all_pct": round(statistics.mean(total), 2),
+                        "win_rate_all": round(sum(v > 0 for v in total) / len(total) * 100, 0),
                         "mean_excess_pct": round(statistics.mean(ex), 2),
                         "win_rate": round(
                             sum(1 for v in ex if v > 0) / len(ex) * 100, 0)}
@@ -17949,10 +17913,8 @@ def fetch_trading_halts(today_iso: str = "") -> list:
 def _record_corpact_span(rows: list, today_iso: str = "") -> dict:
     """把暫停交易表**實際**涵蓋的日期範圍記進 manifest。
 
-    刻意先量再定門檻:批#81 的教訓是「守衛賴以成立的假設不能只寫在註解裡」。
-    這張表的保留窗口(往回幾天、往前幾天)目前未知,**所以本批不替它加覆蓋
-    守衛** —— 用猜的窗口做 fail-closed,不是把所有 Top5 橫向都作廢
-    (等於功能關掉),就是給出沒有根據的信心。先累積這個量測,有了分佈再定。
+    批#81 的教訓是「守衛賴以成立的假設不能只寫在註解裡」。2026-12-22 用這個量測
+    定案 `corpact_coverage_ok` 的判準:停牌隔天早上才上表,並留到下一批停牌出現。
     """
     halts = sorted({str(r.get("halt_date") or "") for r in rows or []
                     if r.get("halt_date")})
@@ -22271,7 +22233,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             if _tk:
                 _seg = ";".join(
                     f"{h}日 超額 {s['mean_excess_pct']:+.2f}%・勝率 {s['win_rate']:.0f}%"
-                    f"(近{s['n']}期)" for h, s in sorted(_tk.items(), key=lambda kv: int(kv[0])))
+                    f"(近{s['n']}期)、累計{s['n_all']}期 {s['mean_all_pct']:+.2f}%・{s['win_rate_all']:.0f}%" for h, s in sorted(_tk.items(), key=lambda kv: int(kv[0])))
                 track_note = (f'<div style="font-size:12px;color:#475569;margin:6px 0;">'
                               f'<b>五檔策略追蹤成績</b>（帳本追蹤五檔，非上方 Top3 成績；等權 vs 大盤）:{_seg}</div>')
             else:
@@ -25380,9 +25342,7 @@ def _phase_events_and_models(ctx) -> None:
                 _exdiv = _blank
         # 批#82(第七輪 P1-7):除權息以外的公司行動。失敗語意與除權息一致 ——
         # **抓不到不等於沒發生**,所以沿用既有歷史而不是當成空的。
-        # 差別在停牌史目前**不參與覆蓋守衛**(TWTAWU 的保留窗口未知,
-        # 見 `_record_corpact_span`),所以抓取失敗只是本次少一個作廢理由,
-        # 不會讓已知的停牌被忽略。
+        # 今天沒抓到就不會進 `days`,需要今天的窗口由 `corpact_coverage_ok` 作廢。
         _corpact = corporate_actions_for_settlement(now_tpe)
         try:
             _delisted = fetch_delisted_codes()
@@ -25787,6 +25747,7 @@ def _phase_render(ctx) -> Optional[int]:
                 "stocks": _snapshot_for_model(tw0050),
                 "label_prices": label_prices,
                 "label_prices_complete": label_prices_complete,
+                "quotes_unverified": _oq.unverified(completed_session),
                 "structured_events": (
                     quotes.get("STRUCTURED_NEWS_EVENTS") or [])[:40],
                 # 批#45 r15(Codex,P1):期權籌碼訊號**必須存進 model_history**。
@@ -26092,6 +26053,7 @@ def main() -> int:
     report_date = now_tpe.strftime("%Y-%m-%d (%a)")
     target_session_date = tw_holidays.target_session(now_tpe.strftime("%Y-%m-%d"), _http_get)
     target_session_day = dt.datetime.strptime(target_session_date, "%Y-%m-%d").date()
+    _oq.expect(target_session_day)
 
     print(f"[main] 開始產生 {mode} 報告 — {report_date}")
     # 第十一輪 P2-3:**本班的共用狀態在這裡建一次,再往下傳。** recorder 仍是

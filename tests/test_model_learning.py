@@ -3409,9 +3409,9 @@ def test_long_lead_is_never_censored():
 
 
 def _corpact_hist(records):
-    """公司行動史的最小形狀(停牌史目前不參與覆蓋守衛,days 只是紀錄)。"""
+    """公司行動史的最小形狀;收集到出場日(07-09)的隔天。"""
     return {"since": "2026-07-01",
-            "days": ["2026-07-0%d" % d for d in range(1, 10)],
+            "days": ["2026-07-%02d" % d for d in range(1, 11)],
             "records": records}
 
 
@@ -3855,19 +3855,81 @@ def test_top5_horizon_is_voided_when_the_window_has_a_collection_gap():
 
 
 def test_corpact_coverage_needs_every_day_in_the_window():
-    """判準本身:窗口內每一天都要有收集紀錄。
+    """判準本身:窗口內星期日以外的每一天,加上結束日的隔天,都要有收集紀錄。
 
-    刻意最保守 —— 停牌表是**回顧性**的,不像除權息預告往前看數十天,
-    所以「收集日 C 可以代表 C-k」的放寬在拿到保留窗口分佈之前都是猜的。
+    停牌表是**回顧性**的,不像除權息預告往前看數十天;平日漏一天就可能漏一批停牌。
     """
-    days = ["2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09"]
+    days = ["2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10"]   # 07-05 是星期日
     assert mr.corpact_coverage_ok(days, "2026-07-04", "2026-07-09")
     assert not mr.corpact_coverage_ok(
         [d for d in days if d != "2026-07-07"], "2026-07-04", "2026-07-09")
     assert not mr.corpact_coverage_ok([], "2026-07-04", "2026-07-09")
     assert not mr.corpact_coverage_ok(days, "", "2026-07-09")
-    # 起點當天不需要(窗口是左開右閉,與 exdiv 一致)
-    assert mr.corpact_coverage_ok(days, "2026-07-04", "2026-07-09")
+    # 停牌隔天才上表:只收集到出場日當天,看不到出場日的停牌
+    assert not mr.corpact_coverage_ok(days[:-1], "2026-07-04", "2026-07-09")
+    # 出場日是星期六時,隔天的星期日不收集,改看星期一
+    assert mr.corpact_coverage_ok(days + ["2026-07-11", "2026-07-13"], "2026-07-04", "2026-07-11")
+    assert not mr.corpact_coverage_ok(days + ["2026-07-11"], "2026-07-04", "2026-07-11")
+
+
+def test_every_five_session_window_can_be_settled_when_only_sundays_are_missing():
+    """2026-07-31~12-22 到期的成績全部作廢:星期日寄週末信不收集,而舊判準要求每個日曆日。"""
+    import datetime as dt
+    start = dt.date(2026, 8, 3)
+    every = [start + dt.timedelta(days=i) for i in range(60)]
+    days = [d.isoformat() for d in every if d.weekday() != 6]
+    sessions = [d.isoformat() for d in every if d.weekday() < 5]
+    for i in range(len(sessions) - 6):
+        assert mr.corpact_coverage_ok(days, sessions[i], sessions[i + 5]), sessions[i]
+
+
+def test_a_row_voided_only_by_the_old_sunday_rule_is_settled_again():
+    """使用者 2026-12-22 同意重算:只重算因收集空洞而作廢、現在覆蓋完整的列;其他結果寫一次不重算。"""
+    import datetime as dt
+    import json as _json
+    codes = ["1101", "2202", "3303", "4404", "5505"]
+    dates, mh, topens = _top5_frame(codes)
+    kw = dict(sessions=dates, taiex_opens=topens, exdiv_history=_exdiv_cover([]))
+    now = dt.datetime(2026, 7, 11, 6, 0, tzinfo=mr.TPE)
+
+    def _run(reason, corpact):
+        row = {"type": "top5", "created": "2026-07-04", "target_session": "2026-07-04", "codes": codes,
+               "status": "entered", "entry": {c: 111.0 for c in codes}, "taiex_entry": 10035.0,
+               "res": {"5": {"void": True, "reason": reason, "session": "2026-07-09"}}}
+        mr.FORECAST_LEDGER_FILE.write_text(_json.dumps([row]), encoding="utf-8")
+        mr.update_top5_ledger(mh, [], now, "2026-07-11", corpact_history=corpact, **kw)
+        return _json.loads(mr.FORECAST_LEDGER_FILE.read_text(encoding="utf-8"))[0]["res"]["5"]
+
+    done = _run("corpact_coverage_gap", _corpact_hist([]))
+    assert not done.get("void") and isinstance(done["excess_pct"], float)
+    assert _run("trading_halt", _corpact_hist([]))["reason"] == "trading_halt"
+    still = {**_corpact_hist([]), "days": [d for d in _corpact_hist([])["days"] if d != "2026-07-07"]}
+    assert _run("corpact_coverage_gap", still)["reason"] == "corpact_coverage_gap"
+    halted = _corpact_hist([{"code": "1101", "halt_date": "2026-07-08", "resume_date": "2026-07-09"}])
+    assert _run("corpact_coverage_gap", halted)["reason"] == "trading_halt"
+
+
+def test_entry_follows_corrected_history_and_unverified_days_are_not_settled():
+    """清晨班次先存到前一天的開盤價、之後歷史才更正:還沒有成績的列要跟著更正,有成績的不再動。"""
+    import datetime as dt
+    import json as _json
+    codes = ["1101", "2202", "3303", "4404", "5505"]
+    dates, mh, topens = _top5_frame(codes)
+    now = dt.datetime(2026, 7, 11, 6, 0, tzinfo=mr.TPE)
+
+    def _run(history, res):
+        row = {"type": "top5", "created": "2026-07-04", "target_session": "2026-07-04", "codes": codes,
+               "status": "entered", "entry": {c: 50.0 for c in codes}, "taiex_entry": 10035.0, "res": res}
+        mr.FORECAST_LEDGER_FILE.write_text(_json.dumps([row]), encoding="utf-8")
+        mr.update_top5_ledger(history, [], now, "2026-07-11", sessions=dates, taiex_opens=topens,
+                              exdiv_history=_exdiv_cover([]), corpact_history=_corpact_hist([]))
+        return _json.loads(mr.FORECAST_LEDGER_FILE.read_text(encoding="utf-8"))[0]
+
+    fixed = _run(mh, {})
+    assert set(fixed["entry"].values()) == {111.0} and abs(fixed["res"]["5"]["excess_pct"]) < 10
+    assert set(_run(mh, {"5": {"excess_pct": 1.0}})["entry"].values()) == {50.0}
+    flagged = [{**r, "quotes_unverified": r["session_date"] == "2026-07-09"} for r in mh]
+    assert "5" not in _run(flagged, {}).get("res", {})
 
 
 def test_corporate_actions_are_skipped_when_the_caller_does_not_supply_history():

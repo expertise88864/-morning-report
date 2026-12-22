@@ -342,7 +342,7 @@ def test_parse_twse_historical_market_day():
             ["00878", "ETF", "1,000", "20,000", "20", "20"],
         ],
     }]}
-    rows = mr._parse_twse_historical_market_day(payload)
+    rows = mr._oq.parse_day(payload)
     assert rows == [{
         "code": "2330", "name": "台積電", "volume": 1000.0,
         "trade_value": 1050000.0, "open": 1040.0, "close": 1050.0,

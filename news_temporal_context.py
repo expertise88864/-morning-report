@@ -1,4 +1,4 @@
-"""Publication chronology, never proof of event evolution or causality."""
+"""整理新聞的發布先後;先後順序不代表事件演變或因果關係。"""
 import news_memory as memory
 
 

@@ -1,4 +1,4 @@
-"""Check the actual HTML boundary, not just model/Markdown render counters."""
+"""直接檢查最後寄出的 HTML 內容是否齊全,不只看模型或 Markdown 階段的計數。"""
 from html import unescape
 import re
 import sys

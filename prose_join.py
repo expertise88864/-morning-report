@@ -1,4 +1,4 @@
-"""Join prose fields without changing their words, numbers or uncertainty."""
+"""把多個文字欄位接成一段,不更動用詞、數字與不確定語氣。"""
 
 
 def sentences(parts):

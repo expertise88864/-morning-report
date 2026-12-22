@@ -1,4 +1,4 @@
-"""Conservative reader projection and explicit incomplete-watch protection."""
+"""給讀者看的保守修訂,並保護尚未完成檢討的觀察點。"""
 import re
 
 from reader_evidence_writing import WRITING as WRITING

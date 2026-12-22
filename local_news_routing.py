@@ -1,4 +1,4 @@
-"""Route dated local feed candidates before category caps and global dedup."""
+"""在分類名額與全域去重之前,先把在地新聞分到正確主題。"""
 import re
 
 from news_display_quality import relevant

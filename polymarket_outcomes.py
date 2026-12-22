@@ -1,4 +1,4 @@
-"""Keep complete valid outcome snapshots before applying presentation cutoffs."""
+"""先保存完整的市場選項快照,再套用顯示數量上限。"""
 
 
 def outright(slug, zh_map, top, min_prob, capture, *, events, yes_prob,

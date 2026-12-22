@@ -1,4 +1,4 @@
-"""Offline feed selection before the display cap; no result inference."""
+"""體育新聞在顯示上限之前的挑選;不推測比賽結果。"""
 from __future__ import annotations
 
 import datetime as dt

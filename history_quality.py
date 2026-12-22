@@ -1,4 +1,4 @@
-"""Conservative research-only exclusions; archives and event scores are untouched."""
+"""研究用歷史資料的保守排除條件;原始存檔與事件分數都不更動。"""
 import re
 
 

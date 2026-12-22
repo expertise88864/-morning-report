@@ -1,4 +1,4 @@
-"""Carry a market bar's own date into prose without inventing a fresh quote.
+"""總經數據寫進文字時帶上它自己的日期,不讓舊資料看起來像最新報價。
 
 The Yahoo daily index is in the market's timezone; converting it to Taipei
 before taking the date can incorrectly call a US close the next day's close.

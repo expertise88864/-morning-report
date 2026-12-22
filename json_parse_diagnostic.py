@@ -1,4 +1,4 @@
-"""Content-free shape diagnostics for rejected model JSON.
+"""模型回傳的 JSON 被退件時,只記錄結構形狀、不記錄內容的診斷。
 
 The run manifest is persisted in a public repository. Never copy response
 text, keys, or values into this diagnostic; counts and closed enum labels only.

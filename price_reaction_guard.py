@@ -1,4 +1,4 @@
-"""Neutralize unsupported price-as-causal-response wording in reader prose.
+"""把沒有根據的「因為某事所以股價漲跌」改成中性說法。
 
 A price move is an observation, not evidence of what caused it. Keep the move
 and its adjacent source citation while removing only an explicit causal verb.

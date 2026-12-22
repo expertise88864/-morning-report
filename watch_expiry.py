@@ -1,4 +1,4 @@
-"""Read-only expiry diagnostics using the packet's known trading session."""
+"""觀察點到期的唯讀診斷,依已知交易日計算。"""
 from datetime import date
 
 

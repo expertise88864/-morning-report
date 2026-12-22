@@ -1,4 +1,4 @@
-"""Conservative guards before fuzzy headline merging; no event inference."""
+"""標題模糊合併之前的防呆,避免把不同事件併成一件。"""
 import re
 import unicodedata
 

@@ -1,4 +1,4 @@
-"""Normalize explicit headline amounts; bare dates/ordinals are not amounts."""
+"""把標題寫明的金額統一成可比較的數值;單獨的日期或序號不算金額。"""
 import re
 from decimal import Decimal
 

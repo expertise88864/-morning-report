@@ -1,4 +1,4 @@
-"""Progressive enhancement for narrow email readers; original content retained.
+"""手機窄螢幕的閱讀加強;原始內容完整保留。
 
 Gmail supports class selectors and width media queries. Do not rely on script,
 pseudo-content, dark-mode overrides or horizontal scrolling. Only rectangular,

@@ -1,4 +1,4 @@
-"""Conservative checks for numeric score claims in model-authored prose."""
+"""檢查模型文字裡提到的分數是否與系統分數相符。"""
 
 import re
 from collections.abc import Iterator

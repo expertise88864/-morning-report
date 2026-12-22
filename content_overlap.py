@@ -1,4 +1,4 @@
-"""Conservative display-only overlap checks, not semantic truth judgments.
+"""偵測顯示內容的重複段落;只影響顯示,不判斷語意真偽。
 
 No model calls or persisted text. Different numbers and explicit qualifications
 are never collapsed. Topic/entity overlap alone is not duplicate evidence.

@@ -1,4 +1,4 @@
-"""Select distinct podcast perspectives against the actual report copy.
+"""挑選與晨報內容重複較少的 Podcast 觀點。
 
 Projection only: preserve episode IDs, attribution, tickers and stored digests.
 An all-overlap episode keeps one original point rather than vanishing silently.

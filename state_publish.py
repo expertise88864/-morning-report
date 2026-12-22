@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**發佈 state 到 repo 的原語** —— 只用標準函式庫。
+"""把每日狀態檔發佈回儲存庫。**發佈 state 到 repo 的原語** —— 只用標準函式庫。
 
 從 `morning_report` 抽出(外審 2026-09-04 P2:production job 的 git 寫入
 憑證存活時間太長)。拆成 compute / publish 兩個 job 之後,**有寫入權限的

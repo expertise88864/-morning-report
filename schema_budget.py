@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**這份 schema 送得出去嗎**(第十九輪 P2-4)。
+"""檢查輸出格式的定義是否小到模型供應商能接受。**這份 schema 送得出去嗎**(第十九輪 P2-4)。
 
 `analysis_schema` 決定「契約長什麼樣」;這裡回答一個完全不同的問題:
 **provider 的 strict Structured Outputs 會不會直接拒收它。**

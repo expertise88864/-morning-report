@@ -1,4 +1,4 @@
-"""Attributed opinion/news comparisons with independently checked source excerpts."""
+"""Podcast 觀點與新聞並列對照,來源摘錄各自獨立核對。"""
 from __future__ import annotations
 
 import re

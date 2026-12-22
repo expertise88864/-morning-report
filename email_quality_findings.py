@@ -1,4 +1,4 @@
-"""Reader-facing quality findings at the final delivered HTML boundary."""
+"""針對最後寄出的 HTML,列出讀者看得到的品質問題。"""
 
 
 def assess(record: dict) -> list[tuple[str, str, str]]:

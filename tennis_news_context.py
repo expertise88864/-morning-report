@@ -1,4 +1,4 @@
-"""Reject same-final previews only when an already-fetched result establishes identity."""
+"""賽果已知時,濾掉同一場決賽的賽前預告。"""
 import datetime as dt
 import re
 

@@ -1,16 +1,16 @@
 """
-美股收盤晨報自動化
-=================
-每日台灣時間 06:00 抓取昨晚美股 (QQQ / TSM / SPY) 收盤價，
-換算 00662 公允淨值、雙模型預測 2330 開盤合理價，
-並用 LLM API 產生新聞速報與分析，最後以 Gmail SMTP 寄出。
+晨報主程式：抓資料、預測、請 AI 撰寫分析、核對、排版並寄出。
 
-支援 LLM 提供商（環境變數 LLM_PROVIDER 控制）：
-  - "gemini"    → Google Gemini 2.5 Flash（免費 1500 req/日）
-  - "deepseek"  → DeepSeek V4 Pro/Flash（NT$3/月，中文超強，推薦）
-  - "anthropic" → Claude Sonnet（NT$46/月，品質最佳）
+從哪裡讀起：檔案最後的 `main()` 與 `_PIPELINE`，八個 `_phase_*` 函式依序是
+行情 → 新聞 → 期貨籌碼 → 股票池 → 事件抽取 → AI 分析 → 排版 → 寄信。
+星期日改走 `run_weekend_digest`。整體說明見 docs/ARCHITECTURE.md。
 
-執行條件 (cron 已處理)：台灣時間週一至週六 06:00。週一另判斷為週末綜合報。
+三條不可違反的原則：
+  - 任何來源失敗都只能少一塊內容，不能讓整封信寄不出去。
+  - 持股代號與股數不得進入 HTML、提示詞、state 或 log。
+  - 計分與預測係數凍結，修改要先有回測證據並經使用者同意。
+
+使用哪一家模型由環境變數 LLM_PROVIDER 決定，設定方式見 README。
 """
 
 from __future__ import annotations

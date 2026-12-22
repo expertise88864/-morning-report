@@ -1,4 +1,4 @@
-"""Qualify confirmed 9/23 price-causality prose; protect quoted source text."""
+"""替 9/23 確認過的股價因果句型加上限定語;引述原文不動。"""
 from __future__ import annotations
 
 import re

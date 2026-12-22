@@ -1,4 +1,4 @@
-"""Narrow mismatch detector, not a semantic agreement classifier."""
+"""偵測 Podcast 觀點與新聞主題明顯不符的情況;不判斷語意是否一致。"""
 import re
 
 # Only concrete subject matter, never company names, sentiment or market direction.

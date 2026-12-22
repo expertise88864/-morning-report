@@ -1,4 +1,4 @@
-"""Source-backed *attributed* Podcast opinions, never market authority.
+"""整理來賓對標的的立場並附出處;不作為市場判斷依據。
 
 An exact quotation proves text provenance, not semantic entailment. The basis is
 still a model classification and must be presented as a speaker's opinion.

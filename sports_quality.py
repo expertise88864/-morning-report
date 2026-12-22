@@ -1,4 +1,4 @@
-"""Source-status and numeric display helpers; no result inference or network."""
+"""體育資料的來源狀態與數字顯示輔助;不推測結果、不連網。"""
 import re
 import sys
 

@@ -1,4 +1,4 @@
-"""Bounded ESPN schedule recovery and status-aware, escaped game summaries."""
+"""NBA 賽程與比分:有限次數的補抓、辨識比賽狀態、輸出前跳脫 HTML。"""
 from __future__ import annotations
 
 import datetime as dt

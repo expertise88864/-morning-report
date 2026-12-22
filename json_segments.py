@@ -1,4 +1,4 @@
-"""Conservative recovery of adjacent, complete top-level JSON objects."""
+"""模型把一份 JSON 拆成多個相鄰的完整物件時,保守地還原。"""
 
 import json
 import re

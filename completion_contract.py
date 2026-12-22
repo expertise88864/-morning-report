@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**一份 completion contract,三家 provider 共用**(repo-wide 外審 P1-2)。
+"""三家模型供應商共用的「回應是否完整」判準。**一份 completion contract,三家 provider 共用**(repo-wide 外審 P1-2)。
 
 先前三家各有一套政策,而且是各自演化出來的:
 

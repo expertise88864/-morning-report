@@ -1,4 +1,4 @@
-"""Metadata coverage, not fact checking. Counts only: never log private values/IDs."""
+"""統計數字有沒有附來源資訊;只記數量,不記錄私人數值,也不等於查核事實。"""
 from datetime import datetime
 import math
 

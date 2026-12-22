@@ -1,4 +1,4 @@
-"""Deterministic display labels; never modify source evidence or model scores."""
+"""顯示用的事實標籤;不改來源證據與模型分數。"""
 import re
 
 WRITING = """

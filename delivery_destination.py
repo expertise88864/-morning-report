@@ -1,4 +1,4 @@
-"""Strict GitHub HTTPS identity comparison for the local publication gate."""
+"""推送前確認目的地就是本專案的 GitHub HTTPS 網址,必須完全相符。"""
 from urllib.parse import urlsplit
 
 

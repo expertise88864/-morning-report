@@ -1,4 +1,4 @@
-"""Safely copy a Python-owned stance score without a paid repair round."""
+"""模型抄錯立場分數時直接以 Python 的分數更正,不必付費重問。"""
 
 from typing import Any
 

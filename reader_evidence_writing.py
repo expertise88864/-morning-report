@@ -1,4 +1,4 @@
-"""Shared evidence and causality instructions for both analysis paths."""
+"""兩條分析路徑共用的證據與因果寫作規範。"""
 COMPACT_JSON = (
     "\n輸出只含一個完整JSON物件，不加XML、Markdown圍欄或修正說明；"
     "JSON欄位間不縮排、不加排版換行，字串內的必要內容保留。"

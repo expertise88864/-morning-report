@@ -1,4 +1,4 @@
-"""Reader-facing projection only; keep source analysis and audit data intact."""
+"""產生給讀者看的文字版本;原始分析與稽核資料保持不變。"""
 from __future__ import annotations
 
 import re

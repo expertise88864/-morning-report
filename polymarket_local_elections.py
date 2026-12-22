@@ -1,4 +1,4 @@
-"""Display-only Taiwan local election prices; no model inputs or paid APIs."""
+"""台灣地方選舉的預測市場價格;只供顯示,不進模型、不用付費介面。"""
 from __future__ import annotations
 
 import datetime as dt

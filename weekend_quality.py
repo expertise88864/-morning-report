@@ -1,4 +1,4 @@
-"""Offline, dated reading context. Never infer investment stance or causality."""
+"""週末信的閱讀背景說明;離線產生,不推論投資立場或因果。"""
 import datetime as dt
 import re
 import sys

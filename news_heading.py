@@ -1,4 +1,4 @@
-"""Source-title company labels; never infer an issuer from affected assets."""
+"""從新聞標題取公司名稱當卡片標籤;不從「受影響標的」反推公司。"""
 import re
 from news_actor_roles import comparison_target
 

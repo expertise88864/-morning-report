@@ -1,4 +1,4 @@
-"""Calendar-backed display windows; model-written dates never establish timing."""
+"""情境預測的時間範圍一律由行事曆計算,不採用模型寫的日期。"""
 from __future__ import annotations
 
 import datetime as dt

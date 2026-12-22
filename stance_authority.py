@@ -1,4 +1,4 @@
-"""Validate model stance against the Python authority when it is available."""
+"""核對模型寫的立場是否與 Python 算出的權威立場一致。"""
 
 
 def problems(obj: dict, packet) -> list:

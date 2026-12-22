@@ -1,4 +1,4 @@
-"""Move repeated noncritical inline email styling into a final head stylesheet.
+"""把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積。
 
 Inline type, line spacing, numeric alignment and contrast-sensitive colors stay
 available when a mail client strips the head. The pass is optional and never

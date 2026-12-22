@@ -1,4 +1,4 @@
-"""Visible RSS summary text; source URLs remain in dedicated evidence fields."""
+"""取出 RSS 摘要的可見文字;來源網址另存於證據欄位。"""
 import re
 from html.parser import HTMLParser
 

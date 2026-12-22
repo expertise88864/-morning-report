@@ -1,4 +1,4 @@
-"""Unique binary-market selection, shared by display and snapshot capture."""
+"""挑出唯一對應的二元(是/否)預測市場,顯示與存檔共用。"""
 import math
 import re
 

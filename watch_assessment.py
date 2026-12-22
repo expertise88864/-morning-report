@@ -1,4 +1,4 @@
-"""Shared conservative projection for incomplete watch reviews; no state mutation.
+"""觀察點檢討不完整時的保守顯示方式,共用且不改 state。
 
 Legacy negative results without evidence mean unknown, not disproven. Text
 patterns only downgrade certainty; they cannot prove a trigger or close a watch.

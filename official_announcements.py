@@ -1,4 +1,4 @@
-"""Issuer identity from the dedicated TWSE announcement adapter, never news tags.
+"""公司身分以證交所公告介面為準,不採用新聞標籤。
 
 Only reader evidence/history use these copies. Prediction inputs stay untouched.
 The provenance marker denotes an ingestion route, not authenticated source text.

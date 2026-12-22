@@ -1,4 +1,4 @@
-"""Evidence-bound correction of a buyer/target reversal in legacy prose.
+"""備援文字把買方與被收購方寫反時,依來源證據更正。
 
 The old free-form report writer can head an investment article with the company
 whose shares were bought.  Only an explicit linked source title and matching

@@ -1,4 +1,4 @@
-"""Explainable reader ordering, separate from investment and top-event authority.
+"""新聞在信中的排列順序,規則可解釋;與投資計分、三大重點的選擇無關。
 
 Version 1 is a fixed editorial heuristic, not a learned or calibrated model.
 Rank concrete developments ahead of previews/promotional roundups, then prefer

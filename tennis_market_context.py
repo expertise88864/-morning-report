@@ -1,4 +1,4 @@
-"""Match a tennis future to a sourced final, never to a rounded market price.
+"""把網球冠軍預測市場對應到有來源的決賽結果,不用四捨五入的價格判斷。
 
 Pure display helpers: no network, persistence, prediction, or implicit current year.
 Unknown identity deliberately leaves the market alone.

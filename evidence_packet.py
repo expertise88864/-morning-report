@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**EvidencePacket v1** —— provider 中立的證據包(Luna 特化實驗的公平性基礎)。
+"""組裝送給模型的證據包,格式與模型供應商無關。**EvidencePacket v1** —— provider 中立的證據包(Luna 特化實驗的公平性基礎)。
 
 十天實驗要比較的是「Luna xhigh + Luna 專用 prompt」對上「DeepSeek V4 Pro max +
 既有 prompt」。兩邊的 prompt **刻意不同**(那正是「深度特化」的意思),所以

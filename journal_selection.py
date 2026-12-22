@@ -1,4 +1,4 @@
-"""PubMed selection only; no clinical interpretation or extra API calls."""
+"""挑選要顯示的 PubMed 文獻;不做臨床解讀、不另外呼叫 API。"""
 import re
 import unicodedata
 

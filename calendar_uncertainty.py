@@ -1,4 +1,4 @@
-"""Keep date-only calendar entries visible without inventing an event time."""
+"""只有日期、沒有時間的行事曆項目照樣顯示,不自行編造時間。"""
 import datetime as dt
 import re
 

@@ -1,4 +1,4 @@
-"""Verified Beijing-calendar exclusions from DeepSeek peak pricing."""
+"""DeepSeek 尖峰計價不適用的北京假日清單(已對官方行事曆查證)。"""
 
 from datetime import datetime
 

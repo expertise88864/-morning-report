@@ -1,4 +1,4 @@
-"""One stray closing brace that ends the root object early; nothing broader.
+"""修正多一個右大括號、導致 JSON 提早結束的單一情況;不處理其他錯誤。
 
 2026-10-16 repair round, 10-17 first and repair rounds: DeepSeek returned the
 same shape three times (~58K chars, a ~3.8K root object, then the rest of that

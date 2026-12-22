@@ -1,4 +1,4 @@
-"""Delivery-only persistence of attributed fallback prose; failures stay visible."""
+"""寄信成功後才保存備援路徑的摘要;保存失敗會留下可見紀錄。"""
 import re
 import sys
 

@@ -1,4 +1,4 @@
-"""Deterministic editorial coverage reserves, not investment scores.
+"""各主題的新聞保留名額,避免被熱門題材擠光;不是投資分數。
 
 Registered feed provenance and dated financial topic mentions are used; neither
 implies an issuer or independent confirmation. Required events always win.

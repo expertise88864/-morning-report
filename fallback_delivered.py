@@ -1,4 +1,4 @@
-"""Recover attributed opinions from the actual delivered news sections, not facts."""
+"""從實際寄出的新聞段落取回有出處的觀點;取回的是觀點,不當作事實。"""
 import datetime as dt
 import re
 

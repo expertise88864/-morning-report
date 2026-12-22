@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**Prompt profile 登錄簿**:同一份證據,兩種 provider 特化的問法。
+"""管理不同模型使用的提示詞版本。**Prompt profile 登錄簿**:同一份證據,兩種 provider 特化的問法。
 
 ## 為什麼要分 profile
 

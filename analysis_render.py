@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**Luna 的 strict JSON → 晨報 Markdown**(確定性 renderer)。
+"""把模型輸出的結構化 JSON 轉成晨報文字。**Luna 的 strict JSON → 晨報 Markdown**(確定性 renderer)。
 
 ## 為什麼需要它
 

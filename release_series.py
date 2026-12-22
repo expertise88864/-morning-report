@@ -20,7 +20,13 @@ MAX_LINES = 6          # 一封信最多幾個指標
 _N = r"(\d[\d,]*(?:\.\d+)?)"
 _M = r"(?P<m>1[0-2]|0?[1-9])\s*月(?:份)?"
 #: 預估、展望、前值不是這一期的實績。
-_FORECAST = re.compile(r"預估|預期|預測|預料|料將|估計|可望|恐|上看|目標|前值|市場估|有望|將公布|公布前")
+_FORECAST = re.compile(r"估|預期|預測|預料|料將|可望|恐|上看|目標|前值|有望|將公布|公布前")
+#: 數字後面的子句直接說它是預測:「1,200 億美元，為市場預期」。
+_FORECAST_NEXT = re.compile(r"[，,]\s*(?:為|是|屬)[^，,。；;\n]{0,8}(?:估|預期|預測)")
+#: 「增加 1.5 萬人至 22.3 萬人」「年增 100 億」是變動量,不是水準值(水準指標才檢查)。
+_CHANGE = re.compile(r"(?:增加|減少|上升|下降|攀升|下滑|成長|衰退|縮減|擴大|增|減|升|降|多|少|差)(?:了|約|近|逾|達|超過)?\s*$")
+#: 月份前面寫明的年份:「去年11月」「114年11月」「2025年11月」。
+_YEAR = re.compile(r"(?:(去年|前年|今年)(?:同期)?|(\d{3,4})\s*年)\s*$")
 
 
 #: 「突破千億」「逾 1,000 億」不是確切數值。
@@ -38,7 +44,7 @@ class Series(NamedTuple):
     unit: str
     pattern: re.Pattern  # 具名群組 m(月份,週資料沒有)、v(數值)、可選 s(增減方向)、k(「千」人)
     need: re.Pattern     # 標題加內文必須出現
-    ban: re.Pattern      # 標題不得出現
+    ban: re.Pattern      # 標題與該句都不得出現
     key: re.Pattern      # 信裡的條目提到它時,前幾期的數字算有來源
 
 
@@ -56,7 +62,7 @@ SERIES = (
     Series("外資集中市場單週買賣超", "億元", _rx(r"上週外資在集中市場(?P<s>買超|賣超)\s*{N}\s*億元"), _NONE, _NONE, re.compile(r"外資")),
     Series("美國初領失業金人數", "萬人", _rx(r"初領失業(?:救濟)?金[^，,。；;前續]{0,14}?{N}\s*萬"), re.compile(r"美國|美"), re.compile(r"續領"),
            re.compile(r"初領失業")),
-    Series("美國非農新增就業", "萬人", _rx(r"{M}[^，,。；;前]{0,12}?(?:非農|就業)[^，,。；;前]{0,10}?(?P<s>增加|新增|減少|增|減)(?:就業)?\s*{N}\s*(?P<k>[萬千])?\s*人"),
+    Series("美國非農新增就業", "萬人", _rx(r"{M}[^，,。；;前]{0,12}?(?:非農|就業)[^，,。；;前較修年]{0,10}?(?P<s>增加|新增|減少|增|減)(?:就業)?\s*{N}\s*(?P<k>[萬千])?\s*人"),
            re.compile(r"非農"), re.compile(r"小非農|ADP|加拿大|澳洲"), re.compile(r"非農")),
 )
 
@@ -85,10 +91,19 @@ def _same(a: float, b: float) -> bool:
     return abs(a - b) <= 0.005 * max(abs(a), abs(b))
 
 
+def _stated_year(before: str, day: dt.date) -> int | None:
+    m = _YEAR.search(before)
+    if not m:
+        return None
+    if m[1]:
+        return day.year - {"今年": 0, "去年": 1, "前年": 2}[m[1]]
+    return int(m[2]) + (1911 if len(m[2]) == 3 else 0)
+
+
 def read(item: dict) -> list[tuple[str, tuple, float]]:
     """這則新聞寫明的 `(指標, 期別, 數值)`。月資料的期別是 (年, 月),週資料是 (ISO 年, 週)。"""
     title = str(item.get("title") or "")
-    text = title + "\n" + str(item.get("summary") or item.get("excerpt") or "")[:600]
+    text = "\n".join([title] + [str(item.get(k) or "")[:600] for k in ("summary", "fulltext", "excerpt")])
     day = _published(item)
     if not day or not title:
         return []
@@ -99,7 +114,11 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
         found: dict[tuple, list[float]] = {}
         for m in series.pattern.finditer(text):
             left = max(text.rfind(c, 0, m.start()) for c in "。；;\n") + 1
-            if _FORECAST.search(text[left:m.end()]) or _ROUGH.search(text[left:m.start("v")]) or \
+            right = min(i for i in (*(text.find(c, m.end()) for c in "。；;，,\n"), len(text)) if i >= 0)
+            if series.ban.search(text[left:right]) or _FORECAST_NEXT.match(text, right) or \
+                    "s" not in m.groupdict() and _CHANGE.search(text[left:m.start("v")]):
+                continue
+            if _FORECAST.search(text[left:right]) or _ROUGH.search(text[left:m.start("v")]) or \
                     _CUMULATIVE.search(text[left:m.start()]):
                 continue
             groups = m.groupdict()
@@ -113,8 +132,9 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
             if groups.get("m"):
                 month = int(groups["m"])
                 period = (day.year if month <= day.month else day.year - 1, month)
-                if (day.year - period[0]) * 12 + day.month - month > 2:
-                    continue   # 回顧舊月份的文章,年份認不準
+                if not 1 <= (day.year - period[0]) * 12 + day.month - month <= 2 or \
+                        _stated_year(text[left:m.start("m")], day) not in (None, period[0]):
+                    continue   # 當月還沒結束不會有實績;回顧舊月份或寫明是別的年份的也不收
             else:
                 period = tuple(day.isocalendar()[:2])
             found.setdefault(period, []).append(round(value, 4))
@@ -132,16 +152,15 @@ def collect(rows, first_seen: dict | None = None) -> dict[str, dict[tuple, float
     for row in rows or []:
         if isinstance(row, dict) and _KEYWORDS.search(str(row.get("title") or "")):
             for name, period, value in read(row):
-                votes.setdefault(name, {}).setdefault(period, []).append(value)
-                if first_seen is not None:
-                    day = _published(row)
-                    first_seen[name, period] = min(day, first_seen.get((name, period), day))
+                votes.setdefault(name, {}).setdefault(period, []).append((value, _published(row)))
     out: dict = {}
     for name, periods in votes.items():
         for period, values in periods.items():
-            top = _agreed(values, 0.5)
+            top = _agreed([v for v, _ in values], 0.5)
             if top is not None:
                 out.setdefault(name, {})[period] = top
+                if first_seen is not None:   # 只看數值相符的報導:先前的錯誤報導不算已公布
+                    first_seen[name, period] = min(d for v, d in values if _same(v, top))
     return out
 
 

@@ -245,6 +245,17 @@ def test_story_ledger_state_roundtrip(tmp_path, monkeypatch):
     assert saved, "前置條件:損壞前帳本確實有內容"
 
 
+def test_ledger_is_written_one_story_per_line_without_losing_anything(tmp_path, monkeypatch):
+    """2026-12-22:縮排空白占 17%,檔案已超過 50 MB。只改排版,內容要逐筆相同。"""
+    f = tmp_path / "story_ledger.json"
+    monkeypatch.setattr(mr, "STORY_LEDGER_FILE", f)
+    led = sl.update_ledger([], [_ev("2330", "earnings", "法說\n第二行"), _ev("2317", "order", "接單")], "2026-07-25")
+    assert len(led) == 2 and mr.save_story_ledger(led) is True
+    assert mr.load_story_ledger() == led
+    assert len(f.read_text(encoding="utf-8").splitlines()) == len(led)
+    assert mr.save_story_ledger([]) is True and mr.load_story_ledger() == []
+
+
 def test_corrupt_ledger_does_not_overwrite_history(tmp_path, monkeypatch):
     """端到端不變式:讀不到就不存檔。降級(今天沒有線索脈絡)可以接受,
     覆寫 120 天歷史不行——那是不可逆的資料遺失。"""

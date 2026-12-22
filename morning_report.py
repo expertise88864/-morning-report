@@ -5877,11 +5877,11 @@ def load_story_ledger() -> list[dict]:
     return list(rows)
 
 
-def save_story_ledger(ledger: list[dict]) -> bool:
+def save_story_ledger(ledger: list[dict]) -> bool:   # 一筆一行、不縮排:內容不變,檔案小約 17%(GitHub 單檔上限 100 MB)
     try:
         STORY_LEDGER_FILE.parent.mkdir(parents=True, exist_ok=True)
-        _atomic_write_text(STORY_LEDGER_FILE,
-                           json.dumps(ledger, ensure_ascii=False, indent=1))
+        _atomic_write_text(STORY_LEDGER_FILE, "[" + ",\n".join(
+            json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in ledger) + "]\n")
         return True
     except Exception as e:
         print(f"[story] 線索帳本寫入失敗: {type(e).__name__}", file=sys.stderr)

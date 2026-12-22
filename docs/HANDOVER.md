@@ -82,7 +82,7 @@ flowchart LR
 ## 已知的技術債
 
 1. `morning_report.py` 過大。拆分方法見 [A5_MODULARIZATION_MAP.md](../A5_MODULARIZATION_MAP.md)；`tests/test_module_size_freeze.py` 防止它繼續變大。
-2. `state/story_ledger.json` 約 52 MB，GitHub 單檔上限是 100 MB，需要決定保留多久。
+2. `state/story_ledger.json` 改成一筆一行後仍約 45 MB，GitHub 單檔上限是 100 MB，需要決定保留多久。
 3. 加權指數的開盤點位預測，全期平均誤差高於直接採用前一日收盤；11 月起反而較低，但樣本仍少，見 [README 的成效表](../README.md)。
 4. 每日五檔觀察名單的成效**從未產生有效結算**。`data_quality.py` 的 `corpact_coverage_ok` 要求期間內每個日曆日都收集過停牌資料，但星期日走週末信、不收集，而 5 個交易日必定跨到星期日。截至 2026-12-22，5 日 97 筆與 20 日 82 筆全部作廢；若星期日不要求收集，其中 85 筆與 55 筆可通過這項檢查。作廢結果目前不會重算，修正時要一併決定如何處理舊紀錄。
 5. 模型審查遇到額度用完後，同一段對話會留下失敗的回應，之後續審一律無法通過模型身分檢查。遇到時不加 `--resume`，改開新對話重新首審。

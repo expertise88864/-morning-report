@@ -75,3 +75,26 @@ def test_the_readme_states_the_real_schedule(workflow):
     assert crons
     row = next(x for x in _read("README.md").splitlines() if x.startswith(f"| `{workflow}`"))
     assert sorted(re.findall(r"\d\d:\d\d", row)) == sorted(f"{(int(h) + 8) % 24:02d}:{int(m):02d}" for m, h in crons)
+
+
+def test_every_setting_in_the_readme_tables_reaches_the_schedule():
+    """表格列出、排程卻沒傳入的設定,設了也沒有任何錯誤訊息(PR #99 補審:12 項沒接上,1 項放錯分頁)。"""
+    code = "\n".join(line.split("#", 1)[0] for line in _read(".github/workflows/morning-report-b.yml").splitlines())
+    real = set(re.findall(r"\b(secrets|vars)\.([A-Z][A-Z0-9_]+)", code))
+    readme = _read("README.md")
+    setup = readme[readme.index("| Name | 必填 |"):readme.index("#### 切換 LLM 模型")]
+    rows = [r.split("|") for r in setup.splitlines() if r.startswith("| `")]
+    listed = {(kind, name) for r in rows for name in re.findall(r"`([A-Z][A-Z0-9_]+)`", r[1])
+              for word, kind in (("Secret", "secrets"), ("Variable", "vars")) if word in r[3]}
+    models = readme[readme.index("| Variable | 預設 |"):].split("\n\n", 1)[0]
+    listed |= {("vars", name) for name in re.findall(r"^\| `([A-Z][A-Z0-9_]+)` \|", models, re.M)}
+    assert len(listed) >= 15, "README 設定表掃描疑似失配"
+    assert sorted(listed - real) == []
+
+
+@pytest.mark.parametrize("name", DOCS)
+def test_documented_module_attributes_exist(name):
+    """`模組.名稱` 要真的定義在那個模組裡(PR #99 補審:timeout_base 寫錯模組)。"""
+    for module, attr in re.findall(r"`(\w+)\.([A-Za-z_]\w+)`", _read(name)):
+        if attr not in ("py", "json") and (_ROOT / f"{module}.py").exists():
+            assert re.search(rf"^(?:def |class )?{attr}\b", _read(f"{module}.py"), re.M), f"{module}.{attr}"

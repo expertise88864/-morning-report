@@ -32,7 +32,7 @@ flowchart LR
 | 決定 | 作法 | 程式 |
 |---|---|---|
 | 數字要能追到來源 | 每則新聞有 `[N12]` 這類編號；新聞段落的金額與漲跌幅，若在引用來源、行情或官方財報都找不到，標上「（未核實）」 | `legacy_evidence.py`、`evidence_units.py` |
-| 立場由程式決定 | 11 個指標各給 −1、0、+1 後加總；LLM 只負責解釋，抄錯會被更正 | `stance_authority.py`、`stance_score_alignment.py` |
+| 立場由程式決定 | 11 個指標各給 −1、0、+1 後加總；LLM 只負責解釋，寫出不同立場時，結論改用程式產生的文字 | `morning_report.py` 的 `render_html`、`conclusion_guard.py` |
 | 事件有跨日狀態 | 事件識別、題材階段與歷史報導分開保存；階段轉換由規則決定 | `event_identity.py`、`story_ledger.py`、`news_memory.py` |
 | 預測要能檢討 | 寄信前寫下預測，之後以實際結果結算 | `morning_report.py` 的 `update_forecast_ledger` |
 | 局部失敗不影響寄信 | 每個來源各自處理錯誤，失敗就少一塊並記錄原因 | `degradation_registry.py`、`run_quality.py` |
@@ -136,7 +136,8 @@ flowchart LR
 | Name | 必填 | 放哪 | 說明 |
 |---|---|---|---|
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | ✅ | Secret | 寄信帳號與 App Password |
-| `RECIPIENT` | 選填 | Variable 或 Secret | 收件人,逗號分隔多位;不設寄給自己 |
+| `RECIPIENT` | 選填 | Secret | 收件人,逗號分隔多位;不設寄給自己 |
+| `QUALITY_RECIPIENT` | 選填 | Secret 或 Variable | 品質告警信的收件人;不設寄給晨報收件人 |
 | `DEEPSEEK_API_KEY` | ✅(預設 provider) | Secret | |
 | `GEMINI_API_KEY` | 建議 | Secret | 事件抽取器的備援 |
 | `ANTHROPIC_API_KEY` | 選填 | Secret | |
@@ -144,9 +145,10 @@ flowchart LR
 | `CONTACT_EMAIL` | 選填 | Secret | SEC EDGAR User-Agent;預設用 GMAIL_USER |
 | `PORTFOLIO_1` / `PORTFOLIO_2` | 選填 | Secret | 持股(`2330:5,0050:10` 或 JSON);信中只顯示彙總 %,**明細絕不落地** |
 | `PORTFOLIO_1_NAME` / `PORTFOLIO_2_NAME` | 選填 | Variable | 倉位顯示名 |
-| `FINMIND_TOKEN` | 選填 | Secret | 提高 FinMind 配息 API 額度 |
-| `NBA_FAVORITE_TEAMS` | 選填 | Variable | 逗號分隔關注隊(如 `Celtics,Lakers`) |
-| `EMAIL_OVERFLOW_MODE` | 選填 | Variable | `full`(預設,不砍內容)/`keep`/`trim` |
+| `FRED_API_KEY` | 選填 | Secret | 美國總經數據的前值修正;不設就不顯示該區塊 |
+
+以下設定程式讀得到,但**排程沒有傳入**,只在自行執行程式時以環境變數生效:`EMAIL_OVERFLOW_MODE`、`NBA_FAVORITE_TEAMS`、`FINMIND_TOKEN`。
+要在正式排程使用,需先在 `morning-report-b.yml` 的執行步驟加上對應的環境變數。
 
 #### 切換 LLM 模型(全部是 **Variable**,不是 Secret)
 
@@ -160,23 +162,17 @@ flowchart LR
 |---|---|---|
 | `LLM_PROVIDER` | `deepseek` | `deepseek` / `openai` / `gemini` / `anthropic` |
 | `DEEPSEEK_REASONING_EFFORT` | `high` | 2026-09-19 使用者核可;兼顧分析完整度與輸出預算 |
-| `OPENAI_MODEL` | `gpt-5.6-terra` | 主分析模型 |
-| `OPENAI_REASONING_EFFORT` | `medium` | 支援值依模型與 endpoint 而定;額度與 timeout 會一起放大 |
 | `EXTRACTOR_PROVIDER` | 空 | 事件抽取器可獨立指定;空 = 跟隨主分析 |
-| `OPENAI_EXTRACTOR_MODEL` | `gpt-5.6-luna` | 抽取是機械性任務,不必用旗艦 |
-| `OPENAI_EXTRACTOR_REASONING` | `low` | 刻意壓低:推理吃光額度會導致 0 產出 |
-| `LLM_TOTAL_TIMEOUT_SECONDS` | 空 | 空 = 由程式依 provider 與推理強度算(見 `llm_telemetry.timeout_base`);設了會**壓過**自動放大 |
+| `LLM_TOTAL_TIMEOUT_SECONDS` | 空 | 空 = 由程式依 provider 與推理強度算(見 `llm_config.timeout_base`);設了會**壓過**自動放大 |
 | `LLM_REQUEST_TIMEOUT_SECONDS` | 空 | 同上;另受「不得超過總預算 70%」上限 |
 | `LLM_PRIMARY_PROMPT_PROFILE` | 空 | 分析路徑。空 = 依 provider 自動選(deepseek→`luna56_xhigh_v1` 結構化路徑、其餘→`deepseek_legacy_v1` 單一提示詞路徑)。**本專案正式信目前走單一提示詞路徑**,差別見 [系統架構](docs/ARCHITECTURE.md) 第 6 節 |
-| `OPENAI_STORE` | `0` | 1 = 允許 OpenAI 保存這次請求。預設 0 |
-| `OPENAI_TEXT_VERBOSITY` | `high` | Responses 的 `text.verbosity` |
-| `OPENAI_REASONING_SUMMARY` | `auto` | 推理摘要,**僅供遙測不進信件**;需組織驗證,取不到不算錯 |
-| `OPENAI_REASONING_CONTEXT` | `current_turn` | 晨報每天是獨立判斷,故不沿用先前回合 |
-| `OPENAI_PROMPT_CACHE_TTL_SECONDS` | 空 | 快取存活秒數。空 = 用 provider 預設 |
 
-上表的預設值由 `tests/test_workflow_contract.py` 與 workflow 逐格比對,兩邊不一致時測試會失敗。
+上表的名稱與預設值由測試和 workflow 雙向比對,兩邊不一致時測試會失敗。
 
-推理強度會同時放大**輸出額度**與**時間預算**(`llm_telemetry.CAP_MULTIPLIER`、`EFFORT_TIME_MULTIPLIER`);只放大額度會導致逾時。
+使用 OpenAI 時,`OPENAI_MODEL`(程式預設 `gpt-5.6-terra`)、`OPENAI_REASONING_EFFORT`、`OPENAI_EXTRACTOR_MODEL`、`OPENAI_EXTRACTOR_REASONING` 等細項
+**沒有接到正式排程**,設成 Variable 不會生效,正式執行一律用程式預設值;`OPENAI_EXTRACTOR_MODEL` 未設定時沿用 `OPENAI_MODEL`。
+
+推理強度會同時放大**輸出額度**(`llm_telemetry.CAP_MULTIPLIER`)與**時間預算**(`llm_config.EFFORT_TIME_MULTIPLIER`);只放大額度會導致逾時。
 
 ### 步驟 5:在 Actions 手動執行 Morning Report
 
@@ -189,7 +185,7 @@ flowchart LR
 | Workflow | 台北時間 | 功能 |
 |---|---|---|
 | `morning-report-b.yml` | 05:07、05:52、06:42 | 主晨報;後兩班是補漏,已寄過就直接結束 |
-| `report-watchdog-b.yml` | 08:17 | 檢查今天的信是否寄出 |
+| `report-watchdog-b.yml` | 08:17 | 檢查今天的信是否寄出;沒寄出時自動補寄(Variable `WATCHDOG_AUTO_RESCUE` 可關閉) |
 | `podcast-digest.yml` | 03:30、09:30、15:30、21:30 | Podcast 轉錄與摘要 |
 | `ci.yml`、`delivery.yml` | 每次推送與 PR | 語法、風格、型別、完整測試與發佈門檻測試 |
 | `monthly-ic-report.yml` | 每月 1 日 10:00 | 預測因子的離線檢討報告 |
@@ -243,8 +239,8 @@ state/                執行狀態與歷史,由正式排程自動寫入
 
 ## 六、Email 大小
 
-`EMAIL_OVERFLOW_MODE=full`(預設)接受 Gmail 在約 102 KB 處摺疊,不刪內容;
-`trim` 會依優先序縮減,被刪掉的 Podcast **不會**標成已顯示。
+正式排程固定使用 `EMAIL_OVERFLOW_MODE=full`:接受 Gmail 在約 102 KB 處摺疊,不刪內容。
+自行執行時可改用 `keep`(只壓縮 Podcast)或 `trim`(依優先序縮減);被刪掉的 Podcast **不會**標成已顯示。
 
 ---
 

@@ -25,8 +25,8 @@ _FORECAST = re.compile(r"估|預期|預測|預料|料將|可望|恐|上看|目�
 _FORECAST_NEXT = re.compile(r"[，,]\s*(?:為|是|屬)[^，,。；;\n]{0,8}(?:估|預期|預測)")
 #: 「增加 1.5 萬人至 22.3 萬人」「年增 100 億」是變動量,不是水準值(水準指標才檢查)。
 _CHANGE = re.compile(r"(?:增加|減少|上升|下降|攀升|下滑|成長|衰退|縮減|擴大|增|減|升|降|多|少|差)(?:了|約|近|逾|達|超過)?\s*$")
-#: 月份前面寫明的年份:「去年11月」「114年11月」「2025年11月」。
-_YEAR = re.compile(r"(?:(去年|前年|今年)(?:同期)?|(\d{3,4})\s*年)\s*$")
+#: 月份前面寫明的年份:「去年11月」「114年11月」「2025年美國11月」「去年同期，10月」。
+_YEAR = re.compile(r"(?:(去年|前年|今年)(?:同期)?|(\d{3,4})\s*年)[，,]?[^，,。；;\d]{0,6}$")
 
 
 #: 「突破千億」「逾 1,000 億」不是確切數值。
@@ -44,8 +44,9 @@ class Series(NamedTuple):
     unit: str
     pattern: re.Pattern  # 具名群組 m(月份,週資料沒有)、v(數值)、可選 s(增減方向)、k(「千」人)
     need: re.Pattern     # 標題加內文必須出現
-    ban: re.Pattern      # 標題與該句都不得出現
+    ban: re.Pattern      # 標題與該句(週資料只看該子句)都不得出現
     key: re.Pattern      # 信裡的條目提到它時,前幾期的數字算有來源
+    release: dt.timedelta = dt.timedelta(0)   # 週資料每週幾點公布(從台北週一零時起算):之前的報導算前一週
 
 
 def _rx(text: str) -> re.Pattern:
@@ -57,17 +58,18 @@ _NONE = re.compile(r"(?!)")
 #: 核心值與總指數、月增與年增混寫,或期數接不起來(景氣燈號被讀成 40 分,實際 41 分)。
 SERIES = (
     Series("全體證券商單月稅後淨利", "億元", _rx(r"全體證券商\s*\d{3}\s*年\s*{M}\s*稅後淨利\s*{N}\s*億"), _NONE, _NONE,
-           re.compile(r"證券商")),
+           re.compile(r"(?s)(?=.*證券商)(?=.*(?:淨利|獲利))")),
     Series("台灣外銷訂單", "億美元", _rx(r"{M}\s*外銷訂單[^。；;前累較]{0,24}?{N}\s*億美元"), _NONE, _NONE, re.compile(r"外銷訂單")),
-    Series("外資集中市場單週買賣超", "億元", _rx(r"上週外資在集中市場(?P<s>買超|賣超)\s*{N}\s*億元"), _NONE, _NONE, re.compile(r"外資")),
-    Series("美國初領失業金人數", "萬人", _rx(r"初領失業(?:救濟)?金[^，,。；;前續]{0,14}?{N}\s*萬"), re.compile(r"美國|美"), re.compile(r"續領"),
-           re.compile(r"初領失業")),
-    Series("美國非農新增就業", "萬人", _rx(r"{M}[^，,。；;前]{0,12}?(?:非農|就業)[^，,。；;前較修年]{0,10}?(?P<s>增加|新增|減少|增|減)(?:就業)?\s*{N}\s*(?P<k>[萬千])?\s*人"),
-           re.compile(r"非農"), re.compile(r"小非農|ADP|加拿大|澳洲"), re.compile(r"非農")),
+    Series("外資集中市場單週買賣超", "億元", _rx(r"上週外資在集中市場(?P<s>買超|賣超)\s*{N}\s*億元"), _NONE, _NONE,
+           re.compile(r"(?s)(?=.*外資)(?=.*(?:集中市場|單週|上週|全週))")),
+    Series("美國初領失業金人數", "萬人", _rx(r"初領失業(?:救濟)?金[^，,。；;前續]{0,14}?{N}\s*萬"), re.compile(r"美國|美"), re.compile(r"續領|均"),
+           re.compile(r"初領失業"), dt.timedelta(days=3, hours=20, minutes=30)),
+    Series("美國非農新增就業", "萬人", _rx(r"{M}\s*(?:美國)?(?:新增)?(?:非農|就業)[^，,。；;前較修年]{0,10}?(?P<s>增加|新增|減少|增|減)(?:就業)?\s*{N}\s*(?P<k>[萬千])?\s*人"),
+           re.compile(r"非農"), re.compile(r"小非農|ADP|民間|私部門|私人|製造業|服務業|政府|加拿大|澳洲|英國|歐元區|日本|台灣"), re.compile(r"非農")),
 )
 
 #: 先用標題篩一次:存檔有四萬多則,逐則套全部規則太慢。
-_KEYWORDS = re.compile("|".join(s.key.pattern for s in SERIES) + "|就業")
+_KEYWORDS = re.compile("證券商|外銷訂單|外資|初領失業|非農|就業")
 
 _FACTS: dict[str, list[float]] = {}   # 本班列過的指標 → 數值(證據核對用)
 
@@ -76,9 +78,14 @@ def reset() -> None:
     _FACTS.clear()
 
 
-def _published(item: dict) -> dt.date | None:
+def _stamp(item: dict) -> dt.datetime | None:
     stamp = memory.publication_time(item) if not item.get("published_at") else memory.timestamp(item["published_at"])
-    return stamp.astimezone(memory.TPE).date() if stamp else None
+    return stamp.astimezone(memory.TPE) if stamp else None
+
+
+def _published(item: dict) -> dt.date | None:
+    stamp = _stamp(item)
+    return stamp.date() if stamp else None
 
 
 def _agreed(values: list[float], share: float) -> float | None:
@@ -104,9 +111,10 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
     """這則新聞寫明的 `(指標, 期別, 數值)`。月資料的期別是 (年, 月),週資料是 (ISO 年, 週)。"""
     title = str(item.get("title") or "")
     text = "\n".join([title] + [str(item.get(k) or "")[:600] for k in ("summary", "fulltext", "excerpt")])
-    day = _published(item)
-    if not day or not title:
+    stamp = _stamp(item)
+    if not stamp or not title:
         return []
+    day = stamp.date()
     out = []
     for series in SERIES:
         if series.ban.search(title) or (series.need is not _NONE and not series.need.search(text)):
@@ -115,7 +123,8 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
         for m in series.pattern.finditer(text):
             left = max(text.rfind(c, 0, m.start()) for c in "。；;\n") + 1
             right = min(i for i in (*(text.find(c, m.end()) for c in "。；;，,\n"), len(text)) if i >= 0)
-            if series.ban.search(text[left:right]) or _FORECAST_NEXT.match(text, right) or \
+            stop = min(i for i in (*(text.find(c, m.end()) for c in "。；;\n"), len(text)) if i >= 0)
+            if series.ban.search(text[left:stop if "m" in m.groupdict() else right]) or _FORECAST_NEXT.match(text, right) or \
                     "s" not in m.groupdict() and _CHANGE.search(text[left:m.start("v")]):
                 continue
             if _FORECAST.search(text[left:right]) or _ROUGH.search(text[left:m.start("v")]) or \
@@ -136,7 +145,7 @@ def read(item: dict) -> list[tuple[str, tuple, float]]:
                         _stated_year(text[left:m.start("m")], day) not in (None, period[0]):
                     continue   # 當月還沒結束不會有實績;回顧舊月份或寫明是別的年份的也不收
             else:
-                period = tuple(day.isocalendar()[:2])
+                period = tuple((stamp - series.release).isocalendar()[:2])
             found.setdefault(period, []).append(round(value, 4))
         for period, values in found.items():
             value = _agreed(values, 0.999)   # 同一篇裡同一期寫了兩個不同數字:不用

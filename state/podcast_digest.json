@@ -12413,6 +12413,94 @@
     "name": "Prof G Markets",
     "episodes": [
       {
+        "guid": "42c87782-d172-11f1-81d3-f3aa120e7dae",
+        "title": "The Stock Market Survived 2026 — What About 2027?",
+        "title_key": "thestockmarketsurvived2026whatabout2027",
+        "published": "Tue, 22 Dec 2026 09:15:00 -0000",
+        "processed_at": "2026-12-22T15:17:38Z",
+        "digest": {
+          "summary_points": [
+            "來賓 Robert Armstrong 認為 2026 年的主軸是 AI 交易的「洩氣」而非爆破：多數 AI 相關股已大幅修正，但這個過程是讓股價逐步重新定價，而不是一次崩盤；他也判斷 2027 年最大的問題是「AI 成長前景會不會被突然重估」，而且觸發這種重估的會是最沒人預想到的意外（例如某家 AI 公司的財報不如預期），而不是大家盯著看的泡沫。",
+            "今年即使外傳 NVIDIA 股價被腰斬、總體經濟還有伊朗戰爭、通膨升到 4.2%，甚至出現升息，S&P 500 仍守在 7000 附近；來賓解釋關鍵在於「輪動而非棄股」：資金轉進非 AI 的其他類股。能源是今年表現最好的族群（逾 30% 報酬），醫療保健 +16%，資訊科技持平，這也說明富時指數（FTSE）績效勝過 S&P 500，反映的可能是「反 AI 交易」，而不是資金轉進海外股市。",
+            "兩人的核心憂慮是企業獲利見頂：來賓強調目前獲利強勁且遍及各產業，但長期會均值回歸（mean reversion）；除非相信 AI 能永久改變美國資本主義的獲利結構，否則現在已接近景氣循環尾聲。如果明年第二、三季出現 S&P 500 獲利年減，情況就會不那麼樂觀，他因此預測 2027 年是 V 型年：上半年差、下半年才可能復甦。",
+            "主持人 Ed Elson 預測 2027 年債券會有好表現，理由是「現在債券是唯一的安全避風港」，高本益比的防禦型股（他舉 Walmart 50 倍本益比為例）已不值得用來防禦；目前 5% 的公債殖利率約高出通膨 2 個百分點，且零利率時代讓不想承擔股票風險的人吃虧，現在至少多了分散股票的選項。來賓補充：如果景氣急煞、聯準會被迫反手降息，已買進的 5% 債券還會有類股價的上漲空間。",
+            "通膨是他們認為比成長更根本的爭論：來賓懷疑在名目經濟活動、就業與獲利維持目前水準的情況下，只升息一兩碼並不足以把通膨壓回 2%，除非經濟明顯放緩；他也點出「25% 美國人淨資產為零」與凍結的房市才是消費信心低落的主因：這群人承受的是負債端的通膨，卻沒有資產端的漲幅。他另舉油市為例：伊朗戰爭與荷姆茲海峽封閉的衝擊比各界預期輕，顯示全球供應鏈的彈性（走私、需求破壞、替代供給）比多數專家評估的更強。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "來賓認為目前偏低的本益比反映市場在質疑 70% 毛利率能否維持，因 Amazon、Google 等客戶已投入自研晶片；但他也承認獲利的分母仍很大，因此沒有全面看空。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "A low multiple on NVIDIA means the current rate of growth is not sustainable. Or probably in the case of NVIDIA, what it's telling you is the current gross margin of the business is not sustainable.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Caterpillar",
+              "code": "CAT",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "來賓把它當作 AI 周邊股去泡沫的縮影：這檔股票因為資料中心備用發電機題材大漲，之後股價又「完整打回原點」（round-tripped），說明 AI 概念股仍在逐步修正。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Caterpillar, which has gone up wildly because Caterpillar makes these portable generators. You use, if you have a data center, but you don't have enough power capacity at it, you buy a Caterpillar generator, that stock is massively round-tripped.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓說最極端的風險情境，是一家大型 AI 公司的財報不如預期，之後大家被迫全面下修預期；他點名這類公司可能是 2027 年投資人突然重估 AI 成長的引信（並補充短期訂單仍多）。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "OpenAI",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人提到 OpenAI 的年度經常性收入（ARR）近兩個月停滯在 500 億美元，作為 AI 營收成長可能不如預期的觀察訊號。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "But OpenAI's ARR has been flat for the past two months. And that's a moment where I'm like, okay, you've been stuck at $50 billion.",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人預期 2027 年 S&P 500 會重演今年的「沒什麼驚喜」（meh）表現：利率走升與 NVIDIA 事件等逆風仍在，但本益比已收縮、很多壞消息已反映，讓他覺得市場比先前更能防範崩盤；來賓則預測 V 型年（上半年表現差、下半年可能復甦），並直言對上半年獲利基本面沒信心。",
+          "action_view": "主持人表示自己不會因為短期看壞而改變配置：仍持有債券（目前 5% 的公債殖利率讓他可以從股票分散出去），但也永遠會保留部分美股；來賓建議把 2027 年想成「修正而非崩盤」，真正決定結果的是無人預料到的意外。",
+          "notable_quote": "And it also is now possibly driving them down, or we've gone from hubris to nemesis, in some important way.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "And it also is now possibly driving them down, or we've gone from hubris to nemesis, in some important way."
+          },
+          "direction_quality": {
+            "attributed": 2,
+            "non_investment": 0,
+            "unverified": 2,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "429ef9e8-d172-11f1-81d3-d3c62764b70f",
         "title": "The Stock Market’s Wild Ride To Nowhere",
         "title_key": "thestockmarketswildridetonowhere",

@@ -49,8 +49,10 @@ def _toplevel_imports(tree: ast.Module):
 
 
 @pytest.mark.parametrize("path", _FILES, ids=lambda p: p.name)
-def test_every_module_level_import_resolves(path):
+def test_every_module_level_import_resolves(path, monkeypatch):
     """模組層 import 的每一個名字都要解析得到 —— 否則那個檔是死的。"""
+    if path.parent.name == "tools":      # `python tools/x.py` 時同目錄就在路徑上;不靠別的測試先加
+        monkeypatch.syspath_prepend(str(path.parent))
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     for name in _toplevel_imports(tree):
         try:

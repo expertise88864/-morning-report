@@ -1,4 +1,4 @@
-"""Project cluster references onto the news actually available to consumers."""
+"""讓新聞群組的引用只指向後續步驟真的拿得到的新聞。"""
 from __future__ import annotations
 
 

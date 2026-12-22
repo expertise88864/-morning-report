@@ -1,4 +1,4 @@
-"""Weekly synthesis of source-backed developments; no network or model calls."""
+"""每週回顧:彙整有來源的事件發展;不連網、不呼叫模型。"""
 import datetime as dt
 import json
 import re

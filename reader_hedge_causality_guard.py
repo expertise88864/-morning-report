@@ -1,4 +1,4 @@
-"""Qualify aggregate cash/futures hedge claims without changing source text."""
+"""替「期現貨合計避險」的說法加上限定語;不改來源原文。"""
 from __future__ import annotations
 
 import re

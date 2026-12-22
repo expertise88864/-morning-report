@@ -849,6 +849,7 @@ def _stance_color(stance: str) -> str:
 
 def render_radar_html(meta: dict, extract: dict, sector_stocks: list[dict],
                       whitelist_ok: bool = True) -> str:
+    """把一集股癌的分析結果排成獨立信件的 HTML。"""
     esc = _html.escape
     t = _clean
     # 防禦性:顯示前一律轉繁(opencc)+ 去 emoji,即使上游漏處理也不外漏簡體/表情符號。
@@ -1050,6 +1051,7 @@ def _build_whitelist() -> dict:
 
 
 def process_new_episode() -> int:
+    """檢查是否有新集,有則轉錄、分析並寄信;回傳程式結束碼。狀態檔讀不動時不寄,避免重複寄信。"""
     cfg = _gooaye_cfg()
     try:
         state = load_radar_state()

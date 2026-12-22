@@ -1,4 +1,4 @@
-"""Display-only Fed markets, using the caller's bounded Polymarket transport."""
+"""聯準會利率相關的預測市場;只供顯示。"""
 import datetime as dt
 
 

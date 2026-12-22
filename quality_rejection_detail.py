@@ -1,4 +1,4 @@
-"""Distinguish final rejection from accumulated repair diagnostics."""
+"""區分「最後被退件的原因」與修復過程累積的診斷訊息。"""
 
 
 def describe(llm: dict) -> str:

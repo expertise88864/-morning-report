@@ -1,4 +1,4 @@
-"""Non-authoritative prior prose, separate from validated views and watch state."""
+"""備援路徑的前次文字摘要;不具權威性,與已驗證的觀點和觀察點分開存放。"""
 from __future__ import annotations
 
 import datetime as dt

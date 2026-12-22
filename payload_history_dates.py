@@ -1,4 +1,4 @@
-"""Conservative point-in-time checks for model-only historical context."""
+"""檢查歷史背景的日期,避免把事後才知道的資料放進分析。"""
 from __future__ import annotations
 
 from datetime import date, datetime

@@ -73,6 +73,7 @@ def residual_income_value(ni, bv) -> float | None:
 
 
 def compute(code: str, price: float | None, token: str, stmts: tuple | None = None) -> dict:
+    """用三種方法估算內在價值,加權後與市值比較。結果供研究,不進計分。"""
     fs, bs, cf = stmts if stmts is not None else fz.fetch_statements(code, token)
     out: dict = {"code": code}
 
@@ -123,6 +124,7 @@ def compute(code: str, price: float | None, token: str, stmts: tuple | None = No
 
 
 def main() -> int:
+    """命令列入口:`python valuation.py <股號> [收盤價]`。"""
     for s in (sys.stdout, sys.stderr):
         try:
             s.reconfigure(encoding="utf-8", errors="backslashreplace")  # type: ignore

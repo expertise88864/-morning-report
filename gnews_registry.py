@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**Google News 查詢註冊表**(OPTIMIZATION_PLAN V2-N4)。
+"""所有 Google 新聞查詢的登記表。**Google News 查詢註冊表**(OPTIMIZATION_PLAN V2-N4)。
 
 ## 問題
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**Luna 主分析的 strict 輸出契約**(第 Phase 2)。
+"""規定主分析模型必須遵守的 JSON 輸出格式。**Luna 主分析的 strict 輸出契約**(第 Phase 2)。
 
 ## 為什麼是 schema 而不是「請模型照格式寫」
 

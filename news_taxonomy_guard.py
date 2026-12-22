@@ -1,4 +1,4 @@
-"""Keep retained-earnings accounting language out of purchase-event taxonomy."""
+"""避免把「未分配盈餘」等會計用語誤判成收購事件。"""
 
 import re
 

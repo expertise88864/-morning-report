@@ -1,4 +1,4 @@
-"""Unique binary-market selection, shared by display and snapshot capture."""
+"""挑出唯一對應的二元(是/否)預測市場,顯示與存檔共用。"""
 import math
 import re
 
@@ -20,6 +20,7 @@ def current_probability(row):
 
 def detail(key, markets, now, question_re, capture, *, yes_prob, track,
            suffix, low_volume, wide_spread, warn):
+    """整理「是／否」市場的機率與變化;找到多個相符市場時不猜,直接略過。"""
     candidates = [m for m in (markets or []) if yes_prob(m) is not None]
     if question_re:
         candidates = [m for m in candidates

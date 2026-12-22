@@ -1,4 +1,4 @@
-"""Isolate untrusted transcript and retry text without importing the report."""
+"""隔離不可信的逐字稿與重試文字,避免被當成指令。"""
 from llm_postprocess import neutralize_fence_tags
 
 

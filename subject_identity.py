@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**主體身分的唯一判準**(repo-wide 外審 2026-08-20 P1-2)。
+"""判斷兩則內容講的是不是同一個主體。**主體身分的唯一判準**(repo-wide 外審 2026-08-20 P1-2)。
 
 同一個主體先前有三套 canonical 權威各自為政:
 `news_events.SEMANTIC_ENTITY_ALIASES`(英文 canonical:Russia/Pentagon)、

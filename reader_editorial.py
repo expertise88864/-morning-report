@@ -1,4 +1,4 @@
-"""Display-only routing and novelty hints; never change evidence or scores."""
+"""顯示用的分段與新舊提示;不改證據、不改分數。"""
 import re
 from reader_revision import WRITING as PRECISION_RULES
 

@@ -1,4 +1,4 @@
-"""Source-status and numeric display helpers; no result inference or network."""
+"""體育資料的來源狀態與數字顯示輔助;不推測結果、不連網。"""
 import re
 import sys
 
@@ -38,6 +38,7 @@ def _set_complete(hi: int, lo: int, event: str) -> bool:
 
 
 def tennis_note(comp: dict, event: str = '') -> str:
+    """產生網球比分的備註,例如退賽、不戰而勝或比分不完整。"""
     status = (comp.get('status') or {}).get('type') or {}
     text = ' '.join(str(status.get(k) or '') for k in ('name', 'description', 'detail', 'shortDetail'))
     if re.search(r'retir', text, re.I):

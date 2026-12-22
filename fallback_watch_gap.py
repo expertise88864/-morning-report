@@ -1,4 +1,4 @@
-"""Expose due watch reviews that a non-specialized analysis cannot validate.
+"""走備援分析而無法驗證到期觀察點時,把這個缺口列出來。
 
 This is a read-only projection of the existing ledger. A legacy paragraph is not
 evidence of a structured review and must never advance ``last_reviewed``.

@@ -1,4 +1,4 @@
-"""Shared causal-writing contract; no model scoring or external facts."""
+"""兩條分析路徑共用的「影響」寫法規範;不涉及模型計分或外部事實。"""
 
 WRITING = """
 ## 新聞縱向分析（兩條分析路徑共用）

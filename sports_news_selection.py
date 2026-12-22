@@ -1,4 +1,4 @@
-"""Offline feed selection before the display cap; no result inference."""
+"""體育新聞在顯示上限之前的挑選;不推測比賽結果。"""
 from __future__ import annotations
 
 import datetime as dt
@@ -31,6 +31,7 @@ def stale_scorecard(title: str, today: dt.date) -> bool:
 
 def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
            limit: int = 3, *, tennis_results=None) -> tuple[list[dict[str, str]], dict[str, int]]:
+    """挑選體育新聞:排除過期、重複與已有結果的預告;同時回傳各類排除的數量。"""
     if now.tzinfo is None:
         raise ValueError("sports selection requires timezone-aware report time")
     cutoff = now.astimezone(dt.timezone.utc) - dt.timedelta(hours=30)

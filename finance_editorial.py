@@ -1,4 +1,4 @@
-"""Financial-group editorial coverage only; never issuer tags or stock scores.
+"""金控類新聞的版面保留名額;不掛個股標籤、不影響個股計分。
 
 Names checked against the groups' official subsidiary pages on 2026-09-06.
 The Taichung sports park is a Taiwan Life BOT project, not a subsidiary.

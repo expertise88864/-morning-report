@@ -1,4 +1,4 @@
-"""Narrow headline-role guard for a named competitor, not an issuer guess."""
+"""標題點名競爭對手時的角色判定;範圍刻意很窄,不猜公司。"""
 
 import re
 

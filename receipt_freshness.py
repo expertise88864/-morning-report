@@ -1,4 +1,4 @@
-"""Keep older workflow reruns from replacing newer delivery evidence.
+"""避免較舊的重跑覆蓋較新的寄送證據。
 
 This is a stdlib-only boundary shared by the standalone and batch publishers.
 It compares the report day first, then terminal delivery and its event time;

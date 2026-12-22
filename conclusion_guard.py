@@ -1,4 +1,4 @@
-"""Conservative stance matching for the reader-facing conclusion, without scoring."""
+"""核對結論文字與系統立場是否一致,保守比對、不參與計分。"""
 import re
 
 _LABEL = re.compile(r"資料不足|偏多|偏空|中性")

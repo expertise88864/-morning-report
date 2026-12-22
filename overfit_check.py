@@ -204,6 +204,7 @@ def _build_factor_return_matrix() -> tuple[np.ndarray, list[str]]:
 
 
 def main() -> int:
+    """檢查因子表現是否只是反覆嘗試的結果（Deflated Sharpe 與 PBO）,並印出報告。"""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")  # type: ignore

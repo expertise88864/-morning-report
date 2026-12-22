@@ -1,4 +1,4 @@
-"""Conservative final-pass email HTML syntax compaction.
+"""寄出前最後一道 HTML 語法精簡,做法保守、不動內容。
 
 No visible text, source URL, typography declaration, or table node is removed.
 The generated short classes remain CSS-equivalent if quoted or unquoted.

@@ -1,4 +1,4 @@
-"""Bounded source retrieval and research questions; no investment authority.
+"""替重點新聞補查歷史來源並整理研究問題;有數量上限、不參與投資判斷。
 
 STORM inspires perspective/gap questions; Open Deep Research inspires bounded
 research and writing separation. GraphRAG inspires theme-level weekly synthesis.

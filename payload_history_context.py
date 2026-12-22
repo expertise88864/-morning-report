@@ -1,4 +1,4 @@
-"""Bounded, point-in-time historical context for the analysis *input* only.
+"""提供分析用的歷史背景;有長度上限,且只用當時已知的資料。
 
 Full history remains in state for Python; only the oversized LLM copy changes.
 """

@@ -156,6 +156,7 @@ def _rank_ic(signal: pd.DataFrame, fwd: pd.DataFrame) -> dict:
 
 
 def main() -> int:
+    """離線檢查各個 alpha 因子對未來報酬的預測力,並印出報告。"""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")  # type: ignore

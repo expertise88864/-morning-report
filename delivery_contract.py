@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**一份 `delivery` 到底是什麼結局** —— 這個問題只有一個答案。
+"""判定一次執行的寄送結果:寄出、刻意不寄或失敗。**一份 `delivery` 到底是什麼結局** —— 這個問題只有一個答案。
 
 2026-09-01 r8 外審的診斷:「控制事實」散落成 schema / success /
 skipped_reason / receipt / watchdog rc 等多組半重疊狀態機,於是同一份

@@ -1,4 +1,4 @@
-"""Metadata coverage, not fact checking. Counts only: never log private values/IDs."""
+"""統計數字有沒有附來源資訊;只記數量,不記錄私人數值,也不等於查核事實。"""
 from datetime import datetime
 import math
 
@@ -11,6 +11,7 @@ def _clock(value):
 
 
 def summarize(packet):
+    """統計數字證據缺少來源、單位或時間的筆數,只供觀測。"""
     from evidence_registry import registry
     counts = dict.fromkeys(('numeric_entries', 'nonfinite', 'missing_source',
                            'missing_unit', 'missing_observation_time',

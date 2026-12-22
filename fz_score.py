@@ -144,6 +144,7 @@ def compute_mscore(fs: list, bs: list, cf: list) -> dict:
 
 
 def compute(code: str, price: float | None, token: str, stmts: tuple | None = None) -> dict:
+    """由三大報表計算 F 分數（財務體質）、Z 分數（財務危機風險）與 M 分數（盈餘操弄風險）;缺資料的準則不列入 F 分母。"""
     fs, bs, cf = stmts if stmts is not None else fetch_statements(code, token)
     out: dict = {"code": code}
 

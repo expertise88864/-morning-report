@@ -1,4 +1,4 @@
-"""Shared calendar time filtering, independent of the event source."""
+"""行事曆事件的共用時間過濾,與事件來源無關。"""
 import datetime as dt
 import re
 from zoneinfo import ZoneInfo

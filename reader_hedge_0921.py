@@ -1,4 +1,4 @@
-"""Exact 9/21 delivered hedge attributions; no general semantic rewriting."""
+"""針對 9/21 信件中避險說法的精確修正;不做一般性改寫。"""
 from __future__ import annotations
 
 import re

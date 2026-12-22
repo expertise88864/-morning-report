@@ -622,6 +622,7 @@ def _report_refusal(reason: str) -> None:
 
 
 def main() -> int:
+    """Podcast 排程入口:找新集、轉錄、摘要並存檔。"""
     if not DEEPSEEK_API_KEY:
         log("缺 DEEPSEEK_API_KEY,結束")
         return 1

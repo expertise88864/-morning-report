@@ -1,4 +1,4 @@
-"""Verbatim provenance for notable quotes; never proof of factual accuracy."""
+"""確認節目金句逐字出自逐字稿;只證明有說過,不證明內容正確。"""
 from copy import deepcopy
 
 MAX_QUOTE_CHARS = 600

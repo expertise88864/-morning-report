@@ -71,6 +71,21 @@ def _reset_twse_stock_day_all_cache(monkeypatch, tmp_path_factory):
     mr._FEED_STATS.clear()
 
 
+@pytest.fixture(autouse=True)
+def _restore_run_globals():
+    """單次執行的全域紀錄在測試後還原。跑整條流程的測試會寫入 `_RUN_MANIFEST`,不還原的話,
+    排在後面的排版測試會讀到它的分析結果而失敗(2026-12-22 分片執行時發現,與執行順序有關)。"""
+    holders = (mr._RUN_MANIFEST, mr._STATE_WRITES, mr._TWSE_LISTING_BASICS_CACHE)
+    saved = [{k: list(v) if isinstance(v, list) else v for k, v in h.items()} for h in holders]
+    scalars = {name: getattr(mr, name) for name in ("_RUN_DEADLINE", "_RUN_STAMP")}
+    yield
+    for holder, before in zip(holders, saved):
+        holder.clear()
+        holder.update(before)
+    for name, value in scalars.items():
+        setattr(mr, name, value)
+
+
 def _bdays(n: int, start: str = "2026-01-05"):
     return pd.date_range(start, periods=n, freq="B")
 

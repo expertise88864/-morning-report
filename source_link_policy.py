@@ -1,4 +1,4 @@
-"""Only collected source addresses may become labelled Markdown anchors."""
+"""只有系統實際收集到的來源網址才能變成信中的連結。"""
 from __future__ import annotations
 
 

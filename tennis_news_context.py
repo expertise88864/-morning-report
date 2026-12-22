@@ -1,9 +1,10 @@
-"""Reject same-final previews only when an already-fetched result establishes identity."""
+"""賽果已知時,濾掉同一場決賽的賽前預告。"""
 import datetime as dt
 import re
 
 
 def completed_preview(title, results, now):
+    """判斷這則決賽預告是否已過時（比賽已有結果）;是則不再顯示。"""
     from render_utils import _TENNIS_EVENT_ZH, _TENNIS_PLAYER_ZH
     if not re.search(r"爭奪|爭冠|挑戰|力拚|力拼|決賽.*(?:前瞻|預告|將)|final preview", title, re.I):
         return False

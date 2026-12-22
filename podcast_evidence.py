@@ -1,4 +1,4 @@
-"""Bounded, attributed opinions for comparison, never market-fact evidence."""
+"""把 Podcast 觀點整理成有出處的對照素材;不當作市場事實。"""
 from __future__ import annotations
 
 import hashlib

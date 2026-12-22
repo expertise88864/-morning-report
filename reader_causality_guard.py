@@ -1,4 +1,4 @@
-"""Narrow corrections of unsupported causal claims in delivered letters.
+"""修正信件中沒有根據的因果說法;只處理已確認的句型。
 
 This is an incident guard, not a general fact checker. A change in market
 capitalisation alone cannot establish an ETF's trades or their price impact.

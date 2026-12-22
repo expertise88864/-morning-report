@@ -1,4 +1,4 @@
-"""Pure aggregation of the existing five-day sector rotation snapshot."""
+"""把既有的五日類股輪動資料彙整成摘要,純計算。"""
 from __future__ import annotations
 
 

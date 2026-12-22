@@ -31,6 +31,7 @@ def _exact(yf, ticker, near: dt.date):
 
 
 def events(yf, today: dt.date, end: dt.date, tz) -> list[dict]:
+    """列出期間內的美股財報日並換算成台北時間;查不到精確時間時標示「日期待確認」。"""
     out = []
     for ticker in TICKERS:
         try:

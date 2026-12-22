@@ -1,4 +1,4 @@
-"""Bounded historical source diversity without changing event identity."""
+"""從新聞記憶挑選歷史來源時兼顧來源多樣性,不改變事件身分。"""
 import datetime as dt
 
 import content_overlap as overlap

@@ -1,4 +1,4 @@
-"""Publication dates for RSS/ISO episodes; never infer a recording date."""
+"""讀取 Podcast 集數的發布日期;不推測錄音日期。"""
 from __future__ import annotations
 
 import datetime as dt

@@ -1,4 +1,4 @@
-"""Explainable reader ordering, separate from investment and top-event authority.
+"""新聞在信中的排列順序,規則可解釋;與投資計分、三大重點的選擇無關。
 
 Version 1 is a fixed editorial heuristic, not a learned or calibrated model.
 Rank concrete developments ahead of previews/promotional roundups, then prefer
@@ -30,6 +30,7 @@ def required_representatives(cards: list, packet: dict) -> list:
 
 
 def order(cards: list, packet: dict) -> list:
+    """排列新聞卡片:重大事件與具體進展在前,純漲跌與預告在後;同級時新消息、較多家報導的優先。"""
     events = packet.get('top_events') or {}
     ids = [r.get('cluster_id') for r in events.get('ranked', [])] or events.get('top_cluster_ids', [])
     ranks = {cid: i for i, cid in enumerate(ids)}

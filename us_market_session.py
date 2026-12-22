@@ -1,4 +1,4 @@
-"""US equity sessions for reports produced after the close (06:00 Taipei).
+"""美股交易時段判定,供收盤後(台北 06:00)產出的晨報使用。
 
 Calendar closure is independent of quote freshness. No network or state I/O;
 refreshing uses only the supplied callback, once per affected symbol.

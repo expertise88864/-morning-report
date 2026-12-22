@@ -1,4 +1,4 @@
-"""Conservative feed relevance and duplicate filtering, with no model calls."""
+"""顯示前過濾不相關與重複的新聞;規則保守、不呼叫模型。"""
 import re
 import unicodedata
 from difflib import SequenceMatcher

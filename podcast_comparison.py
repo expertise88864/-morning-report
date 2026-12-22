@@ -1,4 +1,4 @@
-"""Attributed opinion/news comparisons with independently checked source excerpts."""
+"""Podcast 觀點與新聞並列對照,來源摘錄各自獨立核對。"""
 from __future__ import annotations
 
 import re
@@ -50,6 +50,7 @@ def _excerpt(value, parts):
 
 
 def row_problems(row, packet):
+    """檢查一則新聞附帶的 Podcast 比對,回傳問題清單;空清單代表通過。"""
     if not isinstance(row, dict):
         return ['Podcast 比對新聞不是物件']
     rows = row.get('podcast_comparisons', [])

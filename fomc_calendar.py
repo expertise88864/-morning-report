@@ -1,4 +1,4 @@
-"""Convert official US meeting-end dates to actual Taipei decision timestamps."""
+"""把美國官方公布的 FOMC 會議結束日換算成台北的決議公布時刻。"""
 import datetime as dt
 from zoneinfo import ZoneInfo
 

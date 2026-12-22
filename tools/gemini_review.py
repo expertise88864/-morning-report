@@ -221,21 +221,33 @@ def git(cwd: Path, *args: str) -> str:
 
 
 # ---------------------------------------------------------------- environment checks
+def agy_env() -> dict[str, str]:
+    """A review must not upgrade the pinned CLI behind our back."""
+    return {**os.environ, "AGY_CLI_DISABLE_AUTO_UPDATE": "true"}
+
+
 def agy_binary() -> str:
-    """The Antigravity CLI pinned to CLI_VERSION; no other version is accepted."""
+    """The installed Antigravity CLI that is exactly CLI_VERSION; no other version is accepted.
+
+    The CLI replaces its own file when it updates itself (2026-12-22: the WinGet link became
+    1.6.2 while the package folder still held 1.6.1), so every installed copy is checked."""
     candidates = [os.environ.get("GEMINI_REVIEW_AGY", ""), shutil.which("agy") or ""]
     local = os.environ.get("LOCALAPPDATA")
     if local:
         candidates.append(str(Path(local) / "Microsoft" / "WinGet" / "Packages"
                               / "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe" / "agy.exe"))
+    other: list[str] = []
     for candidate in filter(None, candidates):
         if not Path(candidate).is_file():
             continue
-        r = subprocess.run([candidate, "--version"], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([candidate, "--version"], capture_output=True, text=True, timeout=60,
+                           env=agy_env())
         if r.stdout.strip() == CLI_VERSION:
             return candidate
-        raise Fail(6, f"Antigravity CLI {r.stdout.strip() or '?'} at {candidate}; this wrapper "
-                      f"was verified only with {CLI_VERSION}. Re-verify the model enum before upgrading.")
+        other.append(f"{r.stdout.strip() or '?'} at {candidate}")
+    if other:
+        raise Fail(6, f"Antigravity CLI {'; '.join(other)}; this wrapper was verified only with "
+                      f"{CLI_VERSION}. Re-verify the model enum before upgrading.")
     raise Fail(64, "Antigravity CLI (agy) not found; install Google.AntigravityCLI "
                    f"{CLI_VERSION} with winget and sign in once with `agy login`.")
 
@@ -283,7 +295,7 @@ def run_agy(agy: str, prompt: str, cwd: Path, conversation: str | None) -> tuple
     if conversation:
         cmd += ["--conversation", conversation]
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", stdin=subprocess.DEVNULL)
+                       errors="replace", stdin=subprocess.DEVNULL, env=agy_env())
     events = []
     for line in r.stdout.splitlines():
         try:

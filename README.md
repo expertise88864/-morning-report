@@ -1,46 +1,109 @@
-# 個人化晨報系統(GitHub Actions 雲端版)
+# 個人化晨報系統
 
-每天台灣時間 **約 06:00–06:20** 自動寄送一封繁體中文晨報。這不是新聞摘要器,而是一個
-**個人化情報平台**:美股/台股行情與預測、總經、法人籌碼、預測市場(Polymarket)、
-天氣與颱風警示、中彰投雲在地快訊、重大政策深度解析(行政院公報)、Podcast 重點、醫學文獻、
-體育賽事與賭盤——並內建模型自我校正、資料品質監控、來源降級與 3,000+ 單元測試。
+每天清晨自動閱讀數百則新聞與市場資料，寫成一封有來源、經過程式核對的繁體中文晨報，寄到信箱。
 
----
+專案從 2026 年 5 月開始開發，目前每天正式運作。讀者是一位關注台股、總經、科技與國際局勢的個人使用者。
 
-## 〇、信件內容總覽(2026-07 現況)
+## 三分鐘認識這個專案
 
-依信中出現順序:
+**要解決的問題**：重要資訊散在數十個媒體、官方網站與 Podcast，每天自己看要花很多時間；直接請 AI 摘要，又可能出現編造的數字、錯誤的來源與沒有根據的因果。
 
-| 區塊 | 內容 | 資料源 |
+**做法**：能計算的交給程式，AI 負責閱讀與表達。AI 寫完之後，再由程式逐句核對。
+
+```mermaid
+flowchart LR
+  A[新聞 市場 官方資料 Podcast] --> B[去重 篩選 編號]
+  B --> C[程式計算 行情 預測 立場分數]
+  C --> D[AI 閱讀並撰寫分析]
+  D --> E[程式核對 來源 數字 因果說法]
+  E --> F[排版寄出]
+  F --> G[保存紀錄 供隔天延續與檢討]
+  G --> C
+```
+
+**AI 用在哪裡**
+
+| 工作 | 使用的技術 | 程式 |
 |---|---|---|
-| KPI 條 | 立場、2330/00662/0050 預測、加權預測、持倉昨日帳上損益 | 內部模型 |
-| 今日結論 | LLM 立場、關鍵價位、操作建議、主要風險 | DeepSeek(預設) |
-| 天氣卡 | 彰化市/台中北區逐日天氣;**颱風風雨門檻警示**(對照停班停課參考標準)+ 停班停課公告新聞列 | Open-Meteo、Google News |
-| 風險事件日曆 | 未來 7 天 CPI/FOMC/結算日/三巫/重點財報(台北時間) | 內建行事曆+財報 API |
-| 一、美股收盤 | QQQ / TSM / SPY | Yahoo Finance |
-| 二、總經指標 | VIX/SOX/DXY/日經/**KOSPI**/上證/黃金/銅 + 1Y 百分位 + 美債利率環境白話(WTI/BTC 照抓餵模型,僅不顯示) | Yahoo Finance |
-| **預測市場觀點** | Polymarket:Fed 最近決議、2026 再升息、2028 美國總統、**台灣九合一政黨盤**、台積電財報 beat(財報季);顯示用,**不入任何模型** | Polymarket Gamma API |
-| 五、加權指數開盤預測 | 夜盤台指期、預測點位、合理區間、訊號共識 | TAIFEX+內部模型 |
-| 六、個股預測 | 2330 開盤 / 00662 公允價 / 0050 + ETF 進出參考價 + MA200 長線參考 | 三模型+校準 |
-| 台股行事曆 | 股票申購(排除債券)、0050/0056 除息與配息(FinMind 自動補值) | TWSE、FinMind |
-| 七、昨夜三大重點/世界大事/48h 情境/敘事變化 | LLM 從結構化新聞事件撰寫 | RSS+SEC+抽取器 |
-| 八、科技板塊脈動 | 2330 供應鏈美股(NVDA/AMD/AVGO/MU/ASML/AAPL 等)逐檔,附證據分級 | Google News+8-K |
-| 九、其他類股 | 金融(含 2882/2891 深追蹤)/生技/航運/傳產/重電/觀光/**房市與建商-中彰投** | Google News、MOPS |
-| 十、台灣本地動態 | 台股當日焦點(法說、外資動向) | LLM 綜合 |
-| Podcast 重點 | 11 檔節目白名單(股癌/游庭皓/Wall Street Breakfast/Odd Lots/BG2 等),每集重點+個股觀點與本報資料對照 | 獨立轉錄排程 |
-| 體育快訊 | 世足(淘汰表+**冠軍機率**+90分鐘賭盤)、中職(比分/賽程/**單場賭盤**/戰績)、MLB(戰績表/焦點賽程/單場賭盤/世界大賽/MVP/賽揚盤)、NBA(**開季自動啟用單場賭盤**/總冠軍/東西區盤)、網球(冠軍收斂+美網冠軍盤);隊名全繁中 | ESPN、Yahoo、Wikipedia、Polymarket |
-| 在地快訊 | 彰基/中國醫、建設、房市、產業/科技、學區/文教、交通異動、**選情(2026 九合一)**——台中/彰化/南投/斗六,同事件模糊去重 | Google News |
-| 醫學文獻速報 | JAAD/JEADV/BJD/JAMA Derm/NEJM/AJO 近 7 天,標題中譯 | 期刊 RSS |
+| 撰寫新聞分析 | 大型語言模型（DeepSeek），依編號素材寫作 | `morning_report.py`、`writing_rules.py` |
+| 從新聞抽出事件 | 大型語言模型輸出結構化資料，再由規則驗證 | `news_events.py`、`extractor_failover.py` |
+| Podcast 摘要 | 本機語音辨識（faster-whisper）加語言模型 | `podcast_digest.py` |
+| 開盤預測 | 多個統計模型加權，並依過往誤差校正 | `morning_report.py` |
+| 選股研究 | Ridge 迴歸、機率校準、滾動驗證 | `morning_report.py`、`backtest_data/`、`overfit_check.py` |
 
-另有:**週日綜合輕量信**(僅體育/Podcast 有新內容才寄)、
-**股癌雷達獨立信**(`gooaye_radar.py`,新集偵測後族群萃取+個股驗證)、
-**週一晨報含最近 7 個已結算預測的錯誤檢討**。
+**與一般 AI 摘要不同的地方**
 
-### 賭盤語意鐵律
+1. **數字要有出處**：新聞段落的金額與漲跌幅，若在引用的新聞、行情或官方財報裡都找不到，會標上「（未核實）」。
+2. **立場不由 AI 決定**：市場立場由 11 個指標計算，AI 只負責解釋。
+3. **有記憶**：同一事件跨日追蹤，只寫新進展；定期公布的數據會附上前幾期。
+4. **可檢討**：每個預測都記錄下來與實際結果比較，包含表現不好的項目。
+5. **容許部分失敗**：個別來源失敗只會少一塊內容；寄送另有多層觸發與檢查。
 
-- 「賭盤(90分鐘)」= 足球三向含和的單場市場(DraftKings 運彩),**不可**稱冠軍機率。
-- 「冠軍機率」= Polymarket 整屆奪冠市場(含延長/PK)。
-- 兩者並列顯示、來源分別標示「(DraftKings 運彩)」「(Polymarket)」。
+## 實際成效
+
+以下由儲存庫內的紀錄計算，截至 2026-12-22。
+
+**開盤預測**（每日寄信前預測，與實際開盤比較）
+
+| 標的 | 樣本 | 方向正確率 | 若每天都猜上漲 | 平均誤差 | 直接用前一日收盤的誤差 |
+|---|---|---|---|---|---|
+| 2330 台積電 | 145 日 | 78.6% | 51.7% | 1.05% | 1.38% |
+| 0050 | 143 日 | 81.8% | 56.9% | 0.99% | 1.35% |
+| 加權指數 | 148 日 | 81.0% | 55.6% | **0.72%** | **0.56%** |
+
+- 加權指數的方向判斷有效，但**全期平均的點位誤差比直接用前一日收盤還大**，而且前後期差異明顯：
+
+  | 期間 | 樣本 | 預測平均誤差 | 直接用前一日收盤的誤差 |
+  |---|---|---|---|
+  | 5～10 月 | 112 日 | 0.66% | 0.33% |
+  | 11 月起 | 36 日 | 0.91% | 1.27% |
+
+  5～10 月的官方開盤指數多半貼近前一日收盤；11 月起開盤跳動變大，預測才優於基準。後段樣本仍少，差異尚未達統計顯著，而且分界是事後觀察到的。
+- 期間內模型曾改版，數字是實際寄出版本的成績，不是單一模型的回測。
+- 預測的是**開盤價**。開盤前，美股與夜盤已反映大部分資訊，因此方向正確率高不代表能獲利。
+
+**寄送與成本**
+
+| 項目 | 結果 |
+|---|---|
+| 最近 60 天 | 全部寄出，其中 53 天在 07:00 前寄達；寄達時間中位數 06:17 |
+| 2026-07-31 以來 | 145 天中有 1 天沒有寄送紀錄（10 月 13 日） |
+| 每班處理的新聞 | 約 650 則，去重後約 550 則 |
+| 每班執行時間 | 約 11 分鐘 |
+| 每班模型費用 | 約 US$0.04，不含 Podcast 摘要 |
+
+後三項為近 26 個平日班次的統計。
+
+**品質保證**：4,700+ 測試（展開參數後約 5,900 項），不連網即可執行。每次上線都要通過完整 CI，並由另一個 AI 模型獨立審查程式；審查額度用完時會標記待補審，不視為通過。
+
+## 目前的限制
+
+- 核對的對象是來源與數字，不是語意；AI 的推論仍可能有誤，重要決定請點開原文。
+- 部分新聞只能讀到標題，系統會標明並避免把這類新聞當成主要重點。
+- 為單一使用者設計，沒有多人帳號或網頁介面。
+- 內容僅供參考，不構成投資建議；系統不下單、不交易。
+
+## 文件導覽
+
+| 你是 | 建議閱讀 |
+|---|---|
+| 專案審查者 | 本頁上半部 → [系統架構](docs/ARCHITECTURE.md) 的第 3、4 節 |
+| 接手的工程師 | [接手手冊](docs/HANDOVER.md) → [系統架構](docs/ARCHITECTURE.md) → [模組地圖](docs/MODULES.md) |
+| 想自己架設的人 | 本頁「一、初次設定」以下 |
+
+## 信件內容
+
+| 區塊 | 內容 | 主要資料來源 |
+|---|---|---|
+| 總經指標 | 美股、波動率、半導體指數、匯率、利率、商品 | Yahoo Finance、證交所 |
+| 預測市場 | 聯準會利率、選舉等市場機率；只供參考，不進模型 | Polymarket |
+| 行情與開盤展望 | 加權指數、2330、0050 開盤預測，00662 公允價 | 期交所、內部模型 |
+| 昨夜三大重點、世界大事 | 事件經過、影響與後續觀察 | 媒體 RSS、Google 新聞、SEC |
+| 科技與其他類股 | 依公司分列的新聞分析 | Google 新聞、公開資訊觀測站 |
+| Podcast 重點 | 平常 4 則，有股癌新集時 5 則 | 12 個節目，獨立排程轉錄 |
+| 生活資訊 | 天氣、體育、在地快訊、醫學文獻 | Open-Meteo、ESPN、PubMed 等 |
+
+星期日改寄較短的週末信，沒有新內容時不寄。
 
 ---
 
@@ -53,19 +116,18 @@
 
 ### 步驟 2:申請 LLM API Key
 
-| Provider | 申請處 | 月成本 | 備註 |
-|---|---|---|---|
-| `deepseek`(**預設**) | https://platform.deepseek.com | NT$3–10 | `DEEPSEEK_API_KEY`;固定 `deepseek-v4-flash` + 思考模式;**唯一走特化結構化路徑的 provider** |
-| `gemini`(免費備援) | https://aistudio.google.com/apikey | NT$0 | `GEMINI_API_KEY` |
-| `anthropic`(品質最佳) | https://console.anthropic.com | NT$30–46 | `ANTHROPIC_API_KEY` |
-| `openai`(GPT-5.6 系列) | https://platform.openai.com | NT$22(luna)–NT$220(terra) | `OPENAI_API_KEY`;排程班**有**注入這把金鑰(2026-08-07 曾移除,之後又加回;抽取器備援會用到);走 legacy prompt,不走特化路徑 |
+| Provider | 申請處 | 備註 |
+|---|---|---|
+| `deepseek`(**預設**) | https://platform.deepseek.com | `DEEPSEEK_API_KEY`;固定 `deepseek-v4-flash` + 思考模式;唯一支援結構化路徑的 provider |
+| `gemini`(備援) | https://aistudio.google.com/apikey | `GEMINI_API_KEY` |
+| `anthropic` | https://console.anthropic.com | `ANTHROPIC_API_KEY` |
+| `openai` | https://platform.openai.com | `OPENAI_API_KEY`;抽取器備援也會用到;走單一提示詞路徑 |
 
-> 建議同時設 `GEMINI_API_KEY` 當免費備援;全部 LLM 失敗仍會寄出含行情與新聞的基本版。
+各家費用請以官方牌價為準。建議同時設 `GEMINI_API_KEY` 當備援;全部 LLM 失敗時,仍會寄出含行情與新聞的基本版。
 
-### 步驟 3:建 GitHub repo(**建議 Private**)並上傳全部檔案
+### 步驟 3:建立 GitHub repo 並上傳全部檔案
 
-包含 `morning_report.py`、各模組(見「三、程式架構」)、`requirements.txt`、
-`.github/workflows/*.yml`、`tests/`。
+**建議設為 Private**:`state/` 會保存每天的信件存檔與關注主題。
 
 ### 步驟 4:設定 GitHub Secrets / Variables
 
@@ -74,7 +136,7 @@
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | ✅ | Secret | 寄信帳號與 App Password |
 | `RECIPIENT` | 選填 | Variable 或 Secret | 收件人,逗號分隔多位;不設寄給自己 |
 | `DEEPSEEK_API_KEY` | ✅(預設 provider) | Secret | |
-| `GEMINI_API_KEY` | 建議 | Secret | 免費備援 |
+| `GEMINI_API_KEY` | 建議 | Secret | 備援 |
 | `ANTHROPIC_API_KEY` | 選填 | Secret | |
 | `OPENAI_API_KEY` | 選填 | **Secret** | 用 `openai` provider 時必填 |
 | `CONTACT_EMAIL` | 選填 | Secret | SEC EDGAR User-Agent;預設用 GMAIL_USER |
@@ -86,233 +148,153 @@
 
 #### 切換 LLM 模型(全部是 **Variable**,不是 Secret)
 
-> ⚠ **Variables 與 Secrets 是兩個不同的分頁。** workflow 讀的是 `vars.X`,
-> 它讀不到 Secret —— 設錯地方會靜默落回預設值,症狀是「一切照舊」:
-> 沒有錯誤、沒有告警,只是沒切過去。2026-08-01 實際發生過。
-> 從 2026-08-01 起,`state/run_manifest.json` 的 `llm.config` 會寫出本班
-> **打算**用什麼;`llm.config.sources` 逐鍵記下
-> `{resolved, source}` —— `source` 是 `repo_variable`(你明設的)、
-> `workflow_default`(variable 是空的)還是 `workflow_fixed`(改不動)。
-> 這樣才答得出「這個值是誰決定的」,而不只是「最後用了什麼」。
-> `llm.config_issues` 只留**真正的設定錯誤**(打錯 provider、缺金鑰)。
+> ⚠ **Variables 與 Secrets 是兩個不同的分頁。** workflow 讀的是 `vars.X`,讀不到 Secret。
+> 設錯地方不會有錯誤訊息,只會繼續使用預設值。
+> 實際使用的值與來源記在 `state/run_manifest.json` 的 `llm.config.sources`:
+> `repo_variable`(你設的)、`workflow_default`(沒設,用預設)、`workflow_fixed`(固定值)。
+> `llm.config_issues` 只列真正的設定錯誤。
 
 | Variable | 預設 | 說明 |
 |---|---|---|
 | `LLM_PROVIDER` | `deepseek` | `deepseek` / `openai` / `gemini` / `anthropic` |
-| `DEEPSEEK_REASONING_EFFORT` | `high` | 2026-09-19 使用者核可：優先恢復完整特化分析，降低推理耗盡輸出預算的風險；品質與成本以正常晨報驗收 |
+| `DEEPSEEK_REASONING_EFFORT` | `high` | 2026-09-19 使用者核可;兼顧分析完整度與輸出預算 |
 | `OPENAI_MODEL` | `gpt-5.6-terra` | 主分析模型 |
-| `OPENAI_REASONING_EFFORT` | `medium` | **支援值依 model + endpoint 為準,先跑 Validate LLM Config**;額度與 timeout 會一起放大 |
+| `OPENAI_REASONING_EFFORT` | `medium` | 支援值依模型與 endpoint 而定;額度與 timeout 會一起放大 |
 | `EXTRACTOR_PROVIDER` | 空 | 事件抽取器可獨立指定;空 = 跟隨主分析 |
 | `OPENAI_EXTRACTOR_MODEL` | `gpt-5.6-luna` | 抽取是機械性任務,不必用旗艦 |
 | `OPENAI_EXTRACTOR_REASONING` | `low` | 刻意壓低:推理吃光額度會導致 0 產出 |
 | `LLM_TOTAL_TIMEOUT_SECONDS` | 空 | 空 = 由程式依 provider 與推理強度算(見 `llm_telemetry.timeout_base`);設了會**壓過**自動放大 |
 | `LLM_REQUEST_TIMEOUT_SECONDS` | 空 | 同上;另受「不得超過總預算 70%」上限 |
-| `LLM_PRIMARY_PROMPT_PROFILE` | 空 | 主分析的問法。空 = 依 provider 自動選(deepseek→`luna56_xhigh_v1` 特化結構化路徑、其餘→`deepseek_legacy_v1`)。設 `deepseek_legacy_v1` 是**逃生門**:不改程式碼即可回舊 prompt |
+| `LLM_PRIMARY_PROMPT_PROFILE` | 空 | 分析路徑。空 = 依 provider 自動選(deepseek→`luna56_xhigh_v1` 結構化路徑、其餘→`deepseek_legacy_v1` 單一提示詞路徑)。**本專案正式信目前走單一提示詞路徑**,差別見 [系統架構](docs/ARCHITECTURE.md) 第 5 節 |
 | `OPENAI_STORE` | `0` | 1 = 允許 OpenAI 保存這次請求。預設 0 |
 | `OPENAI_TEXT_VERBOSITY` | `high` | Responses 的 `text.verbosity` |
 | `OPENAI_REASONING_SUMMARY` | `auto` | 推理摘要,**僅供遙測不進信件**;需組織驗證,取不到不算錯 |
-| `OPENAI_REASONING_CONTEXT` | `current_turn` | GPT-5.6 預設 all_turns;晨報每天是獨立判斷,故明設 current_turn |
-| `OPENAI_PROMPT_CACHE_TTL_SECONDS` | 空 | 快取存活秒數。空 = 用 provider 預設(30 分) |
+| `OPENAI_REASONING_CONTEXT` | `current_turn` | 晨報每天是獨立判斷,故不沿用先前回合 |
+| `OPENAI_PROMPT_CACHE_TTL_SECONDS` | 空 | 快取存活秒數。空 = 用 provider 預設 |
 
-> 上表的**預設值欄位由 `tests/test_workflow_contract.py` 對 workflow 逐格比對**
-> (第十一輪 P2-1)。在此之前它漂過:`DEEPSEEK_REASONING_EFFORT` 寫著預設 `high`
-> 且「`high` 是最高檔」,而實際預設已是 `max`、且 v4-pro 的 `high` 只到中段。
-> 設定文件漂移的代價不是不專業,是**使用者做了正確的事卻沒有效果**。
+上表的預設值由 `tests/test_workflow_contract.py` 與 workflow 逐格比對,兩邊不一致時測試會失敗。
 
-> ⚠ 官方 Models 頁面列出的強度**不等於**該 endpoint 真的接受。
-> 2026-08-01 實測:`gpt-5.6-luna` 在 chat/completions 上拒絕 `max`,
-> 而程式會靜默退回 provider 預設。金絲雀的推理強度矩陣會逐一實測。
+推理強度會同時放大**輸出額度**與**時間預算**(`llm_telemetry.CAP_MULTIPLIER`、`EFFORT_TIME_MULTIPLIER`);只放大額度會導致逾時。
 
-推理強度同時放大 **輸出額度** 與 **時間預算**(`llm_telemetry.CAP_MULTIPLIER`
-與 `EFFORT_TIME_MULTIPLIER`)。只放大額度不放大時間會必然逾時 —— 額度是上限、
-沒用到不計費,時間卻是真的會被花掉並排擠寄信的東西。
+### 步驟 5:在 Actions 手動執行 Morning Report
 
-### 步驟 5:Actions tab 手動 Run workflow 測試一次
+這會真的寄出一封信並產生模型費用,只用來確認初次設定。
 
 ---
 
-## 二、排程與 Workflows
+## 二、排程
 
-| Workflow | 排程(UTC) | 功能 |
+| Workflow | 台北時間 | 功能 |
 |---|---|---|
-| `morning-report-b.yml` | 每日 22:00(=台北 06:00) | 主晨報;週日走輕量綜合信;寄信成功後 commit state |
-| `podcast-digest.yml` | 每日 4 次 | faster-whisper 本地轉錄 + DeepSeek 摘要 → `state/podcast_digest.json` |
-| `gooaye-radar.yml` | 週三/六下午 | 股癌新集偵測 → 族群雷達獨立信 |
-| `ci.yml` | push/PR | ruff + py_compile + pytest;另有手動 dry-run-preview |
-| `monthly-ic-report.yml` | 每月 | 因子 IC / 計分回測報告(離線,不寄信) |
+| `morning-report-b.yml` | 05:07、05:52、06:42 | 主晨報;後兩班是補漏,已寄過就直接結束 |
+| `report-watchdog-b.yml` | 08:17 | 檢查今天的信是否寄出 |
+| `podcast-digest.yml` | 03:30、09:30、15:30、21:30 | Podcast 轉錄與摘要 |
+| `ci.yml`、`delivery.yml` | 每次推送與 PR | 語法、風格、型別、完整測試與發佈門檻測試 |
+| `monthly-ic-report.yml` | 每月 1 日 10:00 | 預測因子的離線檢討報告 |
+| `deps-canary.yml`、`lock-refresh.yml` | 每週一、每月 1 日 | 套件相容性檢查與鎖定版本更新 |
+| `gooaye-radar.yml` | 停用中 | 股癌新集的獨立分析信 |
 
-> GitHub Actions cron 可能延遲 5–15 分鐘,平台特性。
+GitHub 排程可能延遲或漏跑,因此另有 [Cloudflare 觸發程式](ops/cloudflare-morning-trigger/README.md) 於 06:05 檢查並補啟動。
 
 ---
 
 ## 三、程式架構
 
-```
-morning_report.py     主程式:資料抓取、三模型預測、校準、prompt、渲染、寄信、state
-render_utils.py       渲染輔助:體育卡、Podcast 卡、MLB/NBA/網球中文隊名、Markdown→HTML
-news_rules.py         新聞召回/去重/白名單規則(政策財經白名單、發布者去重)
-news_events.py        事件身分/聚合/生命週期(cluster key、期別 bucket、否決與待決判定)
-story_ledger.py       線索帳本:敘事狀態機(醞釀→發展→高潮→收斂→沉寂)、軌跡、主旨比對
-llm_postprocess.py    LLM 輸出後處理(段落截斷、字數配額、選文理由剝除)
-num_utils.py          數值工具
-session_calendar.py   台股交易日推算
-data_quality.py       來源資料契約(筆數/必要欄位/值域/長期填充率)
-model_history_store.py  model_history 分區儲存與完整性稽核(checksum/manifest)
-model_confidence.py   預測診斷(Clark-West、Mincer-Zarnowitz、價格序列組裝)
-factor_ic.py          因子 IC 計算
-alpha_factors.py      因子定義
-overfit_check.py      過擬合檢定(SPA/MCS)
-fz_score.py           財務體質分數
-valuation.py          估值模型
-backtest_runner.py    回測執行器(獨立排程)
-tw_policy_sources.py  台灣政策一手來源(行政院公報、院會)
-portfolio_risk.py     持倉曝險引擎(現僅後台,卡片已依使用者要求隱藏)
-podcast_digest.py     Podcast 轉錄與摘要(獨立排程)
-gooaye_radar.py       股癌雷達獨立信
-tools/                稽核與驗證腳本(codex_review、mz_walkforward、report_watchdog…)
-tests/                2,600+ 測試(不連網;conftest 隔離 state 寫入與網路)
-state/                執行期狀態(見下);由 workflow 於寄信成功後 commit 回 repo
-```
+- [系統架構](docs/ARCHITECTURE.md):八個處理階段、AI 防錯方式、狀態檔與設計取捨
+- [模組地圖](docs/MODULES.md):每個程式檔負責什麼,由程式自動產生
+- [接手手冊](docs/HANDOVER.md):環境、常見修改、上線流程與故障排查
 
-### state/ 檔案
-
-| 檔案 | 用途 |
-|---|---|
-| `history.json` | 每日預測與實際開盤(450 天),供 MAE 加權與 bias 校正 |
-| `model_history/YYYY-MM.json.gz` | 市值前百 point-in-time 快照,按月分區 gzip(上限 520 交易日);舊單檔 `model_history.json` 凍結唯讀 |
-| `event_timeline.json` | 新聞事件生命週期(rumor→confirmed→implemented) |
-| `podcast_digest.json` | Podcast 摘要與已顯示標記 |
-| `conformal_intervals.json` | 預測區間校準 |
-| `source_health_history.json` | 來源健康 30 天史 |
-| `run_manifest.json` | 每次執行耗時/來源結果(觀測用) |
-| `emails/` | 寄出信件去識別存檔(gzip,供檢索) |
-| `twse_top100_archive.json` / `revenue_consensus.json` | 選填外部資料 |
+```
+morning_report.py     主程式,八個階段的流程
+*.py                  依功能拆分的模組(見模組地圖)
+tests/                離線測試;tests/incidents/ 是實際事故的回歸測試
+tools/                審查、稽核、告警與產生文件的工具
+backtest_data/        回測程式與每月報告
+ops/                  Cloudflare 觸發程式
+state/                執行狀態與歷史,由正式排程自動寫入
+```
 
 ---
 
 ## 四、預測模型(計分與係數凍結,改動需回測)
 
-### 2330 三模型 + 自我校正
-
-| 模型 | 邏輯 |
-|---|---|
-| 漲跌幅 1:1 | 昨收 × (1 + TSM ADR%) |
-| 60 日比值回歸 | `2330/(TSM×FX÷5)` 均值反推 |
-| ADR 衰減 | 昨收 × (1 + TSM% × 實證 decay ≈0.75) |
-
-三模型近 20 日 MAE 反比加權;00662/2330/加權另做 bias 修正(±2% 夾限,
-需 5+ 交易日樣本)。回測證實 beta 0.31 近最佳;信中附準確度回顧。
-
-### 00662 公允價
-
-QQQ/00662/TWD 近 3 月估實證 beta 與平均偏離;樣本不足降級 beta=1 並標示。
-
-### 台股關注五檔(內部資料,卡片已隱藏)
-
-point-in-time 市值前百 + 法人 30 日 + 月營收 + 大戶持股 → ridge 模型 +
-產業中性化 + regime 權重 + Platt 校準;walk-forward 監控 Brier/ECE/覆蓋率。
-**Top5 卡與估值溫度/選擇權/持倉曝險卡皆依使用者要求隱藏,資料照算餵 LLM。**
+- **2330 開盤**:以四種方法估算 —— 跟隨 ADR 漲跌幅、ADR 與現股的比值回歸、ADR 影響衰減、近五日動能;依各自近期誤差加權,再修正系統性偏差。
+- **加權指數開盤**:依前一日收盤、半導體指數、台積電 ADR 與夜盤台指期估算。
+- **0050 開盤**:由 2330 與加權指數的預測推算。
+- **00662 公允價**:依 QQQ、匯率與折溢價估算。
+- **台股觀察名單**:市值前百大的法人籌碼、月營收與大戶持股,經 Ridge 迴歸、產業中性化與機率校準排序;屬相對排名,不是買賣建議。
 
 ---
 
-## 五、Polymarket 預測市場整合
+## 五、預測市場(Polymarket)
 
-- **免金鑰** Gamma API(`gamma-api.polymarket.com`);全部呼叫走統一
-  `_poly_get_json` 護欄:單次嘗試 + 8s timeout + **連 2 敗斷路** + 整包 **90s
-  硬預算**——賭盤是加值資訊,寧缺勿拖垮晨報。
-- 單場:MLB(slug=`mlb-{客}-{主}-{美東日}`)、NBA(開季自動生效)、中職
-  (`tag_slug=cpbl`);市場挑選要求「兩結果都是已知隊名」,排除 Over/Under 等 prop。
-- Futures:世足冠軍、MLB 世界大賽/MVP/賽揚、NBA 總冠軍/東西區、美網男女單
-  (slug 含年份,`_POLYMARKET_FUTURES` 每季更新)。
-- 總經/政治(`fetch_polymarket_pulse`):Fed 決議與台積電財報盤動態搜尋;
-  年度型 slug 每年更新;佔位項 Team A/Player A/Party A/Other 自動剔除;
-  endDate 逐時刻比對防已結算盤誤現。
-- **本專案為 read-only 情報工具**:不下單、不自動交易(Polymarket 將台灣列為
-  限制開新倉地區);所有機率顯示用、不入模型計分。
+使用免金鑰的公開介面,連續失敗會停止呼叫,並有總時間上限,不拖累晨報。
+所有機率只供顯示,不進入計分;本專案不下單、不交易。
+
+體育區塊中,「賭盤(90分鐘)」是含和局的單場市場,「冠軍機率」是整屆奪冠市場,兩者不可混稱。
 
 ---
 
-## 六、個人化區塊備忘
+## 六、Email 大小
 
-- 天氣卡:彰化市/台中北區;颱風門檻(平均風 50/陣風 89/雨量 350 km·h/mm)
-  達標紅字+固定免責「以縣市政府公告為準」;人事總處 dgpa.gov.tw 憑證缺 SKI
-  程式抓不到 → 停班停課走新聞源(視窗=台北昨日 16:00 起)。
-- 在地快訊七主題(彰基/中國醫、建設、房市、產業/科技、學區/文教、交通異動、
-  選情);同事件模糊去重(bigram overlap ≥0.5,短標題 ≥0.85)。
-- Email 大小:`EMAIL_OVERFLOW_MODE=full`(預設)接受 Gmail 102KB 摺疊不砍內容;
-  `trim` 模式會依優先序縮減,且被砍掉的 Podcast **不會**被誤標已顯示。
+`EMAIL_OVERFLOW_MODE=full`(預設)接受 Gmail 在約 102 KB 處摺疊,不刪內容;
+`trim` 會依優先序縮減,被刪掉的 Podcast **不會**標成已顯示。
 
 ---
 
 ## 七、本地測試
 
 ```bash
-# 測試工具(pytest / PyYAML / ruff)已從 production 依賴拆出來,
-# 本機開發裝 dev 這一份(它自己會帶進 requirements.txt)。
+# 測試工具(pytest / PyYAML / ruff)與正式環境的套件分開,本機開發請裝這一份。
 pip install -r requirements-dev.txt
-pytest -q                        # 4,400+ 測試,不連網、不寄信
-
-# 完整流程預覽(連真實資料,不寄信);PowerShell:
-$env:DRY_RUN="1"; $env:LLM_PROVIDER="deepseek"; $env:DEEPSEEK_API_KEY="sk-..."
-python morning_report.py         # 預覽寫到 /tmp/morning_report_preview.html
+python -m ruff check .
+pytest -q                        # 不連網、不寄信、不呼叫付費模型
 ```
+
+`DRY_RUN=1` 會連真實資料並**呼叫付費模型**,只是不寄信。本專案目前禁止為測試或預覽執行它;
+內容改動以隔天的正式晨報驗收。
 
 ---
 
-## 八、成本估算
+## 八、成本
 
-| 項目 | 月成本 |
+| 項目 | 費用 |
 |---|---|
-| GitHub Actions(每次 2–8 分 × 每日) | NT$0(免費額度內) |
-| DeepSeek API(晨報+Podcast 摘要+雷達) | NT$5–15 |
-| 其餘資料源(Yahoo/TWSE/ESPN/Polymarket/Open-Meteo/FinMind 免費層) | NT$0 |
+| DeepSeek API:晨報主分析與事件抽取 | 每班約 US$0.04(2026-12 近 26 個平日班次平均) |
+| DeepSeek API:Podcast 摘要 | 另計,未列入上列數字 |
+| GitHub Actions | 依儲存庫類型與方案的免費額度而定 |
+| 其餘資料源 | 使用免費介面 |
 
 ---
 
 ## 九、故障排查
 
-- **沒收到信** → Actions tab 看最後一次 run;資料源失敗會降級寄出,「完全沒信」
-  通常是 SMTP 或排程問題。
-- **資料品質區塊** → 信內列出每來源 ok/降級/失敗;LLM prompt 同步收到,
-  不會把「抓不到」誤判成「沒訊號」。
-- **Polymarket 全缺** → 看 log 是否斷路器觸發(連 2 敗/90s 預算);隔天自動恢復。
-- **state push 失敗** → 只印警告不影響寄信;workflow 需 `contents: write` +
-  `fetch-depth: 0`。
-- **中職比分/官網 geo-block** → 已固定走 Yahoo 運動 API + Wikipedia 戰績備援。
-- **政府網站(dgpa/mohw/cbc)** → 憑證缺 Subject Key Identifier,python 全環境
-  驗不過,一律走新聞源替代,**勿 verify=False**。
+- **沒收到信** → 先看 Actions 最近一次執行與 `state/delivery_receipt.json`。資料源失敗會降級寄出,「完全沒信」通常是 SMTP 或排程問題。
+- **信少了一塊** → 看 `state/run_manifest.json` 的 `degraded_steps`。
+- **Polymarket 全缺** → 可能是連續失敗後停止呼叫,隔天自動恢復。
+- **state 發佈失敗** → 信已寄出不受影響,另有告警信。
+- **部分政府網站抓不到** → 對方憑證格式不完整,改用新聞來源替代;**不得關閉憑證驗證**。
+
+更多情況見 [接手手冊](docs/HANDOVER.md)。
 
 ---
 
-## 十、開發紀律(給協作 AI / 未來的自己)
+## 十、開發紀律
 
-1. **計分/預測係數凍結**:任何改動需先回測(`backtest_data/`、monthly IC)。
-2. **端點先探活**:新資料源/查詢一律先 live 實測召回與結構,才寫程式。
-3. **外部 code review**:非瑣碎改動需經 `tools/codex_review.sh`(GPT-5.6,
-   read-only)審到 APPROVE 才 push;文件/測試-only 可跳過。
-4. **隱私**:持股明細只存在 Secrets;信件存檔去識別;個人任職/房產資訊
-   不落地於信件、log 或公開檔案。
-5. **顯示層與模型層分離**:使用者要求隱藏的卡片(Top5/曝險/估值溫度/選擇權)
-   關顯示不關計算;新增資訊(Polymarket/在地)一律不餵計分。
-6. **降級優先**:每個來源獨立 try;晨報必達,內容寧缺。
+1. **計分與預測係數凍結**:任何改動需先有回測證據,並經使用者同意。
+2. **先確認資料源可用**:新增來源或查詢前,先實測筆數與內容。
+3. **上線前雙重檢查**:每個 PR 都要跑完整 CI 與外部模型的唯讀審查(`tools/pr_review.py`)。
+4. **隱私**:持股明細只存在 Secrets;信件存檔去識別。
+5. **顯示與計算分離**:隱藏的卡片只關閉顯示;新增資訊不自動進入計分。
+6. **降級優先**:每個來源獨立處理錯誤;內容可以少一塊,信必須寄出。
 
-## 已知限制
+### 更換模型
 
-- repo 若為 Public,state 與查詢主題會暴露個人關注領域(建議轉 Private)。
-- `state/model_history/` 月分區保存 520 交易日;更長歷史需另存 archive。
-- state 每日 commit 回 repo,長期會膨脹 git 歷史(遷移外部儲存為中期方向)。
-- NBA 單場賭盤 slug 已以上季市場驗證,開季首日仍應目視確認一次。
+「Validate LLM Config」等付費檢查目前停用。更換前請查證供應商文件中的模型名稱、推理強度與結構化輸出支援;
+更換後看隔天 `state/run_manifest.json` 的 `llm.config` 與實際信件。
 
-### 換模型之前:先按金絲雀
+### 儲存庫的限制
 
-Actions → **Validate LLM Config** → Run workflow。它讀**與晨報同一組** repo
-variable,**不寄信、不寫 state**(唯讀權限),只回答四個問題:
-
-- 模型 ID 存在嗎(打錯字的症狀是 400,而 400 有太多其他原因)
-- 推理強度收得下嗎
-- 抽取器的結構化輸出支援嗎
-- **跑一次要多久** —— 拿實測耗時比對程式算出來的單次上限
-
-最後一項是 2026-08-01 真正缺的那個數字:逾時只告訴你「超過 75 秒」,
-不告訴你 240 秒夠不夠。注意探測用的是短 prompt,生產的 prompt 約 85,000
-token,所以那個秒數是**下界**。
+- 儲存庫若為公開,`state/` 與查詢主題會透露個人關注的領域。
+- `state/` 每天寫回儲存庫,長期會讓 Git 歷史變大。
+- `state/model_history/` 只保存 520 個交易日。

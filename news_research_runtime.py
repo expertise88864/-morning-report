@@ -1,4 +1,4 @@
-"""Optional bounded research outside rendering and investment calculations.
+"""新聞研究流程的執行入口;屬於加值步驟,與渲染和投資計算分離。
 
 Callbacks keep provider HTTP/circuit breakers and atomic state accounting in
 their existing owners. Research failures are visible, never fatal to delivery.

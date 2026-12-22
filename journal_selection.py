@@ -1,9 +1,10 @@
-"""PubMed selection only; no clinical interpretation or extra API calls."""
+"""挑選要顯示的 PubMed 文獻;不做臨床解讀、不另外呼叫 API。"""
 import re
 import unicodedata
 
 
 def articles(ids: list, records: dict, journal: str, limit: int) -> list:
+    """挑選期刊文章:排除更正、撤稿、評論與訪談,研究論文優先於社論與讀者來函。"""
     out, seen = [], set()
     def types_of(pid):
         value = (records.get(pid) or {}).get('pubtype') or []

@@ -1,4 +1,4 @@
-"""Preserve attributed comparisons and constrain stateless repair additions."""
+"""修訂 Podcast 摘要時保留有出處的對照,並限制可新增的內容。"""
 import json
 
 

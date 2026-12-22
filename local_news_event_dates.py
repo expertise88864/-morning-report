@@ -1,4 +1,4 @@
-"""Reject stale local traffic events that a fresh feed has re-indexed."""
+"""過濾被重新收錄的舊交通管制消息。"""
 
 import datetime as dt
 import re

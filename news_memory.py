@@ -1,4 +1,4 @@
-"""Dated source observations, not a memory of generated conclusions.
+"""新聞記憶庫:保存有日期、有來源的原始報導,不保存模型寫出的結論。
 
 Borrow temporal provenance from Graphiti without a graph service. Daily gzip
 partitions are append-only observations (including revisions), atomically

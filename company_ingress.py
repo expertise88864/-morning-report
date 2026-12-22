@@ -1,4 +1,4 @@
-"""Validate fixed-query attribution using declared names, never query terms."""
+"""用公司登記名稱核對新聞歸屬,不拿搜尋詞當作歸屬證據。"""
 from company_profiles import PROFILES
 from subject_identity import aliases_of
 

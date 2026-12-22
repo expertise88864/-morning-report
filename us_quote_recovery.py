@@ -1,4 +1,4 @@
-"""Bounded Yahoo chart recovery after yfinance returns stale daily bars.
+"""yfinance 回傳過期日線時,改用 Yahoo 圖表介面做有限次數的補抓。
 
 The query1 endpoint was verified with HTTP 200 on 2026-10-10. This is an
 alternate transport to the same provider, not independent corroboration.

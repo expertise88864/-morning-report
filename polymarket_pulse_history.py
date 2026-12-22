@@ -1,4 +1,4 @@
-"""Exact-date, display-only pulse history; the caller owns atomic persistence."""
+"""預測市場的每日歷史,用來顯示變化;寫檔由呼叫端負責。"""
 from __future__ import annotations
 
 import copy

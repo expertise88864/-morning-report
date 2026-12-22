@@ -194,7 +194,7 @@ MODULE_CEILINGS = {
     "reader_editorial.py": 111,
     "reader_revision.py": 85,
     "reader_evidence_writing.py": 45,
-    "news_heading.py": 42,   # 10-27:標題點名的公司還要被卡片寫到(判準在 card_curation)
+    "news_heading.py": 43,   # 10-27:標題點名的公司還要被卡片寫到(判準在 card_curation);12-22 使用者要求補函式說明 +1
     "news_actor_roles.py": 70,  # Rival and purchase-target roles, both source-headline-bound.
     "gnews_resolve.py": 152,   # Google 新聞轉址還原成原文網址(2026-12-22)
     "release_series.py": 245,   # 定期公布的數據附上前幾期(使用者 2026-12-22:前後期比較);外審 PR #97 補年份、變動量、預測與 ADP 的判斷

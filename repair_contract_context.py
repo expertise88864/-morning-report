@@ -1,4 +1,4 @@
-"""Carry structural validation relationships into stateless repair requests."""
+"""請模型修復輸出時,把欄位之間的關聯規則一起帶上。"""
 from __future__ import annotations
 
 import json

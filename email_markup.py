@@ -1,4 +1,4 @@
-"""Remove formatting-only whitespace; never shorten content or change styles."""
+"""移除 HTML 排版用的多餘空白;不刪減內容、不改樣式。"""
 import re
 
 

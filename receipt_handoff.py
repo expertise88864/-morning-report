@@ -1,4 +1,4 @@
-"""Validate delivery-receipt ownership before crossing the publish boundary.
+"""發佈寄送收據之前,確認它屬於這一次執行。
 
 This module and its delivery contract dependency use only the standard library,
 so the credential-bearing publish job does not install third-party packages.

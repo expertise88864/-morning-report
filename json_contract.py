@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**本地的 strict JSON Schema 檢查**(第十三輪 P2-3/P2-4)。
+"""在本機檢查模型輸出是否符合 JSON Schema。**本地的 strict JSON Schema 檢查**(第十三輪 P2-3/P2-4)。
 
 ## 為什麼需要它
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**DeepSeek Responses API adapter**(外審 P1-2)。
+"""DeepSeek Responses API 的轉接層。**DeepSeek Responses API adapter**(外審 P1-2)。
 
 ## 為什麼不能繼續共用 `openai_responses.py`
 

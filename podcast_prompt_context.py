@@ -1,4 +1,4 @@
-"""Parallel, non-nested opinion fences for stateless repair and legacy prompts."""
+"""在提示詞裡用並列的圍欄標示 Podcast 觀點,修復與備援提示共用。"""
 import json
 
 from llm_postprocess import neutralize_fence_tags

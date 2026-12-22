@@ -1,4 +1,4 @@
-"""Read-only editorial selection; no model calls, authority changes or state writes."""
+"""挑選要顯示的內容;唯讀,不呼叫模型、不寫 state。"""
 import re
 
 #: 前台每類最多幾則(使用者 2026-10-19:與備援相當;原 4 科技 / 6 其他)。

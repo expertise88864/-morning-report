@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**30 天健康歷史的讀取端**(OPTIMIZATION_PLAN V2-N3 / V2-N4)。
+"""讀取 30 天的來源健康紀錄,找出長期異常的來源。**30 天健康歷史的讀取端**(OPTIMIZATION_PLAN V2-N3 / V2-N4)。
 
 `morning_report.update_source_health_history` 每天往
 `state/source_health_history.json` 追加一筆;這裡是**讀**的那一半 ——

@@ -8,7 +8,7 @@ import finance_editorial as _finance
 
 SECTORS = ("金融", "航運", "生技", "汽車", "傳產", "營建", "房市政策",
            "中彰投建設", "重電", "觀光", "能源")
-WORLD = ("國際大事", "災難極端", "科學太空", "AI大事", "中央社國際")
+WORLD = ("國際大事", "國際政局", "國際外交", "災難極端", "科學太空", "AI大事", "中央社國際")
 BUCKETS = _finance.GROUPS + ("tech:ai-models",) + tuple("sector:" + s for s in SECTORS) + tuple("world:" + s for s in WORLD)
 RESERVE_PER_BUCKET = 3
 REGIONAL_SOURCES = frozenset({"類股-房市-中彰投", "類股-建商-中彰投", "類股-建設-中彰投"})

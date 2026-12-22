@@ -899,7 +899,7 @@ def test_data_quality_flags_flat_2330_prediction_with_adr_move():
 
 def test_world_news_feeds_and_prompt_block():
     """世界大事 feeds 存在(不掛 company_label→不進計分);prompt 組出獨立取材段與新節指引。"""
-    for k in ("世界-國際大事", "世界-災難極端", "世界-科學太空", "世界-AI大事", "中央社國際"):
+    for k in ("世界-國際大事", "世界-國際政局", "世界-國際外交", "世界-災難極端", "世界-科學太空", "世界-AI大事", "中央社國際"):
         assert k in mr.RSS_FEEDS
     news = [
         {"source": "世界-國際大事", "title": "某國停火協議破裂", "published": "2026-07-15"},
@@ -924,6 +924,19 @@ def test_world_news_block_caps_per_source():
     p = mr._build_prompt(_empty_quotes(), {"error": "x"}, {"error": "x"}, news, [], "")
     blk = p.split("【昨日世界大事新聞")[1]
     assert "事件3" in blk and "事件4" not in blk
+
+
+def test_every_world_category_keeps_its_four_slots():
+    """12-22:國際大事拆成三條之後,總行數上限不得把排在後面的類別擠掉。"""
+    import gnews_registry
+    import news_coverage
+    cats = [label[3:] for label, _, _ in gnews_registry.QUERIES if label.startswith("世界-")] + ["中央社國際"]
+    assert set(cats) == set(news_coverage.WORLD)        # 拆出的類別也要有取材保留名額
+    news = [{"source": c if c == "中央社國際" else f"世界-{c}", "title": f"{c}消息{i}", "published": "2026-12-22"}
+            for c in cats for i in range(5)]
+    blk = mr._build_prompt(_empty_quotes(), {"error": "x"}, {"error": "x"}, news, [], "").split("【昨日世界大事新聞")[1]
+    for c in cats:
+        assert f"{c}消息3" in blk and f"{c}消息4" not in blk, c
 
 
 def test_world_items_excluded_from_market_buckets():

@@ -11387,7 +11387,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         world_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}][{cat}] {_external_text(n['title'])}{_legacy_actor_guard.excerpt(n, _external_text)}")
     if world_lines:
         news_block += ("\n\n【昨日世界大事新聞(非市場導向;[類別] 標示,標題末為來源媒體)】\n"
-                       + "\n".join(world_lines[:18]))     # 取材對應在圍欄外(LM-7)
+                       + "\n".join(world_lines[:28]))     # 7 類 × 4 則;取材對應在圍欄外(LM-7)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)

@@ -251,33 +251,6 @@ def is_fatal(issue) -> bool:
     return bool(getattr(issue, "fatal", False))
 
 
-def config_source_issues(raw: str) -> list:
-    """哪些 LLM 設定**其實沒生效**(批#93)。
-
-    2026-08-01 的事故:使用者設了 `LLM_PROVIDER=openai` 卻仍跑 DeepSeek,
-    而 manifest **分辨不出「沒設」與「設成 deepseek」** —— workflow 在 YAML
-    裡就用 `${{ vars.X || 'deepseek' }}` 補了預設,程式看到的永遠是最終值。
-    (最可能的原因是設成了 Secrets:`vars.X` 讀不到 Secret,就落回預設。)
-
-    所以 workflow 另外把**原始的 `vars.*`** 以 `k=v;k=v` 傳進來,由這裡指出
-    哪些是空的。診斷必須進 manifest 而不是只印在 job log —— job log 要 admin
-    權限才讀得到,而 manifest 是 commit 進 repo 的。
-    """
-    if not raw:
-        return []
-    seen = {}
-    for chunk in str(raw).split(";"):
-        if "=" in chunk:
-            k, _, v = chunk.partition("=")
-            seen[k.strip()] = v.strip()
-    unset = sorted(k for k, v in seen.items() if not v)
-    if not unset:
-        return []
-    return [_issue(
-        f"這些 repo variable 沒有設定(走 workflow 預設值):{'、'.join(unset)}"
-        " —— 若你以為設過了,請確認是設在 Variables 而不是 Secrets", fatal=False)]
-
-
 def error_blames_param(err: Optional[dict], param: str) -> bool:
     """OpenAI 的錯誤物件是不是在指責**這個參數**(第九輪 P1-3)。
 

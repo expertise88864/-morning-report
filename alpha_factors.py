@@ -42,14 +42,6 @@ def ts_delta(df: pd.DataFrame, k: int) -> pd.DataFrame:
     return df - df.shift(k)
 
 
-def ts_std(df: pd.DataFrame, k: int) -> pd.DataFrame:
-    return df.rolling(k).std()
-
-
-def ts_sum(df: pd.DataFrame, k: int) -> pd.DataFrame:
-    return df.rolling(k).sum()
-
-
 def ts_rank(df: pd.DataFrame, k: int) -> pd.DataFrame:
     """過去 k 日中,今值的時序百分位排名 ∈(0,1]。"""
     return df.rolling(k).apply(lambda x: pd.Series(x).rank(pct=True).iloc[-1], raw=False)

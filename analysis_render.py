@@ -164,13 +164,6 @@ def _claim_line(c: dict) -> str:
     return body
 
 
-def _cluster_of(packet, cluster_id: str) -> dict:
-    for c in (((packet or {}).get("news_clusters") or {}).get("clusters") or []):
-        if isinstance(c, dict) and _s(c.get("cluster_id")) == cluster_id:
-            return c
-    return {}
-
-
 def _event_card(c: dict, packet=None) -> str:
     """一條「昨夜三大重點」:**判斷(來源)。**
 

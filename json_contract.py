@@ -165,8 +165,3 @@ def violations(obj, schema: dict, path: str = "") -> list:
             for i, v in enumerate(obj):
                 out.extend(violations(v, items, f"{path}[{i}]"))
     return out
-
-
-def is_valid(obj, schema: dict) -> bool:
-    """合不合法。要看**為什麼**不合法請用 `violations()`。"""
-    return not violations(obj, schema)

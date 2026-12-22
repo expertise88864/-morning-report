@@ -1805,15 +1805,6 @@ def safe_href(raw, *, max_chars: int = 500) -> str:
     return url
 
 
-def _fmt_fact(raw) -> str:
-    """數字事實 → 可讀字串。與 story_ledger.format_fact 同一份實作(避免分歧)。"""
-    try:
-        from story_ledger import format_fact
-        return format_fact(raw)
-    except Exception:
-        return str(raw)
-
-
 # ── 信件體積:重複的 inline style 收斂成 class ────────────────────────────
 #: 一個 style 字串要出現幾次才值得換成 class。
 #:

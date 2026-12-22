@@ -537,12 +537,6 @@ def find_new_episodes(cfg: dict, state: dict, limit: int = 5) -> list[tuple]:
     return found
 
 
-def find_new_episode(cfg: dict, state: dict):
-    """Backward-compatible single-episode wrapper."""
-    found = find_new_episodes(cfg, state, limit=1)
-    return found[0] if found else None
-
-
 def _stored_pub_dt(ep: dict) -> dt.datetime:
     """已存集的發布時間(供新→舊排序):先用 published(RFC822),退回 processed_at,再退回最小值。"""
     pub = str(ep.get("published") or "").strip()

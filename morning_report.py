@@ -1319,19 +1319,6 @@ def fetch_quote(ticker: str, period: str = "1mo") -> dict:
     }
 
 
-def fetch_usdtwd() -> Optional[float]:
-    """USD/TWD 即期匯率 (Yahoo Finance: TWD=X)。已過濾 nan。"""
-    try:
-        d = yf.Ticker("TWD=X").history(period="10d")
-        d = d.dropna(subset=["Close"])
-        d = d[d["Close"] > 0]
-        if d.empty:
-            return None
-        return round(safe_float(d.iloc[-1]["Close"]), 4)
-    except Exception:
-        return None
-
-
 def fetch_usdtwd_pair() -> tuple[Optional[float], Optional[float]]:
     """同時抓今日與昨日匯率，供匯率變動因子計算。"""
     try:
@@ -7769,16 +7756,6 @@ def _industry_neutral_scores(snapshot: list[dict], score_key: str = "attention_s
         for code, score in values:
             out[code] = round((score - mean) / std, 4) if std > 1e-9 else 0.0
     return out
-
-
-def _ridge_fit_predict(rows: list[dict], current: dict, target_key: str,
-                       alpha: float = 8.0, min_rows: int = 120) -> Optional[float]:
-    """純 numpy 標準化 Ridge；樣本不足或數值異常時回 None。"""
-    usable = [row for row in rows if row.get(target_key) is not None]
-    if len(usable) < min_rows:
-        return None
-    model = _ridge_fit_model(usable, target_key, alpha=alpha, min_rows=min_rows)
-    return _linear_model_predict(model, current)
 
 
 def _purge_recent_rows(rows: list[dict],
@@ -15058,44 +15035,6 @@ call_claude_analysis = call_llm_analysis
 # ---------- HTML 組版（Email 友善版） ----------
 
 
-def _wrap_tw_picks(html: str) -> str:
-    """把『今日台股關注五檔』段落包成琥珀色卡片，每檔個股做成獨立子卡片。"""
-    marker = "今日台股關注五檔" if "今日台股關注五檔" in html else "今日台股關注三檔"
-    if marker not in html:
-        return html
-
-    # 找該段開始（h2 含「今日台股關注五/三檔」）
-    idx_six = html.find(marker)
-    # 從這位置往前找最近的 <h2
-    h2_start = html.rfind("<h2", 0, idx_six)
-    # 找第七段開始
-    idx_seven = html.find("一句話總結")
-    if idx_seven == -1:
-        idx_seven = len(html)
-    h2_end = html.rfind("<h2", 0, idx_seven)
-    if h2_end <= h2_start:
-        h2_end = len(html)
-
-    pre  = html[:h2_start]
-    mid  = html[h2_start:h2_end]
-    post = html[h2_end:]
-
-    # mid 內的每一個 <h3>...</h3> 是一檔股票，把每檔包成卡片
-    import re
-    def card_repl(m: "re.Match[str]") -> str:
-        block = m.group(0)
-        return ("<div style=\"background:#ffffff;border:1px solid #fcd34d;border-radius:10px;"
-                "padding:18px 22px;margin:18px 0;box-shadow:0 2px 6px rgba(245,158,11,0.12);\">"
-                + block + "</div>")
-
-    pattern = re.compile(r"<h3[^>]*>.*?(?=<h3|$)", re.DOTALL)
-    mid_cards = pattern.sub(card_repl, mid)
-
-    box = ("<div style=\"background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;"
-           "padding:22px 24px;margin:28px 0;\">"
-           + mid_cards + "</div>")
-    return pre + box + post
-
 def _calibration_note_compact(obj: dict) -> str:
     """同 _calibration_note，但前期可預期的「樣本累積中」狀態回空字串，
     避免在 email 卡片每天印一行雜訊。"""
@@ -15314,11 +15253,6 @@ def _render_summary_bar(summary: str, stance_detail: str, htmllib) -> str:
               {detail}
             </td>
           </tr>"""
-
-
-def _html_escape_safe(s: str) -> str:
-    import html as _h
-    return _h.escape(str(s))
 
 
 # ===== 天氣(信件開頭問候卡;Open-Meteo 免金鑰) =====
@@ -18993,20 +18927,6 @@ def _cpbl_played(rows: list[dict]) -> int:
         except ValueError:
             continue
     return total
-
-
-def _cpbl_from_wikipedia(year: Optional[int] = None) -> list[dict]:
-    """Wikipedia「中華職棒N年」**當前分段**戰績(全球可用,社群賽後更新)。
-
-    `_cpbl_wiki_tables()` 的相容外殼:先前這裡取「已賽總場次最大」者,
-    而全年球季永遠最大 —— 生產(海外 IP 走 wiki 備援)顯示的一直是
-    全年,下半季的排名戰完全看不到。
-    """
-    tables = _cpbl_wiki_tables(year)
-    for name in _CPBL_HALVES:
-        if _cpbl_played(tables.get(name)) > 0:
-            return tables[name]
-    return tables.get("全年") or tables.get("") or []
 
 
 def _cpbl_wiki_tables(year: Optional[int] = None) -> dict:
@@ -26010,13 +25930,6 @@ def _with_quarantine(paths: list) -> list:
     return list(paths) + ([str(DELIVERY_RECEIPT_QUARANTINE)]
                           if DELIVERY_RECEIPT_QUARANTINE.exists() else [])
 FRESH_RECEIPT_ENV = "FRESH_DELIVERY_RECEIPT"
-
-
-def _safe_manifest_schema(base) -> int:
-    try:
-        return int((base or {}).get("manifest_schema") or 0)
-    except (TypeError, ValueError):
-        return 0
 
 
 def _rq_schema_with_delivered_at() -> int:

@@ -62,7 +62,7 @@ audit 的獨立群:`evaluate_breakout_forecasts`、`build_breakout_tracking`、`
 風險中的原因:呼叫者含計分鏈——**本體逐字不改+verify-move 全 OK** 是硬條件,任何 DIFF 都回退。
 
 ### B6|`model_math.py` — 模型擬合/校準機械(~700 行,風險:中,可放棄)
-`_ridge_fit_model`、`_quantile_ridge_fit_model`、`_quantile_ridge_fit_predict`、`_ridge_fit_predict`、
+`_ridge_fit_model`、`_quantile_ridge_fit_model`、`_quantile_ridge_fit_predict`、
 `_linear_model_predict`、`_feature_matrix`、`_model_feature_raw`、`_platt_fit`、`_platt_params_for_rows`、
 `_platt_params_for_blended_rows`、`_calibrated_beat_probability`、`_probability_calibration_metrics`、
 `_time_decay_weights`、`_nan_weighted_mean_std`、`build_model_training_rows`、

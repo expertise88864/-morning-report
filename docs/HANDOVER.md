@@ -83,7 +83,7 @@ flowchart LR
 
 1. `morning_report.py` 過大。拆分方法見 [A5_MODULARIZATION_MAP.md](../A5_MODULARIZATION_MAP.md)；`tests/test_module_size_freeze.py` 防止它繼續變大。
 2. `state/story_ledger.json` 約 52 MB，GitHub 單檔上限是 100 MB，需要決定保留多久。
-3. 加權指數的開盤點位預測，平均誤差目前高於直接採用前一日收盤，見 [README 的成效表](../README.md)。
+3. 加權指數的開盤點位預測，全期平均誤差高於直接採用前一日收盤；11 月起反而較低，但樣本仍少，見 [README 的成效表](../README.md)。
 4. `CLAUDE.md` 與 `AGENTS.md` 累積多代規則，閱讀成本高。
 
 ## 歷史文件

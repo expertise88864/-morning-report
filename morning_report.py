@@ -2708,7 +2708,7 @@ def fetch_macro_indicators() -> dict:
     except Exception as e:
         print(f"[macro] VIX 期限結構計算失敗: {e}", file=sys.stderr)
 
-    return _fresh.with_official_fx(out, _http_get)
+    return _fresh.with_official_fx(_fresh.check_futures(out, yf.Ticker), _http_get)
 
 
 def _world_evidence_signals(macro: dict, spy: Optional[dict] = None) -> list:
@@ -12061,7 +12061,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 - KOSPI (韓國綜合) 出口結構(記憶體/半導體)與台股最像，韓股重挫常領先反映半導體風險；資料抓不到時忽略即可
 - SSE (上證綜指) 反映中國盤面，影響台股資金面與兩岸題材；中國重挫常壓抑台股風險偏好
 - 殖利率曲線只描述長短端形狀；轉正可能來自不同端點變化，不能直接斷言景氣回溫或排除衰退
-- **NQ 期貨**（NQ=F）反映美股收盤後到 TW 開盤之間的「夜盤美股」變動。NQ > 0 表示 US 收盤後資金續強、會帶動 TW 開高;NQ < 0 反向。是美股 cash market 已收後最重要的領先訊號之一。
+- **NQ 期貨**（NQ=F）是期貨的**單日漲跌**,涵蓋美股現貨整個交易時段,大部分與 QQQ 重疊。與 QQQ 同向同幅時**不可**寫成「收盤後續強／續弱」或另一個獨立訊號;只有兩者差距明顯時,差距才代表收盤後的變動。沒有列出 NQ 或 ES 就是換月期間無法核對,不要自行補數字。
 - **ES 期貨**（ES=F）同 NQ，反映 S&P 廣度。若 NQ 與 ES 同向 → 訊號確認;若分歧（如 NQ 漲、ES 跌）→ 純粹 AI/半導體題材在帶,而非市場整體
 - **VIX9D vs VIX 期限結構**：VIX9D > VIX（backwardation）表示「短期波動率預期高於中期」,等於市場認為「現在很怕,但很快會過去」——對成長股是短線偏空訊號;VIX9D < VIX（contango,正常）= 中性。
 - **WTI 原油**單日 > +3% = 通膨壓力訊號（壓抑 Fed 寬鬆預期）→ 偏空成長股;< -3% = 減壓 → 偏多。地緣戰爭風險升溫常推升油價。

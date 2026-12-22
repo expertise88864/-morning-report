@@ -66,6 +66,16 @@ def with_official_fx(macro: dict, get, today: dt.date | None = None) -> dict:
     return macro
 
 
+def check_futures(macro: dict, ticker) -> dict:
+    """那指期、標普期的換月核對(判準在 `futures_roll`);壞掉就維持原值。"""
+    try:
+        import futures_roll
+        return futures_roll.check(macro, ticker)
+    except Exception as exc:  # noqa: BLE001 - 晨報不可斷
+        print(f"[macro-fresh] 期貨換月核對失敗: {type(exc).__name__}", flush=True)
+        return macro
+
+
 def fx_for_prompt(quotes: dict) -> tuple:
     """分析要引用的 USD/TWD:總經列採用官方時用官方,否則維持原值。預測與公允價不經過這裡。"""
     row = (quotes.get("MACRO") or {}).get("USDTWD") or {}

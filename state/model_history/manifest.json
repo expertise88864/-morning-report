@@ -89,13 +89,13 @@
    "row_count": 21,
    "min_date": "2026-11-02",
    "max_date": "2026-11-30",
-   "sha256": "0b00e46539dcc41965c74dcdd721cf3284e65b3ab7df9f4f66fe89ef3da5e675"
+   "sha256": "18c843247bb43c91ae688c745080ab5e712661799d5e8e6e438fb64662280e11"
   },
   "2026-12.json.gz": {
-   "row_count": 14,
+   "row_count": 15,
    "min_date": "2026-12-01",
-   "max_date": "2026-12-18",
-   "sha256": "cd5970e0ddbbc8fbcb7a6f36657d8ccd2846c530bbf61b1218b7af4cfdf84035"
+   "max_date": "2026-12-21",
+   "sha256": "000fa3668ebb987ee87a49226071aa0c7a2b7c0b460370dac24ec2c6cacad740"
   }
  }
 }

@@ -365,7 +365,7 @@ def test_no_per_commit_hooks_and_policy_requires_pr_review():
     assert policy["pr_review"] is True
     assert "review_gate" not in policy and "claude_hook" not in policy
     installer = (ROOT / "tools" / "install_claude_review_hooks.ps1").read_text(encoding="utf-8")
-    assert "pr_review.py" in installer and "(gemini-4-neon, xhigh, read-only)" in installer  # 2026-12-19
+    assert "pr_review.py" in installer and "(gemini-4-neon, high, read-only)" in installer  # 2026-12-23
     assert "pre-commit" not in installer and "commit-msg" not in installer
     for ignored in (".gpt-review/x", ".codex-review/x"):
         r = subprocess.run(["git", "check-ignore", "-q", ignored], cwd=ROOT, capture_output=True)

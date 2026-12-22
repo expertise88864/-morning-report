@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only PR review and second opinions with Gemini 4 Neon xhigh (Antigravity CLI).
+"""Read-only PR review and second opinions with Gemini 4 Neon high (Antigravity CLI).
 
-使用者 2026-12-19 定案:所有 diff review、PR review(首審、續審、反駁續審、quota-pending
-補審)與諮詢第二意見,一律 Gemini 4 Neon / xhigh(`agy` 的 `gemini-4-neon-xhigh`),取代
+使用者 2026-12-19 定案(2026-12-23 因額度由 xhigh 改 high):所有 diff review、PR review(首審、續審、反駁續審、quota-pending
+補審)與諮詢第二意見,一律 Gemini 4 Neon / high(`agy` 的 `gemini-4-neon-high`),取代
 2026-12-12 的 gpt-6.3-astra / medium;不得 fallback 到其他模型或 effort。
 
 Same command-line contract as the old tools/codex_review.sh, so tools/pr_review.py only
@@ -26,7 +26,7 @@ closed (2026-12-19 實測):
   * after the run every executed tool step is audited, and HEAD plus the working-tree
     status must be unchanged — any write or non-git command makes the round an ERROR;
   * the served model must be proven from the local conversation record: every
-    generation must be `gemini-4-neon` with the xhigh model enum of the pinned CLI.
+    generation must be `gemini-4-neon` with the high model enum of the pinned CLI.
 
 Exit codes: 0 APPROVE, 2 REQUEST_CHANGES, 4 quota/rate limit, 5 no explicit verdict
 (or an aborted turn), 6 model/read-only not proven (not a round), 64 usage error.
@@ -44,13 +44,13 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_SLUG = "gemini-4-neon-xhigh"
+MODEL_SLUG = "gemini-4-neon-high"
 MODEL = "gemini-4-neon"
-EFFORT = "xhigh"
+EFFORT = "high"
 #: CLI version the model enum below was observed with (2026-12-19). The enum is an opaque
 #: placeholder that can change between releases, so another version fails closed.
 CLI_VERSION = "1.6.1"
-MODEL_ENUM = b"MODEL_PLACEHOLDER_M535"
+MODEL_ENUM = b"MODEL_PLACEHOLDER_M532"
 AGENT = "ro-reviewer"
 SETTINGS = ROOT / "tools" / "gemini_review_settings.json"
 STATE = ROOT / ".codex-review"
@@ -347,7 +347,7 @@ def audit(events: list[dict]) -> tuple[str, str, dict]:
 
 
 def prove_model(cid: str, started: float) -> None:
-    """Every generation of this conversation must be gemini-4-neon at the xhigh enum."""
+    """Every generation of this conversation must be gemini-4-neon at the high enum."""
     db = gemini_home() / "antigravity-cli" / "conversations" / f"{cid}.db"
     if not db.is_file() or db.stat().st_mtime < started - 1:
         raise Fail(6, "no conversation record written by this run")

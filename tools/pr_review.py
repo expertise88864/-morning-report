@@ -2,12 +2,12 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon / xhigh since 2026-12-19,
+read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon since 2026-12-19, high since 2026-12-23,
 model and read-only run verified by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``gemini-review/gemini-4-neon-xhigh`` on the exact head SHA, which
+* a commit status ``gemini-review/gemini-4-neon-high`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -36,13 +36,13 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "gemini-review/gemini-4-neon-xhigh"   # 使用者 2026-12-19:改 Gemini 4 Neon / xhigh
+CONTEXT = "gemini-review/gemini-4-neon-high"   # 使用者 2026-12-23:xhigh 太花額度,改 high
 #: 切換前的 context(新到舊):它們的 APPROVE 只代表「當時的規定下已審過」(--pending 不再列出);
 #: 它們的 quota-pending 仍要以新模型補審。推 main 只認 CONTEXT(_delivery_review.py)。
-LEGACY_CONTEXTS = ("codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+LEGACY_CONTEXTS = ("gemini-review/gemini-4-neon-xhigh", "codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
 LEGACY_CONTEXT = LEGACY_CONTEXTS[0]
 MODEL = "gemini-4-neon"
-EFFORT = "xhigh"
+EFFORT = "high"
 MARKER = "<!-- codex-pr-review -->"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 QUOTA = re.compile(r"usage limit|rate limit|try again at|quota", re.I)

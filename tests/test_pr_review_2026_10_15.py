@@ -215,7 +215,7 @@ class RecordRetryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             unrecorded = Path(tmp) / "u.json"
             for extra in ({}, {"model": "gpt-6.1-sol", "effort": "xhigh"}, {"model": "gpt-6.2-astra", "effort": "medium"},
-                          {"model": "gpt-6.3-astra", "effort": "medium"}, {"model": pr.MODEL, "effort": "high"}):
+                          {"model": "gpt-6.3-astra", "effort": "medium"}, {"model": pr.MODEL, "effort": "xhigh"}):
                 unrecorded.write_text(json.dumps({"repo": "owner/repo", "pr": 7, "head": SHA, **extra}),
                                       encoding="utf-8")
                 with self.subTest(extra=extra), self.assertRaisesRegex(pr.Blocked, "configured reviewer"):
@@ -364,14 +364,14 @@ class LegacyContextTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         gate = importlib.import_module("_delivery_review")
         self.assertEqual(gate.REVIEW_CONTEXT, pr.CONTEXT)
-        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-xhigh")
-        self.assertEqual((pr.MODEL, pr.EFFORT), ("gemini-4-neon", "xhigh"))
+        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-high")
+        self.assertEqual((pr.MODEL, pr.EFFORT), ("gemini-4-neon", "high"))
         self.assertNotIn(pr.CONTEXT, pr.LEGACY_CONTEXTS)
 
     def test_every_earlier_reviewer_is_legacy(self):
-        """2026-12-19 換 Gemini 4 Neon / xhigh:所有 codex-review/gpt-* 都是舊 context ——
+        """2026-12-23 改 high:gemini-4-neon-xhigh 與所有 codex-review/gpt-* 都是舊 context ——
         已合併的舊 APPROVE 不再列成待審,舊 quota-pending 仍要以新模型補審。"""
-        self.assertEqual(pr.LEGACY_CONTEXTS, ("codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra",
+        self.assertEqual(pr.LEGACY_CONTEXTS, ("gemini-review/gemini-4-neon-xhigh", "codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra",
                                               "codex-review/gpt-6.1-sol"))
         owner = {"login": "owner"}
         older = pr.LEGACY_CONTEXTS[1]

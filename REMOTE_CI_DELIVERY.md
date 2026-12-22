@@ -33,10 +33,10 @@ change medical content, visual baselines, credentials, recipients or scoring.
    Do not use production screenshots as proof of candidate correctness.
 7. Run: python _delivery.py verify FULL_SHA --phase candidate --wait 1800
 8. Review the whole PR once: python tools/pr_review.py (opens the PR if needed).
-   Gemini 4 Neon/xhigh (user decision 2026-12-19; previously gpt-6.3-astra) read-only reviews
+   Gemini 4 Neon/high (user decision 2026-12-23, xhigh from 2026-12-19; previously gpt-6.3-astra) read-only reviews
    merge-base(main, head)..head through tools/gemini_review.py, which audits the run as
    read-only and proves the actual model from the local conversation record. The verdict
-   goes to a PR comment and to the owner's `gemini-review/gemini-4-neon-xhigh` status on the exact head.
+   goes to a PR comment and to the owner's `gemini-review/gemini-4-neon-high` status on the exact head.
    Validate findings, fix only CONFIRMED ones, push, then python tools/pr_review.py --resume
    until APPROVE. A new head needs a new verdict. A finding REJECTED with evidence may be
    rebutted once per head: python tools/pr_review.py --resume --rebuttal FILE (evidence,

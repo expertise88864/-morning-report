@@ -131,6 +131,7 @@ def build_loss_frame():
 
 
 def run(confidence: float = CONFIDENCE) -> int:
+    """比較各開盤預測模型的誤差,找出統計上分不出優劣的一組。僅供離線研究;樣本不足時不下結論。"""
     try:
         from arch.bootstrap import MCS, SPA
     except ImportError:

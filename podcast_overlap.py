@@ -17,6 +17,7 @@ def for_report(quotes: dict, text: str, safe_block) -> list:
 
 
 def project(episodes: list, report_text: str, *, diagnostics: dict | None = None) -> list:
+    """去掉 Podcast 摘要中與晨報正文重複的要點;全部重複時仍保留一點。回傳副本,不改原資料。"""
     references = {overlap.signature(s) for s in overlap.sentences(report_text)}
     output = copy.deepcopy(episodes)
     stats = {'version': 1, 'input_points': 0, 'duplicate_points': 0,

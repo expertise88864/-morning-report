@@ -6,6 +6,7 @@ _NON_ISSUER_PHRASES = re.compile(r"東南亞|統一投信|統一發票|台灣大
 
 
 def companies(item: dict, packet: dict, card: dict | None = None) -> str:
+    """找出新聞標題真正在講的公司,回傳顯示用名稱;只是拿來比較的公司不算。"""
     import company_profiles
     from news_events import mentions_entity
     from official_announcements import issuer

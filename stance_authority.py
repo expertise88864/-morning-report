@@ -2,6 +2,7 @@
 
 
 def problems(obj: dict, packet) -> list:
+    """確認 AI 寫的立場分數與程式計算的一致,回傳問題清單。"""
     stance = obj.get("stance")
     if not isinstance(stance, dict):
         return []  # Required shape is checked by json_contract.

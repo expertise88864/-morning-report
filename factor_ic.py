@@ -40,6 +40,7 @@ def _spearman(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def main() -> int:
+    """逐一計算每個因子與未來報酬的排名相關（IC）,並印出報告。"""
     snaps = load_model_history(strict=True)
     snaps = [s for s in snaps if s.get("session_date") and isinstance(s.get("stocks"), dict)]
     snaps.sort(key=lambda s: s["session_date"])

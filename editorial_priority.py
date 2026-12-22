@@ -30,6 +30,7 @@ def required_representatives(cards: list, packet: dict) -> list:
 
 
 def order(cards: list, packet: dict) -> list:
+    """排列新聞卡片:重大事件與具體進展在前,純漲跌與預告在後;同級時新消息、較多家報導的優先。"""
     events = packet.get('top_events') or {}
     ids = [r.get('cluster_id') for r in events.get('ranked', [])] or events.get('top_cluster_ids', [])
     ranks = {cid: i for i, cid in enumerate(ids)}

@@ -164,6 +164,7 @@ def _mae_stats(errs):
 
 # ---------- A. US-only ----------
 def section_a(period="2y"):
+    """報告 A:只用美股訊號預測加權指數開盤的係數回測。"""
     print(f"=== A) US-only us_beta(視窗 {period})===")
     sox, tsm = pct_by_date(y_close("^SOX", period)), pct_by_date(y_close("TSM", period))
     twii = y_open_close("^TWII", period)
@@ -200,6 +201,7 @@ def section_a(period="2y"):
 
 # ---------- B. 全合成(US + 夜盤)----------
 def section_b():
+    """報告 B:美股訊號加上夜盤台指期的合成模型回測。"""
     print("\n=== B) 全合成模型 pred = w×beta×us_combo + (1−w)×night(~2 年,含 TAIFEX 夜盤)===")
     sox, tsm = pct_by_date(y_close("^SOX")), pct_by_date(y_close("TSM"))
     twii = y_open_close("^TWII")
@@ -261,6 +263,7 @@ def _metrics(equity):
 
 
 def section_c(period="5y"):
+    """報告 C:長期持有與趨勢過濾策略比較（股利還原）。"""
     print(f"\n=== C) 長抱策略 bake-off(股利還原 adjusted,視窗 {period})===")
     print("  (00631L 為每日 2 倍槓桿,長抱有波動耗損;特別看『趨勢過濾 vs 買進持有』的回撤差。"
           "上市較晚者(00662~2016、00631L~2014)實際區間以其最早資料為準。)")
@@ -414,6 +417,7 @@ def _aligned_raw_adj(tk, period):
 
 
 def section_d(period="5y"):
+    """報告 D:定期投入時,各種逢低進場策略的比較。"""
     print(f"\n=== D) 逢低進場策略電池(現金流部署,公平·無前視·含成本,視窗 {period})===")
     print("  訊號用未還原 raw 收盤(=券商實際看到)、損益用股利還原 adj 收盤;每月供款 "
           f"{CONTRIB:.0f} 元,reserve 上限 6 期,期末掃入 → 各策略 total_in 相等,可直接比 money-weighted。")

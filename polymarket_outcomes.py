@@ -3,6 +3,7 @@
 
 def outright(slug, zh_map, top, min_prob, capture, *, events, yes_prob,
              low_volume, wide_spread):
+    """整理多選項市場（例如冠軍、選舉）的各選項機率,略過已關閉與沒有名稱的選項。"""
     found = events({"slug": slug})
     if not found:
         return []

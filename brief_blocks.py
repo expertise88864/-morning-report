@@ -55,7 +55,8 @@ def _call_cells(line: str) -> list[str]:
     row = _ROW.match(line)
     cells = _cells(row[2]) if row else []
     if len(cells) >= 4 and len(cells[0]) <= 16:
-        return cells[1:] if cells[1:4] == _ECHO else [f"{cells[0].rstrip("：:")}：{cells[1]}", *cells[2:]]
+        topic = cells[0].rstrip("：:")
+        return cells[1:] if cells[1:4] == _ECHO else [f"{topic}：{cells[1]}", *cells[2:]]
     return cells if row and row[1] and len(cells) >= 2 else []
 
 

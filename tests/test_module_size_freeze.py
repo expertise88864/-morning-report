@@ -197,7 +197,7 @@ MODULE_CEILINGS = {
     "news_heading.py": 42,   # 10-27:標題點名的公司還要被卡片寫到(判準在 card_curation)
     "news_actor_roles.py": 70,  # Rival and purchase-target roles, both source-headline-bound.
     "gnews_resolve.py": 152,   # Google 新聞轉址還原成原文網址(2026-12-22)
-    "release_series.py": 226,   # 定期公布的數據附上前幾期(使用者 2026-12-22:前後期比較);外審 PR #97 補年份、變動量、預測與 ADP 的判斷
+    "release_series.py": 235,   # 定期公布的數據附上前幾期(使用者 2026-12-22:前後期比較);外審 PR #97 補年份、變動量、預測與 ADP 的判斷
     "source_depth.py": 99,   # 內文摘錄與「僅標題」標示(2026-12-22)
     "legacy_actor_guard.py": 102,   # +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
     "price_reaction_guard.py": 52,  # Preserve quoted/source text while qualifying a price-cause claim.

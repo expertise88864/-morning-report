@@ -60,6 +60,9 @@ def test_old_release_is_not_repeated_after_a_few_days():
     ("較去年10月外銷訂單522.7億美元成長", "", None),
     ("2025年10月外銷訂單522.7億美元", "", None),
     ("11月外銷訂單529.2億美元", "", None),
+    ("去年台灣10月外銷訂單522.7億美元", "", None),
+    ("去年同期，10月外銷訂單522.7億美元", "", None),
+    ("外銷訂單較去年成長，10月外銷訂單650億美元", "", 650.0),
 ])
 def test_export_orders_only_take_an_exact_single_month(title, excerpt, expected):
     got = rs.read(_row(title, "2026-11-20", excerpt))
@@ -72,6 +75,9 @@ def test_export_orders_only_take_an_exact_single_month(title, excerpt, expected)
     ("美非農經濟仍強韌！11月非農新增就業16.5萬人", 16.5),
     ("美非農經濟仍強韌！11月非農新增就業16.5萬人遠超預期", None),   # 同一子句有「預期」:寧可不收
     ("美國11月非農就業較上月減少6萬人", None),
+    ("2025年美國11月非農新增就業15萬人", None),
+    ("非農前瞻：美國11月製造業就業減少2.1萬人", None),
+    ("美國11月就業增加7.6萬人，這份小非農（ADP）數據不等於非農", None),
     ("美國11月小非農增加7.6萬人", None),
 ])
 def test_payroll_sign_unit_and_adp(title, value):
@@ -98,6 +104,8 @@ def test_prior_periods_count_as_evidence_only_when_listed():
     rs.prompt_block([TODAY], BROKERS)
     assert le._check(claim, []) == []
     assert any("75.2" in p for p in le._check(claim.replace("證券商", "某公司"), []))   # 沒提到該指標的條目不適用
+    rs._FACTS["外資集中市場單週買賣超"] = [350.0]
+    assert "350" not in rs.facts("某公司：外資報告估資本支出 350 億元") and "350" in rs.facts("外資上週賣超 350 億元")
     le.reset()
 
 
@@ -115,6 +123,22 @@ def test_change_from_last_week_is_not_the_level():
 def test_adp_in_the_body_is_not_the_official_payroll():
     row = _row("美股盤前：就業數據偏冷，週五非農成焦點", "2026-12-03", "俗稱「小非農」的美國11月ADP民間就業增加7.6萬人。市場關注週五官方非農報告。")
     assert rs.read(row) == []
+    parts = _row("美非農遠超預期", "2026-12-05", "分項來看11月製造業就業減少2.1萬人。11月民間部門就業新增14萬人。")
+    assert rs.read(parts) == []
+
+
+def test_four_week_average_does_not_mix_with_the_weekly_claims():
+    row = _row("美國上週初領失業金人數降至18.1萬人", "2026-12-18", "初領失業金4週移動平均為20.2萬人。")
+    assert [v for _, _, v in rs.read(row)] == [18.1]
+
+
+def test_weekly_claims_recap_before_the_next_release_is_not_a_new_period():
+    archive = [_row("美國初領失業金人數20.6萬人", "2026-12-11"), _row("美國初領失業金人數降至18.1萬人", "2026-12-18")]
+    recap = _row("美國初領失業金人數降至18.1萬人 債市評估降息節奏", "2026-12-21")
+    assert rs.lines([recap], archive) == []                       # 週四晚上才公布新的一期
+    assert "18.1" in rs.lines([archive[1]], archive[:1])[0]
+    out = rs.lines([_row("美國初領失業金人數升至20.5萬人", "2026-12-25")], archive + [recap])
+    assert out[0].endswith("20.5") and out[0].count("→") == 2
 
 
 def test_other_years_are_told_apart():

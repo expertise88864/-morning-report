@@ -97,6 +97,19 @@ def test_the_step_has_its_own_deadline():
     assert len(calls) < 10
 
 
+def test_running_out_of_time_keeps_what_was_already_resolved():
+    """簽章與換網址分批交錯:時間用完時前面幾批要有結果,不是全部白做。"""
+    now = [0.0]
+
+    def _slow(*a, **k):
+        now[0] += 5
+        return _page()
+    items = [_item(A) for _ in range(60)]
+    done = _resolve(items, get=_slow, clock=lambda: now[0],
+                    post=lambda *a, **k: _answer(*[(i, URL) for i in range(gr.BATCH)]))
+    assert 0 < done < 60 and done == sum(bool(n.get("resolved_url")) for n in items)
+
+
 def test_only_unread_google_links_are_resolved():
     assert not gr.pending(_item(fulltext="有了"))
     assert not gr.pending(_item(resolved_url=URL))
@@ -107,7 +120,7 @@ def test_only_unread_google_links_are_resolved():
 def test_a_resolver_crash_never_stops_the_report(monkeypatch):
     monkeypatch.setattr(gr, "resolve", lambda *a, **k: 1 / 0)
     items = [_item()]
-    assert guard.resolve(items, lambda: 1e9) is items
+    assert guard.resolve(items, lambda: 1e9, 0) is items
 
 
 # ---------- 抓到的是不是同一篇 ----------
@@ -165,9 +178,9 @@ def test_an_unresolved_link_does_not_take_a_slot():
 
 def test_late_candidate_news_is_resolved_only_when_it_can_be_fetched(monkeypatch):
     seen = []
-    monkeypatch.setattr(guard, "resolve", lambda items, left, limit: seen.extend(items))
+    monkeypatch.setattr(guard, "resolve", lambda items, left, floor, limit: seen.extend(items))
     news = [_item(importance="high"), _item(importance="normal")]
-    assert guard.resolve_late(news, lambda: 1e9) is news
+    assert guard.resolve_late(news, lambda: 1e9, 0) is news
     assert seen == [news[0]]
 
 
@@ -197,6 +210,38 @@ def test_a_top_item_backed_only_by_titles_says_so():
     out, manifest = _top(text, [_item(), _item(B, fulltext="內文")])
     assert out == text.replace("[N1]。\n- 乙", f"[N1]。{sd.NOTE}\n- 乙")
     assert manifest["llm"]["top_title_only"] == 1
+
+
+def test_the_badge_never_reaches_the_letter():
+    text = "## 八、科技板塊脈動\n- 甲 [N1]" + sd.BADGE + "。\n"
+    assert sd.BADGE not in _top(text, [_item()])[0]
+
+
+def test_a_broken_label_step_returns_the_text():
+    assert sd.label_top("## 七、昨夜三大重點\n- 甲 [N1]。", lambda _: 1 / 0, legacy_evidence._blocks) == (
+        "## 七、昨夜三大重點\n- 甲 [N1]。")
+
+
+def test_geopolitical_must_write_rule_wins_over_the_title_only_rule():
+    assert "R11" in sd.RULES
+
+
+def test_a_sensitive_body_is_not_added_to_the_prompt():
+    sd.reset()
+    assert sd.excerpt(_item(fulltext="習近平發表談話"), str) == ""
+
+
+def test_the_manifest_records_how_many_links_were_resolved():
+    class _Rec:
+        def record_fulltext_plan(self, plan):
+            self.plan = plan
+    rec, news = _Rec(), [_item(A, source="甲", published="1"), _item(B, title="油價大跌", source="乙", published="2")]
+    fp.plan_for_run(news, rec, resolve=lambda items: items[0].update(resolved_url=URL))
+    assert (rec.plan["links_asked"], rec.plan["links_resolved"]) == (2, 1)
+    import run_manifest
+    recorder = run_manifest.ManifestRecorder({})
+    recorder.record_fulltext_plan(rec.plan)
+    assert recorder.data["news"]["fulltext_plan"]["links_resolved"] == 1
 
 
 def test_one_source_with_a_body_is_enough():
@@ -241,6 +286,8 @@ def test_the_real_case_gets_the_official_number_beside_it(margins):
     "- **台積電（2330，晶圓代工）**：累計毛利率 66.8%，高於長期目標毛利率 56%。",     # 已經寫出官方數字
     "- **美光（MU，記憶體）**：毛利率 70%，對台積電（2330，晶圓代工）有利。",           # 主體是別家
     "- **台積電（2330，晶圓代工）**：營收年增 30%。",
+    "- **台積電（2330，晶圓代工）**：第三季毛利率 59.5%。",                          # 單季實績,不和累計比
+    "- **台積電（2330，晶圓代工）**：預期毛利率年增 3%。",                            # 增減幅度
 ])
 def test_no_note_when_it_is_not_needed(margins, block):
     assert on.margin_note(block) == ""

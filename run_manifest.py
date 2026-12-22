@@ -170,7 +170,7 @@ class ManifestRecorder:
         # **逐欄複製就是清單漂移**(上一次已經被抓過一次):改成逐項帶,
         # 加一格判準只要在這個 tuple 裡加一個名字。
         for _k in ("available_news", "fetchable_candidates",
-                   "already_fulltext", "no_fetch_link"):
+                   "already_fulltext", "no_fetch_link", "links_asked", "links_resolved"):
             if isinstance(p.get(_k), int):
                 entry[_k] = p[_k]
         self.data.setdefault("news", {})["fulltext_plan"] = entry

@@ -231,8 +231,11 @@ def plan_for_run(news: Optional[list], recorder=None, budget: int = BUDGET,
     if callable(resolve):   # 先照同一個優先序挑出要還原連結的,還原完再排真正的計畫(2026-12-22)
         want = plan(news, groups, budget=budget * 2, timeline=timeline, resolvable=True)["targets"]
         by_id = {str(n.get("source_item_id")): n for n in news or [] if isinstance(n, dict)}
-        resolve([by_id[sid] for sid in want if sid in by_id])
+        asked = [n for n in (by_id[sid] for sid in want if sid in by_id) if not _fetchable(n)]
+        resolve(asked)
     out = plan(news, groups, budget=budget, timeline=timeline)
+    if callable(resolve):
+        out.update(links_asked=len(asked), links_resolved=sum(bool(n.get("resolved_url")) for n in asked))
     rec = getattr(recorder, "record_fulltext_plan", None)
     if callable(rec):
         rec(out)

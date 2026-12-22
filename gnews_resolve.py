@@ -19,7 +19,7 @@ from difflib import SequenceMatcher
 from urllib.parse import urlparse
 
 LIMIT = 110          # 一次最多還原幾則
-SECONDS = 60.0       # 整個步驟的時間上限
+SECONDS = 75.0       # 整個步驟的時間上限
 WORKERS = 4
 BATCH = 12
 MAX_FAILURES = 4     # 連續失敗幾次就停(被限流時不硬打)
@@ -97,24 +97,25 @@ def resolve(items, seconds_left, floor: float, get, post, limit: int = LIMIT, cl
         fails[0] += 1
         return None
 
+    done = refused = 0   # 一批一批「簽章 → 換網址」:時間用完時,前面幾批已經有結果
     with ThreadPoolExecutor(max_workers=min(WORKERS, len(jobs))) as pool:
-        signed = [s for s in pool.map(_signature, jobs) if s]
-    fails[0] = done = 0
-    for at in range(0, len(signed), BATCH):
-        if _stop():
-            break
-        part = signed[at:at + BATCH]
-        calls = [_call(article_id(n), stamp, sig, i) for i, (n, stamp, sig) in enumerate(part)]
-        try:
-            answer = post(_BATCH_URL, data={"f.req": json.dumps([calls])}, headers=_UA, timeout=15)
-            urls = parse_batch(answer.text) if answer.status_code == 200 else {}
-        except Exception:   # noqa: BLE001
-            urls = {}
-        fails[0] = 0 if urls else fails[0] + 1
-        for i, url in urls.items():
-            if 0 <= i < len(part):
-                part[i][0]["resolved_url"] = url
-                done += 1
+        for at in range(0, len(jobs), BATCH):
+            if _stop() or refused >= 2:
+                break
+            signed = [s for s in pool.map(_signature, jobs[at:at + BATCH]) if s]
+            if not signed:
+                continue
+            calls = [_call(article_id(n), stamp, sig, i) for i, (n, stamp, sig) in enumerate(signed)]
+            try:
+                answer = post(_BATCH_URL, data={"f.req": json.dumps([calls])}, headers=_UA, timeout=15)
+                urls = parse_batch(answer.text) if answer.status_code == 200 else {}
+            except Exception:   # noqa: BLE001
+                urls = {}
+            refused = 0 if urls else refused + 1
+            for i, url in urls.items():
+                if 0 <= i < len(signed):
+                    signed[i][0]["resolved_url"] = url
+                    done += 1
     print(f"[gnews] 還原 {done}/{len(jobs)} 則原文連結,{clock() - start:.0f} 秒", flush=True)
     return done
 

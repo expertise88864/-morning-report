@@ -12061,7 +12061,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 - KOSPI (韓國綜合) 出口結構(記憶體/半導體)與台股最像，韓股重挫常領先反映半導體風險；資料抓不到時忽略即可
 - SSE (上證綜指) 反映中國盤面，影響台股資金面與兩岸題材；中國重挫常壓抑台股風險偏好
 - 殖利率曲線只描述長短端形狀；轉正可能來自不同端點變化，不能直接斷言景氣回溫或排除衰退
-- **NQ 期貨**（NQ=F）是期貨的**單日漲跌**,涵蓋美股現貨整個交易時段,大部分與 QQQ 重疊。與 QQQ 同向同幅時**不可**寫成「收盤後續強／續弱」或另一個獨立訊號;只有兩者差距明顯時,差距才代表收盤後的變動。沒有列出 NQ 或 ES 就是換月期間無法核對,不要自行補數字。
+- **NQ 期貨**（NQ=F）是期貨的**單日漲跌**,涵蓋美股現貨整個交易時段,大部分與 QQQ 重疊。與 QQQ 同向同幅時**不可**寫成「收盤後續強／續弱」或另一個獨立訊號;只有兩者差距明顯時,差距才代表收盤後的變動。NQ 或 ES 寫「資料缺失」就是換月期間無法核對,不要自行補數字。
 - **ES 期貨**（ES=F）同 NQ，反映 S&P 廣度。若 NQ 與 ES 同向 → 訊號確認;若分歧（如 NQ 漲、ES 跌）→ 純粹 AI/半導體題材在帶,而非市場整體
 - **VIX9D vs VIX 期限結構**：VIX9D > VIX（backwardation）表示「短期波動率預期高於中期」,等於市場認為「現在很怕,但很快會過去」——對成長股是短線偏空訊號;VIX9D < VIX（contango,正常）= 中性。
 - **WTI 原油**單日 > +3% = 通膨壓力訊號（壓抑 Fed 寬鬆預期）→ 偏空成長股;< -3% = 減壓 → 偏多。地緣戰爭風險升溫常推升油價。
@@ -24696,7 +24696,7 @@ def _phase_news_policy_sports(ctx) -> None:
     news = classify_news_importance(news)
 
     # 5.2 (Task A) 對 critical 事件抓全文(P0-2:時間預算不足時跳過——全文是「加深」而非核心)
-    if _run_budget_ok(_core_tail_seconds() + 140, "重大事件全文擷取"):
+    if _run_budget_ok(_core_tail_seconds() + 260, "重大事件全文擷取"):
         print("[main] 對重大事件擷取全文…")
         try:
             # **兩階段**(Commit B):分群 → 逐事件群分配全文預算;理由與
@@ -24705,7 +24705,7 @@ def _phase_news_policy_sports(ctx) -> None:
             import fetch_plan as _fplan
             news = fetch_news_fulltext(
                 news, targets=_fplan.plan_for_run(
-                    news, ctx.recorder, timeline_file=EVENT_TIMELINE_FILE, resolve=lambda xs: _legacy_actor_guard.resolve(xs, _run_seconds_left)))
+                    news, ctx.recorder, timeline_file=EVENT_TIMELINE_FILE, resolve=lambda xs: _legacy_actor_guard.resolve(xs, _run_seconds_left, _core_tail_seconds() + 120)))
         except Exception as e:
             print(f"[main] 全文擷取失敗: {e}", file=sys.stderr)
 
@@ -25097,7 +25097,7 @@ def _phase_twse_universe(ctx) -> None:
     # critical/high 者在此補抓(fetch_news_fulltext 冪等,已抓過的會跳過)。
     if _run_budget_ok(_core_tail_seconds() + 80, "候選/8-K 補抓全文"):
         try:
-            news = fetch_news_fulltext(_legacy_actor_guard.resolve_late(news, _run_seconds_left), max_critical=3, max_high=8)
+            news = fetch_news_fulltext(_legacy_actor_guard.resolve_late(news, _run_seconds_left, _core_tail_seconds() + 60), max_critical=3, max_high=8)
         except Exception as e:
             print(f"[main] 補抓全文失敗(不影響晨報): {e}", file=sys.stderr)
     ctx.news, ctx.tdcc_snapshot_for_state, ctx.tw0050, ctx.tw_mops = news, tdcc_snapshot_for_state, tw0050, tw_mops

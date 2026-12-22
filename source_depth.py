@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+import content_risk
 import gnews_resolve
 
 BADGE = "〔僅標題〕"
@@ -17,8 +18,9 @@ EXCERPT = 450
 _ID = re.compile(r"\[(N\d{1,4})\]")
 _SHOWN: set[int] = set()
 
-RULES = ("- 標「" + BADGE + "」的新聞抓不到內文:**不得**寫進「七、昨夜三大重點」,除非同一事件另有一則有內文的新聞可引用;"
-         "其他段落引用時只轉述標題寫明的事,不推論標題沒交代的時間、對象與條件。\n"
+RULES = ("- 標「" + BADGE + "」的新聞抓不到內文:**不得**寫進「七、昨夜三大重點」。只有兩種例外:同一事件另有一則有內文的新聞可引用,"
+         "或是 R11 規定必寫的重大地緣事件。引用時數字、日期、當事人只能用標題寫明的;影響照常分析,"
+         "不必寫「內文未揭露」「看不出」這類說明,也不要把這個標示抄進信裡。\n"
          "- [內文摘錄] 與標題說法不同時以內文為準。長期目標、財測、上限或下限要寫清楚是哪一種、適用期間,"
          "**不得**寫成這一季的實績或新的利多;與官方累計毛利率不同時尤其要分清楚。\n")
 
@@ -54,14 +56,26 @@ def excerpt(item, clean, limit: int = EXCERPT) -> str:
     if not isinstance(item, dict) or not item.get("fulltext") or id(item) in _SHOWN:
         return ""
     shown(item)
-    return "\n  [內文摘錄]：" + " ".join(clean(item["fulltext"]).split())[:limit]
+    text = " ".join(clean(item["fulltext"]).split())[:limit]
+    if content_risk._HIGH.search(text):   # 多給的摘錄不可以害整份提示詞被供應商拒收(11-14 實信);標題照舊
+        return ""
+    return "\n  [內文摘錄]：" + text
 
 
 def label_top(text: str, lookup, blocks, manifest=None) -> str:
-    """三大重點裡引用的新聞全部只有標題 → 該條後面標明。要在編號換成連結之前做。"""
+    """三大重點裡引用的新聞全部只有標題 → 該條後面標明。要在編號換成連結之前做;出錯就用原文。"""
+    text = str(text or "").replace(BADGE, "")   # 模型把提示詞的標示抄進信裡
+    try:
+        return _label_top(text, lookup, blocks, manifest)
+    except Exception as exc:   # noqa: BLE001 - 標示壞掉不可讓晨報斷
+        print(f"::warning::title_only_label_failed:{type(exc).__name__}", flush=True)
+        return text
+
+
+def _label_top(text: str, lookup, blocks, manifest) -> str:
     marked = 0
     out = []
-    for section in re.split(r"(?m)^(?=#{2,3} )", str(text or "")):
+    for section in re.split(r"(?m)^(?=#{2,3} )", text):
         head, nl, body = section.partition("\n")
         if not head.lstrip("# ").startswith(TOP):
             out.append(section)

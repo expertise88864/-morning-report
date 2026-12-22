@@ -359,7 +359,7 @@ def _audit(text: str, quotes, manifest) -> str:
                     problems = _check(block, market, missing, None, src, set(added))
             fix = official_numbers.correction(block)
             if fix:   # 同月份的營收與官方不符:附上官方數字
-                report["corrected"] += 1
+                report["corrected"] += "官方公告" in fix   # 毛利率對照不算更正
                 block = block.rstrip() + fix + block[len(block.rstrip()):]
             if missing and len(report.setdefault("unsourced", [])) < EXAMPLES:
                 # 12-14 實信:目標價 3,300 元的來源標題明明有 3300,卻判成查任何素材,事後無從得知當時

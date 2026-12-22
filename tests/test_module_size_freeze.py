@@ -196,8 +196,8 @@ MODULE_CEILINGS = {
     "reader_evidence_writing.py": 45,
     "news_heading.py": 42,   # 10-27:標題點名的公司還要被卡片寫到(判準在 card_curation)
     "news_actor_roles.py": 70,  # Rival and purchase-target roles, both source-headline-bound.
-    "gnews_resolve.py": 150,   # Google 新聞轉址還原成原文網址(2026-12-22)
-    "source_depth.py": 80,   # 內文摘錄與「僅標題」標示(2026-12-22)
+    "gnews_resolve.py": 151,   # Google 新聞轉址還原成原文網址(2026-12-22)
+    "source_depth.py": 93,   # 內文摘錄與「僅標題」標示(2026-12-22)
     "legacy_actor_guard.py": 102,   # +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
     "price_reaction_guard.py": 52,  # Preserve quoted/source text while qualifying a price-cause claim.
     "news_taxonomy_guard.py": 30,  # Accounting phrase is not a new earnings event.
@@ -208,7 +208,7 @@ MODULE_CEILINGS = {
     "weather_dedupe.py": 55,
     "schedule_window.py": 30,
     "taiex_close.py": 45,   # Yahoo 少一天時以證交所昨收為準(2026-12-09)   # 被拖過午夜的前一天排程不寄(2026-12-03)   # 天氣卡片重複訊息(2026-10-24)
-    "official_numbers.py": 172,   # +官方累計毛利率對照(2026-12-22);前值 135;官方營收/財報佐證與更正(2026-11-10)
+    "official_numbers.py": 174,   # +官方累計毛利率對照(2026-12-22);前值 135;官方營收/財報佐證與更正(2026-11-10)
     "legacy_evidence.py": 401,   # +數字只在別則新聞時補上正確來源的接線(含重算查無來源、補上的新聞數量要同量詞且不繞過倍數運算元規則;外審 PR #86)(2026-12-19 實信;規則在 evidence_autocite),來源表抽成 _sources() 整封共用;前值 382;+沒寫單位的數字可由同值的人數/件數背書(2026-12-18 實信);前值 379;+接上複合金額、排除年月日(2026-12-17 實信;規則在 evidence_units);前值 372;+複合量級、幣別寫在元後、接上 evidence_units(2026-12-15;規則本身放 evidence_units);前值 360;+約略倍數「逾/近/約 N 倍」(逐處判定、排除否定;外審 PR #81)與查無來源的登錄診斷(2026-12-14);前值 315;+同一條兩數相除的倍數(2026-11-20,含外審兩輪防呆);前值 285;+查無來源的數字標「未核實」、官方數字佐證(2026-11-10);前值 250   # 備援逐句證據核對(2026-10-30;含英文來源單位)
     "legacy_watch.py": 125,   # 備援觀察點跨日追蹤(2026-10-30)
     "fulltext_fetch.py": 64,   # +抽正文一次一篇、當機重跑時可停用(2026-12-22 segfault);前值 60;全文並行抓取(2026-10-30)
@@ -492,7 +492,7 @@ MODULE_CEILINGS = {
     # 2026-08-09 P2:可抓候選數,且「已經有全文」與「沒有連結」分開記
     # (兩種零的後果相反)。**實測 207 行**。
     # 2026-08-17 外審:規劃器跑在正規化之前,實體要在分群前補上(否則生產 402 則新聞 402 群,全文額度被同一事件的轉載吃掉)。實測 219。
-    "fetch_plan.py": 239,   # +先挑要還原連結的、還原後再排計畫(2026-12-22);前值 230
+    "fetch_plan.py": 242,   # +先挑要還原連結的、還原後再排計畫(2026-12-22);前值 230
     # 深度優化(橫向 P2-7):跨語言同事件的數字錨點橋接。三道防線
     # (跨語言限定/金額下限/幣別+容差)佔了大半 —— 那正是這個模組的
     # 重點:誤併比漏併危險。實測 108。

@@ -16,8 +16,7 @@ from news_actor_roles import purchase_target_actor
 from price_reaction_guard import neutralize
 from source_depth import excerpt, shown  # noqa: F401
 
-#: 剩餘時間低於這個就不還原連結:主分析與寄信優先。
-RESOLVE_FLOOR = 600.0
+
 _LEAD = re.compile(r"^(?P<space>\s*)\*\*(?P<label>[^*\n：:]{2,100})\*\*(?P<colon>[：:])")
 _LINK = re.compile(r"\[[^\]\n]*\]\((https?://[^\s)]+)\)")
 
@@ -34,20 +33,20 @@ def tag(item) -> str:
     return number + source_depth.badge(item) if number else ""
 
 
-def resolve(items, seconds_left, limit: int = gnews_resolve.LIMIT):
-    """還原 Google 新聞的原文網址;回同一份清單。保留給主分析的時間不夠就不做。"""
+def resolve(items, seconds_left, floor: float, limit: int = gnews_resolve.LIMIT):
+    """還原 Google 新聞的原文網址;回同一份清單。剩餘時間低於 `floor`(主分析與寄信要用的)就不做。"""
     import requests
     try:
-        gnews_resolve.resolve(items, seconds_left, RESOLVE_FLOOR, requests.get, requests.post, limit)
+        gnews_resolve.resolve(items, seconds_left, floor, requests.get, requests.post, limit)
     except Exception as exc:   # noqa: BLE001 - 還原不了就維持只有標題
         print(f"[gnews] 還原失敗: {type(exc).__name__}", flush=True)
     return items
 
 
-def resolve_late(news, seconds_left):
+def resolve_late(news, seconds_left, floor: float):
     """分群抓完之後才併入的候選股新聞:重大與高權重的也還原(補抓全文只看這兩級)。"""
     resolve([n for n in news or [] if isinstance(n, dict) and n.get("importance") in ("critical", "high")],
-            seconds_left, 24)
+            seconds_left, floor, 24)
     return news
 
 

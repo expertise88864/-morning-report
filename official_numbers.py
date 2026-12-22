@@ -123,15 +123,17 @@ def margin_line(news) -> str:
 
 
 def margin_note(block: str) -> str:
-    """12/22 實信:「挑戰 56% 以上」是跨循環長期目標,官方累計已是 66.79%。條目的主體公司寫到毛利率、
-    與官方累計差 2 個百分點以上、又沒寫出官方數字時附上對照。只給對照,不判斷誰對誰錯。"""
+    """12/22 實信:「挑戰 56% 以上」是跨循環長期目標,官方累計已是 66.79%。條目的主體公司寫到毛利率的
+    目標或展望、與官方累計差 2 個百分點以上、又沒寫出官方數字時附上對照。單季實績與增減幅度不比。只給對照,不判斷誰對誰錯。"""
     import evidence_autocite
     subject = [c for _, c in evidence_autocite.entities(block)]
     text = _margin_text(subject[0]) if subject else ""
     if not text:
         return ""
     gm = _DATA[subject[0]]["gm"]
-    said = [float(x) for x in re.findall(r"毛利率[^%。；;\n\d]{0,14}(\d{1,2}(?:\.\d+)?)\s*%", str(block))]
+    aims = [s for s in re.split(r"[。；;\n]", str(block)) if re.search(r"長期|目標|挑戰|上看|展望|財測|可達|預期", s)]
+    said = [float(x) for x in re.findall(r"毛利率[^%\d增減升降滑]{0,14}(\d{1,2}(?:\.\d+)?)\s*%", "\n".join(aims))]
+    said += [gm] if f"{gm:.1f}" in str(block) else []
     if not said or any(abs(x - gm) < 2 for x in said):
         return ""
     return f"（對照：{text}）"

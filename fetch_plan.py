@@ -35,7 +35,7 @@ _IMPORTANCE = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 #: 一個事件群最多抓幾篇。第二篇的用途是**互相對照**(同一事件的兩個
 #: 獨立群組寫的不一樣時,那個差異本身就是資訊);第三篇的邊際極低。
 MAX_PER_CLUSTER = 2
-BUDGET = 48  # 全文額度(篇);26 → 48(2026-10-30),抓取改並行(`fulltext_fetch`)
+BUDGET = 120  # 全文額度(篇);48 → 120(2026-12-22):Google 新聞還原得出原文;26 → 48(2026-10-30):抓取改並行
 
 
 def _imp(item) -> int:
@@ -74,21 +74,27 @@ def _rank(cluster: dict, by_id: dict, days: int = 0) -> tuple:
             best, str(cluster.get("cluster_id") or ""))
 
 
-def _fetchable(item) -> bool:
+def _fetchable(item, resolvable: bool = False) -> bool:
     """已有全文或沒有可抓連結時不佔預算。判準同 `morning_report._fulltext_target_link`
-    (2026-10-30):只看 `link`,Google News 轉址要夾帶 `url=`/`u=` 原文網址才算可抓。"""
+    (2026-10-30):只看 `link`,Google News 轉址要夾帶 `url=`/`u=` 原文網址,或已還原出
+    `resolved_url` 才算可抓。`resolvable` 把「還原得了、但還沒還原」的也算進來(挑要還原哪幾則用)。"""
     if not isinstance(item, dict) or item.get("fulltext"):
         return False
     link = str(item.get("link") or "")
     if "news.google.com" in link:
         from urllib.parse import parse_qs, urlparse
         query = parse_qs(urlparse(link).query or "")
-        link = next((v[0] for k in ("url", "u") for v in [query.get(k)] if v), "")
+        link = (next((v[0] for k in ("url", "u") for v in [query.get(k)] if v), "")
+                or str(item.get("resolved_url") or ""))
+        if resolvable and not link:
+            import gnews_resolve
+            return gnews_resolve.pending(item)
     return link.startswith("http") and "news.google.com" not in link
 
 
 def plan(news: Optional[list], clusters: Optional[list],
-         budget: int = BUDGET, timeline: Optional[list] = None) -> dict:
+         budget: int = BUDGET, timeline: Optional[list] = None,
+         resolvable: bool = False) -> dict:
     """回 `{targets, per_cluster, uncovered_clusters, budget, basis}`。
 
     **純函式**:不抓網路、不改輸入。`targets` 是有序的 `source_item_id`
@@ -112,7 +118,7 @@ def plan(news: Optional[list], clusters: Optional[list],
     _has_fulltext = {m for m in _members
                      if isinstance(by_id.get(m), dict) and by_id[m].get("fulltext")}
     _no_link = {m for m in _members - _has_fulltext
-                if not _fetchable(by_id.get(m))}
+                if not _fetchable(by_id.get(m), resolvable)}
     targets: list = []
     per_cluster: list = []
     for c in ranked:
@@ -126,7 +132,7 @@ def plan(news: Optional[list], clusters: Optional[list],
             key=lambda m: (not bool(_sources.owner_of_item(by_id.get(m) or {})
                                    and _sources.owner_of_item(by_id.get(m) or {}) != rep_group),
                            _imp(by_id.get(m)), m))
-        picked = [m for m in order if _fetchable(by_id.get(m))][:MAX_PER_CLUSTER]
+        picked = [m for m in order if _fetchable(by_id.get(m), resolvable)][:MAX_PER_CLUSTER]
         per_cluster.append({"cluster_id": str(c.get("cluster_id") or ""),
                             "picked": picked, "size": len(members)})
         targets.extend(picked)
@@ -192,7 +198,7 @@ def timeline_records(path) -> list:
 
 
 def plan_for_run(news: Optional[list], recorder=None, budget: int = BUDGET,
-                 timeline_file=None) -> list:
+                 timeline_file=None, resolve=None) -> list:
     """生產用的一行入口:**補 ID** → 分群 → 排計畫 → 記進 recorder → 回 `targets`。
 
     `recorder` 是 `ManifestRecorder`(相位不得直接碰 `_RUN_MANIFEST`,
@@ -221,8 +227,12 @@ def plan_for_run(news: Optional[list], recorder=None, budget: int = BUDGET,
     for _n in news or []:
         if isinstance(_n, dict):
             _n["entities"] = _nn.entities_of(_n)
-    out = plan(news, _nc.clusters(news), budget=budget,
-               timeline=timeline_records(timeline_file) if timeline_file else [])
+    groups, timeline = _nc.clusters(news), timeline_records(timeline_file) if timeline_file else []
+    if callable(resolve):   # 先照同一個優先序挑出要還原連結的,還原完再排真正的計畫(2026-12-22)
+        want = plan(news, groups, budget=budget * 2, timeline=timeline, resolvable=True)["targets"]
+        by_id = {str(n.get("source_item_id")): n for n in news or [] if isinstance(n, dict)}
+        resolve([by_id[sid] for sid in want if sid in by_id])
+    out = plan(news, groups, budget=budget, timeline=timeline)
     rec = getattr(recorder, "record_fulltext_plan", None)
     if callable(rec):
         rec(out)

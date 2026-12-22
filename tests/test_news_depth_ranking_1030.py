@@ -63,7 +63,7 @@ def test_planner_spends_the_slot_on_the_fetchable_member_of_the_same_event():
 
 
 def test_budget_was_raised_for_parallel_fetching():
-    assert fp.BUDGET == 48
+    assert fp.BUDGET == 120   # 2026-12-22:Google 新聞還原得出原文
     assert ftf.WORKERS >= 2
 
 

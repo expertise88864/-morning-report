@@ -8,14 +8,47 @@ sentence authorize a correction; otherwise the original prose is preserved.
 import re
 
 import analysis_origin
+import gnews_resolve
 import legacy_evidence
-from legacy_evidence import fresh_ids, tag  # noqa: F401  備援提示詞的新聞編號(2026-10-30 逐句證據核對)
+import source_depth
+from gnews_resolve import page_html  # noqa: F401
 from news_actor_roles import purchase_target_actor
 from price_reaction_guard import neutralize
+from source_depth import excerpt, shown  # noqa: F401
 
-
+#: 剩餘時間低於這個就不還原連結:主分析與寄信優先。
+RESOLVE_FLOOR = 600.0
 _LEAD = re.compile(r"^(?P<space>\s*)\*\*(?P<label>[^*\n：:]{2,100})\*\*(?P<colon>[：:])")
 _LINK = re.compile(r"\[[^\]\n]*\]\((https?://[^\s)]+)\)")
+
+
+def fresh_ids(news):
+    """每次組提示詞:新聞編號與「內文給過了」的紀錄一起重來。"""
+    source_depth.reset()
+    return legacy_evidence.fresh_ids(news)
+
+
+def tag(item) -> str:
+    """新聞編號(2026-10-30 逐句證據核對),只有標題的再加「僅標題」(2026-12-22)。"""
+    number = legacy_evidence.tag(item)
+    return number + source_depth.badge(item) if number else ""
+
+
+def resolve(items, seconds_left, limit: int = gnews_resolve.LIMIT):
+    """還原 Google 新聞的原文網址;回同一份清單。保留給主分析的時間不夠就不做。"""
+    import requests
+    try:
+        gnews_resolve.resolve(items, seconds_left, RESOLVE_FLOOR, requests.get, requests.post, limit)
+    except Exception as exc:   # noqa: BLE001 - 還原不了就維持只有標題
+        print(f"[gnews] 還原失敗: {type(exc).__name__}", flush=True)
+    return items
+
+
+def resolve_late(news, seconds_left):
+    """分群抓完之後才併入的候選股新聞:重大與高權重的也還原(補抓全文只看這兩級)。"""
+    resolve([n for n in news or [] if isinstance(n, dict) and n.get("importance") in ("critical", "high")],
+            seconds_left, 24)
+    return news
 
 
 def correct_investment_target_headings(text: str, news: list[dict], *,
@@ -60,6 +93,7 @@ def correct_reader_claims(text: str, news: list[dict], *,
     if origin in (analysis_origin.LEGACY_PRIMARY, analysis_origin.LEGACY_AFTER_LUNA_FAILURE):
         import report_tidy   # 要在核對前:孤立短句併回去才不會被算成沒有來源
         text = report_tidy.safe(text, quotes)
+        text = source_depth.label_top(text, legacy_evidence._REGISTRY.get, legacy_evidence._blocks, manifest)
         text = legacy_evidence.audit(text, quotes, manifest)   # 編號 → 原文連結;下面的守衛靠連結
     corrected = correct_investment_target_headings(
         text, news, origin=origin, manifest=manifest)

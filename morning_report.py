@@ -6938,7 +6938,7 @@ def _fulltext_target_link(item: dict) -> str:
     if "news.google.com" in link:
         # 只認轉址裡夾帶的原文網址。source_url 是 RSS <source> 的**媒體首頁**:抓它會把
         # 首頁頭條當成這則的全文(2026-10-30 實害:兩則 UDN 新聞的全文都是 OPPO 發表會)。
-        return _extract_google_news_target(link)
+        return _extract_google_news_target(link) or str(item.get("resolved_url") or "")
     return link
 
 
@@ -6954,7 +6954,7 @@ def _fetch_one_fulltext(n: dict, timeout: float, limit: int) -> bool:
                       headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
         if r.status_code != 200:
             return False
-        text, extracted = _extract_article_text(r.text)
+        text, extracted = _extract_article_text(_legacy_actor_guard.page_html(n, r))
         # 抽取成功的短新聞不套 100 字門檻(那是給整頁去標籤用的)
         if text and (extracted or len(text) >= _ARTICLE_MIN_CHARS):
             n["fulltext"] = text[:limit]
@@ -11236,7 +11236,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         safe_summary = _sanitize_untrusted_text(str(n.get("summary") or ""))[:600]
         text = (f"- {_legacy_actor_guard.tag(n)}{prefix}[來源{grade}:{n['source']}]{cred} "
                 f"{safe_title}（{safe_summary}）")
-        if with_full and n.get("fulltext"):
+        if with_full and n.get("fulltext") and _legacy_actor_guard.shown(n):
             # 網頁全文=不可信外部資料,先剝除疑似注入指令句。
             # 批#38:此處**不再各自加圍欄**——整個 news_block 已由外層單一
             # <UNTRUSTED_SOURCE_DATA> 圍住(見本函式後段),內層再開一組,
@@ -11310,7 +11310,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         #   (3) 還有餘裕才輪替遞補一般公司的第 2、3 則。42 行上限恰容納 (1)+(2)。
         def _fmt_company_line(label, tag, n):
             return (f"- [{label}] {_legacy_actor_guard.tag(n)}{tag}{_external_text(n['title'])}"
-                    f"（{_external_text(n.get('summary'), 300)}）")
+                    f"（{_external_text(n.get('summary'), 300)}）{_legacy_actor_guard.excerpt(n, _external_text)}")
 
         lines = []
         for label, tag, items in per_label:                    # (1) 全員首則
@@ -11342,7 +11342,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         for label, lst in sector_news.items():
             sec_lines.append(f"\n■ {label}")
             for n in lst[:6]:  # 每類股最多 6 則;Google News 標題末已含來源媒體,摘要多為 HTML 雜訊故不放
-                sec_lines.append(f"- {_legacy_actor_guard.tag(n)}{_external_text(n['title'])}")
+                sec_lines.append(f"- {_legacy_actor_guard.tag(n)}{_external_text(n['title'])}{_legacy_actor_guard.excerpt(n, _external_text)}")
         news_block += ("\n\n【其他類股最新新聞（Google News；依類股分組,標題末為來源媒體;"
                        "此處為「新聞」非股價數據）】\n"        # 取材對應在圍欄外(LM-7)
                        + "\n".join(sec_lines))
@@ -11364,8 +11364,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             continue
         for n in lst[:6]:
             published = str(n.get("published_dt") or n.get("published") or "")[:19]
-            sec_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}] {_external_text(n['title'])}")
-    news_block += ("\n\n[Other sector coverage (dated headlines only)]\n"   # 規則在圍欄外(LM-7)
+            sec_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}] {_external_text(n['title'])}{_legacy_actor_guard.excerpt(n, _external_text)}")
+    news_block += ("\n\n[Other sector coverage (dated headlines)]\n"   # 規則在圍欄外(LM-7)
                    + "\n".join(sec_lines))
 
     news_block += _finance_editorial.legacy_block(news, _external_text)
@@ -11384,7 +11384,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         if _world_per_cat[cat] > 4:
             continue
         published = str(n.get("published_dt") or n.get("published") or "")[:16]
-        world_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}][{cat}] {_external_text(n['title'])}")
+        world_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}][{cat}] {_external_text(n['title'])}{_legacy_actor_guard.excerpt(n, _external_text)}")
     if world_lines:
         news_block += ("\n\n【昨日世界大事新聞(非市場導向;[類別] 標示,標題末為來源媒體)】\n"
                        + "\n".join(world_lines[:18]))     # 取材對應在圍欄外(LM-7)
@@ -11432,8 +11432,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材。\n"
-                   "- Other sector coverage 只有帶日期的標題;某類股若標示無資料,"
-                   "寫「無重大新聞」即可,不得編造細節。\n"
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) +
+                   "- Other sector coverage 是帶日期的標題(有內文的附摘錄);某類股若標示無資料,寫「無重大新聞」即可,不得編造細節。\n"
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n"
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;"
                    "OpenRouter 定價是官方目錄硬數據、Polymarket AI 模型盤是市場定價,"
@@ -24705,7 +24705,7 @@ def _phase_news_policy_sports(ctx) -> None:
             import fetch_plan as _fplan
             news = fetch_news_fulltext(
                 news, targets=_fplan.plan_for_run(
-                    news, ctx.recorder, timeline_file=EVENT_TIMELINE_FILE))
+                    news, ctx.recorder, timeline_file=EVENT_TIMELINE_FILE, resolve=lambda xs: _legacy_actor_guard.resolve(xs, _run_seconds_left)))
         except Exception as e:
             print(f"[main] 全文擷取失敗: {e}", file=sys.stderr)
 
@@ -25097,7 +25097,7 @@ def _phase_twse_universe(ctx) -> None:
     # critical/high 者在此補抓(fetch_news_fulltext 冪等,已抓過的會跳過)。
     if _run_budget_ok(_core_tail_seconds() + 80, "候選/8-K 補抓全文"):
         try:
-            news = fetch_news_fulltext(news, max_critical=3, max_high=8)
+            news = fetch_news_fulltext(_legacy_actor_guard.resolve_late(news, _run_seconds_left), max_critical=3, max_high=8)
         except Exception as e:
             print(f"[main] 補抓全文失敗(不影響晨報): {e}", file=sys.stderr)
     ctx.news, ctx.tdcc_snapshot_for_state, ctx.tw0050, ctx.tw_mops = news, tdcc_snapshot_for_state, tw0050, tw_mops

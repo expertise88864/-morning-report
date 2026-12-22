@@ -18,7 +18,8 @@ import re
 _TWSE = "https://openapi.twse.com.tw/v1/opendata/"
 _TPEX = "https://www.tpex.org.tw/openapi/v1/mopsfin_"
 SOURCES = (("revenue", _TWSE + "t187ap05_L"), ("revenue", _TPEX + "t187ap05_O"),
-           ("income", _TWSE + "t187ap14_L"), ("income", _TPEX + "t187ap14_O"))
+           ("income", _TWSE + "t187ap14_L"), ("income", _TPEX + "t187ap14_O"),
+           ("margin", _TWSE + "t187ap17_L"), ("margin", _TPEX + "187ap17_O"))   # 毛利率是年初到該季的累計
 _HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 _CODE = re.compile(r"(?<![\d.,])(\d{4})(?![\d.,%])")
 
@@ -59,6 +60,17 @@ def _income(row: dict) -> dict:
             "op": _yi(_field(row, "營業利益")), "q_rev": _yi(_field(row, "營業收入"))}
 
 
+def _margin(row: dict) -> dict:
+    year, season = _num(_field(row, "年度") or row.get("Year")), _num(_field(row, "季別"))
+    return {"gm": _num(_field(row, "毛利率")),
+            "name": str(_field(row, "公司名稱") or row.get("CompanyName") or "").strip(),
+            "gm_period": f"{int(year) + 1911} 年" + ("第 1 季" if season == 1 else f"前 {int(season)} 季累計")
+            if year and season else ""}
+
+
+_PARSE = {"revenue": _revenue, "income": _income, "margin": _margin}
+
+
 def load(get, log=print) -> int:
     """抓四份官方資料進本班的表,回傳公司數。任何一份失敗只記一行,不拋例外。"""
     reset()
@@ -74,7 +86,7 @@ def load(get, log=print) -> int:
                     continue
                 code = str(_field(row, "公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
                 if len(code) == 4 and code.isdigit():
-                    _DATA.setdefault(code, {}).update(_revenue(row) if kind == "revenue" else _income(row))
+                    _DATA.setdefault(code, {}).update(_PARSE[kind](row))
         except Exception as exc:   # noqa: BLE001 - 少一份佐證不可讓晨報斷
             log(f"[official] {url.rsplit('/', 1)[-1]} 抓取失敗(該份不用於核對): {type(exc).__name__}")
     log(f"[official] 官方營收/財報 {len(_DATA)} 家")
@@ -91,12 +103,45 @@ def facts(block: str) -> str:
     for code in _codes(block):
         d = _DATA[code]
         parts += [f"{d[k]:.2f} 億元" for k in ("rev", "cum", "net", "op", "q_rev") if d.get(k) is not None]
-        parts += [f"{abs(d[k]):.2f}%" for k in ("yoy", "mom", "cum_yoy") if d.get(k) is not None]
+        parts += [f"{abs(d[k]):.2f}%" for k in ("yoy", "mom", "cum_yoy", "gm") if d.get(k) is not None]
         parts += [f"{d['eps']:.2f} 元"] if d.get("eps") is not None else []
     return " ".join(parts)
 
 
+def _margin_text(code: str) -> str:
+    d = _DATA.get(code) or {}
+    return (f"{d.get('name') or code}官方 {d['gm_period']}毛利率 {d['gm']:.2f}%"
+            if d.get("gm") is not None and d.get("gm_period") else "")
+
+
+def margin_line(news) -> str:
+    """提示詞用:今天新聞談到毛利率的公司,附上官方累計毛利率當對照;沒有就回空字串。"""
+    codes = [str(n.get("company_label")) for n in news or [] if isinstance(n, dict)
+             and "毛利率" in "".join(str(n.get(k) or "") for k in ("title", "summary", "fulltext"))]
+    parts = [t for t in map(_margin_text, dict.fromkeys(codes)) if t][:12]
+    return "- 官方毛利率(對照用):" + "、".join(parts) + "。\n" if parts else ""
+
+
+def margin_note(block: str) -> str:
+    """12/22 實信:「挑戰 56% 以上」是跨循環長期目標,官方累計已是 66.79%。條目的主體公司寫到毛利率、
+    與官方累計差 2 個百分點以上、又沒寫出官方數字時附上對照。只給對照,不判斷誰對誰錯。"""
+    import evidence_autocite
+    subject = [c for _, c in evidence_autocite.entities(block)]
+    text = _margin_text(subject[0]) if subject else ""
+    if not text:
+        return ""
+    gm = _DATA[subject[0]]["gm"]
+    said = [float(x) for x in re.findall(r"毛利率[^%。；;\n\d]{0,14}(\d{1,2}(?:\.\d+)?)\s*%", str(block))]
+    if not said or any(abs(x - gm) < 2 for x in said):
+        return ""
+    return f"（對照：{text}）"
+
+
 def correction(block: str) -> str:
+    return _revenue_correction(block) + margin_note(block)
+
+
+def _revenue_correction(block: str) -> str:
     """只提到一家公司、月份與官方相同、單月營收或年增率卻對不上 → 一句官方數字;其餘回空。"""
     codes = _codes(block)
     if len(codes) != 1:

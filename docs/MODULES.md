@@ -250,6 +250,7 @@
 | [`weekend_quality`](../weekend_quality.py) | 週末信的閱讀背景說明;離線產生,不推論投資立場或因果 |
 | [`journal_selection`](../journal_selection.py) | 挑選要顯示的 PubMed 文獻;不做臨床解讀、不另外呼叫 API |
 | [`weather_dedupe`](../weather_dedupe.py) | 天氣卡片的重複訊息 |
+| [`weather_cwa`](../weather_cwa.py) | 天氣備援:中央氣象署「鄉鎮未來 1 週預報」開放資料 |
 
 ## 11. Email 版面
 

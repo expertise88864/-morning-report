@@ -206,6 +206,7 @@ MODULE_CEILINGS = {
     "watch_assessment.py": 60,
     "watch_expiry.py": 30,
     "fallback_watch_gap.py": 96,   # +休市日期限的上一交易日回顧(2026-10-24)
+    "weather_cwa.py": 95,     # 2026-12-23 天氣備援(中央氣象署)
     "weather_dedupe.py": 75,   # +組信前補抓(2026-12-23 天氣被限流而整塊消失);前值 55
     "schedule_window.py": 30,
     "taiex_close.py": 45,   # Yahoo 少一天時以證交所昨收為準(2026-12-09)   # 被拖過午夜的前一天排程不寄(2026-12-03)   # 天氣卡片重複訊息(2026-10-24)

@@ -15200,7 +15200,7 @@ _WMO_CODE_LABEL = (
 
 
 def fetch_weather() -> list[dict]:
-    """Open-Meteo 抓兩地當日氣溫/降雨機率/天氣;失敗回空(不影響晨報)。"""
+    """Open-Meteo 抓兩地當日氣溫/降雨機率/天氣;缺的地點改用氣象署,都失敗回空(不影響晨報)。"""
     out = []
     for name, lat, lon in WEATHER_LOCATIONS:
         try:
@@ -15216,6 +15216,8 @@ def fetch_weather() -> list[dict]:
                 "timezone": "Asia/Taipei", "forecast_days": 8}, timeout=15)
             r.raise_for_status()
             d = r.json().get("daily", {})
+            if not d.get("temperature_2m_max") or not d.get("temperature_2m_min"):
+                raise ValueError("回應沒有氣溫")   # 否則會印成 0~0°C 晴朗,也輪不到備援
             code = int((d.get("weather_code") or [0])[0])
             label = next((lbl for codes, lbl in _WMO_CODE_LABEL if code in codes), "—")
             week = []
@@ -15245,7 +15247,8 @@ def fetch_weather() -> list[dict]:
             })
         except Exception as e:
             print(f"[weather] {name} 抓取失敗: {e}", file=sys.stderr)
-    return out
+    import weather_cwa   # 主來源缺的地點由氣象署補(2026-12-23 使用者:加備用天氣來源)
+    return weather_cwa.fill(out, [n for n, _, _ in WEATHER_LOCATIONS], _http_get, dt.datetime.now(TPE))
 
 
 def _weather_advice(locs: list[dict]) -> str:
@@ -15514,7 +15517,7 @@ def _render_weather_html(locs: list[dict],
         rows = "".join(
             f"<tr><td style='padding:3px 0;color:#475569;'>{_h.escape(n)}</td>" + "".join(
                 f"<td style='{_td}'><b>{by[d]['t_max']}</b><br>{by[d]['t_min']}<br>"
-                f"<span style='color:#0369a1;'>{by[d]['rain_prob']}%</span></td>" if d in by
+                f"<span style='color:#0369a1;'>{'—' if by[d]['rain_prob'] is None else str(by[d]['rain_prob']) + '%'}</span></td>" if d in by
                 else f"<td style='{_td}color:#94a3b8;'>—</td>" for d in dates) + "</tr>" for n, by in cols)
         return ("<table data-mobile-layout='table' style='width:100%;border-collapse:collapse;font-size:15px;"
                 f"line-height:1.4;margin-top:6px;'><tr><th style='width:20%;'></th>{head}</tr>{rows}</table>")
@@ -15533,6 +15536,7 @@ def _render_weather_html(locs: list[dict],
 
     alerts_html = "".join(_alert_line(a) for a in (alerts or []))
     # 颱風風雨門檻警示(達標/接近才出現;紅字)。人事總處已公告的縣市不再列預測(10-24 重複訊息)
+    import weather_cwa
     import weather_dedupe
     signal = (_typhoon_signal(weather_dedupe.without_announced(locs, suspension))   # 只在颱風警報或正式公告時才算(11-09;PR #48)
               if weather_dedupe.announced(suspension) or any((a or {}).get("typhoon") for a in alerts or []) else "")
@@ -15548,7 +15552,7 @@ def _render_weather_html(locs: list[dict],
         f"<div style='background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;"
         f"padding:12px 16px;margin:0 0 14px;font-size:13px;color:#0c4a6e;line-height:1.8;'>"
         f"{parts}<br>"
-        f"<span style='color:#0369a1;'>早安!{_weather_advice(locs)}</span>"
+        f"<span style='color:#0369a1;'>早安!{_weather_advice(locs)}{weather_cwa.credit(locs)}</span>"
         f"{week_html}{alerts_html}{signal_html}{susp_html}</div>")
 
 
@@ -21132,7 +21136,7 @@ _PODCAST_DISPLAY_RANK: dict[str, int] = {name: i for i, name in enumerate([
     # 2026-08-29 使用者拍板刪三檔(WSB/Odd Lots/Sharp Tech):
     # 這份白名單同時是 state 殘留的過濾器 —— 已刪節目不再進信。
     "Money Talks (Economist)", "All-In Podcast", "BG2 Pod",
-    "Semi Doped", "Prof G Markets",   # 12-11 英文只留三檔:刪 The Circuit/Forward Guidance/Big Technology
+    "Semi Doped",   # 12-11 刪 The Circuit/Forward Guidance/Big Technology;12-23 使用者刪 Prof G Markets
 ])}
 # keep 模式超標時逐步壓「每集重點條數」的階梯(不丟任何一集)。
 # 為何不改砍集數:load_podcast_digest 每節目最多取 2 集未顯示、且丟棄 >96h 的未顯示集,

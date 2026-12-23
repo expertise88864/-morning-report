@@ -114,7 +114,7 @@ def test_producer_stores_full_key_and_updated_date(monkeypatch, tmp_path):
 def test_crossover_twin_does_not_take_a_slot():
     import podcast_pick
     eps = [_show_ep("科技報橘", "t"), _show_ep("M觀點", "m"), _show_ep("財經M平方", "x"),
-           _show_ep("敏迪選讀", "d"), _show_ep("Prof G Markets", "p")]
+           _show_ep("敏迪選讀", "d"), _show_ep("All-In Podcast", "p")]
 
     def dedup(lst):   # 假設 M觀點 與財經M平方 是同一場聯名特輯
         return [e for e in lst if not (e["guid"] == "x" and any(o["guid"] == "m" for o in lst))]
@@ -153,7 +153,7 @@ def test_unpicked_episodes_do_not_strip_points_from_picked_ones(tmp_path, monkey
         ("techorange", "科技報橘", ["科技一", "科技二"]),
         ("mviewpoint", "M觀點", [shared, "M觀點獨有一"]),
         ("mindiworld", "敏迪選讀", [shared, "敏迪獨有一", "敏迪獨有二"]),
-        ("profg", "Prof G Markets", ["p1", "p2"]), ("semidoped", "Semi Doped", ["b1", "b2"])]}
+        ("allin", "All-In Podcast", ["p1", "p2"]), ("semidoped", "Semi Doped", ["b1", "b2"])]}
     # M觀點昨天剛出現過 → 今天輪不到它;它和敏迪共享一條重點
     state["mviewpoint"]["episodes"].append(dict(ep("old", "M觀點 上一集標題", ["x", "y"]),
                                                 published=_rfc(now - dt.timedelta(days=4)),
@@ -181,21 +181,21 @@ def test_producer_title_filter_and_pinned_feed(monkeypatch):
     monkeypatch.setattr(pd, "resolve_feed_url", boom)
     urls = []
     monkeypatch.setattr(pd, "parse_feed_url", lambda url: urls.append(url) or SimpleNamespace(entries=[]))
-    pd.find_new_episodes(next(p for p in pd.PODCASTS if p["key"] == "profg"), {})
-    assert urls == ["https://feeds.megaphone.fm/profgmarkets"]
+    pd.find_new_episodes({"key": "pin", "name": "x", "search": "x", "feed": "https://feeds.example/pin"}, {})
+    assert urls == ["https://feeds.example/pin"]
 
 
 def test_new_shows_are_subscribed_and_displayed():
     names = {p["name"] for p in pd.PODCASTS}
-    for name in ("投資嗨什麼", "下班經濟學", "Semi Doped", "Prof G Markets"):
+    for name in ("投資嗨什麼", "下班經濟學", "Semi Doped"):
         assert name in names
     assert names <= set(mr._PODCAST_DISPLAY_RANK)   # 白名單漏登錄 = 轉錄了卻永遠不進信
-    # 使用者同意英文只留三檔(12-11):已刪的不轉錄、state 殘留也不進信
+    # 英文只留 All-In 與 Semi Doped(12-11 留三檔,12-23 使用者再刪 Prof G Markets):已刪的不轉錄、state 殘留也不進信
     english = {p["name"] for p in pd.PODCASTS if p.get("lang") == "en"}
-    assert english == {"All-In Podcast", "Semi Doped", "Prof G Markets"}
-    assert not {"The Circuit", "Forward Guidance", "Big Technology Podcast"} & set(mr._PODCAST_DISPLAY_RANK)
+    assert english == {"All-In Podcast", "Semi Doped"}
+    assert not {"The Circuit", "Forward Guidance", "Big Technology Podcast", "Prof G Markets"} & set(mr._PODCAST_DISPLAY_RANK)
     rank = mr._PODCAST_DISPLAY_RANK
-    assert rank["下班經濟學"] < rank["All-In Podcast"] < rank["Prof G Markets"]   # 台灣節目在前
+    assert rank["下班經濟學"] < rank["All-In Podcast"] < rank["Semi Doped"]   # 台灣節目在前
 
 
 def _show_ep(show, guid):
@@ -206,9 +206,9 @@ def test_daily_pick_quota_four_or_five_with_gooaye():
     import podcast_pick
     eps = [_show_ep("股癌", "g1"), _show_ep("游庭皓的財經皓角", "h1"), _show_ep("游庭皓的財經皓角", "h2"),
            _show_ep("財報狗", "f1"), _show_ep("財經M平方", "m1"), _show_ep("敏迪選讀", "d1"),
-           _show_ep("Semi Doped", "s1"), _show_ep("Prof G Markets", "p1"), _show_ep("科技報橘", "t1")]
+           _show_ep("Semi Doped", "s1"), _show_ep("All-In Podcast", "p1"), _show_ep("科技報橘", "t1")]
     state = {"semidoped": {"name": "Semi Doped", "episodes": [{"shown_at": "2026-12-10T22:00:00Z"}]},
-             "profg": {"name": "Prof G Markets", "episodes": [{"shown_at": "2026-12-09T22:00:00Z"}]}}
+             "allin": {"name": "All-In Podcast", "episodes": [{"shown_at": "2026-12-09T22:00:00Z"}]}}
     got = [e["guid"] for e in podcast_pick.pick_daily(eps, state)]
     # 有股癌:科技報橘 + 盤勢兩則(股癌、財報狗) + 總經/科技/國際兩則(最久沒出現的先) = 5 則
     assert got == ["g1", "f1", "m1", "d1", "t1"]

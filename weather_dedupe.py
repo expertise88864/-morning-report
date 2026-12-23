@@ -58,15 +58,17 @@ def merged(suspension: list | None) -> list[dict]:
 def refetch(quotes: dict, fetch, wanted: int) -> None:
     """組信前補抓一次天氣(2026-12-23 實信:來源對共用 IP 限流,兩地都 429,信上沒有天氣)。
 
-    第一次抓取在開場,組信約在十幾分鐘後;只在有地點缺席時才抓,抓得比較齊才換。"""
+    第一次抓取在開場,組信約在十幾分鐘後;有地點缺席、或只拿到備援(資料較少)時才抓,抓得比較齊才換。"""
+    def quality(locs):
+        return len(locs), sum(not loc.get("source") for loc in locs)   # 主來源的地點不帶 source
     have = quotes.get("WEATHER") or []
-    if len(have) >= wanted:
+    if quality(have) >= (wanted, wanted):
         return
     try:
         again = fetch() or []
     except Exception as exc:  # noqa: BLE001 - 晨報不可斷
         print(f"[weather] 組信前補抓失敗: {type(exc).__name__}", flush=True)
         return
-    print(f"[weather] 組信前補抓:{len(have)} → {len(again)} 個地點", flush=True)
-    if len(again) > len(have):
+    print(f"[weather] 組信前補抓(地點數, 主來源數):{quality(have)} → {quality(again)}", flush=True)
+    if quality(again) > quality(have):
         quotes["WEATHER"] = again

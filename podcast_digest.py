@@ -118,10 +118,7 @@ PODCASTS = [
      "lang": "zh", "country": "TW", "priority": 2},
     {"key": "semidoped", "name": "Semi Doped", "search": "Semi Doped",
      "lang": "en", "country": "US", "priority": 2},     # 半導體產業深度,每週約兩集
-    # iTunes 搜「Prof G Markets」另有一個 spreaker 轉貼的同名節目 → 直接釘 Vox 官方 feed
-    {"key": "profg", "name": "Prof G Markets", "search": "Prof G Markets",
-     "feed": "https://feeds.megaphone.fm/profgmarkets",
-     "lang": "en", "country": "US", "priority": 2},     # 美股/總經,幾乎每天
+    # 2026-12-23 使用者刪除 Prof G Markets(12-11 加入;當時負責總經/美股)→ 英文剩 All-In 與 Semi Doped
     # 2026-07-31 依實測移除兩檔(digest 累積至今**各 0 集**,不是抓取壞掉,是節目本身):
     #   BG2 Pod —— iTunes 最新集停在 2026-03-15,停更四個半月
     #   Money Talks (Economist) —— feed 實測 167 天/集,幾乎不更新

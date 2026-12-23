@@ -59,7 +59,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "analysis_render analysis_render_depth card_curation editorial_priority reader_editorial reader_fact_labels "
      "reader_prose reader_revision reader_selection brief_theme brief_blocks market_table forecast_review report_polish report_tidy news_heading industry_class "
      "company_profiles econ_terms sector_readout top5_readout content_overlap source_link_policy source_placement "
-     "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe"),
+     "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe weather_cwa"),
     ("11. Email 版面", "HTML 元件、手機閱讀與信件大小。",
      "render_utils daily_chart email_mobile email_markup email_size email_style_dictionary email_syntax_compact "
      "email_content_audit email_quality_findings legacy_layout"),

@@ -3,6 +3,122 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "819a663c-e784-4af7-9bcb-0f4d80cc5a6b",
+        "title": "EP725 | 🍰",
+        "title_key": "",
+        "published": "Wed, 23 Dec 2026 07:30:40 GMT",
+        "processed_at": "2026-12-23T08:28:39Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為 Frontier Labs（如 Anthropic）不是好生意，因算力受制於人且須不斷燒錢維持領先；他雖保留持股以賺 beta，但信仰低、設嚴格移動停利，並加入 Decode 取消訂閱。",
+            "主持人指出資安題材從 CPE 外溢到網通晶片，資金快速湧入瑞昱、達發等，但他提醒這類反應快、籌碼不穩定，追價需提防回檔。",
+            "主持人從自身訂閱 Grok Ultra（年費約六萬多台幣）的體驗出發，認為 AI 模型遷移容易、純模型商護城河弱，未來須垂直整合與深度 Domain Knowledge 才有競爭力。",
+            "主持人希望 AI 權力從 Anthropic 等封閉陣營平滑轉移到 OpenAI 或 Gemini 等巨頭，並力主開源/open model 應被主推，否則權力過度集中不利。",
+            "主持人觀察當前市場處於「鳥盤」，多頭選項少導致資金擁擠在衛星、資安等少數故事，主流量能不大，中大型資金進出須防自砸；而成長股 rolling PE 已低於價值股，為金融海嘯後罕見。"
+          ],
+          "tickers": [
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人認為 Frontier Labs 不是好生意，算力受制於人且需持續燒錢，他雖保留持股但信仰低並設嚴格移動停利。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我現在越來越覺得,Frontier Labs 他們不是一個很好的生意,因為首先算力的資源蠻多是掌握在別人的手上,所以別人要怎麼樣去定價,就會直接影響到它的貿易或是整體的獲利表現,然後再來就是它為了要維持領先的地位,就像大家所看到,它必須要不停的放出一些恐懼言論,然後再來就是它必須要不停的去擴大投資,不然很快就會被後面的人追上,所以我還是覺得這有點那種在刀口上甜血賺錢的味道",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "瑞昱",
+              "code": "2379",
+              "market": "TW",
+              "direction": "neutral",
+              "reason": "主持人指出資安外溢帶動資金湧入瑞昱，但認為反應快且籌碼不穩，追價需小心。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "反應很快的東西,有可能只是因為在市場上大家沒有選項,所以才進來,也就是說這些籌碼它不是一個穩定的籌碼",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "達發",
+              "code": "6526",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人提到資金也湧入達發，因其 50G PON 支援資安防護，但同樣提醒追價風險與籌碼問題。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Nebius Group",
+              "code": "NBIS",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人以 NBIS 為例，強調不賣不操作本身也是選擇，暗示持有策略經得起股價驗證。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "前一陣子有個聽眾說,買了NBIS之後一直漲是不是運氣好,MK回答不賣不操作本身也是一個選擇,那再看看現在的股價就可以知道",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "neutral",
+              "reason": "主持人以台積電為例說明半導體漲勢中不持有會錯失 beta，屬配置思維而非個股多空判斷。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你不一定要喜歡台積電,可是在半導體在漲的時候你手上沒有台積電,你本身就是會錯失掉蠻多的,在我看你是 Beta",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Alphabet",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人表示越來越喜歡巨頭，認為 Gemini 等可收割 Decode 流出的流量，正面看待其後續角色。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我現在反而越來越喜歡巨頭,就讓巨頭不管像是什麼Gemini或是誰,然後在後面去收割掉像這一波Decode,大家出來的一些流量",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為目前市場偏鳥盤、多頭選項少，資金集中少數資安/衛星等題材，但主流量能不大；成長股經修正後 rolling PE 已低於價值股，為金融海嘯後罕見，不過他對 AI 實質需求與支出的信心仍在。",
+          "action_view": "主持人在場外觀察、參與度低，對 Anthropic 設嚴格移動停利不追高；面對資安外溢題材他提醒追價風險，並偏好垂直整合/具 Domain Knowledge 與開源受益的方向。",
+          "notable_quote": "越是把垂直整合包起來,一整套有Domain Knowledge的東西,他才會有最強大的競爭力",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "越是把垂直整合包起來,一整套有Domain Knowledge的東西,他才會有最強大的競爭力"
+          },
+          "direction_quality": {
+            "attributed": 5,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "4c0e562f-4f8b-4e2b-8e19-6f77f53a613d",
         "title": "EP724 | 🌧️",
         "title_key": "",
@@ -789,58 +905,72 @@
           }
         },
         "shown_at": "2026-11-14T22:09:40Z"
-      },
-      {
-        "guid": "5efa0892-4cb9-4f82-a1fc-21f0a49a2b9c",
-        "title": "EP713 | 🌲",
-        "published": "Wed, 11 Nov 2026 07:21:09 GMT",
-        "processed_at": "2026-11-11T09:03:08Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為黃仁勳事件對 NVIDIA 有警訊，中國營收占比（市場共識約一至兩成）可能進一步限縮，但不會引發供應鏈大颱風，真正影響市場的是 server 需求 push out 與整體 sentiment 轉變。",
-            "主持人觀察台股反彈後強勢股重新洗牌，季線難以一次突破，他會在反彈時調整部位並維持七八成多頭倉位，但強調「有些東西不是說拉回就可以買」。",
-            "主持人表示自己不會在後續選擇缺貨漲價題材，反而關注籌碼較輕的新跑道，例如市場傳聞的「AI 伺服器上太空」（SpaceX 與 NVIDIA 合作）等新契機。",
-            "主持人看好 CSP 軟體族群可以拉高配置，半導體則以反彈操作看待，有便宜好東西但不期待回到前高；同時他也想在櫃買市場尋找機會。",
-            "主持人認為現在處於「營收兌現檢驗階段」，市場敘事與過往遍地故事、本夢比氣氛不同，應追隨強勢股並快速反應，而非過度預判。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為黃仁勳事件對 NVIDIA 有警訊，中國營收占比可能下修，短期股價承壓，但產品基本面影響不大。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "這個確實對於NVIDIA或是相關一些公司呢,它是有一些警訊的,所以要稍微的注意要看一下",
-                "direction": "bearish"
-              }
-            }
-          ],
-          "market_view": "主持人認為市場敘事已改變，季線不易一次突破，反彈雖強但籌碼不穩，他會趁反彈調整部位，維持七八成多頭倉位但不會追高。",
-          "action_view": "主持人表示會在反彈時調整部位，不選擇缺貨漲價題材，傾向新題材如 AI 伺服器上太空，並注意 CSP 軟體與櫃買機會，以強勢股為依歸快速反應。",
-          "notable_quote": "有些東西不是說拉回就可以買有些東西拉回之後就不會再上去了",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "有些東西不是說拉回就可以買有些東西拉回之後就不會再上去了"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-12T02:23:45Z"
       }
     ]
   },
   "haojiao": {
     "name": "游庭皓的財經皓角",
     "episodes": [
+      {
+        "guid": "tag:soundcloud,2010:tracks/2462759595",
+        "title": "2026/12/23(三)賣壓又來了 反彈盡頭?AI爆發 資源大短缺 誰能破瓶頸?【早晨財經速解讀】",
+        "title_key": "20261223三賣壓又來了反彈盡頭ai爆發資源大短缺誰能破瓶頸早晨財經速解讀",
+        "published": "Wed, 23 Dec 2026 01:09:05 +0000",
+        "processed_at": "2026-12-23T08:57:22Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為本輪美國對中晶片出口管制真正的隱性利空不是中方立即反制（目前中方反應溫和），而是管制是否外溢到台灣伺服器與半導體供應鏈，增加法遵成本、出貨與營收認列遞延。",
+            "主持人認為川普政府未來可能把晶片流向爭議的焦點從美國轉向台灣、新加坡、馬來西亞等製造與轉運地，以因應民主黨掌控國會後的調查壓力，這是台廠要留意的政治風險。",
+            "針對 OpenAI AIDA 宣稱可讓硬體支出下降 72%，主持人認為短期看似利空，但算力成本下滑可能刺激更多企業導入 AI、創造新應用；投資人應問生產力是否提升，而不是明年資本支出是否增加。",
+            "主持人以台灣外銷訂單連續 22 個月成長、美國訂單暴增等數據佐證，台灣實體經濟從 AI 外溢到各產業；但他認為近期股市回調本質是資金不足（都去蓋資料中心），不是債務危機或供應鏈大亂。",
+            "主持人從缺工與薪資數據推論台灣進入全面缺工、薪資極化與高薪排擠，缺工已是企業最擔心問題，科技業吸取人力使服務業和社會安全網壓力上升，部分低薪產業可能面臨利潤與勞動供給壓力。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為出口管制、信用評等下調與執行長發言造成短期股價壓力，宜先低調觀察實體影響。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "不如先低調過完這一陣子,看一下對外的管制法案,對於輝達的實體影響到底會有多大",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人提到 AIDA 降成本看似衝擊硬體訂單，但認為新增需求可能抵銷，未明確看空台積電。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為美股耶誕假期出現反彈竭盡味道，費半重挫屬漲多宣洩，近期回調本質是資金不足而非系統性風險；台股量縮區間整理，等明年 1 月民主黨上任後監管政策明朗，利空停止下跌反而可能變利多。",
+          "action_view": "短期對輝達與台系供應鏈先觀望實體影響，不因 AIDA 降成本就全面看空 AI 鏈；長期若算力成本下滑刺激新應用，可留意生產力提升方向，但不要直接推論所有 AI 產業都受惠。",
+          "notable_quote": "我們真正應該問的不是AI產業明年能不能花到更多錢,而是這項產業有沒有利於整體社會的生產力提升?答案是肯定的,所以看起來很多是利空的事情,對於很多人來說我反而覺得是利多,這我的看法啦",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我們真正應該問的不是AI產業明年能不能花到更多錢,而是這項產業有沒有利於整體社會的生產力提升?答案是肯定的,所以看起來很多是利空的事情,對於很多人來說我反而覺得是利多,這我的看法啦"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "tag:soundcloud,2010:tracks/2461781988",
         "title": "2026/12/22(二)2027大矛盾 AI需求無限 資金卻有限?全球資安告急 AI紅利剩多少？【早晨財經速解讀】",
@@ -1685,80 +1815,6 @@
             "attributed": 0,
             "non_investment": 1,
             "unverified": 5,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-09T22:20:42Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2452940589",
-        "title": "2026/12/9(三)輝達連五跌 台股還有救?升息在即 美股扛得住?【早晨財經速解讀】",
-        "published": "Wed, 09 Dec 2026 01:08:31 +0000",
-        "processed_at": "2026-12-09T05:01:29Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為這波美股利空並非全面系統性風險，而是「誰有最多AI、誰估值下修最大」的區域差異：南韓自高點回測44.3%、台股22.2%（最大28%），印度與澳洲僅跌1.7%，因此不應視為全球股災。",
-            "主持人指出紐約證交所與那斯達克創新低家數已連續69個交易日高於創新高家數，逼近2008年金融海嘯的71日紀錄；若到本週五仍未改善，將超越2022年以來最危險的市場廣度惡化水準，且近期反彈可能只是空單回補而非追買。",
-            "主持人判斷出口管制短期對台廠是壓力，但中長期是台灣受惠美中貿易戰、供應鏈移轉的主因；他也提醒投資不能只思考低層因果，中國國產替代速度可能比預期快，但美國從機台到AI模型全面管制，會讓中國缺機台、缺算力，維持美國前沿模型領先。",
-            "主持人觀察台灣CPI已連續7個月超過2%、11月為2.53%，餐飲營業額成長僅0.7%跟不上成本；他預期台灣央行可能升息半碼，但建議不宜高強度升息，應搭配安撫性談話，因為內需已出現成本轉嫁不出去的問題。",
-            "主持人轉述微軟AI執行長蘇萊曼說法，稱微軟自研AI模型刻意落後OpenAI與Anthropic約2到3個月，以省下前沿研發與算力成本；他解讀這是「不做第一、緊跟第一」的成本策略，企業客戶可透過Azure使用頂尖模型，不一定需要自己打造最強模型。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為出口管制、聽證會說法落差與台灣走私案使輝達短期反彈疲弱，權值股不漲會壓抑指數。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "過去四個交易日,它又跌了16%,那反彈真的是非常疲憊。",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "美超微",
-              "code": "SMCI",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為出口管制與台灣晶片走私案調查，讓美超微同樣承受壓力。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "你就是美超微不會有一點壓力嗎?",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "微軟",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人轉述微軟AI主管稱自研模型刻意落後OpenAI與Anthropic 2到3個月以節省成本，未對股價明確表態。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為市場等待FOMC是否釋放流動性寬鬆訊號，美股市場廣度惡化但並非全面系統性風險；本波修正集中在AI高估值區域，台股短期受出口管制壓力，但中長期供應鏈受惠。",
-          "action_view": "主持人提醒投資不能只思考低層因果關係，應考慮第二、三層連鎖反應；在央行可能升息與出口管制尚未明朗前，不宜高強度追價，宜等待FOMC及市場廣度改善後再評估回補。",
-          "notable_quote": "我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層第三層的連鎖反應",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層第三層的連鎖反應"
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 1,
             "invalid": 0
           }
         },

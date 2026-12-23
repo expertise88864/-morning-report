@@ -74,3 +74,18 @@ def test_half_width_punctuation_between_chinese_becomes_full_width_only_in_text(
     assert "早安！短袖為主，室內：備外套；走" in out
     assert 'href="https://x.tw/中,文?a=1,2" title="甲,乙"' in out and ".a{color:red;}" in out
     assert "2,042 元 21:30 加權:-3.61%" in out and em.full_width(out) == out
+
+
+def test_internal_control_review_filings_are_routine_but_penalties_and_press_news_stay():
+    """使用者 2026-12-24:國泰投信的內控專案審查報告「這則新聞比較小應該不用顯示」。"""
+    import announcement_filter as af
+    import news_display_quality as nq
+    title = "代子公司國泰投信公告取得非簽證會計師出具\r\n內部控制制度專案審查報告"
+    caps = {"2882": 9e11}
+    assert af.routine({"code": "2882", "title": title}, caps)
+    assert af.routine({"code": "2882", "title": "公告本公司內部控制制度聲明書"}, caps)
+    assert not af.routine({"code": "2882", "title": "代子公司公告因內部控制制度審查缺失遭金管會裁罰600萬元"}, caps)
+    assert not af.routine({"code": "2882", "title": "公告本公司內部控制重大缺失致延遲申報"}, caps)
+    press = {"title": "輝達內部控制制度審查報告出爐 將重查台灣出貨", "source": "中央社"}
+    news, quotes = nq.current_inputs([press], {"TW_MOPS": [{"code": "2882", "title": title}]}, dt.date(2026, 12, 24), [])
+    assert [n["title"] for n in news] == [press["title"]] and quotes["TW_MOPS"] == []

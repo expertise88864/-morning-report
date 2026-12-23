@@ -82,6 +82,8 @@
 | [`session_calendar`](../session_calendar.py) | 交易日 / 預測目標日 / 突破追蹤 日期工具 |
 | [`tw_holidays`](../tw_holidays.py) | 台股休市日 |
 | [`official_quotes`](../official_quotes.py) | 個股行情的日期核對:用到的價格必須真的屬於上一個交易日 |
+| [`bar_gaps`](../bar_gaps.py) | 補上 Yahoo 日線漏掉的交易日 |
+| [`second_source`](../second_source.py) | 重要行情的第二來源核對 |
 | [`trading_halts`](../trading_halts.py) | 停牌與台股連假後的開盤估算 |
 | [`corporate_splits`](../corporate_splits.py) | 股票/ETF 分割的價格還原 |
 | [`futures_roll`](../futures_roll.py) | 美股期貨換月日的漲跌幅核對 |

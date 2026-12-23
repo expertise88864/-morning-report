@@ -9,6 +9,8 @@ import datetime as dt
 import html as htmllib
 import sys
 
+import bar_gaps
+import second_source
 from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
 
 #: 分組 → (顯示名, 鍵, 代號, 是否為利率)
@@ -22,6 +24,8 @@ GROUPS: tuple = (
     ("商品與波動", (("西德州原油", "WTI", "CL=F", False), ("黃金", "GOLD", "GC=F", False),
                     ("VIX", "VIX", "^VIX", False))),
 )
+#: 前收與歷史日線同一口徑的市場(期貨換月、匯率官方值、利率不同口徑,不拿來補)
+_EXACT_PREV = {"TAIEX", "SOX", "TSM", "VIX", "N225", "KOSPI", "SSE"}
 PERIODS = (("d5", 5), ("m1", 21))
 _SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows}
 
@@ -35,7 +39,7 @@ def fetch(yf) -> dict:
         for key, symbol in _SYMBOLS.items():
             if symbol not in frame.columns.get_level_values(0):
                 continue
-            closes = frame[symbol]["Close"].dropna()
+            closes = _filled(yf, symbol, frame[symbol]["Close"].dropna())
             rows = [(d.strftime("%Y-%m-%d"), float(v)) for d, v in closes.items() if v > 0]
             if len(rows) >= 30:
                 out[key] = rows
@@ -43,6 +47,22 @@ def fetch(yf) -> dict:
     except Exception as exc:  # noqa: BLE001 - 少幾欄不可讓晨報斷
         print(f"[market-table] 較長期間的價格抓取失敗: {type(exc).__name__}", file=sys.stderr)
         return {}
+
+
+def _filled(yf, symbol: str, closes):
+    """最後兩筆之間少了平日時,逐檔再抓一次短期日線取得那一天(整批下載不附中繼資料)。連假多抓一次、結果相同。"""
+    if len(closes) < 2 or not bar_gaps.missing_weekday(closes.index[-2].date(), closes.index[-1].date()):
+        return closes
+    try:
+        recent = bar_gaps.history(yf, symbol, period="5d", auto_adjust=False)["Close"]
+        closes, known = closes.copy(), {d.date() for d in closes.index}
+        extra = {d.date(): v for d, v in recent.items() if closes.index[-2].date() < d.date() < closes.index[-1].date()}
+        for day in sorted(set(extra) - known):
+            closes.loc[closes.index[-1].replace(year=day.year, month=day.month, day=day.day)] = float(extra[day])
+        return closes.sort_index()
+    except Exception as exc:  # noqa: BLE001 - 補不到就用原本的
+        print(f"[market-table] {symbol} 缺口補值失敗: {type(exc).__name__}", file=sys.stderr)
+        return closes
 
 
 def measure(rows: list, close: float | None = None, session: str = "", prev: float | None = None) -> dict:
@@ -102,7 +122,7 @@ def rows(quotes: dict, label=lambda key, name: name) -> list:
             series = history.get(key) or []
             if key in ("TSM",) and (quotes.get("TSM") or {}).get("stale"):
                 continue
-            data = measure(series, close, session, prev if key == "TAIEX" else None)
+            data = measure(series, close, session, prev if key in _EXACT_PREV else None)
             close = close or data.get("close")
             if not close:
                 continue
@@ -182,7 +202,7 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
             f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點；位置＝一年內的百分位，100 是一年最高</div>'
             + table(("市場<br>收盤", "1 日", "5 日", "1 個月", "今年<br>位置"), body, "30%", even=True) + note
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
-                      for n in notes if n))
+                      for n in (*notes, second_source.note(quotes)) if n))
 
 
 def prompt_block(quotes: dict) -> str:

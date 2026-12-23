@@ -10,6 +10,8 @@ import datetime as dt
 import math
 from zoneinfo import ZoneInfo
 
+import bar_gaps
+
 #: 美股收盤後才跑,只有亞股會遇到日線少一天。
 ASIA = {"N225", "KOSPI", "SSE"}
 #: 這一班各亞股收盤的資料日(`latest_close` 寫入)。
@@ -33,7 +35,8 @@ def latest_close(name: str, ticker, bars, close: float, prev: float) -> tuple[fl
         print(f"[macro-fresh] {name} 日線 {last_bar}={close} 最新成交 {traded}={price}", flush=True)
         if traded > last_bar and price > 0 and close and abs(price / close - 1) <= 0.2:
             _TRADED_ON[name] = traded.isoformat()
-            return price, close
+            # 日線漏了中間的交易日時,最後一筆不是前一日收盤(12-24 實信,日經 -1.3% 寫成 -2.0%)
+            return price, (bar_gaps.previous_close(meta, price) if bar_gaps.missing_weekday(last_bar, traded) else None) or close
     except Exception as exc:  # noqa: BLE001 - 退回日線
         print(f"[macro-fresh] {name} 中繼資料不可用: {type(exc).__name__}", flush=True)
     return close, prev

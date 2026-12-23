@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+import bar_gaps
 import tw_holidays
 
 #: 代號 → ((停牌前最後交易日, 復牌日), ...)
@@ -67,7 +68,7 @@ def _points(series) -> list:
 def closes(yf, symbol, period="3mo"):
     """收盤序列(去時區);取不到回 None,不拋例外 —— 讓 QQQ 與匯率各自成敗(外審 PR #59)。"""
     try:
-        s = yf.Ticker(symbol).history(period=period, auto_adjust=False)["Close"].dropna()
+        s = bar_gaps.history(yf, symbol, period=period, auto_adjust=False)["Close"]
         s.index = s.index.tz_localize(None) if s.index.tz else s.index
         return s
     except Exception:   # noqa: BLE001 - 由呼叫端降級

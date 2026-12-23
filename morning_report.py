@@ -69,7 +69,7 @@ import content_risk as _content_risk, corporate_splits as _splits, email_size, t
 import official_numbers as _official
 import report_polish as _polish
 import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
-import market_fresh as _fresh
+import bar_gaps as _gaps, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值與第二來源(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
 import run_quality as _rq
@@ -1286,10 +1286,8 @@ def fetch_quote(ticker: str, period: str = "1mo") -> dict:
     for attempt in range(3):
         try:
             t = yf.Ticker(ticker)
-            hist = t.history(period=period, auto_adjust=False)
-            # 過濾無效列：Close 必須是有效數字
-            hist = hist.dropna(subset=["Close"])
-            hist = hist[hist["Close"] > 0]
+            # 過濾無效列(Close 必須是有效數字),並補上漏掉的交易日
+            hist = _gaps.clean(t, t.history(period=period, auto_adjust=False), ticker)
             if not hist.empty:
                 break
         except Exception as e:
@@ -1853,9 +1851,7 @@ def fetch_weekly_momentum() -> dict:
     out: dict[str, dict] = {}
     for name, sym in tickers.items():
         try:
-            d = yf.Ticker(sym).history(period="14d", auto_adjust=False)
-            d = d.dropna(subset=["Close"])
-            d = d[d["Close"] > 0]
+            d = _gaps.history(yf, sym, period="14d", auto_adjust=False)
             if len(d) < 6:
                 continue
             last = safe_float(d.iloc[-1]["Close"])
@@ -2643,9 +2639,7 @@ def fetch_macro_indicators() -> dict:
     for name, sym in tickers.items():
         try:
             _tk = yf.Ticker(sym)
-            d = _tk.history(period="1y", auto_adjust=False)
-            d = d.dropna(subset=["Close"])
-            d = d[d["Close"] > 0]
+            d = _gaps.clean(_tk, _tk.history(period="1y", auto_adjust=False), sym)
             if len(d) < 2:
                 out[name] = {"error": "資料不足"}
                 continue
@@ -4796,9 +4790,7 @@ def build_historical_calibration(hist_2330: Optional[pd.DataFrame],
     if hist_2330 is None or len(hist_2330) < days + 2:
         return _empty("歷史資料不足，無法生成校準表")
     try:
-        tsm_hist = yf.Ticker("TSM").history(period="2mo", auto_adjust=False)
-        tsm_hist = tsm_hist.dropna(subset=["Close"])
-        tsm_hist = tsm_hist[tsm_hist["Close"] > 0]
+        tsm_hist = _gaps.history(yf, "TSM", period="2mo", auto_adjust=False)
         if len(tsm_hist) < days + 2:
             return _empty("TSM 歷史資料不足")
 
@@ -5017,8 +5009,7 @@ def _merge_share_dicts(*portfolios: dict) -> dict:
 def _history_close_by_date(ticker: str, period: str = "6mo") -> dict:
     """抓單一 ticker 的日收盤 → {'YYYY-MM-DD': close}(去 tz、剔非正值)。失敗回 {}。"""
     try:
-        h = yf.Ticker(ticker).history(period=period, auto_adjust=False)
-        s = h["Close"].dropna()
+        s = _gaps.history(yf, ticker, period=period, auto_adjust=False)["Close"]
         if getattr(s.index, "tz", None) is not None:
             s.index = s.index.tz_localize(None)
         return {d.strftime("%Y-%m-%d"): float(c)
@@ -5165,9 +5156,7 @@ def fetch_taiex_history() -> Optional[pd.DataFrame]:
     """抓加權指數 (^TWII) 過去 3 個月歷史，供大盤預測用。"""
     for attempt in range(3):
         try:
-            d = yf.Ticker("^TWII").history(period="3mo", auto_adjust=False)
-            d = d.dropna(subset=["Close"])
-            d = d[d["Close"] > 0]
+            d = _gaps.history(yf, "^TWII", period="3mo", auto_adjust=False)
             if not d.empty:
                 return d
         except Exception as e:
@@ -5400,9 +5389,8 @@ def calc_2330_predictions(tsm_close: float, tsm_prev_close: float,
     # 需要 TSM 與 USD/TWD 同期歷史，皆需過濾 nan
     model2 = None
     try:
-        tsm_hist = yf.Ticker("TSM").history(period="6mo", auto_adjust=False)
         # 各自過濾 nan;時區拿掉以利對齊
-        tsm_close_s = tsm_hist["Close"].dropna()
+        tsm_close_s = _gaps.history(yf, "TSM", period="6mo", auto_adjust=False)["Close"]
         tsm_close_s.index = tsm_close_s.index.tz_localize(None) if tsm_close_s.index.tz else tsm_close_s.index
         tsm_prev_close, tsm_pct, _, _ = _halts.rebase(tsm_close_s, None, since_trade, tsm_close, tsm_prev_close, tsm_pct)
         model1 = last_2330 * (1 + tsm_pct)   # 連假後累計 ADR 變化(使用者 11-18 同意);匯率抓不到也保留(外審 PR #59)
@@ -10349,6 +10337,7 @@ def backfill_actual_opens(history: list[dict]) -> int:
         opens_00662, _ = _ohlc("00662.TW", require_volume=True)
         opens_0050, _ = _ohlc("0050.TW", require_volume=True)
         opens_taiex, closes_taiex = _ohlc("^TWII")
+        filled = _second.official_taiex(history, opens_taiex, closes_taiex, _http_get)   # 證交所優先;順便改正已存錯的前收
         series = {
             "actual_open_2330": opens_2330,
             "actual_open_00662": opens_00662,
@@ -10370,7 +10359,6 @@ def backfill_actual_opens(history: list[dict]) -> int:
     # 若大盤有交易而單一標的地圖缺此日,那是 Yahoo 對該檔的漏抓,不是休市 → 不得刪
     # (Codex review 第二輪:單檔視窗「中間」漏抓仍會誤刪合法值)。^TWII 空則一律不刪。
     _taiex_floor = min(opens_taiex) if opens_taiex else None
-    filled = 0
     for rec in history:
         tgt = rec.get("target_session_date")
         if not tgt or tgt >= today:        # 只回填已成熟(過去)的交易日
@@ -24156,6 +24144,7 @@ def _phase_market_and_macro(ctx) -> None:
     macro = fetch_macro_indicators()
     quotes["MACRO"] = macro
     quotes["MARKET_HISTORY"] = _mt.fetch(yf)
+    _second.check(quotes, _http_get, str(now_tpe.date()))   # 預測鏈之前:美股對 Nasdaq、加權對證交所
     # 分析師評等動能(借鏡 yfinance upgrades_downgrades;ADR/美股,前瞻共識轉向)。fail-safe 回 {}
     quotes["ANALYST_MOMENTUM"] = fetch_analyst_rating_momentum()
 

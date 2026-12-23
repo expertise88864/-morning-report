@@ -69,7 +69,7 @@ import content_risk as _content_risk, corporate_splits as _splits, email_size, t
 import official_numbers as _official
 import report_polish as _polish
 import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
-import bar_gaps as _gaps, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值與第二來源(2026-12-24)
+import bar_gaps as _gaps, figure_guard as _figures, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
 import run_quality as _rq
@@ -21581,7 +21581,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
     # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
-    analysis_for_render = _strip_reader_hidden(analysis_for_render)
+    analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     # 敘述-數字交叉驗證(僅記錄):戲劇性漲跌詞與實際幅度不符 → 印警告供監看
     try:
         _drama = _audit_dramatic_macro_claims(analysis_for_render, quotes.get("MACRO") or {})

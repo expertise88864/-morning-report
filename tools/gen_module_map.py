@@ -50,7 +50,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "analysis_crosscheck analysis_metrics analysis_origin analysis_recap claim_map legacy_evidence evidence_autocite "
      "evidence_units headline_amounts target_price numeric_evidence_audit legacy_actor_guard news_actor_roles "
      "price_reaction_guard reader_causality_guard reader_hedge_0921 reader_hedge_causality_guard "
-     "reader_price_causality_guard conclusion_guard stance_authority stance_score_alignment stance_score_claims "
+     "reader_price_causality_guard conclusion_guard figure_guard stance_authority stance_score_alignment stance_score_claims "
      "quality_rejection_detail llm_postprocess"),
     ("9. 觀察點與備援延續", "昨天說要觀察的事,今天有沒有交代。",
      "legacy_watch watch_assessment watch_expiry fallback_delivered fallback_recap fallback_recap_runtime "

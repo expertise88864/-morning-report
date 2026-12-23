@@ -45,10 +45,11 @@ def fetch(yf) -> dict:
         return {}
 
 
-def measure(rows: list, close: float | None = None, session: str = "") -> dict:
+def measure(rows: list, close: float | None = None, session: str = "", prev: float | None = None) -> dict:
     """由歷史收盤算各期間變化。`close` 是信裡要顯示的值,`session` 是它的交易日。
 
     比較基準一定要落在 `close` 之前:歷史最後一筆就是同一天時不能拿它當前一日。
+    `prev`:官方前一日收盤;歷史漏掉那一天時補回去,各期間才不會多算一天。
     """
     if not rows:
         return {}
@@ -60,6 +61,8 @@ def measure(rows: list, close: float | None = None, session: str = "") -> dict:
         same = abs(rows[-1][1] / close - 1) < 0.004
         # 最後一筆就是要顯示的那一天:用它的日期判斷「今年」,新年第一個交易日才不會算成去年
         past, session = (rows[:-1], rows[-1][0]) if same else (rows, "")
+    if prev and past and abs(past[-1][1] / prev - 1) > 0.0005:
+        past = past + [(past[-1][0], prev)]
     if len(past) < 30:
         return {}
     values = [v for _, v in past]
@@ -78,7 +81,9 @@ def measure(rows: list, close: float | None = None, session: str = "") -> dict:
 def _known(quotes: dict, key: str) -> tuple[float | None, float | None, str]:
     """信裡其他地方已採用的收盤、前收與交易日,同一封信不可出現兩個數字。"""
     if key == "TAIEX":
-        return ((quotes.get("TAIEX_PRED") or {}).get("last_close"), None,
+        close, pct = (quotes.get("TAIEX_PRED") or {}).get("last_close"), quotes.get("TAIEX_SESSION_PCT")
+        # 前一日收盤由證交所公布的漲跌幅換算(2026-12-24 實信:Yahoo 漏了 12/22,-3.61% 寫成 -5.7%)
+        return (close, close / (1 + pct / 100) if close and isinstance(pct, (int, float)) else None,
                 str(quotes.get("LAST_TRADING_SESSION") or ""))
     row = (quotes.get("TSM") if key == "TSM" else (quotes.get("MACRO") or {}).get(key)) or {}
     if "error" in row or row.get("stale"):
@@ -97,7 +102,7 @@ def rows(quotes: dict, label=lambda key, name: name) -> list:
             series = history.get(key) or []
             if key in ("TSM",) and (quotes.get("TSM") or {}).get("stale"):
                 continue
-            data = measure(series, close, session)
+            data = measure(series, close, session, prev if key == "TAIEX" else None)
             close = close or data.get("close")
             if not close:
                 continue
@@ -131,27 +136,32 @@ def _close(row: dict) -> str:
     return f"{value:.2f}%" if row["rate"] else f"{value:,.0f}" if value >= 1000 else f"{value:,.2f}"
 
 
-def table(head: tuple, body: list, first: str, wide: tuple = ()) -> str:
+def table(head: tuple, body: list, first: str, even: bool = False) -> str:
     """數字表共用樣式。`data-mobile-layout=table`:手機上維持表格,不拆成一張張卡片。
-    `wide`:只在電腦上顯示的欄位序號(手機放不下)。"""
+    `even`:第一欄以外等寬,整張表不會超出信件寬度。"""
     # 留白用 cellpadding、框線放在列上:每格不帶樣式,整張表省下一半以上的大小
     def cells(kind: str, row) -> str:
-        return "".join(f'<{kind}{" class=mail-wide" if i in wide else ""}{" align=right" if i else ""}'
+        return "".join(f'<{kind}{" align=right" if i else ""}'
                        f'{f" width={first}" if kind == "th" and not i else ""}>{c}</{kind}>' for i, c in enumerate(row))
-    lines = [f'<tr align=left style="font-size:13px;color:{SUB};border-bottom:1px solid {INK};">{cells("th", head)}</tr>']
+    lines = [f'<tr align=left valign=top style="font-size:13px;color:{SUB};border-bottom:1px solid {INK};">{cells("th", head)}</tr>']
     for row in body:
         if len(row) == 1:
             lines.append(f'<tr><td colspan={len(head)} style="padding-top:16px;font-weight:700;color:{NAVY};">{row[0]}</td></tr>')
         else:
-            lines.append(f'<tr style="border-bottom:1px solid {LINE};">{cells("td", row)}</tr>')
-    return ('<table data-mobile-layout="table" cellpadding=4 style="width:100%;border-collapse:collapse;font-size:15px;'
+            lines.append(f'<tr valign=top style="border-bottom:1px solid {LINE};">{cells("td", row)}</tr>')
+    return (f'<table data-mobile-layout="table" cellpadding={2 if even else 4} style="width:100%;{"table-layout:fixed;" if even else ""}border-collapse:collapse;font-size:15px;'
             f'line-height:1.6;font-variant-numeric:tabular-nums;">{"".join(lines)}</table>')
+
+
+def _under(text: str) -> str:
+    """格子裡的第二行小字。七欄排不進手機寬度(會把整封信撐寬、被 Gmail 等比縮小),收盤與位置改放第二行。"""
+    return f'<div style="font-size:13px;color:{SUB};">{text}</div>'
 
 
 def _name(text: str) -> str:
     """括號裡的時點說明(今日盤中、官方匯率日期)另起一行小字,手機上才不會擠成四行。"""
     main, sep, note = text.partition("（")
-    small = f'<div style="font-size:13px;color:{SUB};">{htmllib.escape(note.rstrip("）"))}</div>' if sep else ""
+    small = _under(htmllib.escape(note.rstrip("）"))) if sep else ""
     return htmllib.escape(main.strip()) + small
 
 
@@ -163,15 +173,14 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
     for group, lines in groups:
         body.append((group,))
         for r in lines:
-            body.append((_name(r["name"]), _close(r),
-                         *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1", "ytd")),
-                         "–" if r["rank"] is None else str(r["rank"])))
+            body.append((_name(r["name"]) + _under(_close(r)), *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1")),
+                         _cell(r["ytd"], r["rate"]) + _under("–" if r["rank"] is None else str(r["rank"]))))
     from brief_blocks import paragraphs   # brief_blocks 用到這裡的 table,放函式內避免循環
     note = "".join(f'<div style="font-size:17px;line-height:1.7;margin-top:16px;">{p}</div>'
                    for p in paragraphs("<b>怎麼讀</b>　" + htmllib.escape(reading, quote=False))) if reading else ""
     return ("<h2>跨市場表現</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點<span class="mail-wide">；位置＝一年內的百分位，100 是一年最高</span></div>'
-            + table(("", "收盤", "1 日", "5 日", "1 個月", "今年", "位置"), body, "28%", (4, 6)) + note
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點；位置＝一年內的百分位，100 是一年最高</div>'
+            + table(("市場<br>收盤", "1 日", "5 日", "1 個月", "今年<br>位置"), body, "30%", even=True) + note
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
                       for n in notes if n))
 

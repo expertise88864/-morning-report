@@ -324,6 +324,7 @@ def test_a_valid_specialized_analysis_reaches_the_letter(monkeypatch):
     # 只看標題等於容忍「段落在、內容空」—— 那正是 9/4 那封信的形狀。
     # 這幾句只可能來自 fixture 的分析,經由真的渲染鏈進到 HTML。
     import analysis_render as ar
+    import email_mobile
     assert ar.SECTION_TECH.split("、")[-1] in body or ar.SECTION_WORLD.split("、")[-1] in body
     # 兩句走的是**不同的渲染路徑**,所以兩句都要在:
     #   `why_it_matters` → `_news_line` → `_blocks` → 八/九段的卡片內文
@@ -337,7 +338,8 @@ def test_a_valid_specialized_analysis_reaches_the_letter(monkeypatch):
                             ("key_drivers[0].statement",
                              (good.get("key_drivers") or [{}])[0].get("statement", ""))):
         assert sentence, label
-        assert sentence.split("。")[0][:12] in body, f"信裡找不到 {label} 的內容(段落在、內容空?)"
+        # 寄出的那一份會把中文之間的半形標點換成全形(2026-12-24)
+        assert email_mobile.full_width(sentence.split("。")[0][:12]) in body, f"信裡找不到 {label} 的內容(段落在、內容空?)"
 
 
 # ----------------------------------------------------------------- 守衛自己

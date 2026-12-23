@@ -1,5 +1,9 @@
 """手機窄螢幕的閱讀加強;原始內容完整保留。
 
+2026-12-24 實測:iPhone 的 Gmail 沒有套用這裡的 @media 規則,信件可用寬度約 350px(不是螢幕的 390px);
+內容只要比它寬,整封信就會被等比縮小、字再各自放大,看起來像跑版。所以版面本身就要排得進 320px,
+這裡的規則只能錦上添花,不可拿來藏欄位或救寬度。
+
 Gmail supports class selectors and width media queries. Do not rely on script,
 pseudo-content, dark-mode overrides or horizontal scrolling. Only rectangular,
 leaf data tables are stacked; nested layout and merged-cell tables stay intact.
@@ -36,12 +40,22 @@ _CSS = """<style id="morning-mobile">
 #: 新版版面(`brief_blocks.header` 帶 data-brief)的字級已寫在行內,手機只需要收掉寬欄位;
 #: 舊規則會把 17px 的內文壓回 15px。星期日的信仍用上面那一組。
 _BRIEF_CSS = (_CSS.replace("@media screen and (max-width:600px){\n", ".mail-reading td,.mail-reading th{font-family:inherit;}\n@media screen and (max-width:600px){\n").replace(".mail-reading p,.mail-reading li{font-size:15px!important;line-height:1.7!important;word-wrap:break-word;}\n",
-                           ".mail-wide{display:none!important;}\n.mail-reading p,.mail-reading li{word-wrap:break-word;}\n")
+                           ".mail-reading p,.mail-reading li{word-wrap:break-word;}\n")
               .replace(".mail-reading h2{font-size:19px!important;line-height:1.45!important;}\n", "")
               .replace(".mail-reading h3{font-size:16px!important;line-height:1.45!important;}\n", "")
               .replace("font-size:14px!important;padding:8px 5px!important", "font-size:15px!important;padding:8px 5px!important")
               .replace("font-size:12px!important;line-height:1.5!important;font-weight:600", "font-size:13px!important;line-height:1.5!important;font-weight:600"))
 _CLASS = re.compile(r'\bclass\s*=\s*([\'"])(.*?)\1', re.I | re.S)
+
+
+_HALF = str.maketrans(",:;!?", "，：；！？")
+_HALF_MARK = re.compile(r"(?<=[\u4e00-\u9fff」）])[,:;!?](?=[\u4e00-\u9fff「（])")
+_TEXT = re.compile(r"(<(style|script|title)\b.*?</\2>|<[^>]*>)|[^<]+", re.S | re.I)
+
+
+def full_width(html: str) -> str:
+    """中文字之間的半形標點改成全形,不然會和前後的字黏在一起;標籤、網址與數字不動。"""
+    return _TEXT.sub(lambda m: m[0] if m[1] else _HALF_MARK.sub(lambda x: x[0].translate(_HALF), m[0]), html)
 
 
 def _add_class(tag: str, names: str) -> str:

@@ -15024,13 +15024,11 @@ def _render_ma200_html(status: dict) -> str:
         # (packet/prompt 讀得到),要恢復顯示時把標記加回來即可。
         rows.append(
             f"<tr><td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;"
-            f"color:#0f172a;font-size:13px;'>{v.get('name', '')}</td>"
-            f"<td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;text-align:right;"
-            f"font-size:12px;color:#64748b;font-variant-numeric:tabular-nums;'>"
-            f"收 {v.get('close')} / MA200 {v.get('ma200')}</td>"
-            f"<td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;text-align:right;"
-            f"font-weight:700;font-size:13px;color:{color};white-space:nowrap;'>"
-            f"{tag} {v.get('dist_pct', 0):+.1f}%</td></tr>")
+            f"color:#0f172a;font-size:15px;'>{v.get('name', '')}"
+            f"<div style='font-size:12px;font-weight:400;color:#64748b;font-variant-numeric:tabular-nums;'>"
+            f"收 {v.get('close')} / MA200 {v.get('ma200')}</div>"
+            f"<div style='font-size:13px;color:{color};'>"
+            f"{tag} {v.get('dist_pct', 0):+.1f}%</div></td></tr>")   # 一檔一格三行:三欄並排在手機上每格都折行
     # **過濾之後可能一列都不剩**(外審 r2):可見的三檔全抓失敗、只有隱藏的
     # 00631L 成功時,上面那個 `if not status` 是通過的 —— 信裡就會出現一張
     # 只有標題的空表。沒有內容的區塊要缺席,不是留一個空殼。
@@ -15510,17 +15508,17 @@ def _render_weather_html(locs: list[dict],
         if not cols:
             return ""
         dates = sorted({d for _, by in cols for d in by})[:7]
-        # 2026-12-22 新版:天氣留在最前面,改成一地一列、一天一欄,手機上只佔三列高。
+        # 2026-12-22 新版:天氣留在最前面,改成一天一欄;2026-12-24 地名獨立一行、七欄等寬,才不會折行。
         _td = "text-align:center;padding:3px 0;"
         head = "".join(f"<th style='{_td}font-weight:400;color:#475569;'>"
                        f"{next(by[d] for _, by in cols if d in by).get('wd', '')}<br>{int(d[8:])}</th>" for d in dates)
         rows = "".join(
-            f"<tr><td style='padding:3px 0;color:#475569;'>{_h.escape(n)}</td>" + "".join(
+            f"<tr><td colspan='{len(dates)}' style='padding:8px 0 0;border-top:1px solid #dfe4ea;color:#475569;'>{_h.escape(n)}</td></tr><tr>" + "".join(
                 f"<td style='{_td}'><b>{by[d]['t_max']}</b><br>{by[d]['t_min']}<br>"
                 f"<span style='color:#0369a1;'>{'—' if by[d]['rain_prob'] is None else str(by[d]['rain_prob']) + '%'}</span></td>" if d in by
                 else f"<td style='{_td}color:#94a3b8;'>—</td>" for d in dates) + "</tr>" for n, by in cols)
-        return ("<table data-mobile-layout='table' style='width:100%;border-collapse:collapse;font-size:15px;"
-                f"line-height:1.4;margin-top:6px;'><tr><th style='width:20%;'></th>{head}</tr>{rows}</table>")
+        return ("<table data-mobile-layout='table' style='width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;"
+                f"line-height:1.4;margin-top:6px;'><tr>{head}</tr>{rows}</table>")
 
     week_html = _week_table(locs)
     # CWA 警特報(颱風紅字、其餘橙字;可點官方頁;無警報日自動消失)。
@@ -15550,7 +15548,7 @@ def _render_weather_html(locs: list[dict],
         for i in weather_dedupe.merged(suspension))
     return (
         f"<div style='background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;"
-        f"padding:12px 16px;margin:0 0 14px;font-size:13px;color:#0c4a6e;line-height:1.8;'>"
+        f"padding:12px;margin:0 0 14px;font-size:13px;color:#0c4a6e;line-height:1.8;'>"
         f"{parts}<br>"
         f"<span style='color:#0369a1;'>早安!{_weather_advice(locs)}{weather_cwa.credit(locs)}</span>"
         f"{week_html}{alerts_html}{signal_html}{susp_html}</div>")
@@ -22522,15 +22520,15 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>美股晨報 {report_date}</title>
 </head>
-<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f1f5f9;opacity:0;">{preheader}</div>
-  <table role="presentation" style="width:100%;border-collapse:collapse;background:#f1f5f9;">
+  <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;">
     <tr>
-      <td align="center" style="padding:12px 4px;">
-        <table role="presentation" class="mail-container" style="max-width:680px;width:100%;border-collapse:collapse;background:#ffffff;border-radius:12px;box-shadow:0 4px 20px rgba(15,23,42,0.06);overflow:hidden;">
+      <td align="center" style="padding:0;">
+        <table role="presentation" class="mail-container" style="max-width:680px;width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;">
 
-          <!-- BODY(手機版兩側 16px:28px 在 390px 寬會吃掉 15% 可用寬度)-->
-          <tr><td lang="zh-Hant-TW" style="padding:20px 16px 8px;font-family:{_theme.FONT};">
+          <!-- BODY:不加外框與底色,兩側只留 6px;Gmail 自己已留約 22px,疊上去內文只剩八成寬(2026-12-24)-->
+          <tr><td lang="zh-Hant-TW" style="padding:12px 6px 8px;font-family:{_theme.FONT};">
 
             {truncation_notice}
 
@@ -23829,11 +23827,11 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>週末綜合 {report_date}</title>
 </head>
-<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
-  <table role="presentation" style="width:100%;border-collapse:collapse;background:#f1f5f9;">
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
+  <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;">
     <tr>
-      <td align="center" style="padding:12px 4px;">
-        <table role="presentation" class="mail-sunday" style="max-width:680px;width:100%;min-width:367px;border-collapse:collapse;background:#ffffff;border-radius:12px;box-shadow:0 4px 20px rgba(15,23,42,0.06);overflow:hidden;">
+      <td align="center" style="padding:0;">
+        <table role="presentation" class="mail-sunday" style="max-width:680px;width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;">
           <tr>
             <td style="background:#065f46;background:linear-gradient(135deg,#065f46,#16a34a);padding:26px 28px 20px;color:#ffffff;">
               <div style="font-size:13px;letter-spacing:2px;opacity:0.85;margin-bottom:6px;">WEEKEND DIGEST</div>
@@ -23841,7 +23839,7 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
               <div style="margin-top:6px;font-size:15px;opacity:0.92;">{report_date} ・ <span style="background:rgba(255,255,255,0.18);padding:2px 10px;border-radius:12px;font-size:13px;">週日綜合</span></div>
             </td>
           </tr>
-          <tr><td style="padding:20px 16px 8px;">
+          <tr><td style="padding:16px 6px 8px;">
             {body}
           </td></tr>
           <tr>

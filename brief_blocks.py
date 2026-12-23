@@ -8,6 +8,7 @@ from __future__ import annotations
 import html as htmllib
 import re
 
+import email_mobile
 from brief_theme import DOWN, INK, LINE, NAVY, PALE, SUB, UP
 from market_table import table
 
@@ -111,7 +112,7 @@ def _tone(pct: float | None) -> str:
         return ""
     shown = f"{pct:+.1f}%"
     color = SUB if float(shown[:-1]) == 0 else UP if pct > 0 else DOWN
-    return f' <span style="font-size:15px;color:{color};">{"0.0%" if color == SUB else shown}</span>'
+    return f'<div style="font-size:15px;color:{color};">{"0.0%" if color == SUB else shown}</div>'
 
 
 def header(report_date: str, weekday: str, clock: str) -> str:
@@ -132,10 +133,10 @@ def lead(summary: str, rest: str, tiles: list) -> str:
         lines, sources = lines + [line.strip()], sources + names
     body = "".join(f'<div style="font-size:17px;line-height:1.7;margin-bottom:18px;">{ln}</div>'
                    for line in lines if line for ln in paragraphs(_inline(line))) + _source_line(sources)
-    cells = "".join(f'<td style="padding:10px 12px;font-size:13px;color:{SUB};">{htmllib.escape(name)}'
+    cells = "".join(f'<td style="padding:10px 0 10px 10px;vertical-align:top;font-size:13px;color:{SUB};">{htmllib.escape(name)}'
                     f'<div style="font-size:17px;font-weight:700;color:{INK};">{htmllib.escape(value)}{_tone(pct)}</div></td>'
                     for name, value, pct in tiles if value)
-    strip = (f'<table role="presentation" class="mail-kpi" style="width:100%;border-collapse:collapse;background:{PALE};margin:12px 0 4px;">'
+    strip = (f'<table role="presentation" class="mail-kpi" style="width:100%;table-layout:fixed;border-collapse:collapse;background:{PALE};margin:12px 0 4px;">'
              f'<tr>{cells}</tr></table>' if cells else "")
     return f'<div data-block="conclusion">{head}{body}{strip}</div>' if head or body or strip else ""
 
@@ -144,19 +145,17 @@ def calls(items: list) -> str:
     if not items:
         return ""
     rows = ""
-    edge = f"vertical-align:top;border-bottom:1px solid {LINE};padding:16px 0 20px;"
     for i, (title, why, wrong) in enumerate(items, 1):
         cut = [_cut_sources(x) for x in (title, why, wrong)]
         title, why, wrong = (_inline(text.strip()) for text, _ in cut)
         why += "。" if re.search(r"[\u4e00-\u9fff\w%）]$", why) else ""
         reason = "".join(f'<div style="font-size:17px;line-height:1.7;margin-top:12px;">{p}</div>' for p in paragraphs(why))
-        rows += (f'<tr><td style="{edge}width:28px;font-size:21px;font-weight:700;color:{NAVY};">{i}</td><td style="{edge}">'
+        rows += (f'<div style="border-bottom:1px solid {LINE};padding:16px 0 20px;"><div style="font-size:13px;color:{SUB};">判斷 {i}</div>'
                  f'<div style="font-size:17px;font-weight:700;line-height:1.5;color:{NAVY};">{title}</div>{reason}'
                  f'<div style="font-size:15px;line-height:1.6;margin:14px 0 8px;padding:8px 12px;background:{PALE};color:{INK};">'
-                 f'<b>什麼情況代表看錯</b><br>{wrong}</div>{_source_line([n for _, names in cut for n in names])}</td></tr>')
+                 f'<b>什麼情況代表看錯</b><br>{wrong}</div>{_source_line([n for _, names in cut for n in names])}</div>')
     title = "三個" if len(items) == 3 else "兩個" if len(items) == 2 else ""
-    return (f"<h2>今天的{title}判斷</h2>"
-            f'<table role="presentation" style="width:100%;border-collapse:collapse;">{rows}</table>')
+    return f"<h2>今天的{title}判斷</h2>{rows}"
 
 
 _SCENE_SECTION = re.compile(r"(?ms)^#{1,3}\s*七之三、[^\n]*\n(.*?)(?=^#{1,3}\s|\Z)")
@@ -303,5 +302,5 @@ _ASIDE = re.compile(r"(<h2\b[^>]*>[^<（]{2,}?)\s*（([^<]*)）\s*(</h2>)")
 
 def plain_headings(html: str) -> str:
     """標題不編號:隱藏過的段落讓編號跳號,讀者也用不到。只用在寄出去的那一份。"""
-    html = _NUMBERED.sub(r"\1", html).replace("昨夜三大重點", "昨夜重點")
+    html = email_mobile.full_width(_NUMBERED.sub(r"\1", html).replace("昨夜三大重點", "昨夜重點"))
     return _ASIDE.sub(rf'\1<span style="display:block;font-size:13px;font-weight:400;color:{SUB};">\2</span>\3', html) if "data-brief" in html else html

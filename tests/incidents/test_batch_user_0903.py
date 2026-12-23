@@ -126,14 +126,14 @@ def test_the_week_forecast_is_a_table_one_day_per_row():
                          for d in range(3, 11)]}
     h = mr._render_weather_html([_loc("彰化市", 24), _loc("台中北區", 23)])
     table = h[h.index("<table"):h.index("</table>")]
-    assert table.count("<tr>") == 3                       # 表頭 + 兩地(2026-12-22:一地一列)
+    assert table.count("<tr>") == 5                       # 表頭 + 兩地各「地名、數字」兩列(2026-12-24)
     assert table.count("%</span>") == 14                  # 兩地各七天
     assert "<br>3</th>" not in table and "<br>4</th>" in table       # 今天不在,明天起
     assert "<b>30</b><br>24" in table and "<b>29</b><br>23" in table         # 兩地各自一列,高溫在上
     assert "彰化市" in table and "台中北區" in table
     # 一地缺資料時整張表仍然出得來(不會因為一格而整卡消失)
     h1 = mr._render_weather_html([_loc("彰化市", 24)])
-    assert h1.count("<tr>") == 2
+    assert h1.count("<tr>") == 3
 
 
 # ------------------------------------------------------------------ ④
@@ -193,9 +193,9 @@ def test_the_week_table_aligns_by_date_not_by_index():
     b = dict(a, name="台中北區", week=_wk(23, skip=6))   # 台中缺 09/06
     h = mr._render_weather_html([a, b])
     table = h[h.index("<table"):h.index("</table>")]
-    head, first, second = [r.split("<td") if i else r.split("<th") for i, r in enumerate(table.split("<tr>")[1:])]
+    head, _, first, _, second = [r.split("<td") if i else r.split("<th") for i, r in enumerate(table.split("<tr>")[1:])]   # 地名各自一列
     at = next(i for i, c in enumerate(head) if "<br>6</th>" in c)
-    assert len(head) == len(first) == len(second) == 9       # 開頭 + 地名欄 + 七天
+    assert len(head) == len(first) == len(second) == 8       # 開頭 + 七天
     assert "<b>30</b><br>24" in first[at] and "—" in second[at]       # 彰化有、台中留白
     assert "<br>7</th>" in head[at + 1] and "<b>29</b><br>23" in second[at + 1]   # 之後沒有前移
 

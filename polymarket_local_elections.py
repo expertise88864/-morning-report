@@ -170,9 +170,9 @@ def render_pulse(rows: list[dict], divergence_note: str = "") -> str:
     if not rows and not divergence_note:   # 隱藏列算出的分歧提示仍要留著(外審 PR #61)
         return ""
     lines = "".join(
-        f"<tr><td style='padding:8px 14px;border-bottom:1px solid #e2e8f0;"
+        f"<tr><td width='42%' style='padding:8px 0;border-bottom:1px solid #e2e8f0;"
         f"font-size:13px;color:#0f172a;font-weight:700;'>{_label(r)}</td>"
-        f"<td style='padding:8px 14px;border-bottom:1px solid #e2e8f0;text-align:right;"
+        f"<td style='padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right;"
         f"font-size:13px;line-height:1.6;color:#0f172a;'>{_outcomes(r.get('detail', ''))}"
         + (f"<br><span style='font-size:12px;color:#475569;'>本週回顧"
            f"（{html.escape(str(r.get('weekly_baseline_label', '較週一')))}）："

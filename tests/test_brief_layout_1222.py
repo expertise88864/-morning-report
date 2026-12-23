@@ -130,12 +130,12 @@ def test_reading_sizes_are_large_enough_for_phones():
     assert bt.apply(prose) == prose
 
 
-def test_the_mail_sets_a_chinese_reading_font_on_the_content_and_hides_wide_columns_on_phones():
+def test_the_mail_sets_a_chinese_reading_font_on_the_content_and_keeps_body_size_on_phones():
     page = mr.render_html({"MACRO": {"SOX": {"close": 10126.0, "prev_close": 10197.0}}}, {"error": "x"}, {"error": "x"},
                           "x", "2026-12-22", "每日報")
     assert 'lang="zh-Hant-TW"' in page or "lang=zh-Hant-TW" in page
     assert "PingFang TC" in page and "Noto Sans TC" in page
-    assert ".mail-wide{display:none!important;}" in page and "font-size:15px!important;line-height:1.7" not in page
+    assert "mail-wide" not in page and "font-size:15px!important;line-height:1.7" not in page
 
 
 def _series(n=300, start=100.0, step=0.1):

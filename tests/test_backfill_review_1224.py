@@ -47,6 +47,7 @@ class _R:
     "[加權模型估計開盤 38,900 點](https://example.com/a)", "[偏空判斷失效](https://example.com/b)",
     "若科技股反攻，費半漲 2.91% 即可收復失地", "外資的偏空判斷失效", "美系外資偏空判斷推翻",
     "假如台積電開高，則觀察量能", "外資表示：偏空判斷失效", "高盛認為，偏空判斷推翻",
+    "前天台積電開高", "外資預估台積電開高", "先前估計，加權開高", "外資預估加權開盤 38,900 點", "投信指出，2330 合理價 2,107 元",
 ])
 def test_guard_leaves_other_subjects_conditions_and_links_alone(text):
     assert fg.correct(text, KNOWN) == (text, []) and fg.correct(text, BOTH_DOWN) == (text, [])

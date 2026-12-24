@@ -78,6 +78,12 @@ def _in_link(text: str, position: int) -> bool:
     return any(m.start() <= position < m.end() for m in _LINK.finditer(text))
 
 
+def _not_our_forecast(text: str, start: int) -> bool:
+    """這一句前面說的是假設、別天或別人的看法,不是本報今天的預測。"""
+    before = _before(text, start)
+    return bool(_IF.search(before) or _PAST.search(before) or _OTHERS.search(before))
+
+
 def _day_claims(text: str, day: dict, log: list) -> str:
     def fix(m: re.Match) -> str:
         key = next(k for k in _ENTITY if m[k])
@@ -101,7 +107,7 @@ def _openings(text: str, level: dict, log: list) -> str:
 
     def fix(m: re.Match) -> str:
         clause = _clause(text, m.start(), m.end())
-        if _OPENING_SKIP.search(clause) or _IF.search(_before(text, m.start())) or _in_link(text, m.start()):
+        if _OPENING_SKIP.search(clause) or _not_our_forecast(text, m.start()) or _in_link(text, m.start()):
             return m[0]
         if _TSMC.search(clause):
             known = [moves["2330"]] + ([moves["TAIEX"]] if _MARKET.search(clause) else [])
@@ -127,8 +133,7 @@ def _levels(text: str, level: dict, log: list) -> str:
             said = float(m[2].replace(",", ""))
             if not pred or not 0.001 < abs(said / pred - 1) < 0.1 or _LEVEL_SKIP.search(m[1]) or _LEVEL_SKIP.match(text[m.end():]):
                 return m[0]
-            before = _before(text, m.start())
-            if _IF.search(before) or _PAST.search(before) or _in_link(text, m.start()):
+            if _not_our_forecast(text, m.start()) or _in_link(text, m.start()):
                 return m[0]
             log.append(m[0])
             return f"{m[1]}{pred:,.0f}{m[3]}"

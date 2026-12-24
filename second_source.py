@@ -20,9 +20,9 @@ _CNBC = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbo
 _TWSE = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"
 _HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
             "Accept": "application/json"}
-#: 收盤差超過 `CLOSE_GAP` 一定是兩個數字;漲跌幅差超過 `PCT_GAP` 個百分點才更正,而且收盤要相同
-#: (差距只剩捨入 `ROUNDING`),否則漲跌幅的差可能就來自收盤本身。
-CLOSE_GAP, ROUNDING, PCT_GAP = 0.002, 0.0004, 0.1
+#: 收盤差距只剩捨入(`CLOSE_GAP`)才算同一個收盤,否則註明不同、不更正;收盤相同而漲跌幅差超過
+#: `PCT_GAP` 個百分點,才把前收換成 CNBC 公布的數字。
+CLOSE_GAP, PCT_GAP = 0.0004, 0.1
 
 
 def _float(value) -> float:
@@ -93,9 +93,6 @@ def _compare(name: str, row: dict | None, other: tuple[str, float, float]) -> st
     pct = (close / prev - 1) * 100
     if row.get("prev_close") and row.get("change_pct") is not None and abs(pct - row["change_pct"]) <= PCT_GAP:
         return "agreed"
-    if abs(close / ours - 1) > ROUNDING:
-        print(f"::warning::second_source_close_mismatch {name}: {ours} vs {close}", flush=True)
-        return "disagree"
     print(f"::warning::second_source_fixed {name}: {row.get('change_pct')}% -> {pct:.2f}%", flush=True)
     row.update(prev_close=round(prev, 4), change_pct=round(pct, 2), prev_source="cnbc")
     return "fixed"

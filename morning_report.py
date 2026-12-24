@@ -17192,16 +17192,18 @@ def update_top5_ledger(model_history: list, top5: list[dict],
             i0 = seq.index(tgt)
             # 清晨班次可能先存到前一天的開盤價,之後歷史才更正;還沒有成績的列,進場價對齊更正後的歷史。
             _opens = {c: _px(by_date.get(tgt) or {}, c, "open") for c in (e.get("entry") or {})}
-            if _opens and all(r.get("void") for r in (e.get("res") or {}).values()):
-                if all(_opens.values()):
-                    e["entry"] = _opens
-                elif (by_date.get(tgt) or {}).get("quotes_checked") and any(
-                        ((e.get("res") or {}).get(h) or {"reason": "corpact_coverage_gap"}).get("reason") == "corpact_coverage_gap"
-                        for h in ("5", "20")):
-                    # 核對後確定那天有持股沒成交:原本的進場價是別天的,不可拿來結算
-                    e.update(status="void", void_reason="entry_prices_incomplete",
-                             n_priced=sum(map(bool, _opens.values())), n_codes=len(_opens))
+            _res, _n = e.get("res") or {}, sum(map(bool, _opens.values()))
+            _settled = any(not r.get("void") for r in _res.values())
+            _open_h = [h for h in ("5", "20") if (_res.get(h) or {"reason": "corpact_coverage_gap"}).get("reason") == "corpact_coverage_gap"]
+            if _opens and _n == len(_opens) and not _settled:
+                e["entry"] = _opens
+            elif _n < len(_opens) and _open_h and (by_date.get(tgt) or {}).get("quotes_checked"):
+                # 核對後確定那天有持股沒成交:原本的進場價是別天的,還沒結算的期間不可再用;已有成績的不動
+                if not _settled:
+                    e.update(status="void", void_reason="entry_prices_incomplete", n_priced=_n, n_codes=len(_opens))
                     continue
+                e["res"].update({h: {"void": True, "reason": "entry_prices_incomplete", "n_priced": _n, "n_held": len(_opens)}
+                                 for h in _open_h})
             for h in (5, 20):
                 hk = str(h)
                 _old = (e.get("res") or {}).get(hk)

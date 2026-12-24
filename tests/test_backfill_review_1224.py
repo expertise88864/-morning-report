@@ -46,6 +46,7 @@ class _R:
     "若加權模型估計開盤 38,900 點，則調整策略", "昨日加權模型估計開盤 38,900 點",
     "[加權模型估計開盤 38,900 點](https://example.com/a)", "[偏空判斷失效](https://example.com/b)",
     "若科技股反攻，費半漲 2.91% 即可收復失地", "外資的偏空判斷失效", "美系外資偏空判斷推翻",
+    "假如台積電開高，則觀察量能", "外資表示：偏空判斷失效", "高盛認為，偏空判斷推翻",
 ])
 def test_guard_leaves_other_subjects_conditions_and_links_alone(text):
     assert fg.correct(text, KNOWN) == (text, []) and fg.correct(text, BOTH_DOWN) == (text, [])
@@ -97,6 +98,7 @@ def test_a_small_close_difference_never_produces_an_invented_previous_close():
     row = {"date": "2026-12-23", "close": 100.0, "prev_close": 100.0, "change_pct": 0.0}
     before = dict(row)
     assert ss._compare("QQQ", row, ("2026-12-23", 100.15, 100.0)) == "disagree" and row == before
+    assert ss._compare("QQQ", row, ("2026-12-23", 100.15, 100.15)) == "disagree" and row == before     # 漲跌幅相同也不算一致
     assert ss._compare("QQQ", row, ("2026-12-23", 100.01, 99.0)) == "fixed" and row["prev_close"] == 99.0
 
 
@@ -216,6 +218,15 @@ def test_a_missing_session_is_found_even_when_it_barely_moved(monkeypatch):
     assert full[-2][0] == "2026-01-02" and [gap[k] for k in ("d5", "m1", "ytd")] == [good[k] for k in ("d5", "m1", "ytd")]
 
 
+def test_an_unscheduled_closure_is_not_filled_in(monkeypatch):
+    """颱風日不在休市日表:前一筆日期較早但收盤相同,補了會讓 5 日變成 4 日。"""
+    monkeypatch.setattr(tw_holidays, "CLOSED", frozenset())
+    history = [(d.strftime("%Y-%m-%d"), 30000.0 + 100 * i) for i, d in enumerate(pd.bdate_range("2026-05-01", "2026-07-09"))]
+    quotes = {"TAIEX_PRED": {"last_close": 36000.0}, "LAST_TRADING_SESSION": "2026-07-13",      # 07/10 星期五颱風停市
+              "TAIEX_SESSION_PCT": round((36000.0 / history[-1][1] - 1) * 100, 2), "MARKET_HISTORY": {"TAIEX": history}}
+    assert mt.rows(quotes)[0][1][0]["d5"] == round((36000.0 / history[-5][1] - 1) * 100, 2)
+
+
 # ── #103 歷史價格 ─────────────────────────────────────
 def _day(session, codes, close=100.0, date=None):
     fields = ["證券代號", "證券名稱", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌(+/-)", "漲跌價差"]
@@ -260,18 +271,18 @@ def test_a_clean_check_is_saved_so_the_next_run_moves_on(monkeypatch):
     assert len(saved) == 1
 
 
-def _settled(tmp_path, monkeypatch, checked, res=None):
+def _settled(tmp_path, monkeypatch, checked, res=None, sessions=8):
     monkeypatch.setattr(mr, "FORECAST_LEDGER_FILE", tmp_path / "ledger.json")
-    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-12-01", periods=8)]
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-12-01", periods=sessions)]
     history = [_record(d, ("2330", "1101")) for d in days]
     history[0] = _record(days[0], ("2330",), quotes_checked=checked)          # 核對後 1101 那天沒有成交
     mr.FORECAST_LEDGER_FILE.write_text(json.dumps([{
         "type": "top5", "status": "entered", "target_session": days[0], "codes": ["2330", "1101"],
         "entry": {"2330": 90.0, "1101": 90.0}, "taiex_entry": 38000.0, "res": res or {}}]), encoding="utf-8")
-    mr.update_top5_ledger(history, [], dt.datetime(2026, 12, 11, 6, tzinfo=mr.TPE), "2026-12-11", sessions=days,
+    mr.update_top5_ledger(history, [], dt.datetime(2027, 1, 5, 6, tzinfo=mr.TPE), "2027-01-05", sessions=days,
                           taiex_opens={d: 38000.0 for d in days},
                           exdiv_history={"since": "2026-11-01", "records": [],
-                                         "days": [d.strftime("%Y-%m-%d") for d in pd.date_range("2026-11-01", "2026-12-31")]})
+                                         "days": [d.strftime("%Y-%m-%d") for d in pd.date_range("2026-11-01", "2027-01-31")]})
     return json.loads(mr.FORECAST_LEDGER_FILE.read_text(encoding="utf-8"))[0]
 
 
@@ -281,4 +292,6 @@ def test_an_entry_without_a_real_price_is_voided_not_settled(tmp_path, monkeypat
     assert row["res"] == {}
     assert _settled(tmp_path, monkeypatch, False)["status"] == "entered"       # 還沒核對過:不能斷定那檔沒成交
     done = {"5": {"excess_pct": 1.0}}
-    assert _settled(tmp_path, monkeypatch, True, done)["res"]["5"] == done["5"]  # 已有成績的不動
+    row = _settled(tmp_path, monkeypatch, True, done, sessions=24)              # 已有成績的不動,20 日不可再用那個進場價
+    assert row["res"]["5"] == done["5"] and row["status"] == "entered"
+    assert row["res"]["20"] == {"void": True, "reason": "entry_prices_incomplete", "n_priced": 1, "n_held": 2}

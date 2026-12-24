@@ -39,6 +39,8 @@ _IF = re.compile(r"若|如果|一旦|除非|假如|假設|倘|要是|能否|是�
 _PAST = re.compile(r"昨|前天|前一|前次|上次|上週|原本|先前|當時|回測|\d+/\d+")
 #: 「偏空判斷推翻」前面只有這些字,才確定說的是本報自己的判斷(「外資的偏空判斷失效」不是)。
 _SELF = re.compile(r"(?:則|那麼|此時|就|代表|表示|即|本報|系統|我們|目前|今日|今天|的|這個|原|整體|「|[\s*#>\-•｜|])*")
+#: 同一句前面提到別人(「外資表示：偏空判斷失效」),就是別人的看法。
+_OTHERS = re.compile(r"外資|投信|自營商|法人|券商|投行|機構|分析師|市場人士|專家|媒體|大摩|小摩|高盛|花旗|美銀|瑞銀|表示|認為|指出|主張|看法")
 #: 沒寫主詞的開盤方向,前面只能是這些字;出現別的字就可能是別家公司。
 _NO_SUBJECT = re.compile(r"(?:今日|今天|今早|預估|預期|預計|估計|研判|可能|傾向|偏向|模型|判斷|結論|[一二三]|則|將|會|應|[\s*#>\-•｜|:：，,1-3])*")
 _LINK = re.compile(r"\[[^\]\n]*\]\([^)\n]*\)")
@@ -99,7 +101,7 @@ def _openings(text: str, level: dict, log: list) -> str:
 
     def fix(m: re.Match) -> str:
         clause = _clause(text, m.start(), m.end())
-        if _OPENING_SKIP.search(clause) or _in_link(text, m.start()):
+        if _OPENING_SKIP.search(clause) or _IF.search(_before(text, m.start())) or _in_link(text, m.start()):
             return m[0]
         if _TSMC.search(clause):
             known = [moves["2330"]] + ([moves["TAIEX"]] if _MARKET.search(clause) else [])
@@ -143,7 +145,7 @@ def correct(text: str, known: dict) -> tuple[str, list]:
 
     def own(m: re.Match) -> str:
         if (not known["stance"] or m[1] == known["stance"] or _in_link(text, m.start())
-                or not _SELF.fullmatch(_before(text, m.start(), "。；;\n，,、：:"))):
+                or _OTHERS.search(_before(text, m.start())) or not _SELF.fullmatch(_before(text, m.start(), "。；;\n，,、：:"))):
             return m[0]
         log.append(text[m.start():m.end() + 6])
         return "上述"

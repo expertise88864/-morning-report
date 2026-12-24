@@ -318,6 +318,12 @@ def latest_status(api: API, sha: str, context: str = CONTEXT) -> dict | None:
     return max(mine, key=lambda s: s["id"]) if mine else None
 
 
+def quota_pending(status: dict | None) -> bool:
+    """Same wording the main-push hook requires; any other pending status is not a quota failure."""
+    return bool(status and status["state"] == "pending"
+                and re.fullmatch(r"quota-pending base=[0-9a-f]{40}", str(status.get("description", ""))))
+
+
 def all_prs(api: API) -> list:
     rows = []
     for page in range(1, 51):
@@ -336,7 +342,7 @@ def list_pending(api: API) -> int:
         status = latest_status(api, head)
         if status and status["state"] == "success":
             continue
-        if status and status["state"] == "pending" and pr.get("merged_at"):
+        if quota_pending(status) and pr.get("merged_at"):
             backfill = latest_status(api, head, ASTRA["CONTEXT"])
             if backfill and backfill["state"] == "success":
                 continue   # 已合併、額度不足時改由 GPT 補審並 APPROVE(使用者 2026-12-24)
@@ -436,15 +442,14 @@ def main() -> int:
         if args.pending:
             return list_pending(api)
         global TARGET
-        if args.astra:
-            status = latest_status(api, find_pr(api, "", args.pr)["head"]["sha"]) if args.pr else None
-            if not status or status["state"] != "pending":
-                raise Blocked("--astra only stands in for a quota-pending Gemini review: use it with --pr")
-            globals().update(ASTRA)
         if args.worktree and not args.pr:
             raise Blocked("--worktree is for backfills: use it with --pr")
         TARGET = backfill_target(args.worktree) if args.worktree else None
         head = git("rev-parse", "HEAD", cwd=TARGET)
+        if args.astra:
+            if not args.pr or not quota_pending(latest_status(api, head)):   # exact head under review
+                raise Blocked("--astra only stands in for a quota-pending Gemini review: use it with --pr")
+            globals().update(ASTRA)
         if git("status", "--porcelain", "--untracked-files=all"):
             raise Blocked("Working tree must be clean: the review covers committed history only")
         subprocess.run(["git", "fetch", "--no-tags", "-q", "origin", "main"], cwd=ROOT, check=True)

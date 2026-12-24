@@ -1,5 +1,7 @@
 """tools/pr_review.py: whole-PR review bookkeeping. Offline; no GitHub or Codex calls."""
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
@@ -433,15 +435,23 @@ class AstraBackfillTests(unittest.TestCase):
         self.assertTrue(self._pending("success", merged=None))          # 尚未合併:仍要目前的模型
         self.assertTrue(self._pending("success", primary="failure"))    # 目前的模型已要求修改,不可被蓋掉
 
-    def test_only_a_quota_pending_pr_is_accepted(self):
-        verdict = [{"id": 1, "context": pr.PRIMARY_CONTEXT, "state": "failure", "creator": {"login": "owner"},
-                    "description": "REQUEST_CHANGES base=" + "a" * 40}]
-        api = FakeAPI(lambda path: {"number": 7, "merged_at": "x", "head": {"sha": SHA}} if path.startswith("/pulls") else verdict)
-        for argv in (["x", "--astra"], ["x", "--astra", "--pr", "7"]):
-            with mock.patch.object(pr, "API", lambda repo: api), mock.patch.object(sys, "argv", argv), \
-                    mock.patch.object(pr, "run_review") as review:
-                self.assertEqual(pr.main(), 1)
+    def test_only_a_quota_pending_head_is_accepted(self):
+        base = "a" * 40
+        self.assertTrue(pr.quota_pending({"state": "pending", "description": "quota-pending base=" + base}))
+        for state, text in (("pending", "review in progress"), ("pending", "quota-pending"), ("failure", "quota-pending base=" + base),
+                            ("failure", "REQUEST_CHANGES base=" + base), ("success", "APPROVE base=" + base)):
+            status = {"id": 1, "context": pr.PRIMARY_CONTEXT, "state": state, "creator": {"login": "owner"}, "description": text}
+            self.assertFalse(pr.quota_pending(status))
+            api = FakeAPI(lambda path, status=status: [status])
+            for argv in (["x", "--astra"], ["x", "--astra", "--pr", "7"]):
+                err = io.StringIO()
+                with mock.patch.object(pr, "API", lambda repo, api=api: api), mock.patch.object(sys, "argv", argv), \
+                        mock.patch.object(pr, "git", lambda *a, **k: SHA), mock.patch.object(pr, "run_review") as review, \
+                        contextlib.redirect_stderr(err):
+                    self.assertEqual(pr.main(), 1)
                 review.assert_not_called()
+                self.assertIn("quota-pending Gemini review", err.getvalue())
+        self.assertFalse(pr.quota_pending(None))
         self.assertEqual(pr.CONTEXT, pr.PRIMARY_CONTEXT)
 
     def test_the_codex_wrapper_is_used_and_the_base_comes_from_the_pending_status(self):

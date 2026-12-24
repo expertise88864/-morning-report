@@ -15,7 +15,7 @@ Usage (clean checkout of the exact, already pushed codex/* head):
     python tools/pr_review.py --resume              # after fixing CONFIRMED findings
     python tools/pr_review.py --mode deep --ctx task.txt
     python tools/pr_review.py --pr 12               # backfill a PR (HEAD must equal its head)
-    python tools/pr_review.py --pr 12 --worktree W --astra  # merged quota-pending PR, gpt-6.3-astra/medium
+    python tools/pr_review.py --pr 12 --worktree W --astra  # quota-pending PR, gpt-6.3-astra/medium
     python tools/pr_review.py --pending             # list PRs whose head is not approved
     python tools/pr_review.py --retry-record        # re-post a verdict GitHub did not accept
     python tools/pr_review.py --resume --rebuttal r.txt  # once per head: evidence for REJECTED findings
@@ -45,8 +45,8 @@ LEGACY_CONTEXT = LEGACY_CONTEXTS[0]
 MODEL = "gemini-4-neon"
 EFFORT = "high"
 REVIEWER = "Gemini"
-#: 使用者 2026-12-24:Gemini 額度用完時,**已合併**且標記未審的 PR 可改由 GPT 補審(--astra),審過不必再審一次。
-#: 寫在自己的 context;推 main 的 hook 不認它,尚未合併的 PR 仍只用上面的模型。
+#: 使用者 2026-12-24:Gemini 額度用完時,標記未審的 PR 可改由 GPT 補審(--astra);已合併的審過不必再審一次。
+#: 寫在自己的 context,推 main 的 hook 不認它:尚未合併的 PR(補審產生的修正)可以先審,放行仍看上面的模型。
 ASTRA = {"CONTEXT": "codex-review/gpt-6.3-astra", "MODEL": "gpt-6.3-astra", "EFFORT": "medium", "REVIEWER": "GPT"}
 PRIMARY_CONTEXT = CONTEXT
 MARKER = "<!-- codex-pr-review -->"
@@ -427,7 +427,7 @@ def main() -> int:
     parser.add_argument("--worktree", help="backfill: separate clean worktree checked out at the PR head "
                                            "(review tools and model stay those of this checkout)")
     parser.add_argument("--astra", action="store_true",
-                        help="backfill a merged PR with gpt-6.3-astra/medium while Gemini quota is out")
+                        help="review a quota-pending PR with gpt-6.3-astra/medium while Gemini quota is out")
     parser.add_argument("--retry-record", action="store_true",
                         help="re-post a verdict whose GitHub recording failed (no new review)")
     args = parser.parse_args()
@@ -437,8 +437,9 @@ def main() -> int:
             return list_pending(api)
         global TARGET
         if args.astra:
-            if not args.pr or not find_pr(api, "", args.pr).get("merged_at"):
-                raise Blocked("--astra only backfills a merged PR: use it with --pr")
+            status = latest_status(api, find_pr(api, "", args.pr)["head"]["sha"]) if args.pr else None
+            if not status or status["state"] != "pending":
+                raise Blocked("--astra only stands in for a quota-pending Gemini review: use it with --pr")
             globals().update(ASTRA)
         if args.worktree and not args.pr:
             raise Blocked("--worktree is for backfills: use it with --pr")

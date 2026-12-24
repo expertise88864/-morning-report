@@ -29,8 +29,8 @@ _DAY = _payload([
 
 
 class _Resp:
-    def __init__(self, payload):
-        self.payload = payload
+    def __init__(self, payload, day=None):
+        self.payload = {**payload, "date": day} if day else payload
 
     def raise_for_status(self):
         pass
@@ -63,7 +63,7 @@ def test_a_feed_from_another_day_is_replaced_by_that_days_official_quotes(feed_d
 
     def get(url, params=None, **kw):
         seen.update(params)
-        return _Resp(_DAY)
+        return _Resp(_DAY, params["date"])
     out = oq.ensure([{"Date": feed_day, "Code": "2330", "ClosingPrice": "1"}], get, degraded)
     assert seen["date"] == "20261215" and not degraded
     by_code = {r["Code"]: r for r in out}
@@ -97,7 +97,7 @@ def _bars(days, closes):
 
 def test_an_intraday_bar_is_never_taken_as_the_previous_close():
     _expect("2026-12-16")
-    rows = oq.ensure([], lambda *a, **k: _Resp(_DAY), [])
+    rows = oq.ensure([], lambda *a, **k: _Resp(_DAY, k["params"]["date"]), [])
     out = oq.align(_bars(["2026-12-14", "2026-12-15", "2026-12-16"], [2050.0, 2000.0, 2015.0]), "2330", rows)
     assert str(out.index[-1].date()) == "2026-12-15" and out["Close"].iloc[-1] == 2000.0
     assert out["Volume"].iloc[-1] == 100.0      # 同一天兩邊都有時,成交量維持 Yahoo 口徑
@@ -105,7 +105,7 @@ def test_an_intraday_bar_is_never_taken_as_the_previous_close():
 
 def test_a_missing_bar_is_filled_from_the_exchange():
     _expect("2026-12-16")
-    rows = oq.ensure([], lambda *a, **k: _Resp(_DAY), [])
+    rows = oq.ensure([], lambda *a, **k: _Resp(_DAY, k["params"]["date"]), [])
     out = oq.align(_bars(["2026-12-11", "2026-12-14"], [2060.0, 2050.0]), "2330", rows)
     assert len(out) == 3 and out["Close"].iloc[-1] == 2000.0 and out["Volume"].iloc[-1] == 36160506.0
     tz = _bars(["2026-12-14"], [2050.0]).tz_localize("Asia/Taipei")
@@ -138,7 +138,7 @@ def test_repair_rewrites_prices_once_and_keeps_other_features(monkeypatch):
 
     def get(url, params=None, **kw):
         calls.append(params["date"])
-        return _Resp(_day_with_index())
+        return _Resp(_day_with_index(), params["date"])
     assert not oq.trusted(history["2026-12-15"])
     assert oq.repair(history, get, []) == 1
     fixed = history["2026-12-15"]
@@ -155,7 +155,7 @@ def test_only_the_index_is_corrected_when_stock_prices_are_right(monkeypatch):
     monkeypatch.setattr(oq, "KNOWN_WRONG_SESSIONS", frozenset({"2026-12-15"}))
     stock = {"open": 2000.0, "close": 2000.0, "volume": 5.0}
     history = {"2026-12-15": {"session_date": "2026-12-15", "taiex_close": 37000.0, "stocks": {"2330": dict(stock)}}}
-    assert oq.repair(history, lambda *a, **k: _Resp(_day_with_index()), []) == 1
+    assert oq.repair(history, lambda *a, **k: _Resp(_day_with_index(), k["params"]["date"]), []) == 1
     assert history["2026-12-15"]["taiex_close"] == 38000.0 and history["2026-12-15"]["stocks"]["2330"] == stock
 
 
@@ -173,7 +173,7 @@ def test_known_wrong_days_are_checked_before_new_ones(monkeypatch):
     monkeypatch.setattr(oq, "KNOWN_WRONG_SESSIONS", frozenset({"2026-06-12"}))
     monkeypatch.setattr(oq, "CHECKS_PER_RUN", 1)
     history = {d: {"session_date": d, "stocks": {}} for d in ("2026-06-11", "2026-06-12", "2026-12-21")}
-    oq.repair(history, lambda *a, **k: _Resp(_day_with_index()), [])
+    oq.repair(history, lambda *a, **k: _Resp(_day_with_index(), k["params"]["date"]), [])
     assert [d for d in history if history[d].get("quotes_checked")] == ["2026-06-12"]
 
 

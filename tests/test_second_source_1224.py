@@ -122,8 +122,8 @@ def _quotes():
     return {"QQQ": {"date": "2026-12-23", "close": 677.26, "prev_close": 677.99, "change_pct": -0.11},
             "SPY": {"date": "2026-12-23", "close": 734.44, "prev_close": 728.70, "change_pct": 0.79},
             "TSM": {"date": "2026-12-23", "close": 349.85, "prev_close": 358.04, "change_pct": -2.29},
-            "MACRO": {"SOX": {"close": 9831.265, "prev_close": 10125.62, "change_pct": -2.91},
-                      "VIX": {"close": 15.68, "prev_close": 17.0, "change_pct": -7.76}},
+            "MACRO": {"SOX": {"session": "2026-12-23", "close": 9831.265, "prev_close": 10125.62, "change_pct": -2.91},
+                      "VIX": {"session": "2026-12-23", "close": 15.68, "prev_close": 17.0, "change_pct": -7.76}},
             "MARKET_HISTORY": {"TAIEX": [("2026-11-27", 39308.08), ("2026-12-21", 39520.69)]}}
 
 

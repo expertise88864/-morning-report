@@ -55,20 +55,22 @@ def merged(suspension: list | None) -> list[dict]:
             if isinstance(x, str) else x for x in order]
 
 
-def refetch(quotes: dict, fetch, wanted: int) -> None:
+def refetch(quotes: dict, fetch, names: list[str]) -> None:
     """組信前補抓一次天氣(2026-12-23 實信:來源對共用 IP 限流,兩地都 429,信上沒有天氣)。
 
-    第一次抓取在開場,組信約在十幾分鐘後;有地點缺席、或只拿到備援(資料較少)時才抓,抓得比較齊才換。"""
-    def quality(locs):
-        return len(locs), sum(not loc.get("source") for loc in locs)   # 主來源的地點不帶 source
-    have = quotes.get("WEATHER") or []
-    if quality(have) >= (wanted, wanted):
+    第一次抓取在開場,組信約在十幾分鐘後;有地點缺席、或只拿到備援(資料較少)時才抓,逐個地點取較好的那一次。"""
+    def main(loc):
+        return not loc.get("source")       # 主來源的地點不帶 source
+    have = {loc["name"]: loc for loc in quotes.get("WEATHER") or []}
+    if all(name in have and main(have[name]) for name in names):
         return
     try:
         again = fetch() or []
     except Exception as exc:  # noqa: BLE001 - 晨報不可斷
         print(f"[weather] 組信前補抓失敗: {type(exc).__name__}", flush=True)
         return
-    print(f"[weather] 組信前補抓(地點數, 主來源數):{quality(have)} → {quality(again)}", flush=True)
-    if quality(again) > quality(have):
-        quotes["WEATHER"] = again
+    better = {loc["name"]: loc for loc in again if loc["name"] not in have or (main(loc) and not main(have[loc["name"]]))}
+    print(f"[weather] 組信前補抓:換上 {'、'.join(better) or '無'}", flush=True)
+    if better:
+        have.update(better)
+        quotes["WEATHER"] = [have[name] for name in names if name in have]

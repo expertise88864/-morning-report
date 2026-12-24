@@ -101,10 +101,10 @@ def test_weather_is_fetched_again_only_when_a_place_is_missing():
         return run
     both, one = [{"name": "彰化市"}, {"name": "台中北區"}], [{"name": "彰化市"}]
     quotes = {"WEATHER": both}
-    wd.refetch(quotes, fetch([]), 2)
+    wd.refetch(quotes, fetch([]), ["彰化市", "台中北區"])
     assert calls == [] and quotes["WEATHER"] == both
     for before, got, after in ((one, both, both), ([], both, both), (one, [], one), (one, OSError("429"), one)):
         quotes = {"WEATHER": before}
-        wd.refetch(quotes, fetch(got), 2)
+        wd.refetch(quotes, fetch(got), ["彰化市", "台中北區"])
         assert quotes["WEATHER"] == after
     assert len(calls) == 4

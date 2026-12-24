@@ -433,8 +433,10 @@ class AstraBackfillTests(unittest.TestCase):
         self.assertTrue(self._pending("success", merged=None))          # 尚未合併:仍要目前的模型
         self.assertTrue(self._pending("success", primary="failure"))    # 目前的模型已要求修改,不可被蓋掉
 
-    def test_an_open_pr_is_refused(self):
-        api = FakeAPI(lambda path: {"number": 7, "merged_at": None, "head": {"sha": SHA}})
+    def test_only_a_quota_pending_pr_is_accepted(self):
+        verdict = [{"id": 1, "context": pr.PRIMARY_CONTEXT, "state": "failure", "creator": {"login": "owner"},
+                    "description": "REQUEST_CHANGES base=" + "a" * 40}]
+        api = FakeAPI(lambda path: {"number": 7, "merged_at": "x", "head": {"sha": SHA}} if path.startswith("/pulls") else verdict)
         for argv in (["x", "--astra"], ["x", "--astra", "--pr", "7"]):
             with mock.patch.object(pr, "API", lambda repo: api), mock.patch.object(sys, "argv", argv), \
                     mock.patch.object(pr, "run_review") as review:

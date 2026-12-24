@@ -2666,6 +2666,8 @@ def fetch_macro_indicators() -> dict:
                 "year_low": round(year_low, 3) if year_low else None,
             }
             out[name].update(_fresh.traded_on(name))
+            if name in _second.MACRO:
+                out[name]["session"] = str(_market_date(d.index[-1]))   # 第二來源要比對同一個交易日
             if name in {"10Y", "13W", "30Y"}:
                 out[name].update(source="Yahoo Finance", observed_on=_market_date(d.index[-1]))
         except Exception as e:
@@ -7358,7 +7360,9 @@ def backfill_model_history(model_history: list[dict],
         existing[row["session_date"]] = row
 
     errors = []
+    _checked = {day for day, row in existing.items() if row.get("quotes_checked")}
     repaired = _oq.repair(existing, _http_get, errors)
+    _checked = {day for day, row in existing.items() if row.get("quotes_checked")} - _checked   # 核對無誤也要存,否則每班重查同一批
     desired = sorted(set(sessions))[-MODEL_BACKFILL_TARGET_SESSIONS:]
     missing = [day for day in desired if day not in existing]
     label_refresh = [
@@ -7401,7 +7405,7 @@ def backfill_model_history(model_history: list[dict],
     else:
         labels_attached = 0
     merged = sorted(existing.values(), key=lambda item: item.get("session_date", ""))
-    if licensed or fetched_days or repaired:
+    if licensed or fetched_days or repaired or _checked:
         save_model_history_records(merged)
     report = {
         "licensed_records": len(licensed),
@@ -15161,8 +15165,8 @@ def fetch_weather() -> list[dict]:
                         "date": str(day), "wd": _wd,
                         "t_min": round(float((d.get("temperature_2m_min") or [])[i])),
                         "t_max": round(float((d.get("temperature_2m_max") or [])[i])),
-                        "rain_prob": int((d.get("precipitation_probability_max")
-                                          or [])[i] or 0),
+                        # 沒公布就留空(畫面是「—」),不可當成 0%
+                        "rain_prob": None if (p := (d.get("precipitation_probability_max") or [])[i]) is None else int(p),
                     })
                 except (IndexError, TypeError, ValueError):
                     continue        # 缺哪天就少哪天,不整包丟掉
@@ -15171,7 +15175,7 @@ def fetch_weather() -> list[dict]:
                 "name": name,
                 "t_min": round(float((d.get("temperature_2m_min") or [0])[0])),
                 "t_max": round(float((d.get("temperature_2m_max") or [0])[0])),
-                "rain_prob": int((d.get("precipitation_probability_max") or [0])[0]),
+                "rain_prob": int((d.get("precipitation_probability_max") or [None])[0]),   # 今天沒有就算抓取失敗,改用備援
                 "label": label,
                 # 颱風風雨評估用(km/h、mm;使用者要求 2026-07-15)
                 "rain_sum": round(float((d.get("precipitation_sum") or [0])[0] or 0), 1),
@@ -15427,7 +15431,7 @@ def _render_weather_html(locs: list[dict],
         return ""
     import html as _h
     parts = "<br>".join(
-        f"<b>{loc['name']}</b> {loc['t_min']}~{loc['t_max']}°C {loc['label']}・降雨 {loc['rain_prob']}%"
+        f"<b>{loc['name']}</b> {loc['t_min']}~{loc['t_max']}°C {_h.escape(str(loc['label']))}・降雨 {loc['rain_prob']}%"
         for loc in locs) if locs else "(天氣資料暫缺)"
     # 未來一週(2026-08-23 使用者要一週;2026-09-03:兩地各一行七格在
     # iPhone 上擠成三四行、對不齊 → 改成一張小表:一天一列、一地一欄)。
@@ -17188,8 +17192,16 @@ def update_top5_ledger(model_history: list, top5: list[dict],
             i0 = seq.index(tgt)
             # 清晨班次可能先存到前一天的開盤價,之後歷史才更正;還沒有成績的列,進場價對齊更正後的歷史。
             _opens = {c: _px(by_date.get(tgt) or {}, c, "open") for c in (e.get("entry") or {})}
-            if _opens and all(_opens.values()) and all(r.get("void") for r in (e.get("res") or {}).values()):
-                e["entry"] = _opens
+            if _opens and all(r.get("void") for r in (e.get("res") or {}).values()):
+                if all(_opens.values()):
+                    e["entry"] = _opens
+                elif (by_date.get(tgt) or {}).get("quotes_checked") and any(
+                        ((e.get("res") or {}).get(h) or {"reason": "corpact_coverage_gap"}).get("reason") == "corpact_coverage_gap"
+                        for h in ("5", "20")):
+                    # 核對後確定那天有持股沒成交:原本的進場價是別天的,不可拿來結算
+                    e.update(status="void", void_reason="entry_prices_incomplete",
+                             n_priced=sum(map(bool, _opens.values())), n_codes=len(_opens))
+                    continue
             for h in (5, 20):
                 hk = str(h)
                 _old = (e.get("res") or {}).get(hk)
@@ -23729,8 +23741,9 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
 
     _mark_phase("週末:公報/政策解析")
 
-    weather_html = _render_weather_html(weather or [], suspension or [],
-                                        cwa_alerts or [])
+    import weather_dedupe
+    weather_dedupe.refetch(_wx := {"WEATHER": weather or []}, fetch_weather, [n for n, _, _ in WEATHER_LOCATIONS])   # 與平日相同
+    weather_html = _render_weather_html(_wx["WEATHER"], suspension or [], cwa_alerts or [])
     sports_html = _render_sports_html(sports or {}, _htmllib)
     # 與平日報對稱:渲染「全部」載入的集,再把「這些」集標成已顯示(見下方 deliver_report)。
     # 若沿用 renderer 預設 14 集上限卻對 deliver_report 傳入完整 podcast_eps,第 15 集起會被
@@ -24161,6 +24174,7 @@ def _phase_taifex_and_chips(ctx) -> None:
 
     # 5.8 (Opt 1) 載入歷史記憶（450 天，供預測校準與回溯；prompt 仍只顯示近 7 天敘事流）
     history = load_history_state(days=450)
+    _index_open.backfill(history, _http_get, str(ctx.now_tpe.date()))   # 校準前先補 09:01 指數,同一班才不會前後用兩種對照值
 
     # 5.9 (Task B) 抓 TAIFEX 夜盤台指期
     print("[main] 抓 TAIFEX 夜盤台指期…")
@@ -25101,7 +25115,7 @@ def _phase_render(ctx) -> Optional[int]:
         print(f"[render] 來源連結索引建置失敗(改無連結): {e}", file=sys.stderr)
         quotes["NEWS_LINK_INDEX"] = []
     import weather_dedupe
-    weather_dedupe.refetch(quotes, fetch_weather, len(WEATHER_LOCATIONS))   # 開場被限流時,組信前再抓一次(12-23 實信)
+    weather_dedupe.refetch(quotes, fetch_weather, [n for n, _, _ in WEATHER_LOCATIONS])   # 開場被限流時,組信前再抓一次(12-23 實信)
     try:
         html = render_html(quotes, fair, predictions, analysis, report_date, mode)
     except Exception as e:      # noqa: BLE001 — 晨報不可斷

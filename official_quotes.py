@@ -117,7 +117,10 @@ def fetch_payload(session: str, get: Callable) -> dict:
                              "type": "ALLBUT0999"}, timeout=20,
             headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
     r.raise_for_status()
-    return r.json() or {}
+    payload = r.json() or {}
+    if payload.get("tables") and str(payload.get("date") or "") != session.replace("-", ""):
+        raise ValueError(f"回應日期是 {payload.get('date')},不是 {session}")
+    return payload
 
 
 def parse_day(payload: dict) -> list[dict]:
@@ -233,6 +236,10 @@ def _repair_record(record: dict, day_rows: list[dict], prior: list[dict]) -> Non
             pct_5d=pct(closes[-5] if len(closes) >= 5 else None),
             ma20_dist_pct=(pct(sum(window) / 20) if len(window) == 20 and all(window) else None))
     record["stocks"] = {c: s for c, s in (record.get("stocks") or {}).items() if c in official}
+    # 拿掉價格後,前五日名單可能不再到齊;還標成完整的話,訓練會悄悄少掉那幾檔(倖存者偏誤)
+    needed = {str(code) for p in prior[-5:] for code in (p.get("stocks") or {})}
+    if record.get("label_prices_complete") and not needed <= set(record.get("label_prices") or {}):
+        record["label_prices_complete"] = False
 
 
 def trusted(record: dict) -> bool:
@@ -246,6 +253,8 @@ def _prices_differ(record: dict, day_rows: list[dict]) -> bool:
     for source in ("stocks", "label_prices"):
         for code, stock in (record.get(source) or {}).items():
             row = official.get(code)
+            if not row and re.fullmatch(r"\d{4}", str(code)) and stock.get("close"):
+                return True             # 那天沒有成交,存著的一定是別天的價格
             if row and any(stock.get(k) and row[k] and abs(stock[k] / row[k] - 1) > 0.0005
                            for k in ("open", "close")):
                 return True

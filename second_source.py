@@ -20,8 +20,9 @@ _CNBC = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbo
 _TWSE = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"
 _HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
             "Accept": "application/json"}
-#: 收盤差距在這以內視為同一個收盤;漲跌幅差超過 `PCT_GAP` 個百分點才更正。
-CLOSE_GAP, PCT_GAP = 0.002, 0.1
+#: 收盤差超過 `CLOSE_GAP` 一定是兩個數字;漲跌幅差超過 `PCT_GAP` 個百分點才更正,而且收盤要相同
+#: (差距只剩捨入 `ROUNDING`),否則漲跌幅的差可能就來自收盤本身。
+CLOSE_GAP, ROUNDING, PCT_GAP = 0.002, 0.0004, 0.1
 
 
 def _float(value) -> float:
@@ -57,14 +58,20 @@ def taiex_sessions(get, today: str, months: int = 3) -> dict[str, tuple[float, f
             response = get(_TWSE, params={"date": first.strftime("%Y%m%d"), "response": "json"}, timeout=10,
                            headers=_HEADERS)
             response.raise_for_status()
+            month_rows = {}
             for row in response.json().get("data") or []:
                 year, month, day = row[0].split("/")
-                out[f"{int(year) + 1911}-{month}-{day}"] = (_float(row[1]), _float(row[4]))
+                month_rows[f"{int(year) + 1911}-{month}-{day}"] = (_float(row[1]), _float(row[4]))
+            if any(min(value) <= 0 for value in month_rows.values()):
+                raise ValueError("價格不是正數")
+            if not month_rows and (first.year, first.month) != (int(today[:4]), int(today[5:7])):
+                raise ValueError("整個月沒有資料")   # 只有本月初可能還沒有交易日
+            out.update(month_rows)      # 整個月都讀得懂才採用
         except Exception as exc:  # noqa: BLE001 - 少一個月就不核對,見下
             print(f"[second-source] 證交所 {first:%Y-%m} 歷史查詢失敗: {type(exc).__name__}", flush=True)
             break       # 再往前的月份接不起來,中間會缺一整個月
         first = (first - dt.timedelta(days=1)).replace(day=1)
-    return {day: value for day, value in sorted(out.items()) if day < today and min(value) > 0}
+    return {day: value for day, value in sorted(out.items()) if day < today}
 
 
 def _official_rows(rows: list, sessions: dict) -> list:
@@ -74,10 +81,10 @@ def _official_rows(rows: list, sessions: dict) -> list:
             + [r for r in rows if r[0] > last])
 
 
-def _compare(name: str, row: dict | None, session: str, other: tuple[str, float, float]) -> str:
+def _compare(name: str, row: dict | None, other: tuple[str, float, float]) -> str:
     """回傳 agreed／fixed／disagree／unchecked;fixed 時就地更正 `row` 的前收與漲跌幅。"""
     day, close, prev = other
-    ours = (row or {}).get("close")
+    ours, session = (row or {}).get("close"), str((row or {}).get("session") or (row or {}).get("date") or "")
     if not row or row.get("error") or row.get("stale") or not ours or day != session:
         return "unchecked"
     if abs(close / ours - 1) > CLOSE_GAP:
@@ -86,8 +93,11 @@ def _compare(name: str, row: dict | None, session: str, other: tuple[str, float,
     pct = (close / prev - 1) * 100
     if row.get("prev_close") and row.get("change_pct") is not None and abs(pct - row["change_pct"]) <= PCT_GAP:
         return "agreed"
+    if abs(close / ours - 1) > ROUNDING:
+        print(f"::warning::second_source_close_mismatch {name}: {ours} vs {close}", flush=True)
+        return "disagree"
     print(f"::warning::second_source_fixed {name}: {row.get('change_pct')}% -> {pct:.2f}%", flush=True)
-    row.update(prev_close=round(ours * prev / close, 4), change_pct=round(pct, 2), prev_source="cnbc")
+    row.update(prev_close=round(prev, 4), change_pct=round(pct, 2), prev_source="cnbc")
     return "fixed"
 
 
@@ -96,7 +106,6 @@ def check(quotes: dict, get, today: str) -> None:
     result: dict[str, list] = {"agreed": [], "fixed": [], "disagree": [], "unchecked": []}
     quotes["SECOND_SOURCE"] = result
     try:
-        session = str((quotes.get("QQQ") or {}).get("date") or "")
         with cf.ThreadPoolExecutor(2) as pool:
             taiex, us = pool.submit(taiex_sessions, get, today), pool.submit(us_quotes, get)
         try:
@@ -106,7 +115,7 @@ def check(quotes: dict, get, today: str) -> None:
             others = {}
         for key in SYMBOLS:
             row = (quotes.get("MACRO") or {}).get(key) if key in MACRO else quotes.get(key)
-            result[_compare(key, row, session, others[key]) if key in others else "unchecked"].append(key)
+            result[_compare(key, row, others[key]) if key in others else "unchecked"].append(key)
         rows, sessions = (quotes.get("MARKET_HISTORY") or {}).get("TAIEX"), taiex.result()
         if rows and sessions:
             quotes["MARKET_HISTORY"]["TAIEX"] = _official_rows(rows, sessions)

@@ -15,11 +15,20 @@ import sys
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from pandas.tseries import holiday as _hol
 
 #: 成交價與日線收盤要是同一個數字,漲跌幅才能拿來換算那一根的前收。
 SAME_CLOSE = 0.001
 #: 前收差到這個比例才算漏了一天(捨入誤差遠小於此)。
 MOVED = 0.001
+
+
+#: 紐約證交所固定休市日(國喪等臨時休市無法事先得知)。元旦遇週六不補假。
+_NYSE = _hol.AbstractHolidayCalendar("NYSE", [
+    _hol.Holiday("元旦", month=1, day=1, observance=_hol.sunday_to_monday), _hol.USMartinLutherKingJr, _hol.USPresidentsDay,
+    _hol.GoodFriday, _hol.USMemorialDay, _hol.Holiday("六月節", month=6, day=19, observance=_hol.nearest_workday),
+    _hol.Holiday("國慶", month=7, day=4, observance=_hol.nearest_workday), _hol.USLaborDay, _hol.USThanksgivingDay,
+    _hol.Holiday("耶誕", month=12, day=25, observance=_hol.nearest_workday)])
 
 
 def _number(value) -> float | None:
@@ -46,6 +55,19 @@ def missing_weekday(earlier: dt.date, later: dt.date) -> dt.date | None:
     return None
 
 
+def missing_session(earlier: dt.date, later: dt.date, exchange_tz: str, symbol: str = "") -> dt.date | None:
+    """漏掉的是哪一個交易日;說不準就回 None(12/23 與 12/28 之間不可補成耶誕節)。
+
+    美股扣掉固定休市日後取最後一天。其他市場與期貨沒有行事曆可查,只有唯一一個平日時才算數。
+    """
+    days = [d.date() for d in pd.bdate_range(earlier + dt.timedelta(days=1), later - dt.timedelta(days=1))]
+    if exchange_tz == "America/New_York" and "=" not in symbol:
+        closed = {d.date() for d in _NYSE.holidays(earlier, later)}
+        days = [d for d in days if d not in closed]
+        return days[-1] if days else None
+    return days[0] if len(days) == 1 else None
+
+
 def traded_on(meta: dict | None) -> dt.date | None:
     """中繼資料最新成交的當地日期。"""
     stamp = (meta or {}).get("regularMarketTime")
@@ -61,7 +83,7 @@ def fill(bars: pd.DataFrame, meta: dict | None, symbol: str = "") -> pd.DataFram
     if bars is None or len(bars) < 2:
         return bars
     last, before = bars.index[-1], bars.index[-2]
-    day = missing_weekday(before.date(), last.date())
+    day = missing_session(before.date(), last.date(), str((meta or {}).get("exchangeTimezoneName") or ""), symbol)
     prev = previous_close(meta, float(bars["Close"].iloc[-1])) if day else None
     # 中繼資料要屬於同一個交易日,否則漲跌幅是別天的
     if not prev or traded_on(meta) != last.date() or abs(prev / float(bars["Close"].iloc[-2]) - 1) <= MOVED:

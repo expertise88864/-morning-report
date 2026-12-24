@@ -11,6 +11,7 @@ import sys
 
 import bar_gaps
 import second_source
+import tw_holidays
 from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
 
 #: 分組 → (顯示名, 鍵, 代號, 是否為利率)
@@ -65,11 +66,13 @@ def _filled(yf, symbol: str, closes):
         return closes
 
 
-def measure(rows: list, close: float | None = None, session: str = "", prev: float | None = None) -> dict:
+def measure(rows: list, close: float | None = None, session: str = "", prev: float | None = None,
+            prev_day: str = "") -> dict:
     """由歷史收盤算各期間變化。`close` 是信裡要顯示的值,`session` 是它的交易日。
 
     比較基準一定要落在 `close` 之前:歷史最後一筆就是同一天時不能拿它當前一日。
-    `prev`:官方前一日收盤;歷史漏掉那一天時補回去,各期間才不會多算一天。
+    `prev`、`prev_day`:官方前一日收盤與它的日期;歷史漏掉那一天時補回去,各期間才不會多算一天。
+    日期對得上就是同一天(數字以官方為準);颱風等臨時休市時日期對不上但收盤相同,不補。
     """
     if not rows:
         return {}
@@ -81,8 +84,10 @@ def measure(rows: list, close: float | None = None, session: str = "", prev: flo
         same = abs(rows[-1][1] / close - 1) < 0.004
         # 最後一筆就是要顯示的那一天:用它的日期判斷「今年」,新年第一個交易日才不會算成去年
         past, session = (rows[:-1], rows[-1][0]) if same else (rows, "")
-    if prev and past and abs(past[-1][1] / prev - 1) > 0.0005:
-        past = past + [(past[-1][0], prev)]
+    # 知道日期的是證交所數字,漲跌幅兩位小數的換算誤差在 0.005% 內;其他市場兩次取數可能差一點點
+    if prev and past and abs(past[-1][1] / prev - 1) > (0.0001 if prev_day else 0.0005):
+        same_day = past[-1][0] == prev_day
+        past = (past[:-1] if same_day else past) + [(max(prev_day, past[-1][0]), prev)]
     if len(past) < 30:
         return {}
     values = [v for _, v in past]
@@ -111,6 +116,14 @@ def _known(quotes: dict, key: str) -> tuple[float | None, float | None, str]:
     return row.get("close"), row.get("prev_close"), str(row.get("observed_on") or row.get("date") or "")[:10]
 
 
+def _previous_day(session: str) -> str:
+    """加權指數 `session` 的前一個交易日;日期不明就回空字串。"""
+    try:
+        return tw_holidays.previous_session(dt.date.fromisoformat(session)).isoformat()
+    except ValueError:
+        return ""
+
+
 def rows(quotes: dict, label=lambda key, name: name) -> list:
     """[(分組, [列])];每列帶顯示名、收盤與各期間變化。整列沒有收盤就略過。"""
     history = quotes.get("MARKET_HISTORY") or {}
@@ -122,7 +135,8 @@ def rows(quotes: dict, label=lambda key, name: name) -> list:
             series = history.get(key) or []
             if key in ("TSM",) and (quotes.get("TSM") or {}).get("stale"):
                 continue
-            data = measure(series, close, session, prev if key in _EXACT_PREV else None)
+            data = measure(series, close, session, prev if key in _EXACT_PREV else None,
+                           _previous_day(session) if key == "TAIEX" else "")
             close = close or data.get("close")
             if not close:
                 continue

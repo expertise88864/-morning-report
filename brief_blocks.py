@@ -34,7 +34,7 @@ _CALL = re.compile(r"^[\s>*\-•]*判斷\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+)
 _CROSS = re.compile(r"^[\s>*\-•]*跨市場\s*\**\s*[｜|:：]\s*(.+)$")
 _SCENE = re.compile(r"^[\s>*\-•]*情境\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+)$")
 #: 模型常把「判斷」換成自己的主題(2026-12-23 實信:「- 加權與 2330 今日位置｜…」),照樣要認得。
-_ROW = re.compile(r"^[\s>]*([-*•]\s+|\d+[.、)]\s*)?\**([^|｜\s][^|｜]*[｜|].+)$")
+_ROW = re.compile(r"^[\s>]*([-*•]\s+|\d+(?:[、)]\s*|\.(?!\d)\s*))?\**([^|｜\s][^|｜]*[｜|].+)$")
 _LABEL_PREFIX = re.compile(r"^(?:結論|理由|看錯條件|什麼情況代表看錯)\s*[:：]\s*")
 _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
 _TAIL_LINKS = re.compile(r"(?:\s*\[[^\]\n]+\]\(https?://[^)\s]+\))+\s*$")
@@ -55,7 +55,7 @@ def _call_cells(line: str) -> list[str]:
         return _cells(call[1])
     row = _ROW.match(line)
     cells = _cells(row[2]) if row else []
-    if len(cells) >= 4 and len(cells[0]) <= 16:
+    if len(cells) >= 4 and (row[1] or len(cells[0]) <= 16):   # 有項目符號的四格一定是「主題｜結論｜理由｜條件」
         topic = cells[0].rstrip("：:")
         return cells[1:] if cells[1:4] == _ECHO else [f"{topic}：{cells[1]}", *cells[2:]]
     return cells if row and row[1] and len(cells) >= 2 else []

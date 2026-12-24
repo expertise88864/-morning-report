@@ -11,6 +11,8 @@ FIELD, CLOCK = "actual_0901_taiex", "09:01:00"
 _URL = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_INDEX"
 #: 每次最多補幾天(證交所會擋密集查詢)。平日只缺前一個交易日。
 MAX_PER_RUN = 3
+#: 本次執行已查到的值:校準、帳本結算與存檔用同一份,不重查,後面查詢失敗也不會遺失。
+_FOUND: dict[str, float] = {}
 
 
 def _number(value) -> float | None:
@@ -42,16 +44,30 @@ def backfill(history: list | None, get, today: str) -> int:
     waiting: dict = {}
     for record in history or []:
         day, opened = str(record.get("target_session_date") or ""), _number(record.get("actual_open_taiex"))
-        if day and day < today and opened and FIELD not in record:
-            waiting.setdefault(day, []).append(record)
-    filled = 0
-    for day in sorted(waiting, reverse=True)[:MAX_PER_RUN]:
-        try:
-            value = fetch(get, day)
-        except Exception as exc:  # noqa: BLE001 - 少一天對照值不可讓晨報斷
-            print(f"[index-open] {day} 09:01 指數查詢失敗: {type(exc).__name__}", flush=True)
-            break           # 被擋或斷線時不連續重試
-        for record in waiting[day]:
-            if value and abs(value / record["actual_open_taiex"] - 1) < 0.1:
+        if day and day < today and FIELD not in record:
+            waiting.setdefault(day, []).append((record, opened or _number(record.get("pred_taiex")), bool(opened)))
+    newest = max(waiting, default="")
+    filled = asked = 0
+    for day in sorted(waiting, reverse=True):
+        # 還沒回填官方開盤的只查最近一天(校準在回填之前);更早仍沒有的是休市日,不查
+        rows = waiting[day]
+        if not any(near for _, near, _ in rows) or (day != newest and not any(opened for _, _, opened in rows)):
+            continue
+        if day not in _FOUND:
+            if asked >= MAX_PER_RUN:
+                break
+            asked += 1
+            try:
+                value = fetch(get, day)
+            except Exception as exc:  # noqa: BLE001 - 少一天對照值不可讓晨報斷
+                print(f"[index-open] {day} 09:01 指數查詢失敗: {type(exc).__name__}", flush=True)
+                asked = MAX_PER_RUN     # 被擋或斷線時不連續重試;已查到的日子照樣寫入
+                continue
+            if not value:
+                continue
+            _FOUND[day] = value
+        value = _FOUND[day]
+        for record, near, _ in rows:
+            if near and abs(value / near - 1) < 0.1:
                 record[FIELD], filled = value, filled + 1
     return filled

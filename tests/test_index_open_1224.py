@@ -6,6 +6,11 @@ import index_open as io_
 import morning_report as mr
 
 
+@pytest.fixture(autouse=True)
+def _fresh_run(monkeypatch):
+    monkeypatch.setattr(io_, "_FOUND", {})
+
+
 class _Resp:
     def __init__(self, body):
         self._body = body

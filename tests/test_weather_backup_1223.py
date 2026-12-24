@@ -116,10 +116,10 @@ def test_backup_places_are_upgraded_before_rendering_but_never_downgraded():
     backup = [{"name": n, "source": wc.SOURCE} for n in NAMES]
     main = [{"name": n} for n in NAMES]
     quotes = {"WEATHER": backup}
-    wd.refetch(quotes, lambda: main, len(NAMES))
+    wd.refetch(quotes, lambda: main, NAMES)
     assert quotes["WEATHER"] == main
-    wd.refetch(quotes, lambda: pytest.fail("主來源齊全就不該再抓"), len(NAMES))
-    for worse in ([], main[:1], backup):
+    wd.refetch(quotes, lambda: pytest.fail("主來源齊全就不該再抓"), NAMES)
+    for worse in ([], backup):
         quotes = {"WEATHER": backup}
-        wd.refetch(quotes, lambda worse=worse: worse, len(NAMES))
+        wd.refetch(quotes, lambda worse=worse: worse, NAMES)
         assert quotes["WEATHER"] is backup

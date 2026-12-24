@@ -34,6 +34,13 @@ _LEVEL = (("TAIEX", re.compile(r"(加權(?:指數)?[^。；，,\n｜|]{0,10}(?:�
           ("2330", re.compile(r"((?:2330|台積電)[^。；，,\n｜|\d]{0,8}合理(?:參考)?(?:價|中樞)[^。；，,\n｜|\d]{0,6})(\d,?\d{3}(?:\.\d+)?)(\s*元)")))
 _LEVEL_SKIP = re.compile(r"若|站|破|守|低於|高於|以上|以下|上方|下方|上緣|下緣|支撐|壓力|上次|昨|原本|前次|區間")
 _OWN = re.compile(r"(偏多|偏空)(?=(?:的)?(?:判斷|立場)(?:就|即|便)?(?:被)?(?:推翻|失效|不成立|成立))")
+#: 這一句前面說的是假設、別天,或在問問題:句子裡的數字不是今天的事實。
+_IF = re.compile(r"若|如果|一旦|除非|假如|假設|倘|要是|能否|是否")
+_PAST = re.compile(r"昨|前天|前一|前次|上次|上週|原本|先前|當時|回測|\d+/\d+")
+#: 「偏空判斷推翻」前面只有這些字,才確定說的是本報自己的判斷(「外資的偏空判斷失效」不是)。
+_SELF = re.compile(r"(?:則|那麼|此時|就|代表|表示|即|本報|系統|我們|目前|今日|今天|的|這個|原|整體|「|[\s*#>\-•｜|])*")
+#: 沒寫主詞的開盤方向,前面只能是這些字;出現別的字就可能是別家公司。
+_NO_SUBJECT = re.compile(r"(?:今日|今天|今早|預估|預期|預計|估計|研判|可能|傾向|偏向|模型|判斷|結論|[一二三]|則|將|會|應|[\s*#>\-•｜|:：，,1-3])*")
 _LINK = re.compile(r"\[[^\]\n]*\]\([^)\n]*\)")
 #: 漲跌小於這個幅度(百分點)不判方向;開盤預測小於 `_FLAT` 視為平盤。
 _PCT_GAP, _FLAT = 0.15, 0.3
@@ -60,6 +67,11 @@ def _clause(text: str, start: int, end: int, stops: str = "。；;\n｜|") -> st
     return text[left:min(rights, default=len(text))]
 
 
+def _before(text: str, start: int, stops: str = "。；;\n") -> str:
+    """同一句裡、這個寫法之前的文字。"""
+    return text[max(text.rfind(ch, 0, start) for ch in stops) + 1:start]
+
+
 def _in_link(text: str, position: int) -> bool:
     return any(m.start() <= position < m.end() for m in _LINK.finditer(text))
 
@@ -69,7 +81,7 @@ def _day_claims(text: str, day: dict, log: list) -> str:
         key = next(k for k in _ENTITY if m[k])
         truth = day.get(key)
         near = _clause(text, m.start(), m.end(), "。；;\n｜|，,、")
-        if truth is None or _SKIP.search(near) or _in_link(text, m.start()):
+        if truth is None or _SKIP.search(near) or _IF.search(_before(text, m.start())) or _in_link(text, m.start()):
             return m[0]
         down = bool(m["verb"] and re.fullmatch(_DOWN, m["verb"])) or bool(m["sign"] and m["sign"] != "+")
         said = -float(m["number"]) if down else float(m["number"])
@@ -91,8 +103,12 @@ def _openings(text: str, level: dict, log: list) -> str:
             return m[0]
         if _TSMC.search(clause):
             known = [moves["2330"]] + ([moves["TAIEX"]] if _MARKET.search(clause) else [])
+        elif _MARKET.search(clause):
+            known = [moves["TAIEX"]]
+        elif _NO_SUBJECT.fullmatch(_before(text, m.start(), "。；;\n｜|")):
+            known = list(moves.values())
         else:
-            known = [moves["TAIEX"]] if _MARKET.search(clause) else list(moves.values())
+            return m[0]     # 「聯發科今日開高」:本報沒有這家公司的預測
         sign = 1 if (m["way"] or m["way2"]) == "高" else -1
         if any(v is None or abs(v) < _FLAT or v * sign > 0 for v in known):
             return m[0]
@@ -109,6 +125,9 @@ def _levels(text: str, level: dict, log: list) -> str:
             said = float(m[2].replace(",", ""))
             if not pred or not 0.001 < abs(said / pred - 1) < 0.1 or _LEVEL_SKIP.search(m[1]) or _LEVEL_SKIP.match(text[m.end():]):
                 return m[0]
+            before = _before(text, m.start())
+            if _IF.search(before) or _PAST.search(before) or _in_link(text, m.start()):
+                return m[0]
             log.append(m[0])
             return f"{m[1]}{pred:,.0f}{m[3]}"
         text = pattern.sub(fix, text)
@@ -123,7 +142,8 @@ def correct(text: str, known: dict) -> tuple[str, list]:
     text = _levels(text, known["level"], log)
 
     def own(m: re.Match) -> str:
-        if not known["stance"] or m[1] == known["stance"]:
+        if (not known["stance"] or m[1] == known["stance"] or _in_link(text, m.start())
+                or not _SELF.fullmatch(_before(text, m.start(), "。；;\n，,、：:"))):
             return m[0]
         log.append(text[m.start():m.end() + 6])
         return "上述"

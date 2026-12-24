@@ -51,7 +51,8 @@ def parse(doc: dict, name: str, geocode: str, now: dt.datetime) -> dict | None:
     # 渲染端把第一格當今天;今天缺任何一項就寧可沒有這個地點,也不拿明天冒充今天
     if not week or week[0]["date"] != today.isoformat() or week[0]["rain_prob"] is None:
         return None
-    sky = [(not 6 <= hour < 18, text) for hour, text in days[today].get("Weather", []) if text]   # 白天優先
+    sky = [(not 6 <= hour < 18, text) for hour, text in days[today].get("Weather", [])
+           if isinstance(text, str) and text.strip()]   # 白天優先
     if not sky:
         return None
     return {"name": name, "source": SOURCE, "label": min(sky, key=lambda x: x[0])[1], "week": week,

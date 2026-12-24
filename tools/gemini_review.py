@@ -403,6 +403,9 @@ def quota_error(events: list[dict], stderr: str) -> bool:
     results = [e.get("result") or {} for e in events if e.get("event") == "result"]
     lines = [line.strip() for line in stderr.splitlines() if line.strip()]
     if results:
+        # Without exactly one init event audit() stopped before it checked the model and the steps.
+        if sum(e.get("event") == "init" for e in events) != 1:
+            return False
         if len(results) != 1 or not lines or not lines[-1].startswith("AGY_ERROR:"):
             return False
         result = results[0]

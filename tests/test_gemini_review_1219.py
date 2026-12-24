@@ -355,6 +355,10 @@ def test_an_exhausted_account_quota_is_pending_not_an_error():
     (_quota_run(), AGY_429.replace("429,", "500,")),
     (_quota_run(), "AGY_ERROR: not json"),
     (_quota_run() + _quota_run()[-1:], AGY_429),
+    # 沒有 init 或有兩個:audit() 在檢查模型與步驟之前就停了,不能當成額度不足。
+    (_quota_run()[1:], AGY_429),
+    ([e for e in _quota_run(_step("write_to_file")) if e.get("event") != "init"], AGY_429),
+    (_quota_run()[:1] + _quota_run(_step("write_to_file")), AGY_429),
 ])
 def test_other_failed_runs_are_never_quota(events, stderr):
     assert g.quota_error(events, stderr) is False

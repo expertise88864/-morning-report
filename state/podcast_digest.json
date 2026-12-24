@@ -913,6 +913,108 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2463308520",
+        "title": "2026/12/24(四)中美休戰延長 年底聖誕劫 多頭能翻身?台股月線連三黑 美股到底了?【早晨財經速解讀】",
+        "title_key": "20261224四中美休戰延長年底聖誕劫多頭能翻身台股月線連三黑美股到底了早晨財經速解讀",
+        "published": "Thu, 24 Dec 2026 01:09:50 +0000",
+        "processed_at": "2026-12-24T08:14:50Z",
+        "digest": {
+          "summary_points": [
+            "主持人認為台股12月還跌9.36%、與美股月線翻紅分歧，昨日外資買103億元、投信賣77億元、自營商賣58億元，台銀證券大買台積電2348張護盤，顯示護盤焦點從防外資轉向防本土投信贖回潮；他研判目前較像上半年主動型ETF認賠殺出，不一定是被動型ETF全面贖回。",
+            "主持人解讀美中延長關稅與稀土協議6個月可消除關稅戰疑慮，但晶片管制法案在參眾兩院以331比0取得絕對多數，1月3日新國會後通過只是時間問題；中方反制可能收緊磁鐵、鍺、鎢出口，擴大美科技品安全審查，並檢討採購美國農產品與能源默契，短期未見大動作。",
+            "主持人指出五大CSP業者資本支出放緩後，自由現金流預估明年底至後年初翻正，可能是納指第一輪反彈動力；他觀察納指已突破10月下降趨勢線，費半距10740至11050壓力區約5至10%，美股狀態不差。",
+            "主持人以2026年AI大分化說明「產業成長不等於所有參與者都賺錢」：記憶體SanDisk漲191%、美光171%、SK海力士82%，聯發科161%、台積電38%，但輝達全年跌28%，軟體資安Palantir漲168%而甲骨文、微軟負報酬；他認為要看獲利與投資尺度平衡，而非花最多錢就掌握稀缺資源。",
+            "主持人主張聯準會緊縮週期必須到尾聲：11月PCE年增3.8%高於預期，核心PCE通膨貢獻3.4%創3年新高，AI貢獻約七分之一通膨，但精品、名表、球鞋、豪車等消費大幅降價顯示實體無法承受更多升息；他認為最好以盤代跌，讓估值與本益比回落、流動性寬鬆後再攻。"
+          ],
+          "tickers": [
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "台銀證券護盤大買、全年仍漲38%，但主持人未給明確買賣方向。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "台積電到目前為止還漲了38%",
+                "direction": ""
+              }
+            },
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出全年下跌28%，但SpaceX成為最大客戶並預計採購2500億美元晶片，屬「嫌貴仍不得不買」的需求。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "美光",
+              "code": "MU",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出今年記憶體股表現不差、美光漲171%，但波動大，未明確喊買。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Palantir",
+              "code": "PLTR",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人提到AI衍生資安需求讓Palantir漲168%，軟體股兩極化。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "元大台灣50",
+              "code": "0050",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人認為近期贖回應是主動型ETF，看不出與0050等被動型ETF太大相關。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為美股反彈狀態不差、納指突破10月下降趨勢線，但台股12月仍跌9.36%並出現投信贖回，本土籌碼相對疲弱；他主張市場最好以盤代跌，等通膨回落、聯準會緊縮週期到尾聲再攻。",
+          "action_view": "主持人建議不要追高，先等待估值與本益比回落、流動性寬鬆；思路是買股票要有浪漫想像力、賣股票要理性，時間到了再進場。",
+          "notable_quote": "買股票你要有浪漫的想像力賣股票你要有理性和現實中間你要學會睡覺",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "買股票你要有浪漫的想像力賣股票你要有理性和現實中間你要學會睡覺"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 5,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2462759595",
         "title": "2026/12/23(三)賣壓又來了 反彈盡頭?AI爆發 資源大短缺 誰能破瓶頸?【早晨財經速解讀】",
         "title_key": "20261223三賣壓又來了反彈盡頭ai爆發資源大短缺誰能破瓶頸早晨財經速解讀",
@@ -1705,122 +1807,6 @@
           }
         },
         "shown_at": "2026-12-10T22:16:33Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2452971894",
-        "title": "2026/12/9(三)輝達連五跌 台股還有救?升息在即 美股扛得住?【早晨財經速解讀】",
-        "published": "Wed, 09 Dec 2026 02:21:33 +0000",
-        "processed_at": "2026-12-09T04:39:01Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為美股近期量縮、買盤稀缺，反彈多為空單回補；紐約證交所與那斯達克創新低股票連續69天多於創新高，逼近2008年71天紀錄，市場廣度惡化、等待FOMC是否釋放流動性寬鬆。",
-            "主持人判斷本波下跌不是全球性系統風險，而是「誰有最多AI、誰估值下修最多」的區域分化：南韓、台股、恆生等AI密集市場回檔最深，歐洲僅跌約4.5%。",
-            "主持人指出輝達聽證會說法與法務長有落差、紐時報導質疑Megaspe成立目的是轉運晶片，加上台灣走私案與BIS新納管，出口管制風險升溫，使輝達及華碩、仁寶、技嘉等下游伺服器廠承壓。",
-            "主持人認為美中科技脫鉤長期反而造就台廠，台灣出口規模已超越日本、明年人均GDP可望破5萬美元；但短線出口管制與通膨升息預期壓抑台股。",
-            "主持人提到微軟AI主管稱刻意讓自研模型落後OpenAI/Anthropic兩到三個月，不搶技術第一、追求CP值，反映AI投入從前沿競賽轉向精打細算，可能影響算力需求節奏。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為出口管制、聽證會說法落差及台灣走私案增添輝達不確定性，股價壓力仍在。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "美超微",
-              "code": "SMCI",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為出口管制與台灣走私案壓力將蔓延至下游伺服器廠，美超微難免受影響。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "華碩",
-              "code": "2357",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人點名華碩等下游中端產品出口可能成為下一波管制開刀對象，短線有壓力。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "仁寶",
-              "code": "2324",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人點名仁寶等伺服器代工廠恐受出口管制與走私案波及，須留意壓力。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "技嘉",
-              "code": "2376",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人點名技嘉等下游伺服器廠可能被出口管制波及，股價承壓。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "微軟",
-              "code": "MSFT",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人提到微軟AI主管稱自研模型刻意落後前沿，策略轉向CP值，屬產業策略觀察而非股價方向。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為美股短線量縮、市場廣度惡化，反彈缺乏追買，等待FOMC流動性訊號；本波修正是AI/高估值集中下修而非全球系統風險，台股短線受出口管制與通膨升息預期壓抑，但中長期受惠美中脫鉤與供應鏈地位。",
-          "action_view": "主持人操作面傾向觀望，等待FOMC與出口管制明朗；提醒不要只思考表層因果，要考慮第二、三層連鎖反應；對台灣央行則建議小升半碼搭配安撫性談話，避免高強度升息。",
-          "notable_quote": "所以我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層第三層的連鎖反應",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "所以我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層第三層的連鎖反應"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 1,
-            "unverified": 5,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-09T22:20:42Z"
       }
     ]
   },
@@ -8658,6 +8644,97 @@
     "name": "All-In Podcast",
     "episodes": [
       {
+        "guid": "51387285-5a73-4972-886b-9e527dc71192",
+        "title": "Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
+        "title_key": "huggingfaceceoinsidetheopenaihacksellingtonvidiafightingforopensource",
+        "published": "Thu, 24 Dec 2026 04:08:00 +0000",
+        "processed_at": "2026-12-24T08:21:21Z",
+        "digest": {
+          "type": "json_object",
+          "summary_points": [
+            "來賓 Clement Delangue（Hugging Face 創辦人，交易完成後將加入 Nvidia）引述 Hugging Face 最新開源 AI 報告：在通用大型語言模型這類任務上，開源模型只落後前沿約 2 至 5 個月，但價格便宜約 6 倍；主持人並引 OpenRouter 資料指出，開源模型 token 佔比從年初約 20% 升到年底約 80%，金額卻只佔約 31%，他認為這正是前沿實驗室真正的壓力來源。",
+            "本集核心的市場邏輯：來賓稱業界普遍認為前沿實驗室的定價是貼著開源模型訂，沒有開源他們幾乎擁有無限定價權；因此任何拖慢開源的政策，最後都會讓 AI 整體變貴，這是他們反對華府以安全為名收緊開源模型的主要論據。",
+            "來賓披露，7 月那起事件數天內出現約 1.7 萬個動作、來源指向 OpenAI 的位址，他判斷是「AI 代理驅動的攻擊」；Hugging Face 因前沿模型 API 的防護欄無法用來自保，最後靠開源模型防守成功。他主張的監管是強制揭露資安事件這類依使用情境、風險分級的做法，而不是管制整個領域；並提到 Fortune 報導指 OpenAI 內部事前已有安全警示未被落實。",
+            "主持人直批 Anthropic（Claude）宣布禁止客戶拿其模型訓練競爭模型是「最反競爭的事」，並指 Anthropic 相關陣營正在華府遊說阻擋 Nvidia 收購 Hugging Face；來賓回應這是所謂的「AI 德性表態」，防護欄擋住的多是防守方，而 Hugging Face 絕大多數資產本來就是開源、可被複製，壟斷指控並不成立。",
+            "來賓給企業的建議是不要只租用前沿 API：他以 Coinbase、Harvey 等公司為例，指出它們用開源模型自行後訓練後，在自家場景反而勝過前沿模型，並把這比作 15 年前企業自建軟體。主持人也說，自己投資的上百間新創正反覆評估：是否要把資料與 token 預算交出去、養大未來的競爭者。",
+            "來賓看好美國開源勢力回歸：Amazon 新開源模型（貝佐斯推文）、Thinking Machines、Arcee、Reflection、Recursive 等；他預測明年「機器人 AI」與「AI 科學」會大爆發（Hugging Face 上科學資料集一年增 5 倍，機器人資料集已成第二大類，微型機器人今年賣出近 5 萬台）。",
+            "本地端 AI 是下一個硬體循環的關鍵推動力：來賓說今年是 Apple 首次因 AI 真正帶動銷售（Mac Mini 售罄、Mac Studio 接棒），Apple 有機會成為本地 AI 之王；主持人則推論，手機端本地模型可用會重啟整個換機週期，而全球個人裝置閒置的運算力也是新增的算力來源。"
+          ],
+          "tickers": [
+            {
+              "name": "Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "來賓力挺公司與黃仁勳，強調 Nvidia 創辦並主導美國在 AI 與晶片上的領導地位（全球 AI 算力 72–78% 在美國），並承諾維持 Hugging Face 中立、加碼開源。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I know that if people got introduced to NVIDIA during this tough time, and I think it gave them the wrong impression of the company, the reality is for us who've been in AI for 10 years, we've seen how amazing a company it is, you know, how they started the revolution, how they created the American leadership in AI and in chips, right?",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓看好 Amazon 推出的新開源模型，認為它與 Nvidia 一樣有推廣開源 AI 的強烈誘因，且握有算力與人才，若持續迭代有機會帶動美國開源回歸。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "It's amazing. It's amazing because, you know, similarly to Nvidia, Nvidia has all the incentives to really push open source because, you know, they want as many companies as possible to become AI companies. It's the same for Amazon, right?",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Apple",
+              "code": "AAPL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "來賓指出今年是 Apple 首次感受到 AI 真正拉動銷售，並認為它具備成為本地 AI 稱霸者的條件；主持人則認為手機端模型可用將重啟換機週期。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "So I think it was some sort of a realization for them and they could absolutely become the kings of local AI. They have everything they need to really be killing it there.",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人砲轟其禁止客戶用模型訓練競爭模型的政策最反競爭，並指其相關陣營遊說阻擋 Nvidia 收購 Hugging Face；來賓則稱其防護欄是「AI 德性表態」，反而讓世界更不安全。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "This seems to be one of the most anti-competitive things I've ever heard. It would be like Microsoft saying during the PC era, we made Windows, we made the PC, you can't use our PCs to make PCs or operating systems or we'll stop you.",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人與來賓雖都主張美國必須維持 AI 領導地位，但反對把美中 AI 競爭說成「戰爭」或走向全面脫鉤，認為在晶片與人才高度國際化的供應鏈下應 de-risk 而非脫鉤，並以開放原始碼生態維持美國的優勢。",
+          "action_view": "",
+          "notable_quote": "We sometimes in the industry, we say that they actually fix their price based on open source, meaning that the more you slow down open source, basically, without open source, they almost have kind of like infinite pricing power.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "We sometimes in the industry, we say that they actually fix their price based on open source, meaning that the more you slow down open source, basically, without open source, they almost have kind of like infinite pricing power."
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 3,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "d9f3c696-ac10-49e2-a5a7-b86cae0625cb",
         "title": "Lutnick Testifies, Market Rallies, RSI Potential, Buffett's Leaked Will",
         "title_key": "lutnicktestifiesmarketralliesrsipotentialbuffettsleakedwill",
@@ -9469,75 +9546,6 @@
             "attributed": 1,
             "non_investment": 2,
             "unverified": 4,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-09-16T00:00:09Z"
-      },
-      {
-        "guid": "7bdf1a10-126c-402c-9320-6678149a2aff",
-        "title": "Jensen Huang: The Doomer Hoax, Superintelligence Is Here, and The Future of AI (ft. President Trump)",
-        "published": "Mon, 14 Sep 2026 21:24:00 +0000",
-        "processed_at": "2026-09-15T07:21:28Z",
-        "digest": {
-          "summary_points": [
-            "Jensen 反駁 AI 末日論：過去「放射科醫師被 AI 取代」「6–12 個月內 90% 程式碼由 AI 生成」「50% 初階白領工作消失」等預測全部落空，他直言這些預測「是編造出來的」、不負責任；真正的問題都出自算力最多的前沿實驗室，應以工程 root cause 方式解決，而非據此擴大監管扼殺產業，這是他對 AI 資本支出可持續的多頭底層邏輯。",
-            "開源模型是他眼中美國贏 AI 競賽的關鍵：過去 6 個月有 4,000 億美元創投資金流入 AI 原生公司，其中 80% 使用開源模型，若沒有開源，這些公司根本無法實現夢想；關閉模型與開源模型兩者都需要（他把封閉模型比喻為瓶裝水），美國要贏不是少數科技公司贏，而是每個產業、每位研究者與學生都贏。",
-            "NVIDIA 的資本配置是「AI 的銀行」模式：以 land power shell 搭配 BlackRock、Goldman 等融資能力，並從上游供應鏈（Corning、Lumentum、TSMC、記憶體廠）一路看到下游資料中心與電力瓶頸，早在成長爆發前就跟這些公司合作；策略是「往上做到需要為止、往下盡可能低」，發明必要技術後讓千花齊放，而不是自己搶進應用層賺那一層的錢（他把封閉模型與開源並存比喻為瓶裝水與免費的水）。",
-            "算力供給的結構性缺口：超大規模雲端一年只規劃一次、在劇烈波動的市場中「幾乎總是估錯」，反觀區域型 neocloud 反應快、懂自己地區的 land power shell，形成分散式算力網路；NVIDIA 已在澳洲 Firmas、東南亞 IOH 等地把規模推到 GW 級，他樂見出現 5 家以上超大規模業者與成千上百家 neocloud。",
-            "中國先進微影：Jensen 認為中國「native grown」、大約 2030 年前就會做出自己的先進微影設備，並直言 2030 就在眼前；他對中國的評價是「很擅長大量生產」，這只是時間問題。他同時認為在自駕、蛋白質合成等窄領域已經達到超智慧（表現優於人類）。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "Jensen 親口說明公司策略是往上做到需要為止、往下盡可能低，全面解決生態瓶頸並讓所有 AI 實驗室都跑在 NVIDIA 平台上，而不去搶應用層的利潤。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "台積電",
-              "code": "TSM",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "被點名為支撐 NVIDIA 長期供應鏈的關鍵夥伴之一，NVIDIA 早在成長爆發前就與其合作布局。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "in order for us to succeed a whole bunch of companies has to support me you know it's got a corning corning has to support me Lumentum and you know TSMC of course and memory companies and so we started working with all of these companies long before the revolution the growth came so that the growth could happen now",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Hugging Face",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人稱這樁收購是「最具影響力的收購之一」，不只是一筆交易，是 NVIDIA 切入開源與模型服務生態的關鍵一步。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "Let's talk about open source for a second. I mean, this hugging phase, we were communicating about this, and I said it's going to be one of the most consequential acquisitions. I don't even want to call it a transaction because I think it's more important than that. Give us your first principles, explanation of open source versus closed source versus open weights and how the ecosystem should fit together over time.",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "NVIDIA 的資本配置思路是沿供應鏈上下游找瓶頸並提前投資（land power shell、電力、記憶體與供應鏈夥伴），策略定調「往上做到需要為止、往下盡可能低」，讓生態系百花齊放而非自己吃下應用層市場。",
-          "notable_quote": "I think the race is really about who exploits the technology best.",
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 2,
             "invalid": 0
           }
         },

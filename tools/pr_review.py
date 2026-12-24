@@ -15,6 +15,7 @@ Usage (clean checkout of the exact, already pushed codex/* head):
     python tools/pr_review.py --resume              # after fixing CONFIRMED findings
     python tools/pr_review.py --mode deep --ctx task.txt
     python tools/pr_review.py --pr 12               # backfill a PR (HEAD must equal its head)
+    python tools/pr_review.py --pr 12 --worktree W --astra  # merged quota-pending PR, gpt-6.3-astra/medium
     python tools/pr_review.py --pending             # list PRs whose head is not approved
     python tools/pr_review.py --retry-record        # re-post a verdict GitHub did not accept
     python tools/pr_review.py --resume --rebuttal r.txt  # once per head: evidence for REJECTED findings
@@ -43,6 +44,11 @@ LEGACY_CONTEXTS = ("gemini-review/gemini-4-neon-xhigh", "codex-review/gpt-6.3-as
 LEGACY_CONTEXT = LEGACY_CONTEXTS[0]
 MODEL = "gemini-4-neon"
 EFFORT = "high"
+REVIEWER = "Gemini"
+#: 使用者 2026-12-24:Gemini 額度用完時,**已合併**且標記未審的 PR 可改由 GPT 補審(--astra),審過不必再審一次。
+#: 寫在自己的 context;推 main 的 hook 不認它,尚未合併的 PR 仍只用上面的模型。
+ASTRA = {"CONTEXT": "codex-review/gpt-6.3-astra", "MODEL": "gpt-6.3-astra", "EFFORT": "medium", "REVIEWER": "GPT"}
+PRIMARY_CONTEXT = CONTEXT
 MARKER = "<!-- codex-pr-review -->"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 QUOTA = re.compile(r"usage limit|rate limit|try again at|quota", re.I)
@@ -230,7 +236,8 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
     if resume_session and rebuttal:
         # Evidence for findings Claude Code REJECTED; the reviewer re-checks it itself.
         env["CODEX_REVIEW_REBUTTAL_FILE"] = rebuttal
-    args = [sys.executable, "-X", "utf8", wrapper()]
+    args = ([bash(), "tools/codex_review.sh"] if MODEL == ASTRA["MODEL"]
+            else [sys.executable, "-X", "utf8", wrapper()])
     args += ["resume", resume_session] if resume_session else [mode, base] + ([ctx] if ctx else [])
     state = ROOT / ".codex-review"
     # A wrapper that refuses before calling the CLI leaves the previous round's
@@ -266,10 +273,10 @@ def record(api: API, pr: dict, verdict: str, base: str, head: str, session: str,
     findings = message.strip() or "(no review message)"
     if len(findings) > MAX_COMMENT:
         findings = findings[:MAX_COMMENT] + "\n\n…(truncated)"
-    note = {"QUOTA_PENDING": "Gemini quota exhausted. **Pending is not approval**; rerun "
+    note = {"QUOTA_PENDING": f"{REVIEWER} quota exhausted. **Pending is not approval**; rerun "
                              "`python tools/pr_review.py` on this head when quota returns.",
             "ERROR": "Review did not produce a verified verdict; this round does not count."}.get(verdict, "")
-    body = (f"{MARKER}\n### Gemini PR review: **{verdict}**\n\n"
+    body = (f"{MARKER}\n### {REVIEWER} PR review: **{verdict}**\n\n"
             f"| | |\n|---|---|\n| model / effort | `{MODEL}` / `{EFFORT}` (read-only, identity verified) |\n"
             f"| range | `{base}..{head}` |\n| round | {('resume + rebuttal' if rebuttal else 'resume') if resume else 'first'} |\n"
             f"| session | `{session}` |\n\n"
@@ -286,7 +293,7 @@ def reviewed_base(api: API, sha: str) -> str:
     推 main 仍只認目前 context。"""
     owner = api.repo.split("/")[0].lower()
     statuses = api.call("GET", f"/commits/{sha}/statuses?per_page=100") or []
-    for context in (CONTEXT, *LEGACY_CONTEXTS):
+    for context in dict.fromkeys((CONTEXT, PRIMARY_CONTEXT, *LEGACY_CONTEXTS)):
         base = _base_in(statuses, context, owner)
         if base:
             return base
@@ -329,6 +336,10 @@ def list_pending(api: API) -> int:
         status = latest_status(api, head)
         if status and status["state"] == "success":
             continue
+        if status and status["state"] == "pending" and pr.get("merged_at"):
+            backfill = latest_status(api, head, ASTRA["CONTEXT"])
+            if backfill and backfill["state"] == "success":
+                continue   # 已合併、額度不足時改由 GPT 補審並 APPROVE(使用者 2026-12-24)
         legacy = None if status else next(filter(None, (latest_status(api, head, c) for c in LEGACY_CONTEXTS)), None)
         if legacy and legacy["state"] == "success" and pr.get("merged_at"):
             continue   # 已合併、切換前依當時規定(舊模型)APPROVE;還開著的仍要新模型審
@@ -415,6 +426,8 @@ def main() -> int:
     parser.add_argument("--pending", action="store_true", help="list PRs whose head lacks APPROVE")
     parser.add_argument("--worktree", help="backfill: separate clean worktree checked out at the PR head "
                                            "(review tools and model stay those of this checkout)")
+    parser.add_argument("--astra", action="store_true",
+                        help="backfill a merged PR with gpt-6.3-astra/medium while Gemini quota is out")
     parser.add_argument("--retry-record", action="store_true",
                         help="re-post a verdict whose GitHub recording failed (no new review)")
     args = parser.parse_args()
@@ -423,6 +436,10 @@ def main() -> int:
         if args.pending:
             return list_pending(api)
         global TARGET
+        if args.astra:
+            if not args.pr or not find_pr(api, "", args.pr).get("merged_at"):
+                raise Blocked("--astra only backfills a merged PR: use it with --pr")
+            globals().update(ASTRA)
         if args.worktree and not args.pr:
             raise Blocked("--worktree is for backfills: use it with --pr")
         TARGET = backfill_target(args.worktree) if args.worktree else None

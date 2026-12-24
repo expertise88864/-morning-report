@@ -2,7 +2,9 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("pr_review", ROOT / "tools" / "pr_review.py")
@@ -397,6 +399,59 @@ class LegacyContextTests(unittest.TestCase):
         legacy = [{"id": 1, "context": older, "creator": owner,
                    "description": "quota-pending base=" + "c" * 40}]
         self.assertEqual(pr.reviewed_base(FakeAPI(lambda path: legacy), SHA), "c" * 40)
+
+
+class AstraBackfillTests(unittest.TestCase):
+    """使用者 2026-12-24:額度不足、已合併的 PR 改由 gpt-6.3-astra / medium 補審,審過不必再審。"""
+
+    def setUp(self):
+        for name in pr.ASTRA:
+            patcher = mock.patch.object(pr, name, getattr(pr, name))
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _pending(self, astra_state, merged="2026-12-24", primary="pending"):
+        import contextlib
+        import io
+        owner = {"login": "owner"}
+        statuses = [{"id": 1, "context": pr.PRIMARY_CONTEXT, "state": primary, "creator": owner,
+                     "description": "quota-pending base=" + "a" * 40}]
+        if astra_state:
+            statuses.append({"id": 2, "context": pr.ASTRA["CONTEXT"], "state": astra_state, "creator": owner,
+                             "description": "x base=" + "a" * 40})
+        rows = [{"number": 7, "title": "t", "state": "closed", "merged_at": merged, "head": {"sha": SHA}}]
+        api = FakeAPI(lambda path: rows if path.startswith("/pulls") else statuses)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pr.list_pending(api)
+        return "#7 " in out.getvalue()
+
+    def test_only_a_merged_pending_pr_is_settled_by_the_backfill(self):
+        self.assertFalse(self._pending("success"))
+        self.assertTrue(self._pending(None))
+        self.assertTrue(self._pending("failure"))
+        self.assertTrue(self._pending("success", merged=None))          # 尚未合併:仍要目前的模型
+        self.assertTrue(self._pending("success", primary="failure"))    # 目前的模型已要求修改,不可被蓋掉
+
+    def test_an_open_pr_is_refused(self):
+        api = FakeAPI(lambda path: {"number": 7, "merged_at": None, "head": {"sha": SHA}})
+        for argv in (["x", "--astra"], ["x", "--astra", "--pr", "7"]):
+            with mock.patch.object(pr, "API", lambda repo: api), mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(pr, "run_review") as review:
+                self.assertEqual(pr.main(), 1)
+                review.assert_not_called()
+        self.assertEqual(pr.CONTEXT, pr.PRIMARY_CONTEXT)
+
+    def test_the_codex_wrapper_is_used_and_the_base_comes_from_the_pending_status(self):
+        for name, value in pr.ASTRA.items():
+            setattr(pr, name, value)
+        with mock.patch.object(pr.subprocess, "run") as run, mock.patch.object(pr, "bash", lambda: "bash"):
+            run.return_value.returncode = 5
+            pr.run_review("targeted", "a" * 40, SHA, None, None)
+        self.assertEqual(run.call_args[0][0][:3], ["bash", "tools/codex_review.sh", "targeted"])
+        pending = [{"id": 1, "context": pr.PRIMARY_CONTEXT, "creator": {"login": "owner"},
+                    "description": "quota-pending base=" + "c" * 40}]
+        self.assertEqual(pr.reviewed_base(FakeAPI(lambda path: pending), SHA), "c" * 40)
 
 
 class LegacyBaseTests(unittest.TestCase):

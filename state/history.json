@@ -30,6 +30,7 @@
     "actual_open_00662": 120.05,
     "actual_open_0050": 97.65,
     "actual_open_taiex": 41830.42,
+    "actual_0901_taiex": 42369.36,
     "actual_taiex_prev_close": 41751.75,
     "prev_close_2330": 2270.0,
     "prev_close_00662": 119.45
@@ -65,6 +66,7 @@
     "actual_open_00662": 117.55,
     "actual_open_0050": 94.0,
     "actual_open_taiex": 41095.82,
+    "actual_0901_taiex": 40565.83,
     "actual_taiex_prev_close": 41172.36,
     "prev_close_2330": 2265.0,
     "prev_close_00662": 118.8
@@ -100,6 +102,7 @@
     "actual_open_00662": 117.65,
     "actual_open_0050": 94.35,
     "actual_open_taiex": 40883.42,
+    "actual_0901_taiex": 40735.65,
     "actual_taiex_prev_close": 40891.82,
     "prev_close_2330": 2240.0,
     "prev_close_00662": 117.8
@@ -135,6 +138,7 @@
     "actual_open_00662": 117.4,
     "actual_open_0050": 93.0,
     "actual_open_taiex": 40204.16,
+    "actual_0901_taiex": 40282.03,
     "actual_taiex_prev_close": 40175.56,
     "prev_close_2330": 2205.0,
     "prev_close_00662": 117.2
@@ -170,6 +174,7 @@
     "actual_open_00662": 118.4,
     "actual_open_0050": 94.8,
     "actual_open_taiex": 40263.18,
+    "actual_0901_taiex": 41032.95,
     "actual_taiex_prev_close": 40020.82,
     "prev_close_2330": 2185.0,
     "prev_close_00662": 117.35
@@ -207,6 +212,7 @@
     "actual_open_00662": 119.6,
     "actual_open_0050": 96.3,
     "actual_open_taiex": 41447.92,
+    "actual_0901_taiex": 41893.0,
     "actual_taiex_prev_close": 41368.21,
     "prev_close_2330": 2230.0,
     "prev_close_00662": 119.2
@@ -244,6 +250,7 @@
     "actual_open_00662": 120.6,
     "actual_open_0050": 99.55,
     "actual_open_taiex": 42667.87,
+    "actual_0901_taiex": 43200.13,
     "actual_taiex_prev_close": 42267.97,
     "prev_close_2330": 2255.0,
     "prev_close_00662": 119.5
@@ -281,6 +288,7 @@
     "actual_open_00662": 120.6,
     "actual_open_0050": 101.6,
     "actual_open_taiex": 43708.89,
+    "actual_0901_taiex": 44012.7,
     "actual_taiex_prev_close": 43644.4,
     "prev_close_2330": 2310.0,
     "prev_close_00662": 120.8
@@ -320,6 +328,7 @@
     "actual_open_00662": 121.5,
     "actual_open_0050": 102.4,
     "actual_open_taiex": 43842.26,
+    "actual_0901_taiex": 44522.3,
     "actual_taiex_prev_close": 43525.37,
     "prev_close_2330": 2270.0,
     "prev_close_00662": 120.25
@@ -461,6 +470,7 @@
     "actual_open_00662": 121.2,
     "actual_open_0050": 104.0,
     "actual_open_taiex": 44240.8,
+    "actual_0901_taiex": 44640.28,
     "actual_taiex_prev_close": 44256.8,
     "prev_close_2330": 2300.0,
     "prev_close_00662": 121.15
@@ -602,6 +612,7 @@
     "actual_open_00662": 121.75,
     "actual_open_0050": 103.2,
     "actual_open_taiex": 43815.48,
+    "actual_0901_taiex": 44670.04,
     "actual_taiex_prev_close": 43636.44,
     "prev_close_2330": 2295.0,
     "prev_close_00662": 120.2
@@ -743,6 +754,7 @@
     "actual_open_00662": 122.6,
     "actual_open_0050": 105.25,
     "actual_open_taiex": 44872.82,
+    "actual_0901_taiex": 45244.25,
     "actual_taiex_prev_close": 44732.94,
     "prev_close_2330": 2355.0,
     "prev_close_00662": 122.1
@@ -884,6 +896,7 @@
     "actual_open_00662": 122.3,
     "actual_open_0050": 106.3,
     "actual_open_taiex": 45388.93,
+    "actual_0901_taiex": 45800.81,
     "actual_taiex_prev_close": 45337.91,
     "prev_close_2330": 2355.0,
     "prev_close_00662": 122.75
@@ -1544,6 +1557,7 @@
     "actual_open_00662": 124.0,
     "actual_open_0050": 107.3,
     "actual_open_taiex": 45660.46,
+    "actual_0901_taiex": 46281.43,
     "actual_taiex_prev_close": 45557.31,
     "prev_close_2330": 2380.0,
     "prev_close_00662": 123.15
@@ -2209,6 +2223,7 @@
     "actual_open_00662": 123.2,
     "actual_open_0050": 106.75,
     "actual_open_taiex": 46364.07,
+    "actual_0901_taiex": 45962.42,
     "actual_taiex_prev_close": 46459.16,
     "prev_close_2330": 2425.0,
     "prev_close_00662": 123.95
@@ -2773,6 +2788,7 @@
     "actual_open_00662": 121.55,
     "actual_open_0050": 105.0,
     "actual_open_taiex": 45619.82,
+    "actual_0901_taiex": 45473.58,
     "actual_taiex_prev_close": 45677.46,
     "prev_close_2330": 2385.0,
     "prev_close_00662": 123.05
@@ -3478,6 +3494,7 @@
     "actual_open_00662": 117.9,
     "actual_open_0050": 98.05,
     "actual_open_taiex": 44507.49,
+    "actual_0901_taiex": 42438.01,
     "actual_taiex_prev_close": 45070.94,
     "prev_close_2330": 2365.0,
     "prev_close_00662": 122.05
@@ -4183,6 +4200,7 @@
     "actual_open_00662": 119.15,
     "actual_open_0050": 102.1,
     "actual_open_taiex": 43687.62,
+    "actual_0901_taiex": 43967.85,
     "actual_taiex_prev_close": 43502.78,
     "prev_close_2330": 2295.0,
     "prev_close_00662": 118.15
@@ -4888,6 +4906,7 @@
     "actual_open_00662": 118.1,
     "actual_open_0050": 102.6,
     "actual_open_taiex": 44581.45,
+    "actual_0901_taiex": 44251.41,
     "actual_taiex_prev_close": 44704.44,
     "prev_close_2330": 2305.0,
     "prev_close_00662": 119.8
@@ -5595,6 +5614,7 @@
     "actual_open_00662": 116.35,
     "actual_open_0050": 100.0,
     "actual_open_taiex": 43172.21,
+    "actual_0901_taiex": 43176.18,
     "actual_taiex_prev_close": 43225.54,
     "prev_close_2330": 2255.0,
     "prev_close_00662": 117.55
@@ -6300,6 +6320,7 @@
     "actual_open_00662": 120.05,
     "actual_open_0050": 103.25,
     "actual_open_taiex": 43587.63,
+    "actual_0901_taiex": 44778.63,
     "actual_taiex_prev_close": 43149.46,
     "prev_close_2330": 2250.0,
     "prev_close_00662": 117.05
@@ -7005,6 +7026,7 @@
     "actual_open_00662": 122.2,
     "actual_open_0050": 105.1,
     "actual_open_taiex": 44447.87,
+    "actual_0901_taiex": 45423.55,
     "actual_taiex_prev_close": 44169.04,
     "prev_close_2330": 2310.0,
     "prev_close_00662": 120.05
@@ -7710,6 +7732,7 @@
     "actual_open_00662": 123.5,
     "actual_open_0050": 106.05,
     "actual_open_taiex": 45500.08,
+    "actual_0901_taiex": 45737.69,
     "actual_taiex_prev_close": 45396.99,
     "prev_close_2330": 2375.0,
     "prev_close_00662": 122.45
@@ -8415,6 +8438,7 @@
     "actual_open_00662": 122.0,
     "actual_open_0050": 105.0,
     "actual_open_taiex": 45685.27,
+    "actual_0901_taiex": 45243.82,
     "actual_taiex_prev_close": 45809.19,
     "prev_close_2330": 2400.0,
     "prev_close_00662": 123.85
@@ -9120,6 +9144,7 @@
     "actual_open_00662": 122.4,
     "actual_open_0050": 107.0,
     "actual_open_taiex": 45972.26,
+    "actual_0901_taiex": 46291.87,
     "actual_taiex_prev_close": 45877.39,
     "prev_close_2330": 2385.0,
     "prev_close_00662": 122.4
@@ -10523,6 +10548,7 @@
     "actual_open_00662": 123.0,
     "actual_open_0050": 109.45,
     "actual_open_taiex": 46679.57,
+    "actual_0901_taiex": 47410.57,
     "actual_taiex_prev_close": 46465.2,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 121.8
@@ -11178,6 +11204,7 @@
     "actual_open_00662": 123.15,
     "actual_open_0050": 112.0,
     "actual_open_taiex": 47795.09,
+    "actual_0901_taiex": 48076.33,
     "actual_taiex_prev_close": 47741.51,
     "prev_close_2330": 2510.0,
     "prev_close_00662": 123.15
@@ -11903,6 +11930,7 @@
     "actual_open_00662": 120.05,
     "actual_open_0050": 108.0,
     "actual_open_taiex": 46909.98,
+    "actual_0901_taiex": 46372.77,
     "actual_taiex_prev_close": 47100.65,
     "prev_close_2330": 2490.0,
     "prev_close_00662": 121.5
@@ -12628,6 +12656,7 @@
     "actual_open_00662": 121.3,
     "actual_open_0050": 108.0,
     "actual_open_taiex": 46339.68,
+    "actual_0901_taiex": 46767.99,
     "actual_taiex_prev_close": 46043.6,
     "prev_close_2330": 2390.0,
     "prev_close_00662": 120.45
@@ -13353,6 +13382,7 @@
     "actual_open_00662": 120.3,
     "actual_open_0050": 105.4,
     "actual_open_taiex": 46188.6,
+    "actual_0901_taiex": 45711.95,
     "actual_taiex_prev_close": 46255.26,
     "prev_close_2330": 2390.0,
     "prev_close_00662": 122.0
@@ -14028,6 +14058,7 @@
     "actual_open_00662": 119.6,
     "actual_open_0050": 103.35,
     "actual_open_taiex": 44594.81,
+    "actual_0901_taiex": 44774.92,
     "actual_taiex_prev_close": 44571.76,
     "prev_close_2330": 2340.0,
     "prev_close_00662": 119.1
@@ -14753,6 +14784,7 @@
     "actual_open_00662": 121.75,
     "actual_open_0050": 106.85,
     "actual_open_taiex": 45165.8,
+    "actual_0901_taiex": 46083.51,
     "actual_taiex_prev_close": 44999.9,
     "prev_close_2330": 2370.0,
     "prev_close_00662": 120.4
@@ -15477,6 +15509,7 @@
     "actual_open_00662": 123.75,
     "actual_open_0050": 109.8,
     "actual_open_taiex": 46234.7,
+    "actual_0901_taiex": 47185.76,
     "actual_taiex_prev_close": 46125.91,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 122.5
@@ -16152,6 +16185,7 @@
     "actual_open_00662": 122.45,
     "actual_open_0050": 107.2,
     "actual_open_taiex": 46833.89,
+    "actual_0901_taiex": 46095.97,
     "actual_taiex_prev_close": 47018.99,
     "prev_close_2330": 2505.0,
     "prev_close_00662": 123.65
@@ -16877,6 +16911,7 @@
     "actual_open_00662": 120.7,
     "actual_open_0050": 106.15,
     "actual_open_taiex": 46545.14,
+    "actual_0901_taiex": 45973.21,
     "actual_taiex_prev_close": 46744.16,
     "prev_close_2330": 2465.0,
     "prev_close_00662": 122.2
@@ -17602,6 +17637,7 @@
     "actual_open_00662": 122.0,
     "actual_open_0050": 109.05,
     "actual_open_taiex": 46897.18,
+    "actual_0901_taiex": 47305.59,
     "actual_taiex_prev_close": 46780.62,
     "prev_close_2330": 2445.0,
     "prev_close_00662": 121.55
@@ -18327,6 +18363,7 @@
     "actual_open_00662": 121.75,
     "actual_open_0050": 108.55,
     "actual_open_taiex": 46537.34,
+    "actual_0901_taiex": 46906.73,
     "actual_taiex_prev_close": 46556.39,
     "prev_close_2330": 2460.0,
     "prev_close_00662": 121.7
@@ -19053,6 +19090,7 @@
     "actual_open_00662": 121.15,
     "actual_open_0050": 106.4,
     "actual_open_taiex": 45524.69,
+    "actual_0901_taiex": 45775.3,
     "actual_taiex_prev_close": 45479.11,
     "prev_close_2330": 2440.0,
     "prev_close_00662": 121.05
@@ -19917,6 +19955,7 @@
     "actual_open_00662": 122.6,
     "actual_open_0050": 107.0,
     "actual_open_taiex": 45500.32,
+    "actual_0901_taiex": 46073.32,
     "actual_taiex_prev_close": 45354.61,
     "prev_close_2330": 2415.0,
     "prev_close_00662": 120.9
@@ -20643,6 +20682,7 @@
     "actual_open_00662": 121.15,
     "actual_open_0050": 105.5,
     "actual_open_taiex": 45364.4,
+    "actual_0901_taiex": 45154.6,
     "actual_taiex_prev_close": 45380.52,
     "prev_close_2330": 2440.0,
     "prev_close_00662": 121.15
@@ -21371,6 +21411,7 @@
     "actual_open_00662": 122.45,
     "actual_open_0050": 105.3,
     "actual_open_taiex": 44850.69,
+    "actual_0901_taiex": 45184.2,
     "actual_taiex_prev_close": 44737.95,
     "prev_close_2330": 2420.0,
     "prev_close_00662": 121.35
@@ -22049,6 +22090,7 @@
     "actual_open_00662": 121.85,
     "actual_open_0050": 105.35,
     "actual_open_taiex": 45511.98,
+    "actual_0901_taiex": 45421.91,
     "actual_taiex_prev_close": 45631.59,
     "prev_close_2330": 2440.0,
     "prev_close_00662": 123.1
@@ -22777,6 +22819,7 @@
     "actual_open_00662": 119.9,
     "actual_open_0050": 102.9,
     "actual_open_taiex": 45234.08,
+    "actual_0901_taiex": 44173.09,
     "actual_taiex_prev_close": 45624.98,
     "prev_close_2330": 2470.0,
     "prev_close_00662": 122.25
@@ -23524,6 +23567,7 @@
     "actual_open_00662": 119.15,
     "actual_open_0050": 100.2,
     "actual_open_taiex": 42793.15,
+    "actual_0901_taiex": 42835.56,
     "actual_taiex_prev_close": 42671.27,
     "prev_close_2330": 2290.0,
     "prev_close_00662": 118.85
@@ -24271,6 +24315,7 @@
     "actual_open_00662": 118.85,
     "actual_open_0050": 100.0,
     "actual_open_taiex": 42566.93,
+    "actual_0901_taiex": 43031.1,
     "actual_taiex_prev_close": 42449.7,
     "prev_close_2330": 2320.0,
     "prev_close_00662": 119.3
@@ -25018,6 +25063,7 @@
     "actual_open_00662": 121.05,
     "actual_open_0050": 104.5,
     "actual_open_taiex": 44513.75,
+    "actual_0901_taiex": 45158.71,
     "actual_taiex_prev_close": 44232.87,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 120.05
@@ -25765,6 +25811,7 @@
     "actual_open_00662": 120.85,
     "actual_open_0050": 104.25,
     "actual_open_taiex": 44899.04,
+    "actual_0901_taiex": 44994.18,
     "actual_taiex_prev_close": 44825.78,
     "prev_close_2330": 2400.0,
     "prev_close_00662": 120.75
@@ -26512,6 +26559,7 @@
     "actual_open_00662": 118.75,
     "actual_open_0050": 102.55,
     "actual_open_taiex": 44769.39,
+    "actual_0901_taiex": 44068.66,
     "actual_taiex_prev_close": 44850.81,
     "prev_close_2330": 2405.0,
     "prev_close_00662": 120.25
@@ -27265,6 +27313,7 @@
     "actual_open_00662": 118.5,
     "actual_open_0050": 101.3,
     "actual_open_taiex": 43585.92,
+    "actual_0901_taiex": 43465.93,
     "actual_taiex_prev_close": 43654.84,
     "prev_close_2330": 2350.0,
     "prev_close_00662": 118.3
@@ -28018,6 +28067,7 @@
     "actual_open_00662": 116.2,
     "actual_open_0050": 98.35,
     "actual_open_taiex": 43221.93,
+    "actual_0901_taiex": 42167.4,
     "actual_taiex_prev_close": 43634.19,
     "prev_close_2330": 2350.0,
     "prev_close_00662": 118.8
@@ -28771,6 +28821,7 @@
     "actual_open_00662": 115.95,
     "actual_open_0050": 96.95,
     "actual_open_taiex": 41491.48,
+    "actual_0901_taiex": 41520.68,
     "actual_taiex_prev_close": 41603.36,
     "prev_close_2330": 2280.0,
     "prev_close_00662": 115.7
@@ -29524,6 +29575,7 @@
     "actual_open_00662": 113.9,
     "actual_open_0050": 93.4,
     "actual_open_taiex": 40048.94,
+    "actual_0901_taiex": 39771.73,
     "actual_taiex_prev_close": 40039.18,
     "prev_close_2330": 2200.0,
     "prev_close_00662": 115.15
@@ -30277,6 +30329,7 @@
     "actual_open_00662": 118.15,
     "actual_open_0050": 100.0,
     "actual_open_taiex": 41610.41,
+    "actual_0901_taiex": 42482.88,
     "actual_taiex_prev_close": 39933.3,
     "prev_close_2330": 2205.0,
     "prev_close_00662": 113.9
@@ -31030,6 +31083,7 @@
     "actual_open_00662": 118.6,
     "actual_open_0050": 102.0,
     "actual_open_taiex": 42780.42,
+    "actual_0901_taiex": 43155.26,
     "actual_taiex_prev_close": 43119.75,
     "prev_close_2330": 2425.0,
     "prev_close_00662": 118.55
@@ -31783,6 +31837,7 @@
     "actual_open_00662": 119.8,
     "actual_open_0050": 100.65,
     "actual_open_taiex": 43092.49,
+    "actual_0901_taiex": 43126.19,
     "actual_taiex_prev_close": 43386.41,
     "prev_close_2330": 2370.0,
     "prev_close_00662": 118.7
@@ -32536,6 +32591,7 @@
     "actual_open_00662": 123.65,
     "actual_open_0050": 103.75,
     "actual_open_taiex": 43809.83,
+    "actual_0901_taiex": 44750.19,
     "actual_taiex_prev_close": 43360.66,
     "prev_close_2330": 2320.0,
     "prev_close_00662": 120.35
@@ -33288,6 +33344,7 @@
     "actual_open_2330": 2395.0,
     "actual_open_00662": 121.75,
     "actual_open_taiex": 44487.94,
+    "actual_0901_taiex": 44366.88,
     "actual_taiex_prev_close": 44611.6,
     "actual_open_0050": 103.25,
     "prev_close_2330": 2405.0,
@@ -34042,6 +34099,7 @@
     "actual_open_00662": 122.0,
     "actual_open_0050": 103.8,
     "actual_open_taiex": 44450.19,
+    "actual_0901_taiex": 44760.22,
     "actual_taiex_prev_close": 44396.7,
     "prev_close_2330": 2365.0,
     "prev_close_00662": 122.0
@@ -34795,6 +34853,7 @@
     "actual_open_00662": 123.2,
     "actual_open_0050": 103.9,
     "actual_open_taiex": 44540.71,
+    "actual_0901_taiex": 44707.57,
     "actual_taiex_prev_close": 44225.91,
     "prev_close_2330": 2370.0,
     "prev_close_00662": 121.8
@@ -35548,6 +35607,7 @@
     "actual_open_00662": 122.9,
     "actual_open_0050": 104.05,
     "actual_open_taiex": 44883.9,
+    "actual_0901_taiex": 44871.25,
     "actual_taiex_prev_close": 44928.76,
     "prev_close_2330": 2380.0,
     "prev_close_00662": 123.2
@@ -36301,6 +36361,7 @@
     "actual_open_00662": 122.45,
     "actual_open_0050": 105.0,
     "actual_open_taiex": 45175.7,
+    "actual_0901_taiex": 45315.27,
     "actual_taiex_prev_close": 45120.72,
     "prev_close_2330": 2395.0,
     "prev_close_00662": 122.95
@@ -37056,6 +37117,7 @@
     "actual_open_00662": 122.8,
     "actual_open_0050": 106.55,
     "actual_open_taiex": 45676.54,
+    "actual_0901_taiex": 46144.75,
     "actual_taiex_prev_close": 45518.07,
     "prev_close_2330": 2415.0,
     "prev_close_00662": 122.3
@@ -37811,6 +37873,7 @@
     "actual_open_00662": 123.8,
     "actual_open_0050": 107.1,
     "actual_open_taiex": 46103.81,
+    "actual_0901_taiex": 46353.66,
     "actual_taiex_prev_close": 46021.48,
     "prev_close_2330": 2435.0,
     "prev_close_00662": 122.95
@@ -38564,6 +38627,7 @@
     "actual_open_00662": 123.55,
     "actual_open_0050": 106.4,
     "actual_open_taiex": 45841.17,
+    "actual_0901_taiex": 46143.64,
     "actual_taiex_prev_close": 45811.01,
     "prev_close_2330": 2395.0,
     "prev_close_00662": 123.3
@@ -39317,6 +39381,7 @@
     "actual_open_00662": 122.7,
     "actual_open_0050": 106.45,
     "actual_open_taiex": 45922.4,
+    "actual_0901_taiex": 46029.64,
     "actual_taiex_prev_close": 45857.27,
     "prev_close_2330": 2400.0,
     "prev_close_00662": 123.3
@@ -40072,6 +40137,7 @@
     "actual_open_00662": 120.95,
     "actual_open_0050": 103.05,
     "actual_open_taiex": 45071.34,
+    "actual_0901_taiex": 44389.01,
     "actual_taiex_prev_close": 45308.68,
     "prev_close_2330": 2380.0,
     "prev_close_00662": 121.75
@@ -40827,6 +40893,7 @@
     "actual_open_00662": 120.85,
     "actual_open_0050": 104.2,
     "actual_open_taiex": 44942.01,
+    "actual_0901_taiex": 45092.08,
     "actual_taiex_prev_close": 44719.35,
     "prev_close_2330": 2350.0,
     "prev_close_00662": 120.25
@@ -41580,6 +41647,7 @@
     "actual_open_00662": 119.95,
     "actual_open_0050": 103.8,
     "actual_open_taiex": 44923.34,
+    "actual_0901_taiex": 44863.6,
     "actual_taiex_prev_close": 44933.74,
     "prev_close_2330": 2375.0,
     "prev_close_00662": 121.0
@@ -42333,6 +42401,7 @@
     "actual_open_00662": 119.9,
     "actual_open_0050": 104.65,
     "actual_open_taiex": 45240.3,
+    "actual_0901_taiex": 45244.77,
     "actual_taiex_prev_close": 45224.29,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 119.9
@@ -43084,6 +43153,7 @@
     "txo_pcr_source_date": "20260824",
     "actual_open_2330": 2355.0,
     "actual_open_taiex": 44728.36,
+    "actual_0901_taiex": 44464.98,
     "actual_taiex_prev_close": 44762.32,
     "actual_open_00662": 118.85,
     "actual_open_0050": 102.9,
@@ -43841,6 +43911,7 @@
     "actual_open_00662": 119.05,
     "actual_open_0050": 104.1,
     "actual_open_taiex": 45157.64,
+    "actual_0901_taiex": 45045.85,
     "actual_taiex_prev_close": 45169.46,
     "prev_close_2330": 2400.0,
     "prev_close_00662": 119.4
@@ -44596,6 +44667,7 @@
     "actual_open_00662": 119.9,
     "actual_open_0050": 106.5,
     "actual_open_taiex": 45890.18,
+    "actual_0901_taiex": 46140.08,
     "actual_taiex_prev_close": 45832.62,
     "prev_close_2330": 2415.0,
     "prev_close_00662": 119.4
@@ -45351,6 +45423,7 @@
     "actual_open_00662": 120.45,
     "actual_open_0050": 107.1,
     "actual_open_taiex": 46070.83,
+    "actual_0901_taiex": 46505.96,
     "actual_taiex_prev_close": 45975.22,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 119.85
@@ -46103,6 +46176,7 @@
     "actual_open_2330": 2395.0,
     "actual_open_0050": 105.6,
     "actual_open_taiex": 46224.69,
+    "actual_0901_taiex": 45770.65,
     "actual_taiex_prev_close": 46331.45,
     "actual_open_00662": 119.15,
     "prev_close_2330": 2420.0,
@@ -46857,6 +46931,7 @@
     "actual_open_00662": 119.7,
     "actual_open_0050": 106.5,
     "actual_open_taiex": 46177.11,
+    "actual_0901_taiex": 46348.58,
     "actual_taiex_prev_close": 46128.47,
     "prev_close_2330": 2405.0,
     "prev_close_00662": 119.7
@@ -47610,6 +47685,7 @@
     "actual_open_00662": 118.4,
     "actual_open_0050": 107.5,
     "actual_open_taiex": 46901.32,
+    "actual_0901_taiex": 46614.58,
     "actual_taiex_prev_close": 46948.72,
     "prev_close_2330": 2440.0,
     "prev_close_00662": 119.5
@@ -48363,6 +48439,7 @@
     "actual_open_00662": 118.75,
     "actual_open_0050": 106.9,
     "actual_open_taiex": 46325.48,
+    "actual_0901_taiex": 46413.91,
     "actual_taiex_prev_close": 46164.72,
     "prev_close_2330": 2385.0,
     "prev_close_00662": 118.4
@@ -49116,6 +49193,7 @@
     "actual_open_00662": 120.0,
     "actual_open_0050": 107.7,
     "actual_open_taiex": 45991.28,
+    "actual_0901_taiex": 46556.93,
     "actual_taiex_prev_close": 45857.66,
     "prev_close_2330": 2390.0,
     "prev_close_00662": 118.45
@@ -49869,6 +49947,7 @@
     "actual_open_00662": 119.95,
     "actual_open_0050": 109.05,
     "actual_open_taiex": 46724.0,
+    "actual_0901_taiex": 47107.21,
     "actual_taiex_prev_close": 46551.13,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 120.55
@@ -50622,6 +50701,7 @@
     "actual_open_00662": 120.0,
     "actual_open_0050": 110.0,
     "actual_open_taiex": 47335.24,
+    "actual_0901_taiex": 47403.84,
     "actual_taiex_prev_close": 47326.27,
     "prev_close_2330": 2460.0,
     "prev_close_00662": 120.1
@@ -51375,6 +51455,7 @@
     "actual_open_00662": 119.65,
     "actual_open_0050": 109.95,
     "actual_open_taiex": 47142.74,
+    "actual_0901_taiex": 47384.98,
     "actual_taiex_prev_close": 47105.78,
     "prev_close_2330": 2470.0,
     "prev_close_00662": 120.0
@@ -52128,6 +52209,7 @@
     "actual_open_00662": 118.9,
     "actual_open_0050": 108.6,
     "actual_open_taiex": 47130.96,
+    "actual_0901_taiex": 46816.72,
     "actual_taiex_prev_close": 47183.36,
     "prev_close_2330": 2465.0,
     "prev_close_00662": 119.45
@@ -52881,6 +52963,7 @@
     "actual_open_00662": 118.3,
     "actual_open_0050": 107.4,
     "actual_open_taiex": 46651.21,
+    "actual_0901_taiex": 46172.78,
     "actual_taiex_prev_close": 46940.49,
     "prev_close_2330": 2450.0,
     "prev_close_00662": 119.2
@@ -53634,6 +53717,7 @@
     "actual_open_00662": 118.05,
     "actual_open_0050": 106.3,
     "actual_open_taiex": 46010.74,
+    "actual_0901_taiex": 45550.39,
     "actual_taiex_prev_close": 46184.85,
     "prev_close_2330": 2410.0,
     "prev_close_00662": 118.4
@@ -54387,6 +54471,7 @@
     "actual_open_00662": 118.65,
     "actual_open_0050": 106.75,
     "actual_open_taiex": 45847.27,
+    "actual_0901_taiex": 45851.92,
     "actual_taiex_prev_close": 45862.52,
     "prev_close_2330": 2380.0,
     "prev_close_00662": 118.15
@@ -55144,6 +55229,7 @@
     "actual_open_00662": 118.65,
     "actual_open_0050": 106.15,
     "actual_open_taiex": 45546.56,
+    "actual_0901_taiex": 45607.37,
     "actual_taiex_prev_close": 45511.49,
     "prev_close_2330": 2385.0,
     "prev_close_00662": 118.55
@@ -55899,6 +55985,7 @@
     "actual_open_00662": 119.2,
     "actual_open_0050": 107.9,
     "actual_open_taiex": 45936.11,
+    "actual_0901_taiex": 46273.24,
     "actual_taiex_prev_close": 45848.9,
     "prev_close_2330": 2380.0,
     "prev_close_00662": 118.4
@@ -56654,6 +56741,7 @@
     "actual_open_00662": 120.4,
     "actual_open_0050": 109.6,
     "actual_open_taiex": 46449.56,
+    "actual_0901_taiex": 47009.58,
     "actual_taiex_prev_close": 46288.0,
     "prev_close_2330": 2425.0,
     "prev_close_00662": 119.2
@@ -57407,6 +57495,7 @@
     "actual_open_00662": 121.45,
     "actual_open_0050": 109.9,
     "actual_open_taiex": 47207.3,
+    "actual_0901_taiex": 47269.68,
     "actual_taiex_prev_close": 47180.75,
     "prev_close_2330": 2460.0,
     "prev_close_00662": 120.5
@@ -58160,6 +58249,7 @@
     "actual_open_00662": 124.3,
     "actual_open_0050": 113.35,
     "actual_open_taiex": 47981.04,
+    "actual_0901_taiex": 48575.1,
     "actual_taiex_prev_close": 47718.84,
     "prev_close_2330": 2480.0,
     "prev_close_00662": 121.6
@@ -58913,6 +59003,7 @@
     "actual_open_00662": 124.9,
     "actual_open_0050": 112.8,
     "actual_open_taiex": 47894.77,
+    "actual_0901_taiex": 48188.28,
     "actual_taiex_prev_close": 47718.84,
     "prev_close_2330": 2460.0,
     "prev_close_00662": 124.05
@@ -59666,6 +59757,7 @@
     "actual_open_00662": 124.4,
     "actual_open_0050": 112.0,
     "actual_open_taiex": 48075.39,
+    "actual_0901_taiex": 47851.99,
     "actual_taiex_prev_close": 48157.29,
     "prev_close_2330": 2500.0,
     "prev_close_00662": 125.0
@@ -61911,6 +62003,7 @@
     "actual_open_00662": 123.75,
     "actual_open_0050": 111.8,
     "actual_open_taiex": 47873.89,
+    "actual_0901_taiex": 47933.08,
     "actual_taiex_prev_close": 48024.6,
     "prev_close_2330": 2475.0,
     "prev_close_00662": 124.25
@@ -62664,6 +62757,7 @@
     "actual_open_00662": 124.15,
     "actual_open_0050": 112.5,
     "actual_open_taiex": 47767.49,
+    "actual_0901_taiex": 48193.9,
     "actual_taiex_prev_close": 47631.96,
     "prev_close_2330": 2475.0,
     "prev_close_00662": 123.25
@@ -63417,6 +63511,7 @@
     "actual_open_00662": 124.75,
     "actual_open_0050": 112.2,
     "actual_open_taiex": 47961.98,
+    "actual_0901_taiex": 48131.94,
     "actual_taiex_prev_close": 47940.13,
     "prev_close_2330": 2480.0,
     "prev_close_00662": 124.2
@@ -64170,6 +64265,7 @@
     "actual_open_00662": 125.5,
     "actual_open_0050": 112.85,
     "actual_open_taiex": 48390.65,
+    "actual_0901_taiex": 48378.28,
     "actual_taiex_prev_close": 48353.49,
     "prev_close_2330": 2510.0,
     "prev_close_00662": 126.2
@@ -64922,6 +65018,7 @@
     "actual_open_2330": 2550.0,
     "actual_open_0050": 115.75,
     "actual_open_taiex": 48574.95,
+    "actual_0901_taiex": 49441.55,
     "actual_taiex_prev_close": 48475.74,
     "actual_open_00662": 126.45,
     "prev_close_2330": 2500.0,
@@ -65674,6 +65771,7 @@
     "txo_pcr_source_date": "20261005",
     "actual_open_2330": 2575.0,
     "actual_open_taiex": 49736.37,
+    "actual_0901_taiex": 49932.26,
     "actual_taiex_prev_close": 49712.04,
     "actual_open_00662": 126.9,
     "actual_open_0050": 116.3,
@@ -66429,6 +66527,7 @@
     "actual_open_00662": 127.4,
     "actual_open_0050": 116.15,
     "actual_open_taiex": 49857.32,
+    "actual_0901_taiex": 49657.18,
     "actual_taiex_prev_close": 49822.55,
     "prev_close_2330": 2585.0,
     "prev_close_00662": 127.0
@@ -67182,6 +67281,7 @@
     "actual_open_00662": 127.4,
     "actual_open_0050": 115.35,
     "actual_open_taiex": 49783.06,
+    "actual_0901_taiex": 49410.18,
     "actual_taiex_prev_close": 49806.37,
     "prev_close_2330": 2585.0,
     "prev_close_00662": 127.35
@@ -68681,6 +68781,7 @@
     "actual_open_00662": 127.0,
     "actual_open_0050": 114.2,
     "actual_open_taiex": 49272.08,
+    "actual_0901_taiex": 48814.52,
     "actual_taiex_prev_close": 49313.44,
     "prev_close_2330": 2550.0,
     "prev_close_00662": 127.3
@@ -69434,6 +69535,7 @@
     "actual_open_00662": 126.2,
     "actual_open_0050": 113.0,
     "actual_open_taiex": 48382.64,
+    "actual_0901_taiex": 48654.71,
     "actual_taiex_prev_close": 48341.31,
     "prev_close_2330": 2490.0,
     "prev_close_00662": 125.6
@@ -70187,6 +70289,7 @@
     "actual_open_00662": 123.05,
     "actual_open_0050": 110.15,
     "actual_open_taiex": 48382.75,
+    "actual_0901_taiex": 47226.22,
     "actual_taiex_prev_close": 48625.83,
     "prev_close_2330": 2490.0,
     "prev_close_00662": 126.55
@@ -70940,6 +71043,7 @@
     "actual_open_00662": 124.0,
     "actual_open_0050": 109.45,
     "actual_open_taiex": 46995.03,
+    "actual_0901_taiex": 47207.0,
     "actual_taiex_prev_close": 46969.87,
     "prev_close_2330": 2440.0,
     "prev_close_00662": 123.25
@@ -71693,6 +71797,7 @@
     "actual_open_00662": 123.0,
     "actual_open_0050": 107.45,
     "actual_open_taiex": 46844.64,
+    "actual_0901_taiex": 46443.85,
     "actual_taiex_prev_close": 47111.26,
     "prev_close_2330": 2420.0,
     "prev_close_00662": 124.95
@@ -72446,6 +72551,7 @@
     "actual_open_00662": 123.2,
     "actual_open_0050": 107.65,
     "actual_open_taiex": 46712.57,
+    "actual_0901_taiex": 46586.92,
     "actual_taiex_prev_close": 46822.08,
     "prev_close_2330": 2420.0,
     "prev_close_00662": 123.4
@@ -73199,6 +73305,7 @@
     "actual_open_00662": 124.55,
     "actual_open_0050": 108.8,
     "actual_open_taiex": 46454.33,
+    "actual_0901_taiex": 47033.67,
     "actual_taiex_prev_close": 46292.93,
     "prev_close_2330": 2405.0,
     "prev_close_00662": 123.2
@@ -73851,6 +73958,7 @@
     "actual_open_00662": 123.8,
     "actual_open_0050": 108.95,
     "actual_open_taiex": 46942.75,
+    "actual_0901_taiex": 47300.82,
     "actual_taiex_prev_close": 46887.77,
     "prev_close_2330": 2420.0,
     "prev_close_00662": 123.8
@@ -74934,6 +75042,7 @@
     "actual_open_00662": 123.1,
     "actual_open_0050": 107.1,
     "actual_open_taiex": 46211.2,
+    "actual_0901_taiex": 46450.71,
     "actual_taiex_prev_close": 46041.43,
     "prev_close_2330": 2385.0,
     "prev_close_00662": 122.9
@@ -75687,6 +75796,7 @@
     "actual_open_00662": 123.55,
     "actual_open_0050": 108.35,
     "actual_open_taiex": 46402.79,
+    "actual_0901_taiex": 46822.3,
     "actual_taiex_prev_close": 46096.23,
     "prev_close_2330": 2400.0,
     "prev_close_00662": 122.05
@@ -76440,6 +76550,7 @@
     "actual_open_00662": 123.05,
     "actual_open_0050": 108.65,
     "actual_open_taiex": 47014.87,
+    "actual_0901_taiex": 46921.16,
     "actual_taiex_prev_close": 47035.58,
     "prev_close_2330": 2425.0,
     "prev_close_00662": 124.1
@@ -77193,6 +77304,7 @@
     "actual_open_00662": 120.5,
     "actual_open_0050": 104.8,
     "actual_open_taiex": 46139.79,
+    "actual_0901_taiex": 45166.98,
     "actual_taiex_prev_close": 46368.33,
     "prev_close_2330": 2415.0,
     "prev_close_00662": 123.6
@@ -77946,6 +78058,7 @@
     "actual_open_00662": 119.8,
     "actual_open_0050": 103.4,
     "actual_open_taiex": 45034.53,
+    "actual_0901_taiex": 44461.81,
     "actual_taiex_prev_close": 45211.83,
     "prev_close_2330": 2370.0,
     "prev_close_00662": 120.85
@@ -78699,6 +78812,7 @@
     "actual_open_00662": 117.85,
     "actual_open_0050": 102.5,
     "actual_open_taiex": 44481.59,
+    "actual_0901_taiex": 44296.08,
     "actual_taiex_prev_close": 44920.14,
     "prev_close_2330": 2330.0,
     "prev_close_00662": 119.95
@@ -79452,6 +79566,7 @@
     "actual_open_00662": 118.0,
     "actual_open_0050": 101.55,
     "actual_open_taiex": 43449.45,
+    "actual_0901_taiex": 43648.09,
     "actual_taiex_prev_close": 43307.54,
     "prev_close_2330": 2295.0,
     "prev_close_00662": 117.7
@@ -80205,6 +80320,7 @@
     "actual_open_00662": 119.5,
     "actual_open_0050": 99.4,
     "actual_open_taiex": 42666.13,
+    "actual_0901_taiex": 42551.59,
     "actual_taiex_prev_close": 42948.91,
     "prev_close_2330": 2260.0,
     "prev_close_00662": 118.0
@@ -80957,6 +81073,7 @@
     "actual_open_2330": 2020.0,
     "actual_open_00662": 113.25,
     "actual_open_taiex": 38915.76,
+    "actual_0901_taiex": 37839.72,
     "actual_taiex_prev_close": 41574.72,
     "actual_open_0050": 89.95,
     "prev_close_2330": 2240.0,
@@ -81711,6 +81828,7 @@
     "actual_open_00662": 114.0,
     "actual_open_0050": 95.65,
     "actual_open_taiex": 40347.28,
+    "actual_0901_taiex": 40609.21,
     "actual_taiex_prev_close": 39701.64,
     "prev_close_2330": 2135.0,
     "prev_close_00662": 113.35
@@ -82464,6 +82582,7 @@
     "actual_open_00662": 117.6,
     "actual_open_0050": 99.55,
     "actual_open_taiex": 42130.33,
+    "actual_0901_taiex": 42706.2,
     "actual_taiex_prev_close": 41661.7,
     "prev_close_2330": 2235.0,
     "prev_close_00662": 114.4
@@ -83216,6 +83335,7 @@
     "actual_open_2330": 2330.0,
     "actual_open_0050": 101.0,
     "actual_open_taiex": 43135.76,
+    "actual_0901_taiex": 43295.97,
     "actual_taiex_prev_close": 42711.92,
     "prev_close_2330": 2285.0
   },
@@ -83967,6 +84087,7 @@
     "actual_open_2330": 2385.0,
     "actual_open_0050": 103.5,
     "actual_open_taiex": 44180.46,
+    "actual_0901_taiex": 44386.29,
     "actual_taiex_prev_close": 44257.15,
     "prev_close_2330": 2395.0
   },
@@ -84718,6 +84839,7 @@
     "actual_open_2330": 2375.0,
     "actual_open_0050": 102.85,
     "actual_open_taiex": 43719.75,
+    "actual_0901_taiex": 44008.27,
     "actual_taiex_prev_close": 43091.87,
     "prev_close_2330": 2340.0
   },
@@ -85469,6 +85591,7 @@
     "actual_open_2330": 2340.0,
     "actual_open_0050": 101.2,
     "actual_open_taiex": 43512.42,
+    "actual_0901_taiex": 43249.79,
     "actual_taiex_prev_close": 43675.12,
     "prev_close_2330": 2350.0
   },
@@ -86221,6 +86344,7 @@
     "actual_open_00662": 23.0,
     "actual_open_0050": 94.55,
     "actual_open_taiex": 40546.64,
+    "actual_0901_taiex": 40255.88,
     "actual_taiex_prev_close": 41040.08,
     "prev_close_2330": 2215.0,
     "prev_close_00662": 23.56
@@ -86974,6 +87098,7 @@
     "actual_open_00662": 23.2,
     "actual_open_0050": 95.7,
     "actual_open_taiex": 40720.09,
+    "actual_0901_taiex": 40774.49,
     "actual_taiex_prev_close": 40092.11,
     "prev_close_2330": 2170.0,
     "prev_close_00662": 23.1
@@ -87727,6 +87852,7 @@
     "actual_open_00662": 23.2,
     "actual_open_0050": 94.05,
     "actual_open_taiex": 40145.73,
+    "actual_0901_taiex": 40076.36,
     "actual_taiex_prev_close": 40194.91,
     "prev_close_2330": 2175.0,
     "prev_close_00662": 22.98
@@ -88480,6 +88606,7 @@
     "actual_open_00662": 22.32,
     "actual_open_0050": 87.25,
     "actual_open_taiex": 37646.13,
+    "actual_0901_taiex": 37022.65,
     "actual_taiex_prev_close": 38426.89,
     "prev_close_2330": 2100.0,
     "prev_close_00662": 23.13
@@ -89233,6 +89360,7 @@
     "actual_open_00662": 21.77,
     "actual_open_0050": 84.4,
     "actual_open_taiex": 35899.48,
+    "actual_0901_taiex": 35607.47,
     "actual_taiex_prev_close": 36033.29,
     "prev_close_2330": 2000.0,
     "prev_close_00662": 22.15
@@ -89986,6 +90114,7 @@
     "actual_open_00662": 22.88,
     "actual_open_0050": 95.7,
     "actual_open_taiex": 39148.91,
+    "actual_0901_taiex": 40108.82,
     "actual_taiex_prev_close": 36811.89,
     "prev_close_2330": 2030.0,
     "prev_close_00662": 21.84
@@ -90739,6 +90868,7 @@
     "actual_open_00662": 22.14,
     "actual_open_0050": 91.7,
     "actual_open_taiex": 39983.91,
+    "actual_0901_taiex": 38687.2,
     "actual_taiex_prev_close": 40122.35,
     "prev_close_2330": 2230.0,
     "prev_close_00662": 22.65
@@ -91492,6 +91622,7 @@
     "actual_open_00662": 22.19,
     "actual_open_0050": 91.6,
     "actual_open_taiex": 38435.99,
+    "actual_0901_taiex": 38603.77,
     "actual_taiex_prev_close": 38195.43,
     "prev_close_2330": 2150.0,
     "prev_close_00662": 21.86
@@ -92247,6 +92378,7 @@
     "actual_open_00662": 22.22,
     "actual_open_0050": 92.8,
     "actual_open_taiex": 39168.57,
+    "actual_0901_taiex": 39170.28,
     "actual_taiex_prev_close": 39151.81,
     "prev_close_2330": 2145.0,
     "prev_close_00662": 22.27
@@ -93002,6 +93134,7 @@
     "actual_open_00662": 22.88,
     "actual_open_0050": 95.35,
     "actual_open_taiex": 39904.07,
+    "actual_0901_taiex": 40272.91,
     "actual_taiex_prev_close": 39308.08,
     "prev_close_2330": 2180.0,
     "prev_close_00662": 22.64
@@ -93757,6 +93890,7 @@
     "actual_open_00662": 22.92,
     "actual_open_0050": 97.0,
     "actual_open_taiex": 41118.57,
+    "actual_0901_taiex": 41209.92,
     "actual_taiex_prev_close": 41119.55,
     "prev_close_2330": 2280.0,
     "prev_close_00662": 22.82
@@ -94512,6 +94646,7 @@
     "actual_open_00662": 23.23,
     "actual_open_0050": 100.0,
     "actual_open_taiex": 42262.38,
+    "actual_0901_taiex": 42607.92,
     "actual_taiex_prev_close": 41540.04,
     "prev_close_2330": 2280.0,
     "prev_close_00662": 22.9
@@ -95267,6 +95402,7 @@
     "actual_open_00662": 23.02,
     "actual_open_0050": 97.1,
     "actual_open_taiex": 41212.15,
+    "actual_0901_taiex": 41141.11,
     "actual_taiex_prev_close": 41252.01,
     "prev_close_2330": 2310.0,
     "prev_close_00662": 23.02
@@ -96022,6 +96158,7 @@
     "actual_open_00662": 23.29,
     "actual_open_0050": 99.75,
     "actual_open_taiex": 42348.64,
+    "actual_0901_taiex": 42455.18,
     "actual_taiex_prev_close": 42043.09,
     "prev_close_2330": 2315.0,
     "prev_close_00662": 23.25
@@ -96777,6 +96914,7 @@
     "actual_open_00662": 22.65,
     "actual_open_0050": 94.1,
     "actual_open_taiex": 40456.67,
+    "actual_0901_taiex": 40107.0,
     "actual_taiex_prev_close": 40963.46,
     "prev_close_2330": 2260.0,
     "prev_close_00662": 22.85
@@ -97532,6 +97670,7 @@
     "actual_open_00662": 22.44,
     "actual_open_0050": 90.4,
     "actual_open_taiex": 38663.35,
+    "actual_0901_taiex": 38385.23,
     "actual_taiex_prev_close": 38886.28,
     "prev_close_2330": 2140.0,
     "prev_close_00662": 22.6
@@ -98287,6 +98426,7 @@
     "actual_open_00662": 22.48,
     "actual_open_0050": 90.15,
     "actual_open_taiex": 38756.66,
+    "actual_0901_taiex": 38724.77,
     "actual_taiex_prev_close": 38976.81,
     "prev_close_2330": 2130.0,
     "prev_close_00662": 22.49
@@ -99044,6 +99184,7 @@
     "actual_open_00662": 22.7,
     "actual_open_0050": 92.75,
     "actual_open_taiex": 39108.59,
+    "actual_0901_taiex": 39406.78,
     "actual_taiex_prev_close": 38633.29,
     "prev_close_2330": 2120.0,
     "prev_close_00662": 22.34
@@ -99799,6 +99940,7 @@
     "actual_open_00662": 21.94,
     "actual_open_0050": 87.45,
     "actual_open_taiex": 37758.85,
+    "actual_0901_taiex": 37405.74,
     "actual_taiex_prev_close": 38880.12,
     "prev_close_2330": 2110.0,
     "prev_close_00662": 22.53
@@ -100554,6 +100696,7 @@
     "actual_open_00662": 22.35,
     "actual_open_0050": 87.7,
     "actual_open_taiex": 37321.96,
+    "actual_0901_taiex": 37508.63,
     "actual_taiex_prev_close": 36814.39,
     "prev_close_2330": 2010.0,
     "prev_close_00662": 21.85
@@ -101309,6 +101452,7 @@
     "actual_open_00662": 22.24,
     "actual_open_0050": 86.0,
     "actual_open_taiex": 36560.97,
+    "actual_0901_taiex": 36278.9,
     "actual_taiex_prev_close": 37028.17,
     "prev_close_2330": 2050.0,
     "prev_close_00662": 22.32
@@ -102064,6 +102208,7 @@
     "actual_open_00662": 21.9,
     "actual_open_0050": 84.1,
     "actual_open_taiex": 35875.92,
+    "actual_0901_taiex": 35630.96,
     "actual_taiex_prev_close": 36102.06,
     "prev_close_2330": 2000.0,
     "prev_close_00662": 22.2
@@ -102819,6 +102964,7 @@
     "actual_open_00662": 22.34,
     "actual_open_0050": 88.4,
     "actual_open_taiex": 37487.85,
+    "actual_0901_taiex": 37652.41,
     "actual_taiex_prev_close": 36866.52,
     "prev_close_2330": 2020.0,
     "prev_close_00662": 22.1
@@ -103574,6 +103720,7 @@
     "actual_open_00662": 23.1,
     "actual_open_0050": 92.65,
     "actual_open_taiex": 39030.44,
+    "actual_0901_taiex": 39272.86,
     "actual_taiex_prev_close": 38267.23,
     "prev_close_2330": 2090.0,
     "prev_close_00662": 22.49
@@ -104329,6 +104476,7 @@
     "actual_open_00662": 23.51,
     "actual_open_0050": 91.5,
     "actual_open_taiex": 38879.71,
+    "actual_0901_taiex": 38909.61,
     "actual_taiex_prev_close": 38437.38,
     "prev_close_2330": 2125.0,
     "prev_close_00662": 23.05
@@ -105084,6 +105232,7 @@
     "actual_open_00662": 23.63,
     "actual_open_0050": 91.95,
     "actual_open_taiex": 39224.14,
+    "actual_0901_taiex": 39043.05,
     "actual_taiex_prev_close": 39520.69,
     "prev_close_2330": 2195.0,
     "prev_close_00662": 23.64
@@ -105738,6 +105887,7 @@
     "actual_open_00662": 23.4,
     "actual_open_0050": 89.95,
     "actual_open_taiex": 38658.49,
+    "actual_0901_taiex": 38493.54,
     "actual_taiex_prev_close": 39520.69,
     "prev_close_2330": 2145.0
   },

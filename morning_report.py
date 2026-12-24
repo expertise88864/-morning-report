@@ -69,7 +69,7 @@ import content_risk as _content_risk, corporate_splits as _splits, email_size, t
 import official_numbers as _official
 import report_polish as _polish
 import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
-import bar_gaps as _gaps, figure_guard as _figures, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
+import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
 import run_quality as _rq
@@ -5165,43 +5165,6 @@ def fetch_taiex_history() -> Optional[pd.DataFrame]:
     return None
 
 
-def _taiex_conflict_adjustment(weighted_pct: float,
-                               signal_std: Optional[float],
-                               context: Optional[dict]) -> tuple[float, float, list[str]]:
-    """Shrink directional TAIEX forecasts when strong cross-signals disagree."""
-    if not context or not weighted_pct:
-        return weighted_pct, 1.0, []
-    macro = context.get("MACRO") or context.get("macro") or {}
-    taifex = context.get("TAIFEX_OI") or context.get("taifex_oi") or {}
-    reasons = []
-    shrink_penalty = 0.0
-    foreign_oi = _safe_number(taifex.get("foreign_oi_net"))
-    if foreign_oi <= -20000 and weighted_pct > 0:
-        shrink_penalty += min(0.35, abs(foreign_oi) / 120000 * 0.35)
-        reasons.append("foreign_oi_short")
-    elif foreign_oi >= 30000 and weighted_pct < 0:
-        shrink_penalty += min(0.25, abs(foreign_oi) / 140000 * 0.25)
-        reasons.append("foreign_oi_long")
-    wti_pct = _safe_number((macro.get("WTI") or {}).get("change_pct"))
-    if wti_pct >= 3.0 and weighted_pct > 0:
-        shrink_penalty += 0.12
-        reasons.append("oil_inflation")
-    sox_pct = _safe_number((macro.get("SOX") or {}).get("change_pct"))
-    if sox_pct >= 3.5 and weighted_pct > 0:
-        shrink_penalty += 0.10
-        reasons.append("sox_overheat")
-    vix = _safe_number((macro.get("VIX") or {}).get("close"))
-    vix9d = _safe_number((macro.get("VIX9D") or {}).get("close"))
-    if vix and vix9d and vix9d / vix > 1.02 and weighted_pct > 0:
-        shrink_penalty += 0.10
-        reasons.append("vix_backwardation")
-    if signal_std is not None and signal_std >= 2.0:
-        shrink_penalty += min(0.12, signal_std / 40)
-        reasons.append("signal_disagreement")
-    shrink = max(0.55, min(1.0, 1.0 - shrink_penalty))
-    return weighted_pct * shrink, round(shrink, 3), reasons[:5]
-
-
 TAIEX_US_BETA_PRIOR = 0.31   # 482 日「全合成」回測(0.70US/0.30夜盤 含 TAIFEX 夜盤)定案:該真實模型下 beta 0.31 的 MAE(0.384%)優於 0.23(0.417%)。US-only 回測曾誤導為 0.23(忽略 0.70 權重+夜盤),含夜盤的真實模型 0.31 較佳。動態 live OLS 暫停(見 _taiex_us_beta);日後改殘差式規格 + 回測才重啟
 TAIEX_US_BETA_BOUNDS = (0.15, 0.60)   # 動態 beta 重啟後的夾擠範圍(目前未使用)
 
@@ -5238,6 +5201,7 @@ def calc_taiex_prediction(taiex_hist: Optional[pd.DataFrame],
       us_pred  = k × us_combo                              ← k≈0.31(有效 beta,可由 live 樣本動態估)
       最終     = 0.70 × us_pred + 0.30 × 夜盤台指期         ← 夜盤直接定價開盤(beta≈1),不縮放
     任一邊缺失時用另一邊;全缺回 error。
+    2026-12-24 起不再疊「訊號矛盾收縮」與近期偏差修正:96 日對 09:01 指數回測,誤差 0.93% → 0.74%(t=3.4)。
     """
     if taiex_hist is None or taiex_hist.empty:
         return {"error": "缺加權指數歷史"}
@@ -5263,12 +5227,12 @@ def calc_taiex_prediction(taiex_hist: Optional[pd.DataFrame],
 
     # 合成:夜盤台指期直接定價 09:00 開盤(beta≈1),不可與美股訊號一起縮放
     if us_pred is not None and night_pct is not None:
-        raw_weighted_pct = 0.70 * us_pred + 0.30 * night_pct
+        weighted_pct = 0.70 * us_pred + 0.30 * night_pct
     elif us_pred is not None:
-        raw_weighted_pct = us_pred
+        weighted_pct = us_pred
     else:
-        raw_weighted_pct = night_pct
-    weighted_pct = raw_weighted_pct
+        weighted_pct = night_pct
+    pred_open = last_close * (1 + weighted_pct / 100)
 
     # signals 帶「有效權重」(實際乘進 weighted_pct 的係數),供信件表格誠實呈現;
     # 加總 <1 正是「美股訊號縮放」的體現。
@@ -5284,15 +5248,9 @@ def calc_taiex_prediction(taiex_hist: Optional[pd.DataFrame],
     if len(values) >= 2:
         avg = sum(values) / len(values)
         std = (sum((v - avg) ** 2 for v in values) / len(values)) ** 0.5
-        weighted_pct, conflict_shrink, conflict_reasons = _taiex_conflict_adjustment(
-            weighted_pct, std, context)
-        pred_open = last_close * (1 + weighted_pct / 100)
         ci_lower = last_close * (1 + (weighted_pct - std) / 100)
         ci_upper = last_close * (1 + (weighted_pct + std) / 100)
     else:
-        weighted_pct, conflict_shrink, conflict_reasons = _taiex_conflict_adjustment(
-            weighted_pct, None, context)
-        pred_open = last_close * (1 + weighted_pct / 100)
         ci_lower = pred_open * 0.995
         ci_upper = pred_open * 1.005
         std = None
@@ -5314,15 +5272,12 @@ def calc_taiex_prediction(taiex_hist: Optional[pd.DataFrame],
     return {
         "last_close": round(last_close, 2),
         "signals": [{"name": n, "value": round(v, 2), "weight": w} for n, v, w in signals],
-        "raw_weighted_pct": round(raw_weighted_pct, 2),
         "weighted_pct": round(weighted_pct, 2),
         "pred_open": round(pred_open, 2),
         "ci_lower": round(ci_lower, 2),
         "ci_upper": round(ci_upper, 2),
         "consensus": consensus,
         "signal_std": round(std, 2) if std is not None else None,
-        "conflict_shrink_factor": conflict_shrink,
-        "conflict_reasons": conflict_reasons,
         "signal_count": len(signals),
         "us_rescale_k": round(us_beta, 3),
         "us_beta_source": us_beta_source,
@@ -5519,8 +5474,7 @@ def calc_0050_prediction(last_0050: Optional[float],
     p2_last = predictions_2330.get("last_2330") if isinstance(predictions_2330, dict) else None
     pct_2330 = (((p2_mid / p2_last) - 1) * 100) if (p2_mid and p2_last) else None
 
-    # 加權指數預測漲跌幅:優先用「校正後 pred_open」回推(吃到加權的 bias 修正);
-    # 否則退回原始 weighted_pct。修正前 bug:0050 只用 weighted_pct → 漏掉加權校正。
+    # 加權指數預測漲跌幅:用 pred_open 回推,與信件顯示的點位一致;缺值才退回 weighted_pct。
     tp_open = (taiex_pred or {}).get("pred_open")
     tp_last = (taiex_pred or {}).get("last_close")
     if tp_open and tp_last:
@@ -10115,8 +10069,7 @@ def calibrate_predictions(fair: dict, predictions: dict, taiex_pred: dict,
 
     (A) 2330 模型加權：依 model1/2/3 近 recent_n 日的 MAE 反比給權重，產生
         weighted_final；任一模型樣本不足 → 退回等權中位數 mid。
-    (B) bias 修正：對 00662 合理價、2330 weighted_final、加權指數 pred_open，
-        各自算近 recent_n 日「(實際開盤 − 預測) / 預測」的平均偏誤，
+    (B) bias 修正：對 2330 weighted_final（00662 與加權指數回測後已停用）算近 recent_n 日「(實際開盤 − 預測) / 預測」的平均偏誤，
         套用 corrected = raw × (1 + bias)；偏誤夾在 ±max_bias，避免離群值過度修正。
 
     回傳調整後 (fair, predictions, taiex_pred)，每個帶 "calibration" 欄位。
@@ -10173,7 +10126,7 @@ def calibrate_predictions(fair: dict, predictions: dict, taiex_pred: dict,
                 pv = h.get(hk)
                 if pv:
                     err[ek].append((a2330 - pv) / pv)
-        ptwii = h.get("pred_taiex")
+        ptwii, atwii = h.get("pred_taiex"), _index_open.actual(h) or atwii   # 對照 09:01 的指數
         if ptwii and atwii:
             err["taiex"].append((atwii - ptwii) / ptwii)
 
@@ -10258,11 +10211,9 @@ def calibrate_predictions(fair: dict, predictions: dict, taiex_pred: dict,
                 (fair["fair_price"] / fair["last_00662_price"] - 1) * 100, 2)
         fair["calibration"] = cal
 
-    # ---- (B) bias 修正 加權指數(帶昨收做方向翻轉防護)----
+    # ---- 加權指數:不做 bias 修正(回測變差),只用過去誤差定參考區間 ----
     if isinstance(taiex_pred, dict) and not taiex_pred.get("error"):
-        taiex_pred["calibration"] = _apply_bias(
-            taiex_pred, "pred_open", "taiex", "加權指數",
-            baseline=taiex_pred.get("last_close"))
+        taiex_pred["calibration"] = {"applied": False, "reason": "加權指數不做偏差修正(2026-12-24 回測變差)"}
         # 累積足夠樣本後，以 walk-forward 絕對殘差 90% 分位建立參考區間。
         # 這比「三訊號彼此很接近」可靠：訊號可能一致但同時判錯方向。
         recent_residuals = err["taiex"][-recent_n:]
@@ -10274,10 +10225,8 @@ def calibrate_predictions(fair: dict, predictions: dict, taiex_pred: dict,
             taiex_pred["interval_method"] = (
                 f"walk-forward 絕對殘差 90% 分位（n={len(recent_residuals)}）")
 
-    n_applied = sum(1 for o in (fair, predictions, taiex_pred)
-                    if isinstance(o, dict) and o.get("calibration", {}).get("applied"))
     fm = predictions.get("final_method", "—") if isinstance(predictions, dict) else "—"
-    print(f"[calib] 校正完成：{n_applied}/3 套用 bias 修正；2330 final_method={fm}")
+    print(f"[calib] 校正完成：2330 final_method={fm}")
     return fair, predictions, taiex_pred
 
 
@@ -10383,6 +10332,7 @@ def backfill_actual_opens(history: list[dict]) -> int:
             if prior:
                 rec["actual_taiex_prev_close"] = closes_taiex[prior[-1]]
                 filled += 1
+    filled += _index_open.backfill(history, _http_get, today)
     # 2330 / 00662 的前一日收盤,供「預測與檢討」和「直接用昨收」比較(只顯示)
     filled += _fr.backfill_prev(history, lambda sym, span: {
         d.strftime("%Y-%m-%d"): float(v) for d, v in _splits.history(
@@ -10740,13 +10690,13 @@ def _compute_weekly_review_stats(history: Optional[list],
               if _num(h.get("actual_open_taiex")) or _num(h.get("actual_open_2330"))]
     mature = mature[-7:]
 
-    def _stats(pred_k, act_k):
+    def _stats(pred_k, actual_of):
         errs: list = []
         dir_pairs: list = []
         prev_act = None
         for h in mature:
             pv = _num(h.get(pred_k))
-            av = _num(h.get(act_k))
+            av = _num(actual_of(h))
             if pv and av:
                 errs.append(av / pv - 1.0)
                 if prev_act is not None:
@@ -10766,8 +10716,8 @@ def _compute_weekly_review_stats(history: Optional[list],
             "n_dir": len(dir_pairs),
         }
 
-    taiex = _stats("pred_taiex", "actual_open_taiex")
-    tw2330 = _stats("weighted_final_2330", "actual_open_2330")
+    taiex = _stats("pred_taiex", _index_open.actual)
+    tw2330 = _stats("weighted_final_2330", lambda h: h.get("actual_open_2330"))
     # 事件只從已成熟 cohort 收;且「無任何成熟預測配對」時整體回 {}(不讓純事件撐起七之五)。
     if not taiex and not tw2330:
         return {}
@@ -11711,19 +11661,16 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"{s['name']} {s['value']:+.2f}%(w={s['weight']:.0%})"
             for s in pred.get("signals", [])
         )
-        # 校準後漲跌 = 由(已含 bias 修正的)pred_open 回推,與信件卡片顯示一致;
-        # weighted_pct 是「未校準原始訊號」,LLM 引用它會與卡片數字打架(2026-07 實例:敘述 1.32% vs 卡片 1.17%)。
+        # 由 pred_open 回推,與信件卡片顯示的漲跌一致
         _cal_pct = ((pred['pred_open'] / pred['last_close'] - 1) * 100
                     if pred.get('last_close') else pred.get('weighted_pct', 0.0))
         taiex_pred_block = (
             f"  加權指數昨收: {pred['last_close']}\n"
             f"  訊號: {signals_str}\n"
-            f"  加權預測漲跌（校準後,敘述請一律引用此值）: {_cal_pct:+.2f}%"
-            f"（未校準原始訊號 {pred['weighted_pct']:+.2f}%,僅供參考、勿寫進結論）\n"
+            f"  加權預測漲跌（敘述請一律引用此值）: {_cal_pct:+.2f}%\n"
             f"  ★ 預測開盤點位: {pred['pred_open']} （參考區間 {pred['ci_lower']} ~ {pred['ci_upper']}）\n"
             f"  區間方法: {pred.get('interval_method', '資料缺失')}\n"
-            f"  訊號共識: {pred['consensus']}（標準差 {pred.get('signal_std','—')}）\n"
-            f"  自我校正: {_calibration_note(pred)}"
+            f"  訊號共識: {pred['consensus']}（標準差 {pred.get('signal_std','—')}）"
         )
     else:
         taiex_pred_block = "（資料不足，無法預測大盤）"
@@ -15551,7 +15498,7 @@ def _render_weekly_recap_html(history: list[dict], sunday: Optional[dt.date] = N
         recs = week_review.this_week(recs, sunday)   # 與預測檢討統計同一週(11-29)
     for rec in recs[-5:]:
         tgt = rec.get("target_session_date", "")
-        pt, at = rec.get("pred_taiex"), rec.get("actual_open_taiex")
+        pt, at = rec.get("pred_taiex"), _index_open.actual(rec)
         p2, a2 = rec.get("weighted_final_2330"), rec.get("actual_open_2330")
         if not (pt and at) and not (p2 and a2):
             continue
@@ -18181,7 +18128,7 @@ _MZ_RULE_LEGACY = "delta-mz-hac-v1"
 #: bias 規則時遞增 —— 它與 Top100 排名模型(`MODEL_VERSION`)是不同的東西。
 _POINT_2330_VERSION = "2330-open-adr-momentum-bias-v1"
 #: 加權指數開盤點預測管線(夜盤台指期 + 訊號共識)。同上。
-_POINT_TAIEX_VERSION = "taiex-open-nightfut-v1"
+_POINT_TAIEX_VERSION = "taiex-open-nightfut-v2"   # v2(2026-12-24):拿掉矛盾收縮與 bias 修正,對照 09:01
 _FORECAST_VERSION = "prob-v2"   # 機率規則版本(批#23:empirical CDF;統計分版本)
 
 
@@ -18195,7 +18142,7 @@ def _forecast_residuals(history: list, question: str) -> list[float]:
             pred, actual = rec.get("weighted_final_2330"), rec.get("actual_open_2330")
             denom = pred
         else:
-            pred, actual = rec.get("pred_taiex"), rec.get("actual_open_taiex")
+            pred, actual = rec.get("pred_taiex"), _index_open.actual(rec)
             denom = rec.get("actual_taiex_prev_close") or pred
         if all(isinstance(v, (int, float)) and v for v in (pred, actual, denom)):
             errs.append((actual - pred) / denom * 100)
@@ -18329,8 +18276,8 @@ def update_forecast_ledger(history: list, predictions: dict, taiex_pred: dict,
             continue
         if isinstance(rec.get("actual_open_2330"), (int, float)):
             actuals[("2330_open_up", tgt)] = float(rec["actual_open_2330"])
-        if isinstance(rec.get("actual_open_taiex"), (int, float)):
-            actuals[("taiex_open_up", tgt)] = float(rec["actual_open_taiex"])
+        if _index_open.actual(rec):
+            actuals[("taiex_open_up", tgt)] = _index_open.actual(rec)
     # 依 question 排序的 (target, actual) 供休市對齊查找
     q_actuals: dict[str, list] = {}
     for (q, tgt), a in actuals.items():
@@ -21808,200 +21755,10 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         top5, _t5_excluded = _top5_tradeable_filter(scored, quotes)
         top5 = top5[:3]  # Reader shortlist only; retain scoring and historical tracking.
         if top5:
-            # FinMind 補值(EPS年增/外資持股)已於 main 抓取階段併入 snapshot;render 只讀不抓(避免寄信前 live HTTP)
-            rows_html = []
-            for rank, s in enumerate(top5, 1):
-                sm = s.get("smart_money") or {}
-                score = s.get("ranking_score", s.get(
-                    "attention_score", (s.get("breakout") or {}).get("score", 0)))
-                ranking_components = s.get("ranking_components") or {}
-                tags = sm.get("tags", []) or []
-                if score >= 80:
-                    score_bg, score_fg = "#fee2e2", "#b91c1c"   # 紅:強訊號
-                elif score >= 60:
-                    score_bg, score_fg = "#fef3c7", "#92400e"   # 橘:站隊
-                else:
-                    score_bg, score_fg = "#dbeafe", "#1e40af"   # 藍:輕微
-                tag_chips = "".join(
-                    f'<span style="display:inline-block;background:#f1f5f9;color:#475569;'
-                    f'padding:1px 7px;border-radius:8px;font-size:12px;margin:0 3px 3px 0;">'
-                    f'{_htmllib.escape(str(t))}</span>'
-                    for t in tags[:6]
-                )
-                tag_chips_line = tag_chips or '<span style="color:#94a3b8;font-size:12px;">無特別標籤</span>'
-                fs = s.get("foreign_streak", 0) or 0
-                is_ = s.get("invest_streak", 0) or 0
-                day_pct = s.get("day_pct") or 0
-                day_color = "#dc2626" if day_pct >= 0 else "#16a34a"
-                day_sign = "+" if day_pct >= 0 else ""
-                wow = s.get("tdcc_wow_pct")
-                wow_str = f"{wow:+.2f}%" if wow is not None else "—"
-                vr20 = s.get("vol_ratio_20d")
-                vr20_str = f"{vr20:.2f}x" if vr20 else "—"
-                # 數據明細(第三行小字):外連 / 投連 / 大戶ΔWoW / 量比20d
-                streak_bits = []
-                if fs:
-                    streak_bits.append(f"外資連{abs(fs)}{'買' if fs > 0 else '賣'}")
-                if is_:
-                    streak_bits.append(f"投信連{abs(is_)}{'買' if is_ > 0 else '賣'}")
-                metrics_line = (
-                    f"{' ・ '.join(streak_bits) if streak_bits else ('法人資料缺席' if 'universe:institutional_missing' in _DEGRADED_STEPS else '法人無連續動向')}"
-                    f" ・ 大戶ΔWoW {wow_str} ・ 量比20d {vr20_str}")
-                _ranking_line = (
-                    f"客觀排名 #{rank} ・ 結構 {ranking_components.get('structure', 0):+.1f}"
-                    f" ・ 新聞 {ranking_components.get('news_event', 0):+.1f}"
-                    f" ・ 產業中性 {ranking_components.get('industry_neutral', 0):+.1f}"
-                    f" ・ 勝過大盤 {ranking_components.get('beat_market', 0):+.1f}"
-                    f" ・ 預期報酬 {ranking_components.get('expected_return', 0):+.1f}"
-                    f" ・ 品質 {ranking_components.get('quality_penalty', 0):+.1f}"
-                    f" ・ 流動性 {ranking_components.get('liquidity_penalty', 0):+.1f}"
-                    f" ・ 漂移 {ranking_components.get('feature_drift_penalty', 0):+.1f}"
-                    f" ・ 來源 {ranking_components.get('source_health_penalty', 0):+.1f}"
-                    f" ・ 校準 {ranking_components.get('model_monitor_penalty', 0):+.1f}"
-                    f" ・ 過熱 {ranking_components.get('overheat_penalty', 0):+.1f}")
-                forecast = s.get("price_forecast") or {}
-                f3 = forecast.get("3d") or {}
-                f5 = forecast.get("5d") or {}
-                quality = f3.get("quality") or {}
-                hit_pct = quality.get("recent_direction_hit_pct")
-                hit_text = f"{hit_pct}%" if hit_pct is not None else "—"
-                _quality_line = (
-                    f"模型 {quality.get('model_version', MODEL_VERSION)}"
-                    f" ・ 樣本 {quality.get('training_rows', 0)}"
-                    f" ・ 近期方向命中 {hit_text}"
-                    f" ・ 單邊滑價估計 {s.get('slippage_bps', '—')} bps"
-                    f" ・ {'fallback' if quality.get('fallback_enabled', True) else quality.get('interval_method', 'model')}"
-                )
-                # 短期參考行(3/5 日)批#26 移除顯示;f3/f5/forecast 仍保留供
-                # 內部(state/log)——回測顯示隔日幾乎無預測力,本就只是低信心參考。
-                _ = (f3, f5)
-
-                # 基本面/估值/籌碼擴充欄(取得到才顯示;與股癌雷達同口徑,純參考、不計入排名分數)
-                def _num(v):
-                    return v if isinstance(v, (int, float)) else None
-                # 金融業(金控/銀行/保險/證券):營收YoY 易受合併/利差扭曲、Piotroski/Altman/Beneish 皆不適用。
-                # 多源判斷:產業別中文名 / TWSE 產業代碼 17(金融保險)/ 公司簡介(fallback universe 的 industry 可能為空)
-                _ind = str(s.get("industry", "")).strip()
-                _desc = str(s.get("desc", ""))
-                is_fin = (_ind == "17"
-                          or any(k in _ind for k in ("金融", "保險", "金控", "銀行", "證券", "票券"))
-                          or any(k in _desc for k in ("金控", "銀行", "保險", "證券", "票券", "壽險", "產險")))
-                # 2026-08-04 使用者回饋:這張卡有十幾個數字卻**一句話都沒有**。
-                # 把已算好的欄位翻成人話,衝突優先講(外資買但大戶減、漲卻量縮)。
-                # **要放在 `is_fin` 算完之後** —— 金融股的營收年增受合併與利差
-                # 扭曲(理由見上方),拿它講「營收仍在成長」是錯的。
-                # 沒東西可說就回空字串 → 整行不顯示,不生空話。
-                _readout = _t5r.readout(s, sm, is_financial=is_fin)
-                fund_bits = []
-                ry = _num(s.get("rev_yoy_pct"))
-                if ry is not None and not is_fin:
-                    fund_bits.append(f"營收YoY {ry:+.0f}%")
-                _mm = "／".join(x for x in [
-                    f"毛利 {s['gross_margin']:.0f}%" if _num(s.get("gross_margin")) is not None else None,
-                    f"營益 {s['op_margin']:.0f}%" if _num(s.get("op_margin")) is not None else None,
-                    f"淨利 {s['net_margin']:.0f}%" if _num(s.get("net_margin")) is not None else None] if x)
-                if _mm:
-                    fund_bits.append(_mm)
-                eps_v, eg = _num(s.get("eps")), _num(s.get("eps_yoy_pct"))
-                if eps_v is not None:
-                    fund_bits.append(f"EPS {eps_v}" + (f"(年增 {eg:+.0f}%)" if eg is not None else ""))
-                roe_q = _num(s.get("roe_q"))
-                if roe_q is not None:
-                    fund_bits.append(f"單季ROE {roe_q:.1f}%")
-                fund_line = ("基本面: " + " ・ ".join(fund_bits)) if fund_bits else ""
-                val_bits = []
-                for label, key, suf in (("PER", "per", ""), ("殖利率", "yield_pct", "%"), ("PBR", "pbr", "")):
-                    v = _num(s.get(key))
-                    if v is not None:
-                        # PER 極高(>100)多為轉機/獲利剛回升,標註避免誤讀為「貴」
-                        tag = "(極高·轉機股留意)" if key == "per" and v >= 100 else ""
-                        val_bits.append(f"{label} {v:.1f}{suf}{tag}")
-                mc = _num(s.get("market_cap"))
-                if mc:
-                    val_bits.append(f"市值 {mc / 1e8:,.0f}億")
-                # DCF 內在價值 gap(移植 ai-hedge-fund 估值法;持續經營口徑,保守參考非精算)
-                dcfg, dcfz = _num(s.get("val_dcf_gap_pct")), s.get("val_dcf_zone")
-                if dcfg is not None and dcfz:
-                    # gap 極端值(|.|>200%)夾住顯示,避免 +353% 這類誇張數字傷可信度
-                    _dcf = (">+200%" if dcfg > 200 else ("<-200%" if dcfg < -200 else f"{dcfg:+.0f}%"))
-                    val_bits.append(f"DCF {dcfz}({_dcf})")
-                val_line = ("估值: " + " ・ ".join(val_bits)) if val_bits else ""
-                chip2_bits = []
-                mh, fhp = _num(s.get("major_holder_pct")), _num(s.get("foreign_hold_pct"))
-                f30, mbl, scr = _num(s.get("foreign_30d_lot")), _num(s.get("margin_balance_lot")), _num(s.get("short_cover_ratio"))
-                if mh is not None:
-                    chip2_bits.append(f"大戶持股 {mh:.0f}%")
-                if fhp is not None:
-                    chip2_bits.append(f"外資持股 {fhp:.0f}%")
-                if f30:   # 0 張多半是資料缺席,不是真的沒買賣(11-06 實信)
-                    chip2_bits.append(f"外資30日 {int(f30):+,}張")
-                if mbl:
-                    chip2_bits.append(f"融資餘額 {int(mbl):,}張")
-                if scr is not None:
-                    chip2_bits.append(f"空方回補 {scr}")
-                chip2_line = ("籌碼: " + " ・ ".join(chip2_bits)) if chip2_bits else ""
-                # 財報品質(Piotroski F-score + Altman Z-score 破產 + Beneish M-score 盈餘操弄;
-                # FinMind 三表、純參考不計分)。金融業不適用此三法 → 不算不顯示,改標「不適用」。
-                fz_bits = []
-                if not is_fin:
-                    fsc, fden = _num(s.get("fscore")), _num(s.get("fscore_denom"))
-                    # 可得準則太少(分母 <5,多為資料缺漏)→ F-score 不可信,不顯示(避免誤標體質弱)
-                    if fsc is not None and (not fden or fden >= 5):
-                        grade = "強健" if fsc >= 7 else ("中等" if fsc >= 4 else "體質弱")
-                        fz_bits.append(f"F-score {int(fsc)}/{int(fden) if fden else 9}({grade})")
-                    zsc = _num(s.get("zscore"))
-                    if zsc is not None:
-                        fz_bits.append(f"Z-score {zsc}({s.get('zscore_zone', '')})")
-                    msc = _num(s.get("mscore"))
-                    if msc is not None:
-                        # Beneish M-score 對「高成長/剛轉機」股天然誤報(高營收/EPS 成長長得像美化帳)→ 軟化措辭
-                        if not s.get("mscore_flag"):
-                            mtag = "正常"
-                        elif (isinstance(eg, (int, float)) and eg > 100) or (isinstance(ry, (int, float)) and ry > 50):
-                            mtag = "偏高(高成長股常見誤報)"
-                        else:
-                            mtag = "⚠留意操弄"
-                        fz_bits.append(f"M-score {msc}({mtag})")
-                # 財報品質(F/Z/M-score)行:批#26 使用者要求自信件隱藏——
-                # 仍計算並保留於 state/log,只是不進 ext_html。
-                del fz_bits
-                ext_html = "".join(
-                    f"<div style='margin-top:4px;font-size:12px;color:#475569;'>{_htmllib.escape(x)}</div>"
-                    for x in (fund_line, val_line, chip2_line) if x)
-                rows_html.append(
-                    f"<tr>"
-                    f"<td style='padding:12px 8px 12px 0;border-bottom:1px solid #e2e8f0;"
-                    f"vertical-align:top;width:48px;text-align:center;'>"
-                    f"<span style='display:inline-block;background:{score_bg};color:{score_fg};"
-                    f"padding:5px 0;width:42px;border-radius:8px;font-size:16px;font-weight:700;'>{score}</span></td>"
-                    f"<td style='padding:12px 0;border-bottom:1px solid #e2e8f0;vertical-align:top;'>"
-                    # 第 1 行:代號 名稱 + 日%
-                    f"<div style='font-size:15px;font-weight:700;color:#0f172a;'>"
-                    f"{s['code']} {_htmllib.escape(s.get('name',''))}"
-                    f"<span style='color:{day_color};font-weight:700;font-size:13px;margin-left:8px;'>"
-                    f"昨收 {s.get('close','—')} ({day_sign}{day_pct:.2f}%)</span></div>"
-                    # 第 2 行:訊號標籤 chips
-                    f"<div style='margin-top:5px;'>{tag_chips_line}</div>"
-                    # 第 3 行:數據明細小字
-                    f"<div style='margin-top:5px;font-size:12px;color:#94a3b8;'>{metrics_line}</div>"
-                    # 第 3.5 行:一句話解讀(**只描述不建議**;無話可說則整行不出現)
-                    + (f"<div style='margin-top:6px;font-size:16px;color:#334155;"
-                       f"line-height:1.7;'>{_htmllib.escape(_readout)}</div>"
-                       if _readout else "")
-                    +
-                    # 基本面/估值/籌碼擴充(與股癌雷達同口徑,純參考、不計入排名分數)
-                    f"{ext_html}"
-                    # 排名分解/模型技術行/短期參考(forecast_line)/財報品質皆屬
-                    # 內部細節,批#26 使用者要求不顯示(資料仍在 state/log)
-                    f"</td>"
-                    f"</tr>"
-                )
+            # 每檔一行(使用者 2026-12-24);排名明細、基本面與估值仍留在 state,不進信。render 只讀不抓。
+            _watch_table = _t5r.rows(top5, "universe:institutional_missing" in _DEGRADED_STEPS)
             top_score = max(_safe_number(item.get("ranking_score", item.get("attention_score")))
                             for item in top5)
-            # 熔斷橫幅文字已依使用者要求(2026-07-14)移除;熔斷「機制」不變:
-            # suppress_ranking 時 ML 組件仍自排名移除(計分層,見 MODEL_MONITORING),只是不再顯示紅字說明。
-            low_confidence_note = ""
-            # 使用者要求刪除「為何大漲日也都是觀察」說明段(門檻說明已足夠精簡於圖例)。
             title_text = (
                 f"台股波段觀察名單 Top {len(top5)}（中長線・相對排名）"
                 if top_score < 60
@@ -22048,17 +21805,10 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             smart_money_html = f"""
         <div style="font-size:13px;color:#475569;font-weight:700;margin:20px 0 4px;">個股排名（Top {len(top5)}）</div>
         {regime_note}
-        {low_confidence_note}
-        <table role="presentation" style="width:100%;border-collapse:collapse;margin:12px 0;">
-          {''.join(rows_html)}
-        </table>
+        {_watch_table}
         {track_note}
         {excluded_note}
-        <div style="font-size:12px;color:#94a3b8;margin:6px 0;line-height:1.6;">
-          ※ 分數 <b>≥80 強關注</b>、≥60 中度關注、其餘為觀察。
-          大戶 ΔWoW = 大戶持股比例週變化;量比20d = 今日量 / 近 20 日均量(&lt; 0.8 量縮、&gt; 1.5 放量)。<br>
-          ※ 排名由固定公式產生並每日回測驗證;此分數僅供觀察參考，不是買進訊號。
-        </div>
+        <div style="font-size:12px;color:#94a3b8;margin:6px 0;line-height:1.6;">排名由固定公式產生，歷史成績沒有證明選股能力，僅供觀察，不是買進訊號。</div>
         """
 
     # === 大盤成交額 + 市場廣度卡 ===
@@ -23410,11 +23160,11 @@ def build_data_quality(quotes: dict, fair: dict, predictions: dict,
         add("2330 三模型預測", "error", (predictions or {}).get("error", "資料缺失"))
 
     # 預測自我校正（bias 修正 + 模型加權）
-    cal_objs = ([fair] if FAIR_00662_BIAS else []) + [predictions, quotes.get("TAIEX_PRED", {})]   # 00662 已停修正(11-26)
+    cal_objs = ([fair] if FAIR_00662_BIAS else []) + [predictions]   # 00662(11-26)與加權(12-24)已停修正
     n_cal = sum(1 for o in cal_objs
                 if isinstance(o, dict) and o.get("calibration", {}).get("applied"))
     if n_cal == len(cal_objs):
-        add("預測自我校正", "ok", f"{'00662 / ' if FAIR_00662_BIAS else ''}2330 / 加權指數 均已套用歷史偏誤修正")
+        add("預測自我校正", "ok", f"{'00662 / ' if FAIR_00662_BIAS else ''}2330 已套用歷史偏誤修正")
     elif n_cal > 0:
         add("預測自我校正", "fallback", f"{n_cal}/{len(cal_objs)} 已套用，其餘歷史樣本累積中")
     else:

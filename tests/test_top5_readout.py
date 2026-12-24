@@ -119,26 +119,17 @@ def test_it_reads_tdcc_from_either_source():
 
 # ---------------------------------------------------------------- 生產接線
 
-def test_the_card_actually_renders_the_line():
-    """**生產那條路要接上。**
-
-    直接測 `readout()` 測得很漂亮、而卡片沒有印出來 ——
-    那是本 repo 反覆栽的地方,所以判準掃真正的組版原始碼。
-    """
-    import ast
-    import inspect
-    from pathlib import Path
-    src = Path(__file__).resolve().parents[1] / "morning_report.py"
-    text = src.read_text(encoding="utf-8")
-    assert "_t5r.readout(s, sm, is_financial=is_fin)" in text, (
-        "卡片沒有呼叫解讀,或 is_financial 沒有接上真正的判斷")
-    assert "_htmllib.escape(_readout)" in text, "解讀沒有進 HTML,或沒有跳脫"
-    # 呼叫要在 `is_fin` **之後** —— 之前的話金融股會用到被扭曲的營收年增
-    i_fin = text.index("is_fin = (_ind ==")
-    i_call = text.index("_t5r.readout(s, sm")
-    assert i_fin < i_call, "解讀算在 is_fin 之前,金融股會誤用營收年增"
-    assert ast.parse(text) is not None
-    _ = inspect
+def test_the_list_is_one_line_per_stock():
+    """使用者 2026-12-24:縮成每檔一行;十幾個數字與長句不再逐檔列出。"""
+    html = t5.rows([
+        {"code": "2330", "name": "台積電", "close": 2065.0, "day_pct": -3.07, "foreign_streak": 3, "invest_streak": -2,
+         "per": 28.0, "rev_yoy_pct": 30.0},
+        {"code": "2618", "name": "<長榮航>", "close": 38.5, "day_pct": 0.0, "foreign_streak": 0}])
+    assert html.count("<tr") == 3                       # 表頭 + 兩檔
+    assert "2,065" in html and "-3.1%" in html and "外資連3買" in html and "投信連2賣" in html
+    assert "38.50" in html and "0.0%" in html and "&lt;長榮航&gt;" in html
+    assert "營收" not in html and "本益比" not in html and "28" not in html
+    assert t5.rows([{"code": "1101", "name": "台泥"}]).count("–") == 3      # 缺值不編數字
 
 
 # ------------------- 2026-08-04 二次:方向形容詞不是分析(可量測)

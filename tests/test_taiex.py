@@ -49,7 +49,7 @@ def test_us_signal_rescaled_by_backtest_beta(fake_yf, mkdf):
     res = mr.calc_taiex_prediction(_hist(mkdf), sox_pct=1.2, tsm_pct=0.8, night_pct=0.5)
     assert res["us_rescale_k"] == mr.TAIEX_US_BETA_PRIOR == 0.31
     # us_combo=(1.2*1.05*0.4+0.8*0.3)/0.7≈1.063 → 0.7*0.31*1.063 + 0.3*0.5 ≈ 0.38
-    assert 0.2 < res["raw_weighted_pct"] < 0.55   # 遠小於舊公式的 ~0.85
+    assert 0.2 < res["weighted_pct"] < 0.55   # 遠小於舊公式的 ~0.85
     # signals 帶有效權重,加總 <1(縮放的體現)
     assert sum(s["weight"] for s in res["signals"]) < 1.0
 
@@ -73,7 +73,7 @@ def test_night_leg_not_rescaled(fake_yf, mkdf):
     """夜盤台指期直接定價開盤(beta≈1),只有美股腿縮放;只剩夜盤時不縮。"""
     import morning_report as mr
     res = mr.calc_taiex_prediction(_hist(mkdf), sox_pct=None, tsm_pct=None, night_pct=1.0)
-    assert res["raw_weighted_pct"] == 1.0   # 純夜盤,不被 0.31 縮掉
+    assert res["weighted_pct"] == 1.0   # 純夜盤,不被 0.31 縮掉
 
 
 # --- 回歸測試：fetch_taifex_foreign_futures 曾誤抓「契約金額」欄當「口數」 ---
@@ -191,25 +191,19 @@ def test_taifex_night_session_detects_session_column(monkeypatch):
     assert res["night_pct"] == round((41850 - 41374) / 41374 * 100, 2)
 
 
-def test_taiex_prediction_shrinks_bullish_forecast_on_conflicts(fake_yf, mkdf):
+def test_conflicting_signals_no_longer_shrink_the_forecast(fake_yf, mkdf):
+    """使用者 2026-12-24 同意拿掉:96 日對 09:01 指數回測,疊上去誤差反而變大。"""
     import morning_report as mr
     base = mr.calc_taiex_prediction(_hist(mkdf), sox_pct=4.0, tsm_pct=2.0, night_pct=1.0)
     conflicted = mr.calc_taiex_prediction(
         _hist(mkdf), sox_pct=4.0, tsm_pct=2.0, night_pct=1.0,
-        context={
-            "TAIFEX_OI": {"foreign_oi_net": -60000},
-            "MACRO": {
-                "SOX": {"change_pct": 4.0},
-                "WTI": {"change_pct": 3.5},
-                "VIX": {"close": 15.0},
-                "VIX9D": {"close": 15.6},
-            },
-        },
-    )
-    assert conflicted["raw_weighted_pct"] == base["weighted_pct"]
-    assert conflicted["weighted_pct"] < base["weighted_pct"]
-    assert conflicted["conflict_shrink_factor"] < 1
-    assert "foreign_oi_short" in conflicted["conflict_reasons"]
+        context={"TAIFEX_OI": {"foreign_oi_net": -60000},
+                 "MACRO": {"SOX": {"change_pct": 4.0}, "WTI": {"change_pct": 3.5},
+                           "VIX": {"close": 15.0}, "VIX9D": {"close": 15.6}}})
+    assert conflicted == base
+    # 0.7×0.31×(4×1.05×0.4+2×0.3)/0.7 + 0.3×1
+    assert base["weighted_pct"] == round(0.31 * (4.0 * 1.05 * 0.4 + 2.0 * 0.3) + 0.3, 2)
+    assert abs(base["pred_open"] / base["last_close"] - 1 - base["weighted_pct"] / 100) < 1e-4
 
 
 import morning_report as mr  # noqa: E402 — 延後 import 沿用本檔慣例

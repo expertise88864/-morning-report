@@ -75,7 +75,7 @@ def build_index() -> int:
             "stance_label": h.get("stance_label"),
             "stance_score": h.get("stance_score"),
             "pred_taiex": h.get("pred_taiex"),
-            "actual_open_taiex": h.get("actual_open_taiex"),
+            "actual_open_taiex": h.get("actual_0901_taiex") or h.get("actual_open_taiex"),   # 與信件成績同口徑
             "pred_2330": h.get("weighted_final_2330"),
             "actual_open_2330": h.get("actual_open_2330"),
             "fair_00662": h.get("fair_00662"),

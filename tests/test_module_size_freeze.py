@@ -155,7 +155,7 @@ import pytest
 #: `_int_env` + `_prompt_profile_for` + `_llm_config_resolved` 的對應條目)、
 #: Responses 呼叫與驗證修補迴圈。它們碰 requests/金鑰/`_RUN_MANIFEST`,
 #: 經 refactor_audit 判 BLOCK —— 實質內容都在七個新葉模組裡(各自有上限)。
-MAIN_MODULE_LINE_CEILING = 25_895  # 2026-12-22 新版版面搬到 brief_*/market_table/forecast_review(前值 26_119);2026-12-22 個股行情解析搬到 official_quotes(前值 26_220);2026-12-09 bug fix +2:記下證交所加權收盤的交易日(判準在 taiex_close);2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
+MAIN_MODULE_LINE_CEILING = 25_631  # 2026-12-24 名單縮成每檔一行、加權預測拿掉兩層修正(前值 25_895);2026-12-22 新版版面搬到 brief_*/market_table/forecast_review(前值 26_119);2026-12-22 個股行情解析搬到 official_quotes(前值 26_220);2026-12-09 bug fix +2:記下證交所加權收盤的交易日(判準在 taiex_close);2026-12-03 bug fix +3:被拖過午夜的排程不寄(判準在 schedule_window);前值 26_215(2026-10-14 ratchet down)
 #: 先前它從 22,243 一路被調到 26,290 —— 每一次都寫了理由,但方向一直往上,
 #: 而 `AGENTS.md` 早就寫著「新功能請開獨立模組,不要再往 morning_report.py
 #: 疊」。外審說得對:**metric 開始反過來控制行為**(我為了進上限而壓註解,
@@ -221,6 +221,7 @@ MODULE_CEILINGS = {
     "market_table.py": 220,   # 跨市場表現表;+整批下載缺一天時逐檔補回(2026-12-24 實信);前值 205
     "bar_gaps.py": 95,   # Yahoo 日線漏掉的交易日(2026-12-24 實信:費半方向寫反)
     "figure_guard.py": 150,   # 寄出前核對文字與本報數字、立場(2026-12-24 使用者)
+    "index_open.py": 70,   # 加權預測的對照值 09:01(2026-12-24 使用者)
     "second_source.py": 160,   # 重要行情的第二來源核對(2026-12-24 使用者)
     "forecast_review.py": 140,   # 預測與檢討表
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)

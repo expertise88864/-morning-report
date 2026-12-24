@@ -7,13 +7,14 @@ from __future__ import annotations
 import html as htmllib
 import sys
 
+import index_open
 from brief_theme import SUB
 from corporate_splits import match
 from market_table import _cell, table
 
 #: 顯示名 → (預測欄位, 實際開盤, 前一日收盤)
 FIELDS = {"台積電": ("weighted_final_2330", "actual_open_2330", "prev_close_2330"),
-          "加權指數": ("pred_taiex", "actual_open_taiex", "actual_taiex_prev_close"),
+          "加權指數": ("pred_taiex", index_open.FIELD, "actual_taiex_prev_close"),
           "0050": ("pred_0050", "actual_open_0050", "last_0050"),
           "00662": ("fair_00662", "actual_open_00662", "prev_close_00662")}
 _BACKFILL = {"prev_close_2330": ("2330.TW", "actual_open_2330"), "prev_close_00662": ("00662.TW", "actual_open_00662")}
@@ -59,7 +60,8 @@ def review(history: list | None, today: str) -> dict:
         days: dict = {}
         for record in history or []:
             day = str((record or {}).get("target_session_date") or "")
-            pred, actual = _number(record.get(pred_key)), _number(record.get(open_key))
+            pred = _number(record.get(pred_key))
+            actual = index_open.actual(record) if open_key == index_open.FIELD else _number(record.get(open_key))
             if day and day < today and pred and actual and _near(pred, actual):
                 days[day] = (pred, actual, _number(record.get(prev_key)))
         if len(days) < MIN_DAYS:
@@ -121,7 +123,7 @@ def render(history: list | None, current: list, report_day: str, last_session: s
                      + _small(f"上次 {s['last_error']:+.1f}%" if fresh else "")))
     note = _note(stats, shown)
     return ("<h2>預測與檢討</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">{htmllib.escape(report_day)} 開盤預估；00662 是公允價。「用昨收」＝直接拿前一日收盤當預測的平均誤差，「上次」＝上一個交易日的預測誤差</div>'
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">{htmllib.escape(report_day)} 開盤預估；00662 是公允價，加權用 09:01 的指數對答案（09:00 多數股票還沒成交）。「用昨收」＝直接拿前一日收盤當預測的平均誤差，「上次」＝上一個交易日的預測誤差</div>'
             + table(("標的", "今日預估", "平均誤差", "方向命中"), body, "31%")
             + "".join(f'<div style="font-size:15px;line-height:1.6;color:{SUB};margin-top:10px;">{t}</div>'
                       for t in (htmllib.escape(note), extra) if t))

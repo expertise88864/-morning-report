@@ -26,8 +26,11 @@ Prompt 改再多也碰不到這裡 —— 這一塊是 Python 直接排版的,�
 """
 from __future__ import annotations
 
+import html as htmllib
 import math
 from typing import Optional
+
+from market_table import _cell, table
 
 #: 量比門檻。與卡片註腳寫的一致(< 0.8 量縮、> 1.5 放量)——
 #: **兩邊要用同一組數字**,否則同一張卡會自己說兩套。
@@ -117,3 +120,22 @@ def readout(stock: dict, smart_money: Optional[dict] = None, *,
                is_financial=is_financial),
     ]
     return "".join(p for p in parts if p)
+
+
+def _flow(stock: dict) -> str:
+    """法人連續買賣,最多兩項;沒有就是破折號。"""
+    bits = []
+    for name, key in (("外資", "foreign_streak"), ("投信", "invest_streak")):
+        days = int(_num(stock.get(key)) or 0)
+        if days:
+            bits.append(f"{name}連{abs(days)}{'買' if days > 0 else '賣'}")
+    return "<br>".join(bits) or "–"
+
+
+def rows(stocks: list, institutional_missing: bool = False) -> str:
+    """每檔一行(使用者 2026-12-24):重算 131 期看不出選股能力,不再逐檔列出十幾個數字。"""
+    body = [(f"<b>{htmllib.escape(str(s.get('code') or ''))}</b> {htmllib.escape(str(s.get('name') or ''))}",
+             f"{close:,.0f}" if (close := _num(s.get("close"))) and close >= 1000 else f"{close:,.2f}" if close else "–",
+             _cell(_num(s.get("day_pct")), False),
+             "缺資料" if institutional_missing else _flow(s)) for s in stocks]
+    return table(("個股", "昨收", "漲跌", "法人"), body, "40%")

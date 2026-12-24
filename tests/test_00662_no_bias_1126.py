@@ -17,7 +17,7 @@ def test_00662_fair_price_is_not_bias_corrected(fake_yf):
     f, _, t = mr.calibrate_predictions(fair, {"error": "x"}, {"pred_open": 20000.0, "last_close": 19900.0}, history)
     assert f["calibration"]["applied"] is False
     assert f["fair_price"] == 101.0 and f["implied_change_pct"] == 1.0 and "fair_price_raw" not in f
-    assert "calibration" in t   # 加權指數的修正不受影響(回測不顯著,維持)
+    assert t["calibration"]["applied"] is False and t["pred_open"] == 20000.0   # 加權 2026-12-24 起也不修正
 
 
 def test_00662_rule_version_is_recorded(fake_yf):
@@ -30,19 +30,16 @@ def test_00662_rule_version_is_recorded(fake_yf):
     assert {"fair_00662", "model_00662_version"} <= keys
 
 
-def test_data_quality_is_ok_when_2330_and_taiex_are_calibrated(monkeypatch):
-    """外審 PR #69:00662 停修正後,其餘兩項都套用就該是 ok,不能天天報「2/3 降級」。"""
+def test_data_quality_is_ok_when_2330_is_calibrated(monkeypatch):
+    """外審 PR #69:停修正的項目(00662、加權)不列入分母,不能天天報降級。"""
     applied = {"calibration": {"applied": True}}
     fair = {"fair_price": 101.0, "calibration": {"applied": False}}
-    quotes = {"TAIEX_PRED": dict(applied, pred_open=20000.0)}
+    quotes = {"TAIEX_PRED": {"pred_open": 20000.0, "calibration": {"applied": False}}}
 
     def status(**kw):
         dq = mr.build_data_quality(quotes, fair, dict(applied, mid=1000.0), [], [])
         return next(d for d in dq if d["name"] == "預測自我校正")
 
     assert status()["status"] == "ok" and "00662" not in status()["detail"]
-    quotes["TAIEX_PRED"] = {"pred_open": 20000.0, "calibration": {"applied": False}}
-    assert status()["detail"].startswith("1/2")
     monkeypatch.setattr(mr, "FAIR_00662_BIAS", True)   # 旗標打開時 00662 照舊計入
-    quotes["TAIEX_PRED"] = dict(applied, pred_open=20000.0)
-    assert status()["status"] == "fallback" and status()["detail"].startswith("2/3")
+    assert status()["status"] == "fallback" and status()["detail"].startswith("1/2")

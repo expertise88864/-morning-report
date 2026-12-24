@@ -116,8 +116,10 @@ def test_missing_institutional_is_alerted_and_not_shown_as_zero():
     manifest = {"degraded_steps": ["universe:institutional_missing"]}
     assert "universe:institutional_missing" in {f["code"] for f in rq.assess(manifest)}
     src = open(mr.__file__, encoding="utf-8").read()
-    assert "今日三大法人資料缺席,本名單未含法人籌碼" in src and "'法人資料缺席' if" in src
-    assert "                if f30:   #" in src
+    assert "今日三大法人資料缺席,本名單未含法人籌碼" in src
+    assert '_t5r.rows(top5, "universe:institutional_missing" in _DEGRADED_STEPS)' in src
+    import top5_readout
+    assert "缺資料" in top5_readout.rows([{"code": "2330", "name": "台積電", "close": 2065.0}], True)
 
 
 def test_own_prediction_is_not_flagged_as_unsourced():

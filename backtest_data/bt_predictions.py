@@ -114,7 +114,7 @@ def replay_taiex_gap_pct(rec, us_beta, apply_shrink):
 
 
 def _shrink(rec, wp):
-    """近似 _taiex_conflict_adjustment(以 history 可得欄位:sox/vix/foreign_oi;WTI/VIX9D 缺則略)。"""
+    """近似 2026-12-24 已停用的訊號矛盾收縮(以 history 可得欄位:sox/vix/foreign_oi;WTI/VIX9D 缺則略)。"""
     pen = 0.0
     foi = rec.get("taifex_foreign_oi") or 0
     if foi <= -20000 and wp > 0:

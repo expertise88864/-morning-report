@@ -710,8 +710,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -5.54,
     "session": "2026-08-06"
    },
    "20": {
@@ -953,8 +952,13 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-08-10"
+    "reason": "stock_exit_prices_incomplete",
+    "session": "2026-08-10",
+    "n_priced": 4,
+    "n_held": 5,
+    "missing_codes": [
+     "2451"
+    ]
    },
    "20": {
     "void": true,
@@ -1108,8 +1112,13 @@
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-02"
+    "reason": "stock_exit_prices_incomplete",
+    "session": "2026-09-01",
+    "n_priced": 4,
+    "n_held": 5,
+    "missing_codes": [
+     "2610"
+    ]
    }
   },
   "entry": {
@@ -1235,8 +1244,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -3.08,
     "session": "2026-08-12"
    },
    "20": {
@@ -1375,14 +1383,20 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 5.23,
     "session": "2026-08-13"
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-03"
+    "reason": "corporate_action",
+    "session": "2026-09-03",
+    "events": [
+     {
+      "code": "3017",
+      "ex_date": "2026-08-19",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -1645,14 +1659,20 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 3.58,
     "session": "2026-08-17"
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-07"
+    "reason": "corporate_action",
+    "session": "2026-09-07",
+    "events": [
+     {
+      "code": "2301",
+      "ex_date": "2026-08-19",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -1926,14 +1946,20 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 7.8,
     "session": "2026-08-19"
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-09"
+    "reason": "corporate_action",
+    "session": "2026-09-09",
+    "events": [
+     {
+      "code": "2059",
+      "ex_date": "2026-08-27",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -2059,22 +2085,28 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 2.48,
     "session": "2026-08-20"
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-10"
+    "reason": "corporate_action",
+    "session": "2026-09-10",
+    "events": [
+     {
+      "code": "2383",
+      "ex_date": "2026-08-28",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
-   "6213": 459.0,
-   "2357": 831.0,
-   "2337": 135.0,
-   "3037": 999.0,
-   "2383": 5500.0
+   "6213": 469.0,
+   "2357": 937.0,
+   "2337": 140.0,
+   "3037": 1045.0,
+   "2383": 5875.0
   },
   "taiex_entry": 45676.54
  },
@@ -2324,13 +2356,32 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-08-24"
+    "reason": "corporate_action",
+    "session": "2026-08-24",
+    "events": [
+     {
+      "code": "3017",
+      "ex_date": "2026-08-19",
+      "kind": "息"
+     }
+    ]
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-14"
+    "reason": "corporate_action",
+    "session": "2026-09-14",
+    "events": [
+     {
+      "code": "3017",
+      "ex_date": "2026-08-19",
+      "kind": "息"
+     },
+     {
+      "code": "6770",
+      "ex_date": "2026-08-27",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -3128,13 +3179,27 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-02"
+    "reason": "corporate_action",
+    "session": "2026-09-01",
+    "events": [
+     {
+      "code": "2059",
+      "ex_date": "2026-08-27",
+      "kind": "息"
+     }
+    ]
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-22"
+    "reason": "corporate_action",
+    "session": "2026-09-22",
+    "events": [
+     {
+      "code": "2059",
+      "ex_date": "2026-08-27",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -3672,8 +3737,7 @@
     "session": "2026-09-07"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -3.35,
     "session": "2026-09-30"
    }
   },
@@ -3806,13 +3870,27 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-08"
+    "reason": "corporate_action",
+    "session": "2026-09-08",
+    "events": [
+     {
+      "code": "3661",
+      "ex_date": "2026-09-03",
+      "kind": "息"
+     }
+    ]
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-10-01"
+    "reason": "corporate_action",
+    "session": "2026-10-01",
+    "events": [
+     {
+      "code": "3661",
+      "ex_date": "2026-09-03",
+      "kind": "息"
+     }
+    ]
    }
   },
   "entry": {
@@ -3939,8 +4017,15 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-09-09"
+    "reason": "corporate_action",
+    "session": "2026-09-09",
+    "events": [
+     {
+      "code": "3661",
+      "ex_date": "2026-09-03",
+      "kind": "息"
+     }
+    ]
    },
    "20": {
     "void": true,
@@ -4087,8 +4172,7 @@
     "session": "2026-09-10"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -8.01,
     "session": "2026-10-05"
    }
   },
@@ -4220,8 +4304,13 @@
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-10-06"
+    "reason": "stock_exit_prices_incomplete",
+    "session": "2026-10-06",
+    "n_priced": 4,
+    "n_held": 5,
+    "missing_codes": [
+     "6442"
+    ]
    }
   },
   "entry": {
@@ -4622,8 +4711,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -3.85,
     "session": "2026-09-16"
    },
    "20": {
@@ -5151,8 +5239,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 3.7,
     "session": "2026-09-22"
    },
    "20": {
@@ -5689,8 +5776,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -1.93,
     "session": "2026-09-30"
    },
    "20": {
@@ -5822,8 +5908,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 0.13,
     "session": "2026-10-01"
    },
    "20": {
@@ -6097,8 +6182,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 3.28,
     "session": "2026-10-05"
    },
    "20": {
@@ -6474,8 +6558,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 1.36,
     "session": "2026-10-06"
    },
    "20": {
@@ -6607,8 +6690,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 8.66,
     "session": "2026-10-07"
    },
    "20": {
@@ -7025,11 +7107,11 @@
    }
   },
   "entry": {
-   "3189": 1095.0,
-   "8046": 1500.0,
-   "2408": 530.0,
-   "1303": 288.0,
-   "3711": 743.0
+   "3189": 1055.0,
+   "8046": 1460.0,
+   "2408": 521.0,
+   "1303": 270.0,
+   "3711": 747.0
   },
   "taiex_entry": 48574.95
  },
@@ -7618,8 +7700,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 1.87,
     "session": "2026-10-22"
    },
    "20": {
@@ -8276,14 +8357,18 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -1.91,
     "session": "2026-11-02"
    },
    "20": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-11-23"
+    "reason": "stock_exit_prices_incomplete",
+    "session": "2026-11-23",
+    "n_priced": 4,
+    "n_held": 5,
+    "missing_codes": [
+     "8996"
+    ]
    }
   },
   "entry": {
@@ -11544,6 +11629,12 @@
     "void": true,
     "reason": "corpact_coverage_gap",
     "session": "2026-12-03"
+   },
+   "20": {
+    "void": true,
+    "reason": "benchmark_exit_missing",
+    "session": "2026-12-24",
+    "benchmark_session": "2026-12-24"
    }
   },
   "entry": {
@@ -13387,7 +13478,14 @@
    ]
   ],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "void": true,
+    "reason": "benchmark_exit_missing",
+    "session": "2026-12-24",
+    "benchmark_session": "2026-12-24"
+   }
+  },
   "entry": {
    "6515": 3200.0,
    "6526": 766.0,
@@ -13918,8 +14016,16 @@
     "漲停鎖死"
    ]
   ],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "2615": 104.5,
+   "2609": 60.9,
+   "2454": 3730.0,
+   "3044": 502.0,
+   "2357": 796.0
+  },
+  "taiex_entry": 38658.49
  },
  {
   "question": "2330_open_up",
@@ -14063,7 +14169,12 @@
    "ledger_schema": 2,
    "git_sha": "9efdc9134b7b"
   },
-  "git_sha": "9efdc9134b7b"
+  "git_sha": "9efdc9134b7b",
+  "resolved": "2026-12-25",
+  "outcome": true,
+  "actual": 2100.0,
+  "brier_model": 0.64,
+  "brier_base": 0.3036
  },
  {
   "question": "taiex_open_up",
@@ -14088,7 +14199,12 @@
    "ledger_schema": 2,
    "git_sha": "9efdc9134b7b"
   },
-  "git_sha": "9efdc9134b7b"
+  "git_sha": "9efdc9134b7b",
+  "resolved": "2026-12-25",
+  "outcome": true,
+  "actual": 37825.73,
+  "brier_model": 0.0335,
+  "brier_base": 0.1815
  },
  {
   "type": "mz_shadow",
@@ -14113,6 +14229,110 @@
    "ledger_schema": 2,
    "git_sha": "9efdc9134b7b"
   },
-  "git_sha": "9efdc9134b7b"
+  "git_sha": "9efdc9134b7b",
+  "resolved": "2026-12-25",
+  "actual": 2100.0,
+  "err_raw": 58.45,
+  "err_shadow": 53.55
+ },
+ {
+  "type": "top5",
+  "created": "2026-12-25",
+  "ledger_schema_version": 2,
+  "created_at": "2026-12-25T06:06:29.342535+08:00",
+  "target_session": "2026-12-25",
+  "base_session": "2026-12-24",
+  "codes": [
+   "2379",
+   "6446",
+   "2615",
+   "6526",
+   "2383"
+  ],
+  "raw_codes": [
+   "2379",
+   "6446",
+   "2615",
+   "6526",
+   "2383"
+  ],
+  "excluded": [],
+  "status": "awaiting_entry",
+  "res": {}
+ },
+ {
+  "question": "2330_open_up",
+  "label": "2330 開盤高於昨收",
+  "created": "2026-12-25",
+  "created_at": "2026-12-25T06:06:29.342535+08:00",
+  "target": "2026-12-25",
+  "threshold": 2120.0,
+  "pred_pct": 0.0,
+  "prob": 0.533,
+  "sigma": 1.649,
+  "sigma_n": 60,
+  "base_rate": 0.454,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "d61b64dfbb0d"
+  },
+  "git_sha": "d61b64dfbb0d"
+ },
+ {
+  "question": "taiex_open_up",
+  "label": "加權指數開盤高於昨收",
+  "created": "2026-12-25",
+  "created_at": "2026-12-25T06:06:29.342535+08:00",
+  "target": "2026-12-25",
+  "threshold": 38040.02,
+  "pred_pct": -0.398,
+  "prob": 0.4,
+  "sigma": 1.474,
+  "sigma_n": 60,
+  "base_rate": 0.578,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "d61b64dfbb0d"
+  },
+  "git_sha": "d61b64dfbb0d"
+ },
+ {
+  "type": "mz_shadow",
+  "created": "2026-12-25",
+  "created_at": "2026-12-25T06:06:29.342535+08:00",
+  "target": "2026-12-25",
+  "raw": 2120.0,
+  "shadow": 2120.37,
+  "base": 2120.0,
+  "a": 0.368,
+  "b": 0.8022,
+  "n_train": 147,
+  "forecast_version": "prob-v2",
+  "mz_rule": "delta-mz-hac-v1",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "d61b64dfbb0d"
+  },
+  "git_sha": "d61b64dfbb0d"
  }
 ]

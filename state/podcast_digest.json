@@ -2597,6 +2597,65 @@
     "name": "M觀點",
     "episodes": [
       {
+        "guid": "0caa9c05-2d5f-4be8-97e4-413a6eeba114",
+        "title": "EP365. 美國出口管制法案、Opus 5.6 & GPT-Ada、SPCX 談烏克蘭限速  | M觀點",
+        "title_key": "ep365美國出口管制法案opus56gptadaspcx談烏克蘭限速m觀點",
+        "published": "Thu, 24 Dec 2026 17:54:00 GMT",
+        "processed_at": "2026-12-24T20:09:12Z",
+        "digest": {
+          "summary_points": [
+            "主持人預測川普對出口管制法案否決機率僅兩成、較可能放置10天自動生效，並因稀土自給率僅升至40%仍不足，2027美中晶片與稀土對抗將再升溫。",
+            "主持人認為Anthropic Opus 5.6實際用戶評價與GPT 6.3 Astra約五五波、Sonnet 5.6與Gemini 4 Neon打平但成本略高，因此對Anthropic 12月年化營收（ARR）偏悲觀，預測約910-930億美元，難達950億美元。",
+            "主持人指出OpenAI以邀請制推出工程科學專用模型GPT Ada（Voyager計畫），收費含權利金、Token費與成功抽成，認為這將為OpenAI營收成長開創極大想像空間，並預測未來模型分化為前沿/次前沿/後前沿等層級。",
+            "主持人提醒Anthropic、OpenAI、Google內部均有比公開更強一代以上的未公開模型，主張應禁止內部使用未公開模型做研發，並質疑「Token用量翻三倍但支出未增」統計不完整。"
+          ],
+          "tickers": [
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "",
+              "direction": "unknown",
+              "reason": "主持人認為Opus 5.6實際評價與GPT 6.3 Astra五五波、Sonnet 5.6與Gemini 4 Neon打平且成本略高，對其12月年化營收（ARR）偏悲觀，預測約910-930億美元。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "OpenAI",
+              "code": "",
+              "market": "",
+              "direction": "bullish",
+              "reason": "主持人認為OpenAI以邀請制推出GPT Ada並採用權利金、Token費與成功抽成，將為其營收成長開創極大想像空間。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "這個我覺得這個對於OpenAI的營收成長空間創造非常大的想像力你知道嗎",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人預期2027年美中關稅、晶片、稀土大戰將再升溫；美國稀土自給率由15%升至40%仍不足，川普政府對中政策受限。",
+          "action_view": "",
+          "notable_quote": "所以簡單來講,我們可以預計2027年美中的關稅大戰、晶片大戰、稀土大戰,絕對會再燒起來",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以簡單來講,我們可以預計2027年美中的關稅大戰、晶片大戰、稀土大戰,絕對會再燒起來"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "56747508-3a25-46cf-874a-c353d91ef140",
         "title": "EP364. ANT 限制模型使用、Grok 4.8 何時來、軟體工程師的未來 | M觀點",
         "title_key": "ep364ant限制模型使用grok48何時來軟體工程師的未來m觀點",
@@ -3427,66 +3486,6 @@
           }
         },
         "shown_at": "2026-11-16T22:17:44Z"
-      },
-      {
-        "guid": "79b3c4ee-2a2b-455b-92f4-5e49f79f69cd",
-        "title": "EP353. 黃仁勳被逼到辭職、ANT IPO 最新消息、Grok Bot 成本分析 | M觀點",
-        "published": "Thu, 12 Nov 2026 16:29:49 GMT",
-        "processed_at": "2026-11-12T22:09:04Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為黃仁勳是被晶片管制鷹派有計畫地逼下台，此事大幅削弱美國晶片管制鴿派力量；他主張封鎖高階晶片擋不住中國AI，反而讓華為獲得規模經濟，賣次等晶片才符合美國利益。",
-            "主持人認為少了黃仁勳的NVIDIA長期價值會打折，即使短期業績無礙，他會減碼自己持股，且目前找不到能取代黃仁勳的CEO。",
-            "主持人表示Anthropic以1.4兆美元估值IPO，他會在上市後買進作為AI主導風險的避險（雖然不喜歡其文化），並認為其Q4營收預估明顯低估。",
-            "主持人指出Anthropic新旗艦模型（節目中稱Fable 5.2）雖在AI排行榜奪冠（65分，領先5分為世代差距），但每任務成本26.5美元、是前代2倍與其比較基準模型的2.5倍，商業使用有限，主要是IPO前展示實力。",
-            "主持人解析AI代理服務（節目中稱Grabba）的成本：虛擬主機每人每月約4美元，且代理式用戶會用滿token、使用Anthropic模型需付其4到7倍成本；短期解方是用戶訂閱ChatGPT/Claude CLI讓該服務調用省token。"
-          ],
-          "tickers": [
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為少了黃仁勳的輝達長期價值打折，自己會減碼持股。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Anthropic",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人表示IPO後會買進，作為AI主導風險的避險，並認為Q4營收預估明顯低估。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我覺得Androby的確算是一種避險吧,避險,如果未來AI模型真的這麼強,然後取代所有其他的產業,那你買其他產業的公司,其他公司都會虧死嘛,那但是你如果真的這麼強,那你知道Androby這部分會把你賺回來,所以Androby有點像是對於其他,我投資其他公司的一個避險,的一種做法,所以我還是會買啦",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為黃仁勳下台是公司治理與政治角力事件，不代表AI需求泡沫；但此事削弱美國晶片管制鴿派力量，對AI產業政策不利。",
-          "action_view": "主持人表示自己會減碼輝達持股；Anthropic上市後會買進作為AI主導風險的避險；並建議Grabba用戶可透過訂閱ChatGPT/Claude的CLI來節省token成本。",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-13T22:16:19Z"
       }
     ]
   },

@@ -185,6 +185,7 @@
 | [`claim_map`](../claim_map.py) | 記錄每段文字引用了哪些主張,供多個檢查共用 |
 | [`legacy_evidence`](../legacy_evidence.py) | 備援路徑的逐句證據核對 |
 | [`evidence_autocite`](../evidence_autocite.py) | 引用錯新聞時補上正確來源 |
+| [`evidence_context`](../evidence_context.py) | 證據核對前的整理:引用寫法統一,以及兩種不在新聞原句裡的依據 |
 | [`evidence_units`](../evidence_units.py) | 備援證據核對(legacy_evidence)的寫法補強 |
 | [`headline_amounts`](../headline_amounts.py) | 把標題寫明的金額統一成可比較的數值;單獨的日期或序號不算金額 |
 | [`target_price`](../target_price.py) | 目標價金額在原文的位置 |

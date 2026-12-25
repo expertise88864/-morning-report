@@ -1786,8 +1786,8 @@ TSMC_FINANCIAL_CALENDAR_URL = "https://investor.tsmc.com/english/financial-calen
 TSMC_EARNINGS_ESTIMATES = [
     # 2026 預估（依過去慣例每季第三週週四）
     "2026-01-15", "2026-04-16", "2026-07-16", "2026-10-15",
-    # 2027 預估
-    "2027-01-21", "2027-04-15", "2027-07-15", "2027-10-21",
+    # 2027:1/14 是台積電 2026-12-24 公告的正式日期,其餘為預估
+    "2027-01-14", "2027-04-15", "2027-07-15", "2027-10-21",
 ]
 
 
@@ -11496,7 +11496,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"  上漲: {breadth.get('advance',0)} 檔・下跌: {breadth.get('decline',0)} 檔・"
             f"平盤: {breadth.get('unchanged',0)} 檔（共 {breadth.get('total',0)} 檔）\n"
             f"  上漲家數佔比: {breadth.get('advance_ratio',0):.1f}%"
-            f"（{breadth.get('breadth_state','neutral')}）\n"
+            f"（{_polish.breadth_label(breadth.get('advance_ratio', 0))[1]}）\n"
             f"  ※ ≥ 60% 普漲、≤ 40% 普跌;若指數漲但廣度低 = 少數權值股撐盤,健康度差。"
             + _polish.big_move_rule(quotes.get("TAIEX_SESSION_PCT"), breadth, _session_wording.yesterday(quotes))
         )
@@ -14965,7 +14965,7 @@ def _render_ma200_html(status: dict) -> str:
             f"<tr><td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;"
             f"color:#0f172a;font-size:15px;'>{v.get('name', '')}"
             f"<div style='font-size:12px;font-weight:400;color:#64748b;font-variant-numeric:tabular-nums;'>"
-            f"收 {v.get('close')} / MA200 {v.get('ma200')}</div>"
+            f"收 {_polish.price(v.get('close'))} / MA200 {_polish.price(v.get('ma200'))}</div>"
             f"<div style='font-size:13px;color:{color};'>"
             f"{tag} {v.get('dist_pct', 0):+.1f}%</div></td></tr>")   # 一檔一格三行:三欄並排在手機上每格都折行
     # **過濾之後可能一列都不剩**(外審 r2):可見的三檔全抓失敗、只有隱藏的
@@ -15199,6 +15199,8 @@ def _weather_advice(locs: list[dict]) -> str:
         wear = "短袖即可,注意防曬與補水"
     elif t_max >= 28:
         wear = "短袖為主,室內冷氣房可備薄外套"
+    elif t_max >= 22 and t_min <= 14:   # 12-25 實信:低溫特報(12~23°C)還建議短袖
+        wear = "長袖加外套,白天較暖可脫"
     elif t_max >= 22:
         wear = "短袖加薄外套,早晚溫差留意"
     else:
@@ -21720,7 +21722,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     taiex_pred = quotes.get("TAIEX_PRED", {}) or {}
     # 預測檢討表下方的一行:夜盤台指期與訊號共識(原本的大字卡與方格在新版併進表格)。
     _night = quotes.get("NIGHT_TXF", {}) or {}
-    _taiex_facts = [f"夜盤台指期 {_night.get('night_close')}（{_night['night_pct']:+g}%）"
+    _taiex_facts = [f"夜盤台指期 {_polish.price(_night.get('night_close'))}（{_night['night_pct']:+g}%）"
                     if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else "",
                     f"加權訊號共識：{taiex_pred['consensus']}"
                     if taiex_pred.get("pred_open") and taiex_pred.get("consensus") else ""]
@@ -21834,15 +21836,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         dec = breadth.get("decline", 0)
         unch = breadth.get("unchanged", 0)
         adv_ratio = breadth.get("advance_ratio", 0)
-        # 顏色：上漲多 = 紅 (台股慣例); 下跌多 = 綠
-        if adv_ratio >= 60:
-            b_color, b_label = "#dc2626", "普漲（強勢）"
-        elif adv_ratio <= 40:
-            b_color, b_label = "#16a34a", "普跌（弱勢）"
-        elif 45 <= adv_ratio <= 55:
-            b_color, b_label = "#64748b", "多空均衡"
-        else:
-            b_color, b_label = "#a16207", "窄幅（少數股撐盤）"
+        b_color, b_label = _polish.breadth_label(adv_ratio)   # 上漲多 = 紅 (台股慣例); 下跌多 = 綠
         # 標示資料所屬 session:颱風臨時休市/連假後「昨日」其實是數天前的收盤,不標會誤導
         _lts = str(quotes.get("LAST_TRADING_SESSION") or "")
         _lts_label = f"(上一交易日 {_lts[5:].replace('-', '/')} 收盤)" if len(_lts) == 10 else ""
@@ -22217,7 +22211,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     def _gap(new, old):
         return (new / old - 1) * 100 if new and old else None
 
-    front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"))
+    front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"),
+                             tw_holidays.closure_note(report_date, quotes.get("TARGET_SESSION")))
                   + weather_html
                   + _bb.lead(summary_text, _stance_parts["rest"], [
                       ("市場立場", stance.get("label") or "—", None),

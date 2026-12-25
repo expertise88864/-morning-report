@@ -115,12 +115,13 @@ def _tone(pct: float | None) -> str:
     return f'<div style="font-size:15px;color:{color};">{"0.0%" if color == SUB else shown}</div>'
 
 
-def header(report_date: str, weekday: str, clock: str) -> str:
-    """白底信頭:日期、產出時間與報名。"""
+def header(report_date: str, weekday: str, clock: str, note: str = "") -> str:
+    """白底信頭:日期、產出時間與報名;平日休市時多一行說明。"""
     when = "　".join(x for x in (str(report_date), weekday, f"產出 {clock}" if clock else "") if x)
     return (f'<div style="padding:0 0 12px;border-bottom:3px solid {NAVY};margin-bottom:14px;">'
             f'<div style="font-size:13px;color:{SUB};" data-brief="1">{htmllib.escape(when)}</div>'
-            f'<h1 style="margin:2px 0 0;font-size:26px;color:{NAVY};">台股晨報</h1></div>')
+            f'<h1 style="margin:2px 0 0;font-size:26px;color:{NAVY};">台股晨報</h1>'
+            + (f'<div style="font-size:15px;line-height:1.6;margin-top:6px;font-weight:700;color:{INK};">{htmllib.escape(note)}</div>' if note else "") + "</div>")
 
 
 def lead(summary: str, rest: str, tiles: list) -> str:
@@ -189,7 +190,7 @@ def take_scenarios(text: str) -> tuple[str, str]:
 _ITEM = re.compile(r"<(p|li)\b[^>]*>(.*?)</\1>", re.S)
 _LEAD = re.compile(r"\s*<strong\b[^>]*>(.*?)</strong>\s*[：:，,。]?\s*", re.S)
 _ABOUT = re.compile(r"（((?:\d{4,6}[A-Z]?|[A-Z][A-Z.]{0,5}))，([^（）<>]{4,}(?:（[^（）<>]*）[^（）<>]*)*)）")
-_GRADE = re.compile(r"<strong\b[^>]*>\s*\[([A-D] ?級[^<\]]*)\]\s*</strong>")
+_GRADE = re.compile(r"(?:<strong\b[^>]*>\s*)?\[([A-D] ?級[^<\]]*)\]\s*(?:</strong>|\*\*)?")   # 粗體沒配對時也收得起來
 _SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；　]{1,16}|\s)+)$")
 _TOKEN = re.compile(r"</?[a-zA-Z][^>]*>|[^<]+|<")   # 單獨的「<」(VIX < 15)是文字,不可丟掉
 #: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。單句超過 _LONG 才在分號處斷。

@@ -47,7 +47,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "schema_budget repair_contract_context"),
     ("8. 分析結果的驗證", "模型寫完之後,由程式檢查證據、數字、立場與因果說法。",
      "analysis_schema analysis_contracts analysis_validate analysis_grounding analysis_depth analysis_stages "
-     "analysis_crosscheck analysis_metrics analysis_origin analysis_recap claim_map legacy_evidence evidence_autocite "
+     "analysis_crosscheck analysis_metrics analysis_origin analysis_recap claim_map legacy_evidence evidence_autocite evidence_context "
      "evidence_units headline_amounts target_price numeric_evidence_audit legacy_actor_guard news_actor_roles "
      "price_reaction_guard reader_causality_guard reader_hedge_0921 reader_hedge_causality_guard "
      "reader_price_causality_guard conclusion_guard figure_guard stance_authority stance_score_alignment stance_score_claims "

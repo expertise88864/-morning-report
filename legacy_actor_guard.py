@@ -91,7 +91,9 @@ def correct_reader_claims(text: str, news: list[dict], *,
     if origin == analysis_origin.EMERGENCY_FALLBACK:
         return text  # This path is a verbatim source-title list, not model prose.
     if origin in (analysis_origin.LEGACY_PRIMARY, analysis_origin.LEGACY_AFTER_LUNA_FAILURE):
+        import evidence_context
         import report_tidy   # 要在核對前:孤立短句併回去才不會被算成沒有來源
+        text = evidence_context.citations(text, legacy_evidence.known)   # 一個括號一個編號,後面才認得(12-25 實信)
         text = report_tidy.safe(text, quotes)
         text = source_depth.label_top(text, legacy_evidence._REGISTRY.get, legacy_evidence._blocks, manifest)
         text = legacy_evidence.audit(text, quotes, manifest)   # 編號 → 原文連結;下面的守衛靠連結

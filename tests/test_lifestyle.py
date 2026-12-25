@@ -2070,7 +2070,7 @@ def test_night_txf_embedded_in_taiex_section():
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-07-14", "每日報")
     assert 0 < html.find("預測與檢討") < html.find("夜盤台指期")
     assert html.count("夜盤台指期") == 1
-    assert "45058" in html and "-1.11%" in html
+    assert "45,058（-1.11%）" in html and "-1.11%" in html
 
 
 def test_night_txf_standalone_fallback_without_taiex_pred():

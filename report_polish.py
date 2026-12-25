@@ -17,11 +17,13 @@ _HEADING = re.compile(r"(?m)^(?=#{1,3}\s*[一二三四五六七八九十]+(?:之
 def normalize_terms(text: str) -> str:
     """同一個地名全信一種寫法(實信:同一條裡「荷姆茲」「荷莫茲」並存)。"""
     text = _TERMS.sub("荷姆茲", str(text or "")).replace("自行了斷", "自行了結")   # 11-07 實信
+    text = _INDEX_CENTS.sub(lambda m: f"{float(m[0].replace(',', '')):,.0f}", text)   # 12-25:「37,888.74 點」與表格的 37,889 並列
     text = _BROKEN_BOLD.sub(r"\1", text)   # 11-10 實信:「**國巨*（2327…」粗體符號外露
     import source_placement   # 11-12 使用者:來源連結放段尾,不夾在句子中間
     return source_placement.last(_NO_STOP.sub("。", text))   # 11-10 實信:結論末句沒句號就接「主要風險」
 
 
+_INDEX_CENTS = re.compile(r"(?<![\d,.])\d{2},\d{3}\.\d{1,2}(?=\s*點)")
 _BROKEN_BOLD = re.compile(r"(?m)^(\s*(?:[-*]\s+)?\*\*[^*\n]{1,40})\*(?=[（(])")
 _NO_STOP = re.compile(r"(?<=[\u4e00-\u9fff0-9%）)])(?=\n>?\s*\*\*主要風險\*\*)")
 
@@ -130,6 +132,22 @@ def taiex_card_text(pred: dict | None, pct: float | None) -> str:
         return ""
     color = "#dc2626" if pct > 0 else "#16a34a" if pct < 0 else "#64748b"
     return f'加權指數 <b>{close:,.0f}</b> <b style="color:{color};">{pct:+.2f}%</b><br>'
+
+
+def price(value) -> str:
+    """「37988.0」「2265.72」→「37,988」「2,265.72」;不是數字就原樣。"""
+    return f"{value:,.2f}".rstrip("0").rstrip(".") if isinstance(value, (int, float)) else str(value)
+
+
+def breadth_label(ratio: float) -> tuple[str, str]:
+    """(顏色, 說法)。12-25 實信:上漲 660 檔、下跌 323 檔(59.8%)被寫成「窄幅(少數股撐盤)」。"""
+    if ratio >= 60:
+        return "#dc2626", "普漲（強勢）"
+    if ratio <= 40:
+        return "#16a34a", "普跌（弱勢）"
+    if 45 <= ratio <= 55:
+        return "#64748b", "多空均衡"
+    return ("#dc2626", "漲多跌少") if ratio > 55 else ("#16a34a", "跌多漲少")
 
 
 def big_move_rule(pct: float | None, breadth: dict | None, when: str = "昨日") -> str:

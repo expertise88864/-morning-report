@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 import evidence_autocite
+import evidence_context
 import evidence_units
 
 #: 2026-10-30 使用者:「先觀察一週再刪」。改成 False 之後,不通過的條目整條不寄。
@@ -249,7 +250,7 @@ def _convert(block: str) -> str:
         good = [i for i in ids if known(i)]
         if not good:
             return f"[{m.group(1)}]" if m.group(1) else ""
-        return "".join(_link(m.group(1) if n == 0 else "", i) for n, i in enumerate(good))
+        return "".join(_link(m.group(1) if n == 0 else "", i) for n, i in enumerate(dict.fromkeys(good)))
     return _CITE.sub(repl, block)
 
 
@@ -284,7 +285,7 @@ def _sources() -> dict[str, list[tuple]]:
 
 
 def _check(block: str, market: list[float], missing: list | None = None, others: list | None = None, src=None,
-           strict=()) -> list[str]:
+           strict=(), house: str = "") -> list[str]:
     """這一條的問題(空 = 通過)。`missing` 收下任何素材都對不到的數字,`others` 收下只在別則新聞找得到的。"""
     import official_numbers
     ids = _ID.findall(block)
@@ -298,7 +299,7 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
     news = [q for i in ids if known(i) for q in (evidence_autocite.strict(src[i]) if i in strict else src[i])]
     import release_series
     # 官方營收、EPS、稅後淨利,以及提示詞列過的定期數據前幾期也算來源
-    cited = news + _quantities(official_numbers.facts(block)) + _quantities(release_series.facts(block))
+    cited = news + _quantities(house) + _quantities(official_numbers.facts(block)) + _quantities(release_series.facts(block))
     everything = [q for qs in src.values() for q in qs]
     text = _ID.sub(" ", _META.sub(" ", block))
     import target_price
@@ -309,7 +310,8 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
         if _supported(claim, news) if claim[5] else _supported(claim, cited, market) or _ratio(claim, backed, text):
             continue
         if (not claim[5] and claim[2:5:2] == ("twd", "元")   # 同句前文的外幣沿用到沒標幣別的「N 萬元」(12-15 實信)
-                and (alt := evidence_units.inherited(text, claim[0], claim[3], _quantities))
+                and (alt := evidence_units.inherited(text, claim[0], claim[3], _quantities)
+                     or evidence_context.headline_currency(text, evidence_units._FOREIGN, _quantities))
                 and _supported((*claim[:2], alt, *claim[3:5]), cited)):
             continue
         where = "其他新聞" if _supported(claim, everything) else "任何素材"
@@ -352,13 +354,14 @@ def _audit(text: str, quotes, manifest) -> str:
             report["checked"] += 1
             missing: list = []
             others: list = []
-            problems = _check(block, market, missing, others, src)
+            house = evidence_context.lots(block, quotes)
+            problems = _check(block, market, missing, others, src, house=house)
             if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
                 block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
                 report["autocited"] += bool(added)
                 if added:   # 重新核對,查無來源的數字也重算;補上的新聞數量要同量詞(外審 PR #86)
                     missing = []
-                    problems = _check(block, market, missing, None, src, set(added))
+                    problems = _check(block, market, missing, None, src, set(added), house)
             fix = official_numbers.correction(block)
             if fix:   # 同月份的營收與官方不符:附上官方數字
                 report["corrected"] += "官方公告" in fix   # 毛利率對照不算更正

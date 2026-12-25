@@ -281,42 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "t78386996b6463f30",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w216",
-   "status": "open",
-   "created": "2026-12-21",
-   "last_reviewed": "2026-12-25",
-   "deadline": "2026-12-26"
-  },
-  {
-   "trigger": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期:5 天內）",
-   "trigger_full": "外資台指期淨空能否由 -104,631 口收斂回 -9 萬口以內（觀察期:5 天內）",
-   "trigger_key": "td8f8abc8eb8c4db0",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w218",
-   "status": "open",
-   "created": "2026-12-21",
-   "last_reviewed": "2026-12-25",
-   "deadline": "2026-12-26"
-  },
-  {
-   "trigger": "外資台指期淨空能否由 -107,488 口收斂回 -9 萬口以內(觀察期:5 天內)",
-   "trigger_full": "外資台指期淨空能否由 -107,488 口收斂回 -9 萬口以內(觀察期:5 天內)",
-   "trigger_key": "t2213a242e0bd4e64",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w221",
-   "status": "open",
-   "created": "2026-12-22",
-   "last_reviewed": "2026-12-25",
-   "deadline": "2026-12-27"
-  },
-  {
    "trigger": "外資台指期淨空能否由 -98,603 口續收斂至 -9 萬口以內(觀察期:5 天內)",
    "trigger_full": "外資台指期淨空能否由 -98,603 口續收斂至 -9 萬口以內(觀察期:5 天內)",
    "trigger_key": "t7af479cb23973f1a",
@@ -325,20 +289,8 @@
    "watch_id": "w228",
    "status": "open",
    "created": "2026-12-24",
-   "last_reviewed": "2026-12-25",
+   "last_reviewed": "2026-12-28",
    "deadline": "2026-12-29"
-  },
-  {
-   "trigger": "2330 開盤相對模型合理價 2,041.55 元的偏離能否收斂在 2% 內、大盤成交金額能否維持 7,000 億元以上(觀察期:今日)",
-   "trigger_full": "2330 開盤相對模型合理價 2,041.55 元的偏離能否收斂在 2% 內、大盤成交金額能否維持 7,000 億元以上(觀察期:今日)",
-   "trigger_key": "te9e3ed089a1b0276",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w229",
-   "status": "open",
-   "created": "2026-12-24",
-   "last_reviewed": "2026-12-25",
-   "deadline": "2026-12-25"
   },
   {
    "trigger": "中國是否在法案送簽後公告稀土或磷化銦出口新限制，並以 1 月 27 日鎵、鍺暫緩期限是否展延作為第二個確認點（觀察期：5 天內）",
@@ -349,7 +301,7 @@
    "watch_id": "w230",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-28",
    "deadline": "2026-12-30"
   },
   {
@@ -361,46 +313,88 @@
    "watch_id": "w231",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-28",
    "deadline": "2026-12-30"
   },
   {
-   "trigger": "2330 開盤相對 2,120 元中樞的偏離能否收在 2% 內，加權成交金額能否回到 7,000 億元以上（觀察期：今日）",
-   "trigger_full": "2330 開盤相對 2,120 元中樞的偏離能否收在 2% 內，加權成交金額能否回到 7,000 億元以上（觀察期：今日）",
-   "trigger_key": "te370b89843bcdc65",
+   "trigger": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
+   "trigger_full": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
+   "trigger_key": "t6eeb65980b537a9a",
    "why": "",
-   "horizon": "intraday",
-   "watch_id": "w232",
+   "horizon": "1-5d",
+   "watch_id": "w233",
    "status": "open",
-   "created": "2026-12-25",
+   "created": "2026-12-28",
    "last_reviewed": "",
-   "deadline": "2026-12-26"
+   "deadline": "2027-01-02"
+  },
+  {
+   "trigger": "週一加權能否守住 38,000 點、成交能否維持 5,500 億元以上（觀察期：5 天內）",
+   "trigger_full": "週一加權能否守住 38,000 點、成交能否維持 5,500 億元以上（觀察期：5 天內）",
+   "trigger_key": "ta8799168d4484a10",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w234",
+   "status": "open",
+   "created": "2026-12-28",
+   "last_reviewed": "",
+   "deadline": "2027-01-02"
+  },
+  {
+   "trigger": "外資台指期淨未平倉是否由 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
+   "trigger_full": "外資台指期淨未平倉是否由 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
+   "trigger_key": "t6874859debdb3836",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w235",
+   "status": "open",
+   "created": "2026-12-28",
+   "last_reviewed": "",
+   "deadline": "2027-01-02"
   }
  ],
- "watch_seq": 232,
+ "watch_seq": 235,
  "legacy_report": {
-  "date": "2026-12-25",
+  "date": "2026-12-28",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電與稀土設備供應**：中國傳出研議擴大稀土出口管制，甚至把第三國使用陸製稀土材料的半導體設備納入管制，台積電傳已評估設備導入無稀土馬達的可行性。台灣半導體所需的含稀土材料主要向美日歐採購，直接受制程度低，但台灣永久磁鐵及相關製品自大陸進口比重達 95.3%，風險在設備與材料的上游。傳導路徑是稀土許可、設備交期、再到 2 奈米擴產排程，不是晶圓廠產能立即停擺；這條與上一則資本支出預估直接牴觸——支出要花得出去，設備得先進得來。目前缺的是許可進度與設備交期數字，量級還無法判斷。**[B 級・信心:低-中，資訊有限]**　[經濟日報](https://news.google.com/rss/articles/CBMiUEFVX3lxTE15ZjBleGlFeXc3RUtXdEZJSzZqQkNGS0FKRTM4bk1vYmp4OVg5NmRXRmZjUkJjdk1vRGhjTGNRWjNuTzZTZm16dzRweFUwUmxw0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5)",
+    "statement": "**台積電（2330，全球最大晶圓代工廠）**：1 月 14 日法說會前，公司第四季財測為營收 523 至 543 億美元、毛利率 65% 至 67%，法人估單季 EPS 首度挑戰 30 元。這是法說前的市場預估，不是新指引。傳導在資本支出：法人推估 2027 年資本支出落在 800 至 850 億美元，若能兌現，設備與先進封裝供應鏈的能見度再往後延一年。前三季官方累計毛利率為 66.79%，第四季財測中值比它低，海外廠稀釋 3 至 4 個百分點的說明會是最大爭點。**[A 級・信心:中]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE05Mkt6YjFXSHVkblc3Z0NYekF5ZHhVLS1ENTg3XzI1MjNnZndYU1VaeE5VRGZxUzVTMWpibTRUNzVLWUo0OTNYTFZOOU9vb2JRM3BQTG1aRDk4LTJSVXhN?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiUEFVX3lxTE15ZjBleGlFeXc3RUtXdEZJSzZqQkNGS0FKRTM4bk1vYmp4OVg5NmRXRmZjUkJjdk1vRGhjTGNRWjNuTzZTZm16dzRweFUwUmxw0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5"
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05Mkt6YjFXSHVkblc3Z0NYekF5ZHhVLS1ENTg3XzI1MjNnZndYU1VaeE5VRGZxUzVTMWpibTRUNzVLWUo0OTNYTFZOOU9vb2JRM3BQTG1aRDk4LTJSVXhN?oc=5"
     ]
    },
    {
-    "statement": "**AI 伺服器出貨預測再下修**：集邦科技在半個月內第二度下修 2027 年全球 AI 伺服器出貨年增率，從 10 月估的近 36% 降到 28% 至 29%，2028 年由約 10% 降到約 8%；部分業者為降低政策風險已預防性暫停或延遲出貨。被影響的是廣達、鴻海、緯創等 AI 伺服器與機櫃供應鏈，減速會先反映在 2027 年上半年的出貨與營收成長率，不是這一季的獲利。對照前一交易日廣達漲 2.25%、緯穎漲 8.41%，盤面交易的是跌深反彈，與需求端下修方向相反。**[B 級・信心:低-中]**　[加密城市](https://news.google.com/rss/articles/CBMic0FVX3lxTE83UTBWU21zTlNHYWJZMVhtOTZwR2doMWRqOG5wdUgwN29KaHZvejZTU2c2cENfZjQ1VnlLbzhXdHRPeFhJVEk3Vm5QSWlZVWZNQmRmS3RfNVNfcnlrVUJFR1pCSmZLbHFBQjBNTkdTX0VweUE?oc=5)",
+    "statement": "**台積電（2330）**：2026 年客戶結構出爐，輝達以 22% 營收占比超越蘋果的 16%，美國客戶合計約 70%。集中度讓先進製程與 CoWoS 的議價力更穩，但單一市場的政策風險也直接接到營收上。這與上一條的海外擴產互為因果：越靠近客戶，毛利稀釋越重；缺各客戶合約期限與區域分布，稀釋幅度只能沿用公司說的 3 至 4 個百分點。**[A 級・信心:中]**　[科技新報](https://news.google.com/rss/articles/CBMikgFBVV95cUxQRWVpck5pcG5NeHlpSTIwUVVoRjJtaXhscDhXTFVlNGZnQmtMUEd3MFVGN3pyZ0Z1dnFtRHI1X05YQmJKdHpQcURlZkVMUWVmQkJWWHdxMTdmdkZrVDBzdHA2VWF2RnVmY0dRTEprcTU3b0NFVzY3REpTVjlXc1BCWEM5MG1YVnJCLUhfdzJXR2VuZw?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMic0FVX3lxTE83UTBWU21zTlNHYWJZMVhtOTZwR2doMWRqOG5wdUgwN29KaHZvejZTU2c2cENfZjQ1VnlLbzhXdHRPeFhJVEk3Vm5QSWlZVWZNQmRmS3RfNVNfcnlrVUJFR1pCSmZLbHFBQjBNTkdTX0VweUE?oc=5"
+     "https://news.google.com/rss/articles/CBMikgFBVV95cUxQRWVpck5pcG5NeHlpSTIwUVVoRjJtaXhscDhXTFVlNGZnQmtMUEd3MFVGN3pyZ0Z1dnFtRHI1X05YQmJKdHpQcURlZkVMUWVmQkJWWHdxMTdmdkZrVDBzdHA2VWF2RnVmY0dRTEprcTU3b0NFVzY3REpTVjlXc1BCWEM5MG1YVnJCLUhfdzJXR2VuZw?oc=5"
     ]
    },
    {
-    "statement": "**記憶體族群的循環頂峰訊號**：美光毛利率衝上 87%、客戶搶貨，但華爾街先看風險。台系記憶體在前一交易日逆勢走弱，南亞科領跌，華邦電、旺宏同步收黑，同日外資賣超力積電 7,244 張、南亞科 5,146 張、華邦電 5,128 張。機制是報價與毛利率處在循環高點時，評價先反應下一次反轉，不會等營收掉下來。對 2330 沒有直接傳導，記憶體是獨立循環；與 AI 需求相連的 HBM 要看長約而非現貨報價。**[B 級・信心:中-低]**　[經濟日報](https://news.google.com/rss/articles/CBMiW0FVX3lxTFBEbTRIWDdsOU81QjVMOEp2Nm9YRWs1VENjQ3Vpdl9mWFkwV09hMEc3b0ktOHlsR1hVMmc4RWJTTE1VNEJzVTdxX0k1dW1JVUVBcGRJNTdvWjNfdjA?oc=5) [TVBS](https://news.google.com/rss/articles/CBMiT0FVX3lxTE45OXFyb01meXZZRk42Y0NjcEJnZ1FPMmp1aktlZ3l1bElwRTJkWFBzQU1TRnpZWl81eDRFbFdaVEs1RzZuZTZYNG5ESUVINTg?oc=5) [鉅亨台股](https://news.cnyes.com/news/id/6704305)",
+    "statement": "**台積電稀土備援**：公司傳出評估設備導入無稀土馬達，以降低供應鏈中斷風險。台灣的永久磁鐵及相關製品自中國進口比重達 95.3%，直接受影響的是設備與材料的上游。傳導要走到 2 奈米擴產排程，得先看設備交期是否拉長；目前沒有許可進度或交期數字，量級看不出來。**[B 級・信心:低-中，資訊有限]**　[UDN](https://news.google.com/rss/articles/CBMidEFVX3lxTE5jV1NrMUU4bmp4SEIzOW8zbmVMbTJfUFdOeXBzNmFCbWE3eUdxLVJRczJ5bHZIQW5Ya3Vnb0tvaWFBcG5WQVIzNWx0a1ZoamhUUXFmcmpsb1VJMVZPOHRJd0tPSk9ZSnhLQlp0Y0hwQmtHZEhB0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBEbTRIWDdsOU81QjVMOEp2Nm9YRWs1VENjQ3Vpdl9mWFkwV09hMEc3b0ktOHlsR1hVMmc4RWJTTE1VNEJzVTdxX0k1dW1JVUVBcGRJNTdvWjNfdjA?oc=5",
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTE45OXFyb01meXZZRk42Y0NjcEJnZ1FPMmp1aktlZ3l1bElwRTJkWFBzQU1TRnpZWl81eDRFbFdaVEs1RzZuZTZYNG5ESUVINTg?oc=5",
-     "https://news.cnyes.com/news/id/6704305"
+     "https://news.google.com/rss/articles/CBMidEFVX3lxTE5jV1NrMUU4bmp4SEIzOW8zbmVMbTJfUFdOeXBzNmFCbWE3eUdxLVJRczJ5bHZIQW5Ya3Vnb0tvaWFBcG5WQVIzNWx0a1ZoamhUUXFmcmpsb1VJMVZPOHRJd0tPSk9ZSnhLQlp0Y0hwQmtHZEhB0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5"
+    ]
+   },
+   {
+    "statement": "**中國半導體設備進口創新高、ASML 爭取維修權**：中國前 11 個月晶圓製造設備進口 315 億美元、創歷史新高，微影設備卻年減 9% 至 76 億美元。ASML 正遊說修改 MATCH 法案執行機制，爭取既有設備的維修權。禁令落地前，採購先轉向蝕刻與薄膜沉積，盟國設備商的中國營收會先被維修限制擠壓。這與稀土備援是同一類風險：材料與設備拿得到，比產能開得多更早決定擴產排程。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6704638) [中央社](https://news.google.com/rss/articles/CBMiXkFVX3lxTE4zd1pYZjhkNnl0NHlnSHpJdnhEWlN2dXdpTjVYa0NpQmlURmlNTUxEWnoxQUU1MEFya3Q0ajRLeE44Q0c3dTM2QU9GUVVRQmJFTy13X1BBTnlwakd1UkE?oc=5)",
+    "source_urls": [
+     "https://news.cnyes.com/news/id/6704638",
+     "https://news.google.com/rss/articles/CBMiXkFVX3lxTE4zd1pYZjhkNnl0NHlnSHpJdnhEWlN2dXdpTjVYa0NpQmlURmlNTUxEWnoxQUU1MEFya3Q0ajRLeE44Q0c3dTM2QU9GUVVRQmJFTy13X1BBTnlwakd1UkE?oc=5"
+    ]
+   },
+   {
+    "statement": "**【傳產｜台灣】台泥（1101，水泥龍頭、跨足儲能）**：第八次庫藏股自 12/24 起執行到明年 2 月 23 日，擬買回 4.3 萬張、占已發行股份 0.56%，價格區間 16.42 至 37.07 元。最高投入 15.94 億元，直接減少流通股數，對每股淨值形成下檔支撐。前三次庫藏股都全數執行完畢，執行率是最該追的指標。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6704838)",
+    "source_urls": [
+     "https://news.cnyes.com/news/id/6704838"
+    ]
+   },
+   {
+    "statement": "**【航運｜全球】貨櫃三雄（長榮、陽明、萬海）**：SCFI 12/25 上漲 68.29 點至 3,881.2 點、週漲 1.79%，連五週收紅，歐洲線漲 6.92%、美西線僅漲 1.23%。中美休兵延長讓搶運壓力下降、漲勢收斂，但艙位吃緊與明年 1 月 1 日每大箱喊漲 1,000 美元仍撐住現貨，美國線傳出實漲約 500 美元。對長榮、陽明的 1 月合約價談判偏有利，幅度看實漲能不能站住。**[A 級・信心:中]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE5XbDdfRWZ0RTdvWEJRdmU0UHFZX3Zma0tzTWhET3Z0el9ycUI3SEhYOEtKdERPbk9lSmRQQXUySUJKazkzbnpYTmhvVEw2UGVIWWhXTUdLZ201cENXSldZ?oc=5) [ETtoday財經](https://finance.ettoday.net/news/3294791)",
+    "source_urls": [
+     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5XbDdfRWZ0RTdvWEJRdmU0UHFZX3Zma0tzTWhET3Z0el9ycUI3SEhYOEtKdERPbk9lSmRQQXUySUJKazkzbnpYTmhvVEw2UGVIWWhXTUdLZ201cENXSldZ?oc=5",
+     "https://finance.ettoday.net/news/3294791"
     ]
    }
   ]

@@ -7831,8 +7831,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 4.35,
     "session": "2026-10-27"
    },
    "20": {
@@ -7967,8 +7966,7 @@
     "session": "2026-10-28"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 3.01,
     "session": "2026-11-18"
    }
   },
@@ -8796,8 +8794,7 @@
     "session": "2026-11-04"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -8.47,
     "session": "2026-11-25"
    }
   },
@@ -9323,13 +9320,11 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -3.82,
     "session": "2026-11-10"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -6.38,
     "session": "2026-12-01"
    }
   },
@@ -9460,8 +9455,7 @@
     "session": "2026-11-11"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 0.04,
     "session": "2026-12-02"
    }
   },
@@ -9592,8 +9586,7 @@
     "session": "2026-11-12"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -4.16,
     "session": "2026-12-03"
    }
   },
@@ -10016,13 +10009,11 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 1.2,
     "session": "2026-11-17"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -1.51,
     "session": "2026-12-08"
    }
   },
@@ -10158,8 +10149,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 3.11,
     "session": "2026-11-18"
    },
    "20": {
@@ -10574,8 +10564,7 @@
     "session": "2026-11-24"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 8.71,
     "session": "2026-12-15"
    }
   },
@@ -10702,13 +10691,11 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 0.79,
     "session": "2026-11-25"
    },
    "20": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 8.49,
     "session": "2026-12-16"
    }
   },
@@ -11263,8 +11250,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -2.29,
     "session": "2026-12-01"
    },
    "20": {
@@ -11498,16 +11484,19 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -3.64,
     "session": "2026-12-02"
+   },
+   "20": {
+    "excess_pct": 8.16,
+    "session": "2026-12-23"
    }
   },
   "entry": {
    "2610": 22.2,
-   "3036": 162.0,
-   "2357": 776.0,
-   "2027": 44.25,
+   "3036": 164.0,
+   "2357": 790.0,
+   "2027": 46.9,
    "5871": 101.0
   },
   "taiex_entry": 39983.91
@@ -11626,8 +11615,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -4.2,
     "session": "2026-12-03"
    },
    "20": {
@@ -12052,17 +12040,16 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": 2.89,
     "session": "2026-12-08"
    }
   },
   "entry": {
-   "3653": 5200.0,
-   "2404": 951.0,
-   "6139": 609.0,
-   "2603": 249.0,
-   "6446": 1195.0
+   "3653": 5620.0,
+   "2404": 993.0,
+   "6139": 625.0,
+   "2603": 252.5,
+   "6446": 1220.0
   },
   "taiex_entry": 41118.57
  },
@@ -12186,16 +12173,23 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-12-09"
+    "reason": "corporate_action",
+    "session": "2026-12-09",
+    "events": [
+     {
+      "code": "2345",
+      "ex_date": "2026-12-04",
+      "kind": "權"
+     }
+    ]
    }
   },
   "entry": {
-   "2404": 993.0,
-   "6139": 625.0,
-   "2345": 1635.0,
-   "3653": 5620.0,
-   "1326": 65.4
+   "2404": 1020.0,
+   "6139": 638.0,
+   "2345": 1685.0,
+   "3653": 5440.0,
+   "1326": 68.5
   },
   "taiex_entry": 42262.38
  },
@@ -12314,8 +12308,15 @@
   "res": {
    "5": {
     "void": true,
-    "reason": "corpact_coverage_gap",
-    "session": "2026-12-10"
+    "reason": "corporate_action",
+    "session": "2026-12-10",
+    "events": [
+     {
+      "code": "2345",
+      "ex_date": "2026-12-04",
+      "kind": "權"
+     }
+    ]
    }
   },
   "entry": {
@@ -12323,7 +12324,7 @@
    "3665": 1710.0,
    "2368": 933.0,
    "6415": 349.5,
-   "2345": 1628.69
+   "2345": 1635.0
   },
   "taiex_entry": 41212.15
  },
@@ -12700,8 +12701,7 @@
   "status": "entered",
   "res": {
    "5": {
-    "void": true,
-    "reason": "corpact_coverage_gap",
+    "excess_pct": -0.55,
     "session": "2026-12-15"
    }
   },
@@ -13343,13 +13343,18 @@
   ],
   "excluded": [],
   "status": "entered",
-  "res": {},
+  "res": {
+   "5": {
+    "excess_pct": -1.26,
+    "session": "2026-12-22"
+   }
+  },
   "entry": {
-   "2382": 255.5,
-   "3653": 4745.0,
-   "3665": 1230.0,
-   "6415": 286.0,
-   "2345": 1560.0
+   "2382": 265.0,
+   "3653": 4990.0,
+   "3665": 1285.0,
+   "6415": 295.0,
+   "2345": 1620.0
   },
   "taiex_entry": 36560.97
  },
@@ -14143,8 +14148,16 @@
     "跌停"
    ]
   ],
-  "status": "awaiting_entry",
-  "res": {}
+  "status": "entered",
+  "res": {},
+  "entry": {
+   "2379": 860.0,
+   "6446": 1455.0,
+   "6285": 285.0,
+   "2609": 60.3,
+   "2615": 103.0
+  },
+  "taiex_entry": 37460.48
  },
  {
   "question": "2330_open_up",
@@ -14334,5 +14347,105 @@
    "git_sha": "d61b64dfbb0d"
   },
   "git_sha": "d61b64dfbb0d"
+ },
+ {
+  "type": "top5",
+  "created": "2026-12-26",
+  "ledger_schema_version": 2,
+  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "target_session": "2026-12-28",
+  "base_session": "2026-12-24",
+  "codes": [
+   "6446",
+   "2379",
+   "2615",
+   "6526",
+   "2345"
+  ],
+  "raw_codes": [
+   "6446",
+   "2379",
+   "2615",
+   "6526",
+   "2345"
+  ],
+  "excluded": [],
+  "status": "awaiting_entry",
+  "res": {}
+ },
+ {
+  "question": "2330_open_up",
+  "label": "2330 開盤高於昨收",
+  "created": "2026-12-26",
+  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "target": "2026-12-28",
+  "threshold": 2120.0,
+  "pred_pct": 0.0,
+  "prob": 0.533,
+  "sigma": 1.649,
+  "sigma_n": 60,
+  "base_rate": 0.454,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "efc8596e3d25"
+  },
+  "git_sha": "efc8596e3d25"
+ },
+ {
+  "question": "taiex_open_up",
+  "label": "加權指數開盤高於昨收",
+  "created": "2026-12-26",
+  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "target": "2026-12-28",
+  "threshold": 38040.02,
+  "pred_pct": -0.066,
+  "prob": 0.483,
+  "sigma": 1.474,
+  "sigma_n": 60,
+  "base_rate": 0.578,
+  "forecast_version": "prob-v2",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "efc8596e3d25"
+  },
+  "git_sha": "efc8596e3d25"
+ },
+ {
+  "type": "mz_shadow",
+  "created": "2026-12-26",
+  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "target": "2026-12-28",
+  "raw": 2120.0,
+  "shadow": 2120.8,
+  "base": 2120.0,
+  "a": 0.795,
+  "b": 0.7983,
+  "n_train": 148,
+  "forecast_version": "prob-v2",
+  "mz_rule": "delta-mz-hac-v1",
+  "versions": {
+   "point_2330": "2330-open-adr-momentum-bias-v1",
+   "point_taiex": "taiex-open-nightfut-v2",
+   "universe_model": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+   "probability_rule": "prob-v2",
+   "mz_rule": "delta-mz-hac-v1",
+   "event_schema": 6,
+   "ledger_schema": 2,
+   "git_sha": "efc8596e3d25"
+  },
+  "git_sha": "efc8596e3d25"
  }
 ]

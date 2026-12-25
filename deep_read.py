@@ -104,11 +104,12 @@ def one_minute(items: list[dict]) -> str:
 
 def render(items: list[dict], href) -> str:
     """深度解讀。`href` 回可以連的網址或空字串;段名沿用內部名稱,寄出前才換成讀者看的標題。"""
-    from brief_blocks import _confidence
+    from brief_blocks import _confidence, number_repeats
     out = ""
     for n, item in enumerate(items, 1):
         sources = " ".join(f'<a href="{htmllib.escape(safe, quote=True)}" style="color:{SUB};">{htmllib.escape(name)}</a>'
                            if (safe := href(url)) else htmllib.escape(name) for url, name in item["links"].items())
+        sources = number_repeats(sources)
         meta = "　".join(x for x in (htmllib.escape(_confidence(item["grade"])), f"來源：{sources}" if sources else "") if x)
         out += (f'<div data-item="1" style="margin:0 0 32px;">{title(f"{n}. " + _inline(item["title"]))}'
                 + labelled([(name, _inline(_stop(text))) for name, text in item["rows"]])

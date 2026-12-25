@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close   # noqa: E401 - 行數上限
+import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -1991,6 +1991,8 @@ def fetch_taifex_night_session() -> dict:
                 "queryEndDate": date_str,
             }
             r = requests.post(url, data=payload, timeout=15, headers=headers)
+            if _taifex_open.blocked(r, "夜盤台指期"):
+                break
             if r.status_code != 200 or len(r.text) < 200:
                 continue
             try:
@@ -2135,6 +2137,8 @@ def fetch_taifex_basis() -> dict:
                               data={"down_type": "1", "commodity_id": "TX",
                                     "queryStartDate": date_str, "queryEndDate": date_str},
                               timeout=15, headers=headers)
+            if _taifex_open.blocked(r, "期現貨價差"):
+                break
             if r.status_code != 200 or len(r.text) < 200:
                 continue
             import csv
@@ -2175,7 +2179,7 @@ def fetch_taifex_basis() -> dict:
         except Exception as e:
             print(f"[taifex_basis] {date_str} 失敗: {e}", file=sys.stderr)
             continue
-    return {}
+    return _taifex_open.basis(_http_get, taiex_map)
 
 
 def fetch_taifex_foreign_futures() -> dict:
@@ -2212,6 +2216,8 @@ def fetch_taifex_foreign_futures() -> dict:
             }
             r = __import__("net_retry").retry_timeout(lambda t: requests.post(   # 逾時同日再試一次,不退回前一天(11-28 實信)
                 url, data=payload, timeout=t, headers={"User-Agent": "Mozilla/5.0"}))
+            if _taifex_open.blocked(r, "三大法人未平倉"):
+                break
             if r.status_code != 200 or len(r.text) < 200:
                 continue
             # CSV 格式：日期、商品名稱、身份別、多方交易、空方交易、未平倉多方、未平倉空方、淨多空
@@ -2267,8 +2273,7 @@ def fetch_taifex_foreign_futures() -> dict:
         except Exception as e:
             print(f"[taifex] {date_str} 抓取失敗: {e}", file=sys.stderr)
             continue
-    print("[taifex] 所有日期皆失敗", file=sys.stderr)
-    return {}
+    return _taifex_open.foreign_oi(_http_get, _fmtqik_taiex_by_roc_date())   # 官網查不到 → 期交所開放資料(2026-12-26)
 
 
 def _http_post(url, **kwargs):
@@ -21666,7 +21671,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 預測檢討表下方的一行:夜盤台指期與訊號共識(原本的大字卡與方格在新版併進表格)。
     _night = quotes.get("NIGHT_TXF", {}) or {}
     _taiex_facts = [f"夜盤台指期 {_polish.price(_night.get('night_close'))}（{_night['night_pct']:+g}%）"
-                    if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else "",
+                    if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else
+                    "夜盤台指期今天查不到，加權預估只用美股訊號" if taiex_pred.get("pred_open") else "",
                     f"加權訊號共識：{taiex_pred['consensus']}"
                     if taiex_pred.get("pred_open") and taiex_pred.get("consensus") else ""]
 
@@ -21889,7 +21895,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                                  if isinstance(quotes.get(k), dict) and quotes[k].get("stale")),
                                _yield_curve_read(macro).get("detail", "")))   # 美債白話判讀與資料日
     # 預測市場快照(Polymarket;2026-07-16 使用者要求「預測層面資訊」。顯示用不入模型)
-    macro_table_html = (market_html + _polish.daily_chart(quotes, report_date)   # 今日一圖(2026-11-10)
+    macro_table_html = (market_html + _polish.daily_chart(quotes, report_date)   # 一句「值得留意」(長條圖 2026-12-26 拿掉)
                         + _render_poly_pulse_html(quotes.get("POLY_PULSE") or [], stance=stance))
     # Forecast Ledger 記分卡:批#26 使用者要求自信件移除顯示——帳本仍在後台
     # 累積結算(state/forecast_ledger.json),要恢復顯示改 True 即可。
@@ -24029,7 +24035,7 @@ def _phase_news_policy_sports(ctx) -> None:
         print(f"[main] 風險事件日曆失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["EVENT_CALENDAR"] = []
     try:   # 下週以後的官方數據日程;只供「接下來的日子」顯示,不進提示詞(2026-12-25 使用者)
-        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get, FRED_API_KEY)
+        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
     except Exception as e:
         print(f"[main] 經濟數據日程失敗(不影響晨報): {type(e).__name__}", file=sys.stderr)
     try:

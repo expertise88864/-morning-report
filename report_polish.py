@@ -274,7 +274,7 @@ def fresh_model_rows(rows: list, previous: dict | None) -> list:
 
 
 def daily_chart(quotes: dict | None, report_date: str = "") -> str:
-    """今日一圖(2026-11-10):今天的值取自本班行情,歷史取自 quotes["HISTORY"]。失敗回空字串。"""
+    """「值得留意」那一句:今天的值取自本班行情,歷史取自 quotes["HISTORY"]。失敗回空字串。"""
     try:
         import html
 
@@ -291,6 +291,6 @@ def daily_chart(quotes: dict | None, report_date: str = "") -> str:
                  # 選擇權資料日期要等於上一交易日才算今天的值(與存歷史時同一條規則)
                  "txo_pc_oi_ratio": pcr.get("pc_oi_ratio") if pcr_fresh else None}
         return chart.render(chart.pick(q.get("HISTORY") or [], today), html.escape)
-    except Exception as exc:  # noqa: BLE001 - 少一張圖不可讓晨報斷
+    except Exception as exc:  # noqa: BLE001 - 少一句話不可讓晨報斷
         print(f"::warning::daily_chart_failed:{type(exc).__name__}", flush=True)
         return ""

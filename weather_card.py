@@ -25,7 +25,8 @@ def _today(locs: list) -> str:
 
 
 def _week(locs: list) -> str:
-    """未來七天一天一欄:星期、白天高溫(兩地合併成範圍)、降雨機率。依日期對齊:缺一天的地點不會錯位。"""
+    """未來七天一天一欄:星期、白天高溫、降雨機率,兩地取較高的。每格只放一個數字:寫成「25–27」時 iPhone 的欄寬放不下,
+    相鄰兩天會疊在一起(2026-12-26 截圖)。依日期對齊:缺一天的地點不會錯位。"""
     days: dict = {}
     for loc in locs:
         for day in (loc.get("week") or [])[1:8]:
@@ -34,15 +35,14 @@ def _week(locs: list) -> str:
     names, highs, rains = [], [], []
     for date in sorted(days)[:7]:
         rows = days[date]
-        low, high = min(r["t_max"] for r in rows), max(r["t_max"] for r in rows)
         rain = max((r["rain_prob"] for r in rows if isinstance(r.get("rain_prob"), (int, float))), default=None)
         names.append((htmllib.escape(str(rows[0].get("wd") or "")), ""))
-        highs.append((f"{low}" + (f"–{high}" if high != low else ""), ""))
+        highs.append((f"{max(r['t_max'] for r in rows)}", ""))
         rains.append(("–" if rain is None else f"{rain}%", f"color:{INK};font-weight:700;" if rain is not None and rain >= 50 else ""))
     if not names:
         return ""
     base = "padding:2px 0;text-align:center;line-height:1.5;white-space:nowrap;"
-    return (f'<div style="font-size:13px;line-height:1.5;color:{SUB};margin:12px 0 2px;">未來一週　白天高溫（°C）與降雨機率</div>'
+    return (f'<div style="font-size:13px;line-height:1.5;color:{SUB};margin:12px 0 2px;">未來一週　白天高溫（°C）與降雨機率，兩地取較高的</div>'
             '<table role="presentation" style="width:100%;border-collapse:collapse;table-layout:fixed;">'
             + _cells(names, base + f"font-size:13px;color:{SUB};") + _cells(highs, base + f"font-size:15px;color:{INK};")
             + _cells(rains, base + f"font-size:13px;color:{SUB};") + "</table>")

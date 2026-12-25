@@ -1,9 +1,8 @@
-"""今日一圖(使用者 2026-11-10:「很多簡報每天附一張最值得看的圖」)。
+"""市場數字下面的一句「值得留意」:今天最不尋常的指標。
 
-從每日歷史紀錄裡挑**今天最不尋常**的一個指標(與自己近 60 個交易日相比,偏離最多的),
-畫成近 20 個交易日的長條。信件是純 HTML(沒有圖片附件),所以用表格畫:每一天一格,
-高度代表數值,最後一格(今天)深色。說明文字由程式寫,只講數字與它在區間裡的位置,不下結論。
-純函式,不做網路呼叫;資料不夠就回空字串。
+原本是「今日一圖」(2026-11-10),用表格畫 20 天的長條。純 HTML 畫不出刻度與數字,使用者 2026-12-26:
+「不夠清楚,不如拿掉」→ 圖拿掉,只留那句話。從每日歷史紀錄裡挑與自己近 60 個交易日相比偏離最多的
+一個指標,只講數字與它在近 20 個交易日裡的位置,不下結論。純函式,不做網路呼叫;資料不夠就回空字串。
 """
 from __future__ import annotations
 
@@ -14,8 +13,8 @@ SERIES = (("taifex_foreign_oi", "外資台指期淨部位", " 口", 0), ("vix", 
           ("actual_taiex_prev_close", "加權指數收盤", " 點", 0), ("usdtwd", "美元兌新台幣", " 元", 2),
           ("txo_pc_oi_ratio", "台指選擇權賣權/買權未平倉比", "%", 2))
 BARS, LOOKBACK, MIN_POINTS = 20, 60, 30
-#: 夠極端才畫(2026-11-17 使用者:「不夠極端就不顯示」):今天是圖上 20 個交易日的新高或新低。
-#: 不用標準差門檻 —— 11-16 外資淨空偏離 2.15 個標準差,圖上卻只是「高於 3 天」,讀者看不出極端在哪。
+#: 夠極端才寫(2026-11-17 使用者:「不夠極端就不顯示」):今天是近 20 個交易日的新高或新低。
+#: 不用標準差門檻 —— 11-16 外資淨空偏離 2.15 個標準差,在 20 天裡卻只是「高於 3 天」,讀者看不出極端在哪。
 
 
 def _number(value) -> float | None:
@@ -43,7 +42,7 @@ def _points(history: list, key: str, today: dict) -> list[tuple[str, float]]:
 
 
 def pick(history: list, today: dict | None = None) -> dict:
-    """夠極端的指標裡偏離最多的那個;都不夠極端就回空(當天不畫)。今天沒有值的指標不選。"""
+    """夠極端的指標裡偏離最多的那個;都不夠極端就回空(當天不寫)。今天沒有值的指標不選。"""
     today, best = today or {}, {}
     for key, label, unit, digits in SERIES:
         points = _points(history, key, today)
@@ -76,20 +75,7 @@ def _caption(chart: dict) -> str:
 
 
 def render(chart: dict, esc) -> str:
-    """表格長條圖;`chart` 是 `pick()` 的結果,空的就回空字串。"""
-    points = (chart or {}).get("points") or []
-    if len(points) < 2:
+    """`chart` 是 `pick()` 的結果,空的就回空字串。"""
+    if len((chart or {}).get("points") or []) < 2:
         return ""
-    values = [v for _, v in points]
-    low, span = min(values), (max(values) - min(values)) or 1.0
-    bars = "".join(   # 樣式越少越好:信件大小離 Gmail 剪信上限不遠
-        f"<td style='padding:0 1px;'><div data-chart style='height:{8 + round((v - low) / span * 48)}px;"
-        f"background:{'#12305a' if i == len(values) - 1 else '#b9c6d8'};'></div></td>" for i, v in enumerate(values))
-    return ("<div style='margin:18px 0 6px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;'>"
-            "<div style='font-size:14px;font-weight:700;color:#0f172a;'>今日一圖</div>"
-            f"<div style='font-size:13px;color:#334155;line-height:1.7;margin:2px 0 8px;'>{esc(_caption(chart))}</div>"
-            "<table role='presentation' style='width:100%;border-collapse:collapse;table-layout:fixed;height:60px;'>"
-            f"<tr style='vertical-align:bottom;'>{bars}</tr></table>"
-            "<div style='font-size:11px;color:#94a3b8;margin-top:4px;'>"
-            f"{esc(points[0][0][5:].replace('-', '/'))} → 最新"
-            "（每格一個交易日，深色是最新；高度是區間內的相對位置，不從零起算）</div></div>")
+    return f"<div style='font-size:16px;line-height:1.7;margin:14px 0 6px;'><b>值得留意</b>　{esc(_caption(chart))}</div>"

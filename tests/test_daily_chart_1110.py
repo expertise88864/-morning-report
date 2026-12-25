@@ -1,4 +1,4 @@
-"""今日一圖(使用者 2026-11-10):挑偏離最多的指標,畫近 20 個交易日。"""
+"""「值得留意」:挑偏離最多的指標寫一句(原「今日一圖」,2026-12-26 使用者拿掉長條圖)。"""
 import datetime as dt
 import html
 
@@ -20,9 +20,8 @@ def test_picks_the_most_unusual_series_and_ends_on_today():
     assert chart["key"] == "taifex_foreign_oi" and len(chart["points"]) == dc.BARS
     assert chart["points"][-1] == (rows[-1]["date"], -99000.0)
     page = dc.render(chart, html.escape)
-    assert "今日一圖" in page and page.count("<td") == dc.BARS and page.count("#12305a") == 1
+    assert "值得留意" in page and "<td" not in page and "今日一圖" not in page
     assert "外資台指期淨部位 -99,000 口，近 20 個交易日最低（區間 -99,000～-30,000）。" in page
-    assert "height:8px" in page and "height:56px" in page   # 最低 8、最高 56
 
 
 def test_today_value_comes_from_this_run_and_missing_today_is_not_drawn():
@@ -42,7 +41,7 @@ def test_too_little_history_bad_values_and_flat_series_do_not_break():
     assert dc.pick(rows, {"date": rows[-1]["date"]})["key"]
     flat = [{"date": f"2026-09-{i + 1:02d}", "vix": 20.0} for i in range(30)]
     chart = dc.pick(flat, {"date": "2026-09-30"})
-    assert chart["score"] == 0.0 and "height:8px" in dc.render(chart, html.escape)
+    assert chart["score"] == 0.0 and "20.00" in dc.render(chart, html.escape)
     middle = dc.pick(_history(vix=18.4), {"date": _history()[-1]["date"]})
     assert "高於近 20 個交易日中的" in dc._caption(middle) or "最" in dc._caption(middle)
 

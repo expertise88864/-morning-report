@@ -250,7 +250,8 @@ def _convert(block: str) -> str:
         good = [i for i in ids if known(i)]
         if not good:
             return f"[{m.group(1)}]" if m.group(1) else ""
-        return "".join(_link(m.group(1) if n == 0 else "", i) for n, i in enumerate(dict.fromkeys(good)))
+        grade = f"[{m.group(1)}]" if re.match(r"[A-D] ?級", m.group(1) or "") else ""   # 緊接在分級後面的編號:分級不是媒體名
+        return grade + "".join(_link(m.group(1) if n == 0 and not grade else "", i) for n, i in enumerate(dict.fromkeys(good)))
     return _CITE.sub(repl, block)
 
 
@@ -357,7 +358,8 @@ def _audit(text: str, quotes, manifest) -> str:
             house = evidence_context.lots(block, quotes)
             problems = _check(block, market, missing, others, src, house=house)
             if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
-                block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID)
+                block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID,
+                                                     lambda i: str(_REGISTRY[i].get("title") or ""))
                 report["autocited"] += bool(added)
                 if added:   # 重新核對,查無來源的數字也重算;補上的新聞數量要同量詞(外審 PR #86)
                     missing = []

@@ -149,7 +149,7 @@ flowchart LR
 | `CONTACT_EMAIL` | 選填 | Secret | SEC EDGAR User-Agent;預設用 GMAIL_USER |
 | `PORTFOLIO_1` / `PORTFOLIO_2` | 選填 | Secret | 持股(`2330:5,0050:10` 或 JSON);信中只顯示彙總 %,**明細絕不落地** |
 | `PORTFOLIO_1_NAME` / `PORTFOLIO_2_NAME` | 選填 | Variable | 倉位顯示名 |
-| `FRED_API_KEY` | 選填 | Secret | 美國總經數據的前值修正，以及行事曆裡的前值;不設就不顯示 |
+| `FRED_API_KEY` | 選填 | Secret | 美國總經數據的前值修正;不設就不顯示(行事曆裡的前值不需要金鑰) |
 
 以下設定程式讀得到,但**排程沒有傳入**,只在自行執行程式時以環境變數生效:`EMAIL_OVERFLOW_MODE`、`NBA_FAVORITE_TEAMS`、`FINMIND_TOKEN`。
 要在正式排程使用,需先在 `morning-report-b.yml` 的執行步驟加上對應的環境變數。

@@ -23,6 +23,8 @@ _HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
 #: 收盤差距只剩捨入(`CLOSE_GAP`)才算同一個收盤,否則註明不同、不更正;收盤相同而漲跌幅差超過
 #: `PCT_GAP` 個百分點,才把前收換成 CNBC 公布的數字。
 CLOSE_GAP, PCT_GAP = 0.0004, 0.1
+#: CNBC 在休市日會把指數的「前收」換成最近一天自己的收盤(12-26 實信:費半 -0.90%、VIX -5.48% 都被改成 0%)。
+#: 前收等於收盤時它證明不了漲跌,不拿來更正。
 
 
 def _float(value) -> float:
@@ -90,6 +92,9 @@ def _compare(name: str, row: dict | None, other: tuple[str, float, float]) -> st
     if abs(close / ours - 1) > CLOSE_GAP:
         print(f"::warning::second_source_close_mismatch {name}: {ours} vs {close}", flush=True)
         return "disagree"
+    if abs(prev / close - 1) < 1e-9 and row.get("change_pct"):
+        print(f"[second-source] {name}: 第二來源的前收等於收盤(休市日已換日),漲跌幅未核對", flush=True)
+        return "unchecked"
     pct = (close / prev - 1) * 100
     if row.get("prev_close") and row.get("change_pct") is not None and abs(pct - row["change_pct"]) <= PCT_GAP:
         return "agreed"

@@ -5,7 +5,7 @@ ForexFactory 的免費日曆只有當週,下週以後的數據會缺席。這裡
     所以和 FOMC 一樣每年抄一次);零售銷售:普查局官網。
   * GDP、PCE:經濟分析局公開的日程檔,每天讀。
   * 台灣六項:主計總處跨機關的「預告發布時間表」,每天讀;那裡只有日期與時間,沒有前值。
-  * 前值:FRED(沿用既有金鑰)。沒有金鑰或查不到就只列日期,不編數字。
+  * 前值:FRED 公開的 CSV 下載,不需要金鑰(12-26:正式環境從來沒有設定金鑰,前值一直是空的)。查不到就只列日期。
 只供行事曆顯示,不進提示詞、預測或計分。任何一段失敗都回部分結果。
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import re
 from zoneinfo import ZoneInfo
 
 BEA = "https://apps.bea.gov/API/signup/release_dates.json"
-FRED = "https://api.stlouisfed.org/fred/series/observations"
+FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 TAIWAN = "https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717&Dept=all&IsControl=1&PageSize=200"
 _ET, _TPE = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei")
 
@@ -114,19 +114,19 @@ def _table() -> list[tuple[str, dt.datetime]]:
             for code, days in TABLE.items() for day in days]
 
 
-def _previous(code: str, get, key: str) -> str:
-    said = []
+def _previous(code: str, get, today: dt.date) -> str:
+    said, since = [], (today - dt.timedelta(days=400)).isoformat()
     for series, units, words in RELEASES[code][3]:
-        reply = get(FRED, timeout=10, retries=1, params={"series_id": series, "units": units, "api_key": key,
-                                                         "file_type": "json", "sort_order": "desc", "limit": 1})
+        # 不帶瀏覽器的 User-Agent:該站對冒充瀏覽器的請求會一直不回應(12-26 實測)
+        reply = get(FRED, timeout=10, retries=1, params={"id": series, "transformation": units, "cosd": since})
         reply.raise_for_status()
-        rows = (reply.json() or {}).get("observations") or []
-        value = float(rows[0]["value"]) / (10 if series in _THOUSANDS else 1)
+        # 最後一列就是最近一期;那格空白時 float 會失敗,寧可不寫也不拿更早一期冒充前值
+        value = float(reply.text.strip().splitlines()[-1].split(",")[1]) / (10 if series in _THOUSANDS else 1)
         said.append(words.format(value).replace("新增 -", "減少 ").replace("增 -", "減 "))
     return "前值 " + "、".join(said)
 
 
-def fetch(now: dt.datetime, days: int, get, key: str) -> list[dict]:
+def fetch(now: dt.datetime, days: int, get) -> list[dict]:
     """[{code, date, time, title, note, impact}],時間是台北時間、還沒公布的才列。"""
     end = (now + dt.timedelta(days=days)).date()
     if end > COVERED_UNTIL:
@@ -145,10 +145,10 @@ def fetch(now: dt.datetime, days: int, get, key: str) -> list[dict]:
         if not now < when or when.date() > end:
             continue
         note = ""
-        if key and code not in seen:      # 同一項數據三週內有兩次時,只有第一次的前值已經知道
+        if code not in seen:      # 同一項數據三週內有兩次時,只有第一次的前值已經知道
             try:
-                note = _previous(code, get, key)
-            except Exception as exc:  # noqa: BLE001 - 只印型別:例外文字帶著金鑰
+                note = _previous(code, get, now.date())
+            except Exception as exc:  # noqa: BLE001 - 少前值不可讓晨報斷
                 print(f"::warning::econ_dates_previous_failed:{code}:{type(exc).__name__}", flush=True)
         seen.add(code)
         title, impact, _, _ = RELEASES[code]

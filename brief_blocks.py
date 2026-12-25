@@ -244,6 +244,16 @@ def point(text: str) -> str:
     return parts[0] + "".join(f'<div style="margin-top:12px;">{p}</div>' for p in parts[1:]) if parts else ""
 
 
+def number_repeats(sources: str) -> str:
+    """同一家媒體的好幾則連結依序編號:「自由財經 自由財經」→「自由財經 自由財經 2」(12-26 實信,看不出是不同篇)。"""
+    seen: dict[str, int] = {}
+
+    def label(m):
+        seen[m[2]] = seen.get(m[2], 0) + 1
+        return m[0] if seen[m[2]] == 1 else f"{m[1]}{m[2]} {seen[m[2]]}</a>"
+    return re.sub(r"(<a\b[^>]*>)([^<]+)</a>", label, sources)
+
+
 def _item(body: str) -> str:
     """一則新聞:標題獨立一行、公司簡介小字、短段落、最後一行放把握程度與來源。"""
     body = re.sub(r"^(\s*)(【[^】<]{2,20}】)\s*(<strong\b[^>]*>)", r"\1\3\2", body)   # 類股標籤寫在粗體外面也認得
@@ -258,6 +268,7 @@ def _item(body: str) -> str:
         tail = _SOURCES.search(body)
         sources = tail[1].strip() if tail else ""
         body = body[:tail.start()] if tail else body
+    sources = number_repeats(sources)
     lead, out = _LEAD.match(body), ""
     if lead:
         title, body = lead[1].strip().rstrip("：:"), body[lead.end():]

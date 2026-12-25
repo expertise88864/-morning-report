@@ -125,9 +125,9 @@ def test_the_week_forecast_is_a_table_one_day_per_row():
                           "t_min": base, "t_max": base + 6, "rain_prob": 10 * d}
                          for d in range(3, 11)]}
     h = mr._render_weather_html([_loc("彰化市", 24), _loc("台中北區", 23)])
-    # 2026-12-25:一天一欄,兩地高溫合併成範圍;降雨五成以上加粗
+    # 2026-12-26:一天一欄,每格一個數字(兩地取較高的);降雨五成以上加粗
     days, highs, rains = [r.split("<td")[1:] for r in h[h.index("未來一週"):].split("<tr>")[1:]]
-    assert len(days) == 7 and all(">29–30</td>" in c for c in highs)
+    assert len(days) == 7 and all(">30</td>" in c for c in highs)
     assert [("font-weight:700" in c) for c in rains] == [False] + [True] * 6 and ">40%</td>" in rains[0]
     assert "<b>彰化市</b>" in h and "<b>25–30°</b>" in h and "<b>台中北區</b>" in h
     # 一地缺資料時仍然出得來
@@ -188,11 +188,11 @@ def test_the_week_table_aligns_by_date_not_by_index():
                 for d in range(3, 11) if d != skip]
     a = {"name": "彰化市", "t_min": 25, "t_max": 30, "rain_prob": 90, "label": "雷雨",
          "week": _wk(24)}
-    b = dict(a, name="台中北區", week=_wk(23, skip=6))   # 台中缺 09/06
+    b = dict(a, name="台中北區", week=_wk(26, skip=6))   # 台中較熱,但缺 09/06
     h = mr._render_weather_html([a, b])
     cells = h[h.index("未來一週"):].split("<tr>")[2].split("<td")[1:]
     assert len(cells) == 7 and ">30</td>" in cells[2]            # 9/6 只有彰化的數字
-    assert all(">29–30</td>" in c for i, c in enumerate(cells) if i != 2)   # 之後沒有前移
+    assert all(">32</td>" in c for i, c in enumerate(cells) if i != 2)   # 之後沒有前移
 
 
 def test_the_luna_coherence_rule_names_real_schema_fields():

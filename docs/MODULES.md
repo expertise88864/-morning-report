@@ -97,6 +97,7 @@
 | [`scenario_window`](../scenario_window.py) | 情境預測的時間範圍一律由行事曆計算,不採用模型寫的日期 |
 | [`data_quality`](../data_quality.py) | 資料品質檢查:來源有回應、但內容明顯異常時擋下 |
 | [`net_retry`](../net_retry.py) | 逾時的同一天再試一次 |
+| [`taifex_open`](../taifex_open.py) | 期交所官方開放資料 API:官網報表下載被擋時的備援 |
 | [`official_numbers`](../official_numbers.py) | 官方營收與財報數字 |
 | [`sector_rotation`](../sector_rotation.py) | 把既有的五日類股輪動資料彙整成摘要,純計算 |
 
@@ -271,7 +272,7 @@ HTML 元件、手機閱讀與信件大小。
 | 模組 | 負責什麼 |
 |---|---|
 | [`render_utils`](../render_utils.py) | 渲染格式 helpers |
-| [`daily_chart`](../daily_chart.py) | 今日一圖 |
+| [`daily_chart`](../daily_chart.py) | 市場數字下面的一句「值得留意」:今天最不尋常的指標 |
 | [`email_mobile`](../email_mobile.py) | 手機窄螢幕的閱讀加強;原始內容完整保留 |
 | [`email_markup`](../email_markup.py) | 移除 HTML 排版用的多餘空白;不刪減內容、不改樣式 |
 | [`email_size`](../email_size.py) | 信件超過約 100KB 那天才精簡體育快訊 |

@@ -191,7 +191,7 @@ def fetch_gazette(fetch) -> list[dict]:
     try:
         raw = fetch(GAZETTE_XML_URL, timeout=30)
     except Exception as e:
-        raise GazetteUnavailable(f"公報抓取失敗: {type(e).__name__}") from e
+        raise GazetteUnavailable(f"公報抓取失敗: {type(e).__name__} {getattr(e, 'code', '')}".rstrip()) from e
     return parse_gazette_xml(raw)
 
 

@@ -3620,10 +3620,10 @@ def test_weather_card_renders_the_week_and_cwa_alerts(monkeypatch):
     h = mr._render_weather_html(locs, [], alerts)
     # 2026-12-22 使用者:天氣留在前面 → 改成一地一列、一天一欄,縮短高度。
     # 判準只看**那張表**:警特報標題本來就帶「08/23」,整張卡比對會誤判。
-    # 2026-12-25 樣張:一行列完,兩地高溫合併成範圍。
-    week = h[h.index("白天高溫：") + 5:].split("</div>")[0]
+    # 2026-12-25:一天一欄,三列依序是星期、白天高溫、降雨機率
+    week = [r.split("<td")[1:] for r in h[h.index("未來一週"):].split("<tr>")[1:]]
     # **未來要真的是七天**(r1 外審的 off-by-one 教訓:格數要數出來)
-    assert len(week.split("、")) == 7 and week.startswith(locs[0]["week"][1]["wd"]), "今天混進一週列"
+    assert [len(r) for r in week] == [7, 7, 7] and f">{locs[0]['week'][1]['wd']}</td>" in week[0][0], "今天混進一週列"
     assert "彰化市" in h and "台中北區" in h
     assert "豪雨特報" in h and "海上颱風警報" in h
     assert "#b4232a" in h, "颱風沒有紅字標記"

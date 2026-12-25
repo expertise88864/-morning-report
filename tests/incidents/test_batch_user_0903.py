@@ -125,13 +125,13 @@ def test_the_week_forecast_is_a_table_one_day_per_row():
                           "t_min": base, "t_max": base + 6, "rain_prob": 10 * d}
                          for d in range(3, 11)]}
     h = mr._render_weather_html([_loc("彰化市", 24), _loc("台中北區", 23)])
-    # 2026-12-25 樣張:一行列完七天的白天高溫,兩地合併成範圍;雨高於五成才標
-    line = h[h.index("未來一週"):]
-    assert line.count("29–30°") == 7 and line.count("（雨 ") == 6
-    assert "（雨 40%）" not in line and "五 29–30°（雨 50%）" not in line and "（雨 50%）" in line
-    assert "<b>彰化市</b> 25–30°" in h and "<b>台中北區</b>" in h
+    # 2026-12-25:一天一欄,兩地高溫合併成範圍;降雨五成以上加粗
+    days, highs, rains = [r.split("<td")[1:] for r in h[h.index("未來一週"):].split("<tr>")[1:]]
+    assert len(days) == 7 and all(">29–30</td>" in c for c in highs)
+    assert [("font-weight:700" in c) for c in rains] == [False] + [True] * 6 and ">40%</td>" in rains[0]
+    assert "<b>彰化市</b>" in h and "<b>25–30°</b>" in h and "<b>台中北區</b>" in h
     # 一地缺資料時仍然出得來
-    assert mr._render_weather_html([_loc("彰化市", 24)]).count(" 30°") == 7
+    assert mr._render_weather_html([_loc("彰化市", 24)]).count(">30</td>") == 7
 
 
 # ------------------------------------------------------------------ ④
@@ -190,9 +190,9 @@ def test_the_week_table_aligns_by_date_not_by_index():
          "week": _wk(24)}
     b = dict(a, name="台中北區", week=_wk(23, skip=6))   # 台中缺 09/06
     h = mr._render_weather_html([a, b])
-    cells = h[h.index("白天高溫：") + 5:].split("、")
-    assert len(cells) == 7 and " 30°" in cells[2]            # 9/6 只有彰化的數字
-    assert all("29–30°" in c for i, c in enumerate(cells) if i != 2)   # 之後沒有前移
+    cells = h[h.index("未來一週"):].split("<tr>")[2].split("<td")[1:]
+    assert len(cells) == 7 and ">30</td>" in cells[2]            # 9/6 只有彰化的數字
+    assert all(">29–30</td>" in c for i, c in enumerate(cells) if i != 2)   # 之後沒有前移
 
 
 def test_the_luna_coherence_rule_names_real_schema_fields():

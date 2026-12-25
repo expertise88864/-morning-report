@@ -251,6 +251,10 @@ def _item(body: str) -> str:
     grade = _GRADE.search(body)
     if grade:
         body, sources = body[:grade.start()], body[grade.end():].strip(" 　。\n")
+        if body.count("<strong") > body.count("</strong>"):   # 整條在粗體裡:拿掉沒關的那個,標題照樣加粗
+            i = body.rfind("<strong")
+            body = body[:i] + body[body.index(">", i) + 1:]
+            body = body if i or "<strong" in body else re.sub(r"^\s*([^<：。]{2,60})：", r"<strong>\1</strong>：", body)
     else:
         tail = _SOURCES.search(body)
         sources = tail[1].strip() if tail else ""

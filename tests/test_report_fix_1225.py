@@ -111,6 +111,26 @@ def test_a_section_written_twice_is_kept_once():
     assert "油輪指數" in rt.tidy(twice + other + "\n")
 
 
+def test_repeats_and_open_bold_are_fixed_in_section_ten_on_any_day():
+    local = "**【營建｜台灣】六都移轉**：" + _A.split("**：")[1]
+    text = f"## 十、台灣本地動態\n台股收紅 [中央社]。\n\n{local}\n\n{local.replace('何時恢復通行', '恢復通行')}\n"
+    for big in (False, True):
+        assert rt.tidy(text, big_move=big).count("六都移轉") == 1, big
+    bold = "**外銷訂單：" + "十一月外銷訂單年增兩成，電子產品與資通訊是主力，傳產仍在衰退，主計總處預估明年第一季維持成長 [中央社] [A 級・信心:中]**"
+    assert "**外銷訂單**：十一月" in rt.tidy(f"## 十、台灣本地動態\n{bold}\n")
+
+
+def test_an_item_wrapped_in_bold_renders_balanced():
+    long = "停火四十八小時自深夜生效，前線大致平靜。" * 8
+    for raw, title in ((f"<p><strong>俄烏停火：{long}[C 級・信心:中]</strong> 中央社</p>", True),
+                       (f"<p><strong>俄烏停火</strong>：{long}<strong>重點 [B 級・信心:中]</strong></p>", True),
+                       (f"<p><strong>{long}[B 級・信心:中]</strong></p>", False)):
+        out = bb.reading(raw)
+        assert out.count("<strong") == out.count("</strong>") and out.count("<div") == out.count("</div>"), out
+        assert ("font-weight:700" in out and "俄烏停火</div>" in out) is title, out
+        assert out.count("margin-top:14px") >= 2 and "級・信心:中" in out and "[" not in out   # 仍會分段
+
+
 def test_a_whole_item_in_bold_shows_no_markup():
     text = ("## 九、其他類股資訊\n**【營建房市｜台灣】台經院：央行第四季放寬限貸令，但 11 月六都建物買賣移轉月減 8%，"
             "新青安新制上路前買方觀望，建商推案遞延到明年第一季，短期成交量仍低 [鉅亨][N3] [B 級・信心:中]**\n")
@@ -163,6 +183,10 @@ def test_the_real_paragraphs_pass_the_audit():
         assert "未核實" not in le.audit(f"## 九、其他類股資訊\n{item}\n", quotes)
         wrong = item.replace("7,336", "9,336")
         assert "未核實" in le.audit(f"## 九、其他類股資訊\n{wrong}\n", quotes)
+        lots = f"**台塑（1301）**：外資 30 日累積賣超 13.1 萬張，本業轉盈 [經濟日報][{code}]。[B 級・信心:中]"
+        assert "未核實" not in le.audit(f"## 九、其他類股資訊\n{lots}\n", quotes)
+        for bad in (lots.replace("13.1", "15.1"), lots.replace("賣超", "買超"), lots.replace("1301", "1303")):
+            assert "未核實" in le.audit(f"## 九、其他類股資訊\n{bad}\n", quotes), bad
     finally:
         le.reset()
 

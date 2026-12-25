@@ -88,8 +88,8 @@ def tidy(text: str, *, big_move: bool = False) -> str:
             paragraphs = _merge_orphans(paragraphs)
         elif title.startswith("九、"):
             paragraphs = _drop_minor(_merge_orphans(paragraphs))
-        elif title.startswith("十、") and big_move:
-            paragraphs = _market_first(paragraphs)
+        elif title.startswith("十、"):
+            paragraphs = _market_first(paragraphs) if big_move else paragraphs
         else:
             out.append(section)
             continue

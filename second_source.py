@@ -92,7 +92,7 @@ def _compare(name: str, row: dict | None, other: tuple[str, float, float]) -> st
     if abs(close / ours - 1) > CLOSE_GAP:
         print(f"::warning::second_source_close_mismatch {name}: {ours} vs {close}", flush=True)
         return "disagree"
-    if abs(prev / close - 1) < 1e-9 and row.get("change_pct"):
+    if abs(prev / close - 1) < 1e-9 and row.get("change_pct") != 0:   # 自己沒算出漲跌(None)也不補成 0
         print(f"[second-source] {name}: 第二來源的前收等於收盤(休市日已換日),漲跌幅未核對", flush=True)
         return "unchecked"
     pct = (close / prev - 1) * 100

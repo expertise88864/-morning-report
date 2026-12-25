@@ -45,6 +45,12 @@ def test_a_truly_flat_day_still_agrees_and_a_wrong_previous_close_is_still_fixed
     assert ss._compare("SOX", wrong, ("2026-12-24", 9831.265, 9662.635)) == "fixed" and wrong["change_pct"] == 1.75
 
 
+def test_a_rolled_previous_close_does_not_invent_a_flat_day_when_ours_is_missing():
+    row = _row(9743.253, None, None)
+    assert ss._compare("SOX", row, ("2026-12-24", 9743.253, 9743.253)) == "unchecked"
+    assert row["change_pct"] is None and row["prev_close"] is None
+
+
 # ── 期交所開放資料 ────────────────────────────────────
 SPOTS = {"1151223": 37271.13, "1151224": 38040.02}
 
@@ -132,6 +138,18 @@ def test_a_company_item_without_any_source_needs_two_matching_numbers():
     assert report["failed"] == 0 and "[C 級・信心:低-中][" in out and "[C 級・信心:低-中](" not in out and "](https://news.example/3653)" in out
     out, report = _audit("八、科技板塊", "- **健策（3653，均熱片廠）**：11 月營收 34.70 億元。", [], [JENTECH])
     assert report["failed"] == 1 and "news.example" not in out
+    # 同一個數字在標題與內文各寫一次,仍然只算一個(外審 PR #116)
+    twice = "- **健策（3653，均熱片廠）11 月營收 34.7 億元**：11 月合併營收達 34.70 億元，法人看好散熱需求。"
+    assert "news.example" not in _audit("八、科技板塊", twice, [], [JENTECH])[0]
+
+
+def test_an_added_source_never_turns_another_bracket_into_its_link():
+    body = "- **健策（3653，均熱片廠）**：11 月營收 34.70 億元、年增 103.9%。"
+    for tail in ("[C 級・信心:低-中] [經濟日報]", "[本報行情統計]", "[行情觀察・信心:低-中]", "[經濟日報] [C 級・信心:低-中]"):
+        out, report = _audit("八、科技板塊", body + tail, [], [JENTECH])
+        assert report["autocited"] == 1 and "](https://news.example/3653)" in out, tail
+        for tag in re.findall(r"\[[^\]]+\]", tail):
+            assert tag in out and tag + "(" not in out, (tag, out)
 
 
 # ── 顯示 ─────────────────────────────────────────

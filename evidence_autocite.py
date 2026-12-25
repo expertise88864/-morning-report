@@ -70,6 +70,11 @@ def _backs(claim: tuple, quantities: list[tuple], supported) -> bool:
     return bool(supported(claim, [q for q in quantities if claim[2] != "count" or q[2] != "count" or q[4] == claim[4]]))
 
 
+def _hits(claims: list[tuple], quantities: list[tuple], supported) -> int:
+    """對得上幾個**不同**的數字:標題與內文重複的「34.7 億」「34.70 億元」只算一個(外審 PR #116)。"""
+    return len({f"{c[1]:.2e}" for c in claims if _backs(c, quantities, supported)})
+
+
 def _anchor(claim: tuple) -> bool:
     """要有量級:沒有量級的股價(「2,155.39 元」)在 0.5% 容許誤差內太容易撞到別則新聞的數字(12-19 重播)。"""
     return claim[2] in _ANCHOR and claim[1] > 0 and bool(claim[3])   # (原文, 數值, 種類, 量級, …)
@@ -100,16 +105,17 @@ def _add(block, claims, sources, text_of, supported, id_rx, title_of):
     left = list(claims)
     while len(added) < MAX_ADDED and any(_anchor(c) for c in left):
         anchors = [c for c in left if _anchor(c)]
-        best = max(((sum(_backs(c, qs, supported) for c in left), -int(i[1:]), i) for i, qs in sources.items()
+        best = max(((_hits(left, qs, supported), -int(i[1:]), i) for i, qs in sources.items()
                     if i not in cited and i not in added and any(_backs(a, qs, supported) for a in anchors)
-                    and sum(_backs(c, qs, supported) for c in left) >= (1 if added else need) and related(i)), default=None)
+                    and _hits(left, qs, supported) >= (1 if added else need) and related(i)), default=None)
         if best is None:
             break
         added.append(best[2])
         left = [c for c in left if not _backs(c, sources[best[2]], supported)]
     if not added:
         return block, []
-    ends = ends or [len(block.rstrip())]
+    # 沒有引用可接時放在條目最後,但要在分級以外的方括號之前:接在「[經濟日報]」「[本報行情統計]」後面會變成那個字的連結
+    ends = ends or [re.search(r"(?:\s*\[(?![A-D] ?級)[^\[\]\n]*\])*\s*$", block).start()]
     return block[:ends[-1]] + "".join(f"[{i}]" for i in added) + block[ends[-1]:], added
 
 

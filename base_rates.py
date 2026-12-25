@@ -12,7 +12,7 @@ MIN_SAMPLES = 15
 
 
 def _moves(history: list | None) -> list[tuple[str, float]]:
-    """[(這段漲跌之後的開盤日, 漲跌%)],只取兩筆紀錄相隔不超過三天的(中間沒有漏掉交易日)。"""
+    """[(這段漲跌之後的開盤日, 漲跌%)],只取相鄰的兩個平日,漏掉交易日的那一段不算。"""
     closes = {}
     for row in history or []:
         day, close = str((row or {}).get("target_session_date") or ""), (row or {}).get("actual_taiex_prev_close")
@@ -20,11 +20,7 @@ def _moves(history: list | None) -> list[tuple[str, float]]:
             closes[day] = float(close)
     days, out = sorted(closes), []
     for a, b in zip(days, days[1:]):
-        try:
-            gap = (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
-        except ValueError:
-            continue
-        if gap <= 3:
+        if _next(a, b):
             out.append((b, (closes[b] / closes[a] - 1) * 100))
     return out
 
@@ -49,7 +45,12 @@ def measure(history: list | None, pct: float | None) -> dict:
 
 
 def _next(a: str, b: str) -> bool:
-    return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days <= 3
+    """b 是不是 a 的下一個平日。週五隔三天、其他日子隔一天;紀錄缺一天就不能當成單日漲跌(外審 PR #115)。"""
+    try:
+        first, second = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    except ValueError:
+        return False
+    return first.weekday() < 5 and (second - first).days == (3 if first.weekday() == 4 else 1)
 
 
 def sentence(history: list | None, pct: float | None) -> str:

@@ -95,9 +95,10 @@ def title(text: str) -> str:
 
 def one_minute(items: list[dict]) -> str:
     """一分鐘版的「今天要知道的三件事」。"""
+    shown = [i for i in items[:3] if i["line"]]
     lines = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 10px;color:{INK};"><b>{n}. {_inline(_stop(i["title"]))}</b>{_inline(_stop(i["line"]))}</div>'
-                    for n, i in enumerate(items[:3], 1) if i["line"])
-    count = "一二三"[min(len(items), 3) - 1] if items else ""
+                    for n, i in enumerate(shown, 1))
+    count = "一兩三"[len(shown) - 1] if shown else ""
     return (f'<div style="font-size:17px;font-weight:700;color:{NAVY};margin:24px 0 8px;">今天要知道的{count}件事</div>{lines}' if lines else "")
 
 
@@ -108,7 +109,7 @@ def render(items: list[dict], href) -> str:
     for n, item in enumerate(items, 1):
         sources = " ".join(f'<a href="{htmllib.escape(safe, quote=True)}" style="color:{SUB};">{htmllib.escape(name)}</a>'
                            if (safe := href(url)) else htmllib.escape(name) for url, name in item["links"].items())
-        meta = "　".join(x for x in (_confidence(item["grade"]), f"來源：{sources}" if sources else "") if x)
+        meta = "　".join(x for x in (htmllib.escape(_confidence(item["grade"])), f"來源：{sources}" if sources else "") if x)
         out += (f'<div data-item="1" style="margin:0 0 32px;">{title(f"{n}. " + _inline(item["title"]))}'
                 + labelled([(name, _inline(_stop(text))) for name, text in item["rows"]])
                 + (f'<div style="font-size:13px;line-height:1.6;color:{SUB};">{meta}</div>' if meta else "") + "</div>")

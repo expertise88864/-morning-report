@@ -39,7 +39,7 @@ def test_top_events_are_parsed_into_rows_and_links_move_to_the_end():
     assert page.count('data-item="1"') == 2 and 'href="https://x.example/a"' in page and "｜" not in page
     assert page.index("接下來看") < page.index("把握：高")
     minute = dr.one_minute(items)
-    assert "今天要知道的二件事" in minute and "設備鏈先受惠。" in minute
+    assert "今天要知道的兩件事" in minute and "設備鏈先受惠。" in minute
     assert "x.example" not in dr.render(items, lambda url: "")      # 沒通過網址檢查就不做成連結
 
 
@@ -51,7 +51,8 @@ def test_other_formats_stay_in_the_text(body):
 
 def test_untrusted_text_is_escaped_everywhere():
     bad = "<img src=x onerror=alert(1)>"
-    items = dr.parse(f"- 重點｜{bad}｜{bad}\n  發生什麼｜{bad} [{bad}](https://x.example/a)")
+    items = dr.parse(f"- 重點｜{bad}｜{bad}\n  發生什麼｜{bad} [{bad}](https://x.example/a) [A 級・{bad}]")
+    assert items[0]["grade"]
     calendar = ahead.render([{"date": dt.date(2026, 12, 30), "title": bad, "note": bad, "time": bad}])
     card = podcast_card.render({"show": bad, "title": bad, "digest": {"headline": bad, "summary_points": [bad], "tickers": []}}, "")
     weather = weather_card.render([{"name": bad, "t_min": 1, "t_max": 2, "rain_prob": 3, "label": bad, "week": []}],
@@ -82,9 +83,11 @@ def test_base_rates_count_only_the_next_session_after_a_same_sized_move():
 
 
 def test_a_missing_session_does_not_become_a_two_day_move():
-    history = _closes([2.5, 0.5, -0.4] * 20)
-    gap = [r for i, r in enumerate(history) if i % 3 != 2]     # 每段都少了隔天那筆
-    assert base_rates.measure(gap, 2.5).get("n", 0) < base_rates.measure(history, 2.5)["n"]
+    """紀錄缺了週二:週一到週三的兩日漲跌不可算成單日(外審 PR #115)。"""
+    full = _closes([0.8, 0.8, 0.8, 0.8, 0.8] * 20)          # 週一起,每個平日漲 0.8%
+    gap = [r for r in full if dt.date.fromisoformat(r["target_session_date"]).weekday() != 1]
+    assert base_rates.measure(full, 1.6) == {} and base_rates.measure(gap, 1.6) == {}
+    assert {round(m, 1) for _, m in base_rates._moves(gap)} == {0.8}
 
 
 EVENT = "**輝達推出新晶片**：輝達在發表會推出新一代推論晶片，每瓦效能是前一代的兩倍，首批客戶是三家雲端業者。"
@@ -110,6 +113,25 @@ def test_events_told_in_the_top_three_leave_later_sections_and_narrative_is_unto
     assert out.count("輝達推出新晶片**") == 2 and "**另一件**" in out      # 七段與七之四各一,八段拿掉
     # 整段只有這一則時留著,段落不可變空
     assert "輝達推出新晶片" in one_event.apply(text.replace("**另一件**：內文。\n", ""), {}).split("## 八、")[1]
+
+
+def test_items_on_consecutive_lines_are_separate_items():
+    body = "運價連三週上漲，船公司把淡季附加費延到二月，貨主改走長約，現貨艙位仍然吃緊，交期拉長一週。" * 3
+    text = "## 九、其他類股資訊\n" + "\n".join(f"【航運｜全球】**第{n}則**：{body}" for n in range(4)) + "\n1. **第五則**：短句。\n2. **第六則**：短句。\n"
+    out = one_event.apply(text, {})
+    assert all(f"**第{n}則**" in out for n in (0, 1, 2, 3, "五", "六"))
+
+
+def test_a_short_line_sharing_a_source_does_not_remove_a_full_story():
+    text = (f"## 七、昨夜三大重點\n- 重點｜別的事件｜一句話\n- 接下來看｜輝達推出新一代{SOURCE}\n\n"
+            f"## 八、科技板塊脈動\n{EVENT}{SOURCE}\n\n**另一件**：內文。\n")
+    assert "輝達推出新晶片" in one_event.apply(text, {})
+
+
+def test_the_count_of_things_to_know_matches_what_is_listed():
+    page = dr.one_minute([{"title": f"第{n}件", "line": "" if n == 2 else "一句話"} for n in (1, 2, 3)])
+    assert "今天要知道的兩件事" in page and "1. 第1件" in page and "2. 第3件" in page
+    assert dr.one_minute([]) == ""
 
 
 def test_long_items_keep_the_lead_the_caveat_and_what_to_watch():
@@ -166,7 +188,7 @@ def test_the_whole_text_pipeline_keeps_the_new_layout():
     quotes = {"MACRO": {}, "TARGET_SESSION": "2026-12-28", "STANCE_PY": {"total": 0, "label": "中性"}, "NEWS_LINK_INDEX": links}
     page = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, fixed, "2026-12-28", "每日報")
     assert "｜" not in page and "[N" not in page
-    order = [page.find(w) for w in ("一分鐘版", "今天要知道的二件事", "今天的判斷", "為什麼重要", "接下來的日子", "輝達推出新晶片")]
+    order = [page.find(w) for w in ("一分鐘版", "今天要知道的兩件事", "今天的判斷", "為什麼重要", "接下來的日子", "輝達推出新晶片")]
     assert -1 not in order and order == sorted(order), order
     assert "晶片法案期限" in page and "反面證據" in page and page.count("看錯的條件") == 2
 

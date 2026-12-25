@@ -14,6 +14,7 @@ _HEADING = re.compile(r"(?m)^(?=#{1,3}\s*[一二三四五六七八九十]+(?:之
 _URL = re.compile(r"\]\((https?://[^)\s]+)\)")
 _BRIEF = ("七之二、", "八、", "九、", "十、")
 SAME = 0.3
+SHORT = 30                  # 太短的句子不拿來比,否則只共用公司名就會被當成同一件事
 LIMIT, KEEP = 240, 4        # 目標 80～150 字;超過 LIMIT 才整理,留前 KEEP 句
 _CAVEAT = re.compile(r"未證實|尚未|還沒|傳出|否認|不代表|不等於|預估|推論|未核實")
 _WATCH = re.compile(r"^\**(?:接下來看|觀察重點|後續要看)")
@@ -66,10 +67,10 @@ def _apply(text: str, manifest: dict | None) -> str:
             continue
         kept, removed = [], []
         # 沒有空行分隔的清單也要逐則看
-        for para in (p for p in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]\s|\*\*))", body.strip("\n")) if p.strip()):
+        for para in (p for p in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]\s|\*\*|【|\d+[.、]\s))", body.strip("\n")) if p.strip()):
             urls, marks = set(_URL.findall(para)), _grams(para)
-            if urls and len(marks) >= 30 and any(
-                    urls & u and len(marks & m) >= SAME * min(len(marks), len(m)) for u, m in seen if m):
+            if urls and len(marks) >= SHORT and any(
+                    urls & u and len(marks & m) >= SAME * min(len(marks), len(m)) for u, m in seen if len(m) >= SHORT):
                 removed.append(para)
                 continue
             short = shorten(para)

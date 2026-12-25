@@ -239,7 +239,7 @@
 | [`deep_read`](../deep_read.py) | 深度解讀與一分鐘版 |
 | [`one_event`](../one_event.py) | 同一件事全信只寫一次、每則不過長 |
 | [`ahead`](../ahead.py) | 接下來的日子:未來三週的行事曆 |
-| [`econ_dates`](../econ_dates.py) | 未來三週的美國重要經濟數據:公布日與前值 |
+| [`econ_dates`](../econ_dates.py) | 未來三週的美國與台灣重要經濟數據:公布日與前值 |
 | [`base_rates`](../base_rates.py) | 大漲或大跌之後隔天怎麼走:用本報存檔的加權收盤計算 |
 | [`podcast_card`](../podcast_card.py) | 每日信的 Podcast 卡:一句結論加三點 |
 | [`weather_card`](../weather_card.py) | 信首的天氣:今天兩地各一列、警示、一句建議、未來一週一天一欄 |

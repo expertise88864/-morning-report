@@ -1,20 +1,23 @@
-"""未來三週的美國重要經濟數據:公布日與前值(2026-12-25 使用者同意新增)。
+"""未來三週的美國與台灣重要經濟數據:公布日與前值(2026-12-25 使用者同意新增)。
 
 ForexFactory 的免費日曆只有當週,下週以後的數據會缺席。這裡補上:
   * CPI、就業、PPI、職缺:勞工統計局官網公布的全年日程(該站拒絕程式抓取,FRED 的年度日程又還是空的,
     所以和 FOMC 一樣每年抄一次);零售銷售:普查局官網。
   * GDP、PCE:經濟分析局公開的日程檔,每天讀。
+  * 台灣六項:主計總處跨機關的「預告發布時間表」,每天讀;那裡只有日期與時間,沒有前值。
   * 前值:FRED(沿用既有金鑰)。沒有金鑰或查不到就只列日期,不編數字。
 只供行事曆顯示,不進提示詞、預測或計分。任何一段失敗都回部分結果。
 """
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 from zoneinfo import ZoneInfo
 
 BEA = "https://apps.bea.gov/API/signup/release_dates.json"
 FRED = "https://api.stlouisfed.org/fred/series/observations"
+TAIWAN = "https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717&Dept=all&IsControl=1&PageSize=200"
 _ET, _TPE = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei")
 
 
@@ -46,6 +49,15 @@ RELEASES = {
     "GDP": ("美國GDP", "medium", r"\bGDP\b", (("A191RL1Q225SBEA", "lin", "季增年率 {:.1f}%"),)),
     "PCE": ("美國PCE", "high", r"\bPCE\b", (("PCEPILFE", "pch", "核心月增 {:.1f}%"), ("PCEPILFE", "pc1", "核心年增 {:.1f}%"))),
 }
+#: 時間表裡的資料項目 → (代號, 標題, 影響)。央行理監事會議不在這張表裡。
+_TAIWAN_NAMES = {
+    "景氣指標－景氣對策信號": ("TW_SIGNAL", "台灣景氣燈號", "medium"),
+    "台灣採購經理人指數": ("TW_PMI", "台灣PMI", "medium"),
+    "消費者物價指數": ("TW_CPI", "台灣CPI", "high"),
+    "海關進出口貿易初步統計": ("TW_TRADE", "台灣進出口統計", "medium"),
+    "外銷訂單統計": ("TW_ORDERS", "台灣外銷訂單", "high"),
+    "國民所得概估統計": ("TW_GDP", "台灣GDP概估", "high"),
+}
 _THOUSANDS = {"PAYEMS", "JTSJOL"}      # 單位是千,換成萬
 
 
@@ -59,6 +71,41 @@ def _bea(get) -> list[tuple[str, dt.datetime]]:
             when = dt.datetime.fromisoformat(str(stamp))
             if when.tzinfo:
                 out.append((code, when.astimezone(_TPE)))
+    return out
+
+
+def _period(notice) -> str:
+    """「(11512)」→「12 月數據」、「(115Q4)」→「第四季數據」;年修正之類的回空字串。"""
+    hit = re.fullmatch(r"\(\d{3}(?:Q([1-4])|(0[1-9]|1[0-2]))\)", str(notice or "").strip())
+    return "" if not hit else f"第{'一二三四'[int(hit[1]) - 1]}季數據" if hit[1] else f"{int(hit[2])} 月數據"
+
+
+def _taiwan(get, now: dt.datetime, end: dt.date) -> list[dict]:
+    """頁面內嵌的 JSON:`year`(民國)、`month` 是第一欄,`timedatas` 往後每欄一個月。"""
+    reply = get(TAIWAN, timeout=20, retries=1, headers={"User-Agent": "Mozilla/5.0"})
+    reply.raise_for_status()
+    page = reply.content.decode("utf-8", "replace")
+    data, _ = json.JSONDecoder().raw_decode(page, page.index("{", page.index("var VueData")))
+    first, out, known = (int(data["year"]) + 1911) * 12 + int(data["month"]) - 1, [], set()
+    for item in data["list"]:
+        name = str(item.get("name") or "").strip()
+        if name not in _TAIWAN_NAMES:
+            continue
+        known.add(name)
+        code, title, impact = _TAIWAN_NAMES[name]
+        for offset, cells in enumerate(item.get("timedatas") or []):
+            for cell in cells or []:
+                day, clock = re.fullmatch(r"(\d{1,2})(日以前)?", str(cell.get("date"))), re.fullmatch(r"(\d{1,2}):(\d{2})", str(cell.get("time")))
+                period = _period(cell.get("notice"))
+                if not (day and clock and period):
+                    continue
+                year, month = divmod(first + offset, 12)
+                when = dt.datetime(year, month + 1, int(day[1]), int(clock[1]), int(clock[2]), tzinfo=_TPE)
+                if now < when and when.date() <= end:
+                    out.append({"code": code, "date": when.date(), "time": when.strftime("%H:%M"), "title": title,
+                                "note": period + ("，最晚這天公布" if day[2] else ""), "impact": impact})
+    if len(known) < len(_TAIWAN_NAMES):
+        print(f"::warning::econ_dates_taiwan_missing:{'、'.join(sorted(set(_TAIWAN_NAMES) - known))}", flush=True)
     return out
 
 
@@ -90,6 +137,10 @@ def fetch(now: dt.datetime, days: int, get, key: str) -> list[dict]:
     except Exception as exc:  # noqa: BLE001 - 少兩項數據不可讓晨報斷
         print(f"::warning::econ_dates_bea_failed:{type(exc).__name__}", flush=True)
     out, seen = [], set()
+    try:
+        out += _taiwan(get, now, end)
+    except Exception as exc:  # noqa: BLE001 - 少台灣數據不可讓晨報斷
+        print(f"::warning::econ_dates_taiwan_failed:{type(exc).__name__}", flush=True)
     for code, when in sorted(set(found), key=lambda x: x[1]):
         if not now < when or when.date() > end:
             continue
@@ -109,8 +160,8 @@ def missing(rows: list | None, calendar: list | None) -> list[dict]:
     """當週日曆(附預期值)同一天已經有同一項美國數據時,就不重複列。"""
     out = []
     for row in rows or []:
-        pattern = RELEASES[row["code"]][2]
-        if not any(str(e.get("date"))[:10] == str(row["date"])[:10] and "[USD]" in str(e.get("title"))
+        pattern = RELEASES[row["code"]][2] if row["code"] in RELEASES else None     # 台灣數據不在當週日曆裡
+        if not pattern or not any(str(e.get("date"))[:10] == str(row["date"])[:10] and "[USD]" in str(e.get("title"))
                    and re.search(pattern, str(e.get("title")), re.I) for e in calendar or []):
             out.append(row)
     return out

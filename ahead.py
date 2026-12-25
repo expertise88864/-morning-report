@@ -12,7 +12,7 @@ import re
 from brief_theme import SUB
 from market_table import table
 
-DAYS, MAX_ROWS = 21, 14
+DAYS, MAX_ROWS = 21, 20
 FORMAT = ("- 新聞裡寫明日期、而且落在未來三週內的重要事件(法案期限、開庭、法說、選舉、制度上路),最多 4 件,每件一行:"
           "「- 日子｜2027-01-27｜事件（25 字內）｜[媒體名][N12]」。日期照新聞寫的,新聞沒寫日期就不列;"
           "行事曆清單、休市日與台積電法說會由程式排,不必寫。")
@@ -136,5 +136,5 @@ def render(items: list[dict]) -> str:
     if not body:
         return ""
     return ("<h2>接下來的日子</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">未來三週，台北時間；經濟數據附前值，當週的另附預期值</div>'
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">未來三週，台北時間；美國數據附前值，當週的另附預期值</div>'
             + table(("日期", "事件"), body, "31%").replace("align=right", "align=left").replace("<!--L-->", ""))

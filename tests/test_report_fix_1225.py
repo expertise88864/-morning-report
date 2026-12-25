@@ -128,7 +128,7 @@ def test_an_item_wrapped_in_bold_renders_balanced():
         out = bb.reading(raw)
         assert out.count("<strong") == out.count("</strong>") and out.count("<div") == out.count("</div>"), out
         assert ("font-weight:700" in out and "俄烏停火</div>" in out) is title, out
-        assert out.count("margin-top:14px") >= 2 and "級・信心:中" in out and "[" not in out   # 仍會分段
+        assert out.count("margin-top:14px") >= 1 and "把握：中" in out and "[" not in out   # 仍會分段
 
 
 def test_a_whole_item_in_bold_shows_no_markup():

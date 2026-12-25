@@ -172,6 +172,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
+import ahead, base_rates, deep_read   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
     _next_tw_weekday,   # 批#31:夜盤查詢需「當日或下一個台股平日」(週末報用下週一)
@@ -11925,7 +11926,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【跨市場表現（期間漲跌由程式計算，照抄不可自算）】
 {_mt.prompt_block(quotes) or "（今日未取得）"}
-
+{base_rates.prompt_note(quotes)}
 判讀規則：
 - VIX < 15 樂觀、15-20 中性、20-25 警戒、>25 恐慌
 - 百分位 < 30% 為低檔（偏多訊號）、> 70% 為高檔（偏空訊號）
@@ -14948,7 +14949,7 @@ def _render_ma200_html(status: dict) -> str:
     """長線趨勢參考:核心持股站上/跌破 200 日均線(波段觀點,非買賣訊號)。無資料回空。"""
     if not status:
         return ""
-    rows = []
+    rows = []   # 一檔一小段,接成一行(2026-12-25 樣張)
     for _sym, v in status.items():
         # 顯示列移除、資料照抓(與 WTI/BTC/DXY/銅同一個處置):00631L 仍在
         # `MA200_STATUS` 裡餵 evidence packet 與 prompt,只是不再單獨渲染
@@ -14956,29 +14957,19 @@ def _render_ma200_html(status: dict) -> str:
         if str(_sym) in MA200_HIDDEN_SYMBOLS:
             continue
         above = v.get("above")
-        tag = "站上(波段偏多)" if above else "跌破(波段轉弱)"
         color = "#dc2626" if above else "#16a34a"   # TW 紅漲綠跌
         # 「槓桿」標記已隨 00631L 一起移除:本表唯一的槓桿標的就是它,
         # 標記留著等於一段永遠不會執行的渲染。`leveraged` 旗標仍在資料裡
         # (packet/prompt 讀得到),要恢復顯示時把標記加回來即可。
-        rows.append(
-            f"<tr><td style='padding:7px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;"
-            f"color:#0f172a;font-size:15px;'>{v.get('name', '')}"
-            f"<div style='font-size:12px;font-weight:400;color:#64748b;font-variant-numeric:tabular-nums;'>"
-            f"收 {_polish.price(v.get('close'))} / MA200 {_polish.price(v.get('ma200'))}</div>"
-            f"<div style='font-size:13px;color:{color};'>"
-            f"{tag} {v.get('dist_pct', 0):+.1f}%</div></td></tr>")   # 一檔一格三行:三欄並排在手機上每格都折行
+        rows.append(f"{v.get('name', '')} {'站上' if above else '跌破'} "
+                    f"<span style='color:{color};white-space:nowrap;'>{v.get('dist_pct', 0):+.1f}%</span>")
     # **過濾之後可能一列都不剩**(外審 r2):可見的三檔全抓失敗、只有隱藏的
     # 00631L 成功時,上面那個 `if not status` 是通過的 —— 信裡就會出現一張
     # 只有標題的空表。沒有內容的區塊要缺席,不是留一個空殼。
     if not rows:
         return ""
-    return (
-        '<div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin:14px 0;">'
-        '<div style="background:#f1f5f9;color:#475569;padding:8px 14px;font-weight:700;font-size:14px;">'
-        '長線趨勢參考(200 日均線)</div>'
-        '<table class="mail-ma200" style="width:100%;border-collapse:collapse;background:#ffffff;">'
-        + "".join(rows) + '</table></div>')
+    return ('<div style="font-size:15px;line-height:1.7;margin:14px 0;"><b>長線趨勢參考(200 日均線)</b><br>'
+            + "；".join(rows) + '</div>')
     # 註:回測背景(抗回撤定位/槓桿長抱風險)保留在 fetch_ma200_status docstring,
     # 信件註腳依使用者要求(2026-07-14)移除。
 
@@ -15427,72 +15418,15 @@ def fetch_cwa_alerts(max_items: int = 3) -> list[dict]:
 def _render_weather_html(locs: list[dict],
                          suspension: Optional[list] = None,
                          alerts: Optional[list] = None) -> str:
-    # 天氣抓取失敗但有停班停課公告/警特報 → 仍須顯示(重要資訊不可因
-    # 天氣源掛掉而消失,Codex review);全部皆空才回空。
-    if not locs and not suspension and not alerts:
-        return ""
-    import html as _h
-    parts = "<br>".join(
-        f"<b>{loc['name']}</b> {loc['t_min']}~{loc['t_max']}°C {_h.escape(str(loc['label']))}・降雨 {loc['rain_prob']}%"
-        for loc in locs) if locs else "(天氣資料暫缺)"
-    # 未來一週(2026-08-23 使用者要一週;2026-09-03:兩地各一行七格在
-    # iPhone 上擠成三四行、對不齊 → 改成一張小表:一天一列、一地一欄)。
-    def _week_table(locs) -> str:
-        # **按日期對齊,不是按索引**(Codex r1):`fetch_weather()` 對缺欄位的
-        # 那一天是「跳過」,只有一地缺某天時後面會整段前移 —— 索引對齊會把
-        # 兩個不同日期排在同一列、還套上其中一地的日期標籤。
-        cols = []
-        for loc in (locs or []):
-            wk = [w for w in (loc.get("week") or [])[1:8] if w.get("date")]
-            if wk:                                # 今天已在大字行,從明天起
-                cols.append((str(loc.get("name") or ""), {w["date"]: w for w in wk}))
-        if not cols:
-            return ""
-        dates = sorted({d for _, by in cols for d in by})[:7]
-        # 2026-12-22 新版:天氣留在最前面,改成一天一欄;2026-12-24 地名獨立一行、七欄等寬,才不會折行。
-        _td = "text-align:center;padding:3px 0;"
-        head = "".join(f"<th style='{_td}font-weight:400;color:#475569;'>"
-                       f"{next(by[d] for _, by in cols if d in by).get('wd', '')}<br>{int(d[8:])}</th>" for d in dates)
-        rows = "".join(
-            f"<tr><td colspan='{len(dates)}' style='padding:8px 0 0;border-top:1px solid #dfe4ea;color:#475569;'>{_h.escape(n)}</td></tr><tr>" + "".join(
-                f"<td style='{_td}'><b>{by[d]['t_max']}</b><br>{by[d]['t_min']}<br>"
-                f"<span style='color:#0369a1;'>{'—' if by[d]['rain_prob'] is None else str(by[d]['rain_prob']) + '%'}</span></td>" if d in by
-                else f"<td style='{_td}color:#94a3b8;'>—</td>" for d in dates) + "</tr>" for n, by in cols)
-        return ("<table data-mobile-layout='table' style='width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;"
-                f"line-height:1.4;margin-top:6px;'><tr>{head}</tr>{rows}</table>")
-
-    week_html = _week_table(locs)
-    # CWA 警特報(颱風紅字、其餘橙字;可點官方頁;無警報日自動消失)。
-    # 2026-09-03 使用者:要看得出是哪幾個縣市 —— 標題後面帶上。
-    def _alert_line(a) -> str:
-        cs = [str(c) for c in (a.get("counties") or []) if c]
-        tail = f"（{'、'.join(cs)}）" if cs else ""
-        return (f"<br><a href='{_h.escape(_safe_source_url(a.get('link')), quote=True)}' "
-                f"style='color:{'#b91c1c' if a.get('typhoon') else '#c2410c'};"
-                f"text-decoration:none;font-weight:700;'>"
-                f"{'🌀' if a.get('typhoon') else '⚠'} 氣象署:"
-                f"{_h.escape(str(a.get('title', '')))}{_h.escape(tail)}</a>")
-
-    alerts_html = "".join(_alert_line(a) for a in (alerts or []))
-    # 颱風風雨門檻警示(達標/接近才出現;紅字)。人事總處已公告的縣市不再列預測(10-24 重複訊息)
+    """信首天氣;版面在 weather_card。天氣抓取失敗但有停班停課公告或警特報仍須顯示。"""
+    import weather_card
     import weather_cwa
     import weather_dedupe
+    # 颱風風雨門檻警示(達標/接近才出現;紅字)。人事總處已公告的縣市不再列預測(10-24 重複訊息)
     signal = (_typhoon_signal(weather_dedupe.without_announced(locs, suspension))   # 只在颱風警報或正式公告時才算(11-09;PR #48)
               if weather_dedupe.announced(suspension) or any((a or {}).get("typhoon") for a in alerts or []) else "")
-    signal_html = (f"<br><b style='color:#b91c1c;'>⚠ {_h.escape(signal)}</b>"
-                   if signal else "")
-    # 停班停課公告新聞(縣市公告即時,黑字可點;無公告日自動消失)
-    susp_html = "".join(
-        f"<br><a href='{_h.escape(_safe_source_url(i.get('link')), quote=True)}' "
-        f"style='color:#0f172a;text-decoration:none;font-weight:700;'>"
-        f"🏫 {_h.escape(str(i.get('title', '')))}</a>"
-        for i in weather_dedupe.merged(suspension))
-    return (
-        f"<div style='background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;"
-        f"padding:12px;margin:0 0 14px;font-size:13px;color:#0c4a6e;line-height:1.8;'>"
-        f"{parts}<br>"
-        f"<span style='color:#0369a1;'>早安!{_weather_advice(locs)}{weather_cwa.credit(locs)}</span>"
-        f"{week_html}{alerts_html}{signal_html}{susp_html}</div>")
+    return weather_card.render(locs or [], alerts or [], weather_dedupe.merged(suspension) if suspension else [], signal,
+                               _weather_advice(locs) if locs else "", weather_cwa.credit(locs), _safe_source_url)
 
 
 def _render_weekly_recap_html(history: list[dict], sunday: Optional[dt.date] = None) -> str:
@@ -15553,7 +15487,7 @@ def _rule_based_events(today: dt.date, horizon_days: int = 7) -> list[dict]:
     events = []
     end = today + dt.timedelta(days=horizon_days)
     import fomc_calendar
-    events.extend(fomc_calendar.events(FOMC_2026, today, end))
+    events.extend(fomc_calendar.events((*FOMC_2026, *fomc_calendar.MEETINGS_2027), today, end))
     for probe in (today, (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)):
         y, m = probe.year, probe.month
         settle = _third_weekday_of_month(y, m, 2)
@@ -15678,6 +15612,14 @@ def fetch_event_calendar(now_tpe: Optional[dt.datetime] = None,
     events = _dedupe_calendar_events(future_rows(events, now_tpe))
     events.sort(key=lambda e: (e["date"], e.get("time", "")))
     return events
+
+
+def _render_days_ahead(quotes: dict, dated: list, report_date: str) -> str:
+    """每日信的三週行事曆。明天以後的規則式日期當場算;今天的以抓取時濾過「已發生」的為準。"""
+    today = dt.date.fromisoformat(str(report_date)[:10])
+    ruled = [e for e in _rule_based_events(today, ahead.DAYS) if e["date"] > today]
+    events = _dedupe_calendar_events([dict(e) for e in [*(quotes.get("EVENT_CALENDAR") or []), *ruled]])
+    return ahead.render(ahead.rows(today, events, dated, tw_holidays.NAMES, _us_session._holiday, TSMC_EARNINGS_ESTIMATES))
 
 
 # ===== 台股行事曆:公開申購 + 除權息預告 =====
@@ -21543,6 +21485,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render = _strip_selection_rationale(analysis_for_render)
     # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
     # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
+    analysis_for_render, _dated = ahead.take(analysis_for_render)   # 「日子」各行排進行事曆
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     # 敘述-數字交叉驗證(僅記錄):戲劇性漲跌詞與實際幅度不符 → 印警告供監看
@@ -21665,8 +21608,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 砍掉它會把使用者真正想要的東西一起砍掉。
     sports_html = _safe_block("體育", _render_sports_html,
                               quotes.get("SPORTS") or {}, _htmllib)
-    event_calendar_html = _safe_block("風險事件日曆", _render_event_calendar_html,
-                                      quotes.get("EVENT_CALENDAR") or [])
+    event_calendar_html = _safe_block("接下來的日子", _render_days_ahead, quotes, _dated, report_date)
     event_timeline_html = ""  # Hide display only; cross-day tracking remains active.
     tw_calendar_html = ""  # Reader preference; collection and quality checks remain.
     journals_html = _safe_block("醫學文獻", _render_journals_html,
@@ -22177,7 +22119,12 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             macro_table_html += _attrib_html
 
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
-    analysis_html = _md_to_html(analysis_for_render, trusted_urls=collected_urls(quotes))
+    # 七段照標籤寫時排成深度解讀與一分鐘版的三件事;沒照格式寫就留在下面,照一般段落顯示。
+    analysis_for_render, _top = deep_read.take(analysis_for_render)
+    _trusted = collected_urls(quotes)
+    deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
+        deep_read.render(_top, lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+    analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留
     # 2026-08-20 使用者:來源引用(鉅亨/CNBC…)可點 → 保守比對新聞語料,
@@ -22196,7 +22143,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     _t_pred = _tw.get("pred_open")
     _t_last = _tw.get("last")
     _tx_last, _tx_pred = taiex_pred.get("last_close"), taiex_pred.get("pred_open")
-    forecast_html = _safe_block("預測與檢討", _fr.render, quotes.get("HISTORY") or [], [
+    forecast_html = _safe_block("開盤預估", _fr.render, quotes.get("HISTORY") or [], [
         ("台積電", _p_last, _p_mid, "TSM ADR 最新收盤未取得，暫停開盤預測"
          if (quotes.get("TSM") or {}).get("stale") else "資料缺失"),
         ("加權指數", _tx_last, _tx_pred, "資料缺失"),
@@ -22204,21 +22151,19 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         ("00662", _f_last, _f_price, fair["error"] if isinstance(fair, dict) and fair.get("halted")
          else "QQQ 最新收盤未取得，暫停公允價估算" if (quotes.get("QQQ") or {}).get("stale") else "資料缺失"),
     ], str(quotes.get("TARGET_SESSION") or report_date)[:10], str(quotes.get("LAST_TRADING_SESSION") or ""),
-        "　".join(x for x in _taiex_facts if x))
+        "　".join(x for x in _taiex_facts if x),
+        {"台積電": predictions.get("range") if isinstance(predictions, dict) else None,
+         "加權指數": (taiex_pred.get("ci_lower"), taiex_pred.get("ci_upper"))})
     forecast_html += _prediction_delta_note(quotes.get("HISTORY") or [], report_date, {
         "2330": _p_mid, "加權": _tx_pred, "00662": _f_price, "0050": _t_pred})
-
-    def _gap(new, old):
-        return (new / old - 1) * 100 if new and old else None
 
     front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"),
                              tw_holidays.closure_note(report_date, quotes.get("TARGET_SESSION")))
                   + weather_html
-                  + _bb.lead(summary_text, _stance_parts["rest"], [
-                      ("市場立場", stance.get("label") or "—", None),
-                      ("台積電開盤", f"{_p_mid:,.0f}" if _p_mid else "", _gap(_p_mid, _p_last)),
-                      ("加權開盤", f"{_tx_pred:,.0f}" if _tx_pred else "", _gap(_tx_pred, _tx_last))])
-                  + _bb.calls(_stance_parts["calls"]))
+                  + _bb.lead(summary_text, _stance_parts["rest"], stance["label"] if _py_authority else "")
+                  + forecast_html + _safe_block("今天要知道的事", deep_read.one_minute, _top)
+                  + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")))
+                  + deep_html)
 
     truncation_notice = ""
 
@@ -22283,15 +22228,17 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
             {alerts_html}
 
-            {forecast_html}
-
-            {breadth_html}
-
-            {macro_table_html}
-
+            <!--NUM_START-->
             {event_calendar_html}
 
             {scenario_html}
+
+            {macro_table_html}
+
+            {breadth_html}
+
+            {ma200_html}
+            <!--NUM_END-->
 
             {event_timeline_html}
 
@@ -22300,8 +22247,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             {world_evidence_html}
 
             {portfolio_risk_html}
-
-            {ma200_html}
 
             {tw_calendar_html}
 

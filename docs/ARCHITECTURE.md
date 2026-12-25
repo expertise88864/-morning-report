@@ -53,7 +53,7 @@ flowchart LR
 | 4 | `_phase_twse_universe` | 市值前百大股票池、類股熱度、候選公司補查新聞 |
 | 5 | `_phase_events_and_models` | 用 LLM 從新聞抽出結構化事件；選股模型與滾動驗證 |
 | 6 | `_phase_llm_analysis` | 先由 Python 算出立場分數，再請 LLM 撰寫分析 |
-| 7 | `_phase_render` | 產生 HTML：`brief_blocks.py` 排結論與判斷，`forecast_review.py`、`market_table.py` 排兩張數字表，`brief_theme.py` 最後統一配色與字級；主排版失敗時改用極簡版 |
+| 7 | `_phase_render` | 產生 HTML：`brief_blocks.py` 排一分鐘版、判斷與各則新聞，`deep_read.py` 排最重要的三件事，`ahead.py` 排未來三週行事曆，`forecast_review.py`、`market_table.py` 排兩張數字表，`brief_theme.py` 最後統一配色與字級；主排版失敗時改用極簡版 |
 | 8 | `_phase_deliver` | 寫執行紀錄、寄信、保存狀態 |
 
 星期日不走這條流程，改由 `run_weekend_digest` 寄較短的週末信。

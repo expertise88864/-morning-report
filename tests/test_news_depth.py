@@ -725,7 +725,7 @@ def test_sections_do_not_re_expand_what_belongs_elsewhere(monkeypatch):
     """批#86:使用者回報「前後有一些重複的訊息」。
 
     七段只寫方向不複述八/九的細節、十段只寫八/九沒寫過的 —— 兩條排除規則都要真的在 prompt 裡。
-    (2026-11-02 使用者要三大重點每條 2～3 句,「標題層一句話」改成「傳導只寫方向一句」。)
+    (2026-11-02 使用者要三大重點每條 2～3 句,「標題層一句話」改成「傳導只寫方向一句」;12-25 樣張改成選進七段就在七段寫完。)
     """
     import morning_report as mr
     monkeypatch.setattr(mr, "SHOW_POLICY_DEEPDIVE", True)   # 2026-11-03 起十之二暫時隱藏;恢復時規則照舊
@@ -733,7 +733,7 @@ def test_sections_do_not_re_expand_what_belongs_elsewhere(monkeypatch):
     prompt = mr._build_prompt({}, {}, {}, [], [], "")
     seven = prompt[prompt.index("## 七、昨夜三大重點"):
                    prompt.index("## 七之二")]
-    assert "每條 2～3 句" in seven and "不複述那一段會寫的細節數字" in seven
+    assert "每則都要回答三件事" in seven and "八、九段整則不再寫" in seven
     ten = prompt[prompt.index("## 十、台灣本地動態"):
                  prompt.index("## 十一、")]
     assert "整條不要出現" in ten and "八段" in ten and "九段" in ten

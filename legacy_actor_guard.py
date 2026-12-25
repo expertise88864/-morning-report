@@ -10,11 +10,14 @@ import re
 import analysis_origin
 import gnews_resolve
 import legacy_evidence
+import one_event
 import source_depth
 from gnews_resolve import page_html  # noqa: F401
 from news_actor_roles import purchase_target_actor
 from price_reaction_guard import neutralize
 from source_depth import excerpt, shown  # noqa: F401
+
+_LEGACY = (analysis_origin.LEGACY_PRIMARY, analysis_origin.LEGACY_AFTER_LUNA_FAILURE)
 
 
 _LEAD = re.compile(r"^(?P<space>\s*)\*\*(?P<label>[^*\n：:]{2,100})\*\*(?P<colon>[：:])")
@@ -90,15 +93,18 @@ def correct_reader_claims(text: str, news: list[dict], *,
     """Apply the narrow actor and price-causality safeguards before recap."""
     if origin == analysis_origin.EMERGENCY_FALLBACK:
         return text  # This path is a verbatim source-title list, not model prose.
-    if origin in (analysis_origin.LEGACY_PRIMARY, analysis_origin.LEGACY_AFTER_LUNA_FAILURE):
+    if origin in _LEGACY:
+        import ahead
         import evidence_context
         import report_tidy   # 要在核對前:孤立短句併回去才不會被算成沒有來源
         text = evidence_context.citations(text, legacy_evidence.known)   # 一個括號一個編號,後面才認得(12-25 實信)
         text = report_tidy.safe(text, quotes)
+        text = ahead.verify(text, legacy_evidence._REGISTRY.get)   # 行事曆的日期要在引用的新聞裡找得到
         text = source_depth.label_top(text, legacy_evidence._REGISTRY.get, legacy_evidence._blocks, manifest)
         text = legacy_evidence.audit(text, quotes, manifest)   # 編號 → 原文連結;下面的守衛靠連結
     corrected = correct_investment_target_headings(
         text, news, origin=origin, manifest=manifest)
     import report_polish   # 用語統一與段落順序(2026-11-04 使用者)
     import session_wording   # 週六、連假的「今日開盤」改成下一交易日(2026-11-07 實信)
-    return neutralize(report_polish.order_sections(session_wording.rewrite(report_polish.normalize_terms(corrected), quotes)), manifest)
+    ordered = report_polish.order_sections(session_wording.rewrite(report_polish.normalize_terms(corrected), quotes))
+    return neutralize(one_event.apply(ordered, manifest) if origin in _LEGACY else ordered, manifest)

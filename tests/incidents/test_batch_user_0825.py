@@ -39,11 +39,11 @@ def test_both_prompts_ask_for_it():
     # **每條的組成**那一行要真的列出三段(只在段落裡別處提到不算 ——
     # 模型照的是「每條=…」那條規格)
     j = seg.index("1. 每條=")
-    # 只看**組成**那一句(到「字。」為止)—— 底下的說明段落也會提到
+    # 只看**組成**那一句(到字數為止)—— 底下的說明段落也會提到
     # 同樣的詞,拿整段比對的話,把組成拆掉也照樣「通過」。
-    rule = seg[j:seg.index("字。", j)]
+    rule = seg[j:seg.index("字(", j)]
     assert "發生什麼" in rule and "所以會怎樣" in rule, rule
-    assert "後續可能影響" in rule, rule
+    assert "接下來看" in rule and "70～130" in rule, rule      # 2026-12-25 使用者選定的短版
     # 兩段問的是不同的問題,規則本身要說出來(否則模型會寫成同一句)
     assert "不同的問題" in seg, seg[:400]
 

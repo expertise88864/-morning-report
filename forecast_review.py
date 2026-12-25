@@ -1,9 +1,10 @@
-"""預測與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較(2026-12-22 新版版面)。
+"""開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較(2026-12-25 併進一分鐘版)。
 
 只讀歷史紀錄,不影響任何預測、權重或計分。比不過「用昨收」也照實寫。
 """
 from __future__ import annotations
 
+import datetime as dt
 import html as htmllib
 import sys
 
@@ -84,17 +85,27 @@ def _mean(values) -> float:
     return sum(values) / len(values) * 100
 
 
+def _span(values: list, unit: str, digits: int) -> str:
+    low, high = f"{min(values):.{digits}f}", f"{max(values):.{digits}f}"
+    return f"{low}{unit}" if low == high else f"{low}{unit} 到 {high}{unit}"
+
+
 def _note(stats: dict, shown: list) -> str:
+    """誤差、命中率與上一次的結果合成一段;比不過「直接用昨收」也照實寫。"""
     if not stats:
         return ""
-    counts = sorted({s["n"] for s in stats.values()})
-    text = f"近 {counts[0]} 個交易日。" if len(counts) == 1 else f"近 {counts[0]} 到 {counts[-1]} 個交易日。"
-    errors = [stats[n]["last_error"] for n in shown if n in stats]
-    if len(errors) >= 3 and (all(e < -0.05 for e in errors) or all(e > 0.05 for e in errors)):
-        text += f"上一個交易日全部{'低估' if errors[0] < 0 else '高估'}了開盤。"
-    worse = [n for n, s in stats.items() if s["naive"] is not None and s["mae"] > s["naive"]]
+    text = f"近 {_span([s['n'] for s in stats.values()], '', 0)} 個交易日，平均誤差 {_span([s['mae'] for s in stats.values()], '%', 2)}"
+    hits = [s["hit"] for s in stats.values() if s["hit"] is not None]
+    text += (f"，方向命中 {_span(hits, '%', 0)}" if hits else "") + "。"
+    last = [f"{n} {stats[n]['last_error']:+.1f}%" for n in shown if n in stats]
+    text += f"上一個交易日的誤差：{'、'.join(last)}。" if last else ""
+    text += "加權用 09:01 的指數對答案。" if "加權指數" in stats else ""   # 09:00 多數股票還沒成交
+    compared = {n: s for n, s in stats.items() if s["naive"] is not None}
+    worse = [n for n, s in compared.items() if s["mae"] > s["naive"]]
     if worse:
         text += f"{'、'.join(worse)}的平均誤差高於直接用昨收，點位只供參考。"
+    elif compared:
+        text += f"直接拿昨收當預測，平均誤差是 {_span([s['naive'] for s in compared.values()], '%', 2)}。"
     return text
 
 
@@ -106,24 +117,29 @@ def _price(value: float) -> str:
     return f"{value:,.0f}" if value >= 1000 else f"{value:,.2f}"
 
 
-def render(history: list | None, current: list, report_day: str, last_session: str = "", extra: str = "") -> str:
-    """`current`:[(顯示名, 昨收, 今日預估, 缺值原因)]。`report_day` 是預測的開盤日。"""
+def _title(report_day: str) -> str:
+    try:
+        day = dt.date.fromisoformat(report_day)
+    except ValueError:
+        return "開盤預估"
+    return f"{day.month}/{day.day}（{'一二三四五六日'[day.weekday()]}）開盤預估"
+
+
+def render(history: list | None, current: list, report_day: str, last_session: str = "", extra: str = "",
+           ranges: dict | None = None) -> str:
+    """一分鐘版裡的預估表。`current`:[(顯示名, 昨收, 今日預估, 缺值原因)];`ranges`:{顯示名: (低, 高)}。"""
     stats = review(history, report_day)
     body, shown = [], []
     for name, prev, pred, reason in current:
         s = stats.get(name) or {}
-        fresh = s and (not last_session or s["last_day"] == last_session)
-        shown += [name] if fresh else []
-        estimate = (f"<b>{_price(pred)}</b><br>{_cell((pred / prev - 1) * 100, False)}" if prev and pred
-                    else _small(htmllib.escape(reason)))
-        body.append((f"<b>{htmllib.escape(name)}</b>" + _small(f"昨收 {_price(prev)}" if prev else ""), estimate,
-                     (f"{s['mae']:.2f}%" if s else "–")
-                     + _small(f"用昨收 {s['naive']:.2f}%" if s and s["naive"] is not None else ""),
-                     (f"{s['hit']}%" if s and s["hit"] is not None else "–")
-                     + _small(f"上次 {s['last_error']:+.1f}%" if fresh else "")))
-    note = _note(stats, shown)
-    return ("<h2>預測與檢討</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">{htmllib.escape(report_day)} 開盤預估；00662 是公允價，加權用 09:01 的指數對答案（09:00 多數股票還沒成交）。「用昨收」＝直接拿前一日收盤當預測的平均誤差，「上次」＝上一個交易日的預測誤差</div>'
-            + table(("標的", "今日預估", "平均誤差", "方向命中"), body, "31%")
-            + "".join(f'<div style="font-size:15px;line-height:1.6;color:{SUB};margin-top:10px;">{t}</div>'
-                      for t in (htmllib.escape(note), extra) if t))
+        shown += [name] if s and (not last_session or s["last_day"] == last_session) else []
+        span = (ranges or {}).get(name) or ()
+        under = ("公允價" if name == "00662" else f"區間 {_price(span[0])}–{_price(span[1])}"
+                 if len(span) == 2 and all(isinstance(v, (int, float)) for v in span) else "")
+        ready = bool(prev and pred)
+        body.append((f"<b>{htmllib.escape(name)}</b>" + _small(under if ready else htmllib.escape(reason)),
+                     f"<b>{_price(pred)}</b>" if ready else "–",
+                     _cell((pred / prev - 1) * 100, False) + _small(f"昨收 {_price(prev)}") if ready else _small(f"昨收 {_price(prev)}") if prev else "–"))
+    return (table((_title(report_day), "預估", "較昨收"), body, "46%")
+            + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:8px;">{t}</div>'
+                      for t in (htmllib.escape(_note(stats, shown)), extra) if t))

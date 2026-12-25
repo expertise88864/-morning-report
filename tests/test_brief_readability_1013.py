@@ -120,8 +120,8 @@ def test_market_overview_is_integrated_and_hidden_cards_stay_hidden():
     soup = BeautifulSoup(result, "html.parser")
     assert "市場結構訊號" not in result and "台股行事曆" not in result
     headings = [h.get_text() for h in soup.find_all("h2")][:3]   # 2026-12-22 新版順序
-    assert headings == ["預測與檢討", "跨市場表現", "七、昨夜三大重點"]
-    assert result.index("預測與檢討") < result.index("大盤成交額與市場廣度") < result.index("跨市場表現")
+    assert headings == ["一分鐘版", "接下來的日子", "市場數字"]
+    assert result.index("開盤預估") < result.index("市場數字") < result.index("大盤成交額與市場廣度")
 
 
 def test_sector_order_and_rotation_remains_trimmed_with_watchlist(monkeypatch):

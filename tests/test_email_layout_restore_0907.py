@@ -79,13 +79,13 @@ def test_final_price_table_is_not_mobile_cards(monkeypatch):
                             {"mid": 2440.44, "last_2330": 2410.0, "error": "fixture"},
                             "## 分析\n測試正文", "2026-09-07", "每日報")
     soup = BeautifulSoup(markup, "html.parser")
-    header = next(x for x in soup.find_all("th") if x.text == "今日預估")
+    header = next(x for x in soup.find_all("th") if x.text == "預估")
     table = header.find_parent("table")
     assert table["data-mobile-layout"] == "table"
     assert "mail-stack" not in table.get("class", [])
     assert not table.select(".mail-label")
     assert len(table.find_all("tr")) == 5
-    assert all(len(row.find_all(["td", "th"])) == 4 for row in table.find_all("tr"))   # 12-22:手機上七欄太擠,次要數字改放第二行
+    assert all(len(row.find_all(["td", "th"])) == 3 for row in table.find_all("tr"))   # 12-22:手機上七欄太擠,次要數字改放第二行
     assert "120.54" in table.text and "2,440" in table.text
     assert soup.select('table[role="presentation"].mail-reading')
 

@@ -132,7 +132,7 @@ def test_sports_publication_date_survives_selection_and_render():
 def test_exact_repeated_podcast_extras_not_reprinted():
     text = '主持人偏向長線持有。'
     output = render._render_podcast_html([{'digest': {'summary_points': [text],
-        'action_view': text, 'market_view': '市場仍有不確定性。'}}], [], html, as_of=NOW)
+        'action_view': text, 'market_view': '市場仍有不確定性。'}}], [], html, as_of=NOW, related_sources={})
     assert output.count(text) == 1
     assert '市場仍有不確定性。' in output
 
@@ -141,7 +141,7 @@ def test_exact_repeated_podcast_extras_not_reprinted():
 def test_extra_matching_hidden_point_is_preserved(compact):
     text = '主持人偏向長線持有。'
     ep = {'digest': {'summary_points': ['其他重點'] * 5 + [text], 'action_view': text}}
-    output = render._render_podcast_html([ep], [], html, as_of=NOW, compact_points=compact)
+    output = render._render_podcast_html([ep], [], html, as_of=NOW, compact_points=compact, related_sources={})
     assert output.count(text) == 1
     assert '操作思路' in output
 

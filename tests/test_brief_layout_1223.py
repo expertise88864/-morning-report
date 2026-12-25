@@ -26,15 +26,15 @@ def test_calls_are_recognised_when_the_model_writes_its_own_topic():
     parts = bb.split_stance("\n".join([LEAD, *CALLS, CROSS]))
     assert [c[0] for c in parts["calls"]] == ["加權與 2330 今日位置：加權下探 38,230 點，2330 合理價 2,107 元",
                                               "今晚事件：核心 PCE 高於 0.2% 則成長股再承壓", "籌碼與利率風險：反彈宜減碼、不宜擴張槓桿"]
-    assert parts["calls"][0][2].startswith("加權開盤站回 38,900 點") and parts["rest"] == LEAD
+    assert parts["calls"][0][3].startswith("加權開盤站回 38,900 點") and parts["rest"] == LEAD
     assert parts["cross"].startswith("費半五日") and "鉅亨" not in parts["cross"]
-    page = bb.lead("中性", parts["rest"], []) + bb.calls(parts["calls"])
-    assert "｜" not in page and "今天的三個判斷" in page and page.count("什麼情況代表看錯") == 3
+    page = bb.lead("中性", parts["rest"]) + bb.calls(parts["calls"])
+    assert "｜" not in page and "今天的判斷" in page and page.count("看錯的條件") == 3
     assert not re.search(r">\s*[-*•] ", page) and "模型估計開盤 38,230 點。</div>" in page and "83%。</div>" in page
 
 
 def test_a_call_without_any_label_and_the_echoed_format_are_handled():
-    assert bb.split_stance("- 降低槓桿｜期貨淨空單增加。｜降到 10 萬口以下")["calls"] == [("降低槓桿", "期貨淨空單增加。", "降到 10 萬口以下")]
+    assert bb.split_stance("- 降低槓桿｜期貨淨空單增加。｜降到 10 萬口以下")["calls"] == [("降低槓桿", "期貨淨空單增加。", "", "降到 10 萬口以下")]
     echoed = bb.split_stance("- 主題｜結論｜理由｜看錯條件")
     assert echoed["calls"] == [] and echoed["rest"] == ""
 
@@ -45,12 +45,12 @@ def test_ordinary_lines_are_not_mistaken_for_calls(line):
 
 
 def test_incomplete_calls_read_as_sentences_without_marks():
-    page = _text(bb.lead("", bb.split_stance("導言。\n- 今晚事件｜核心 PCE 公布")["rest"], []))
-    assert page == "導言。今晚事件。核心 PCE 公布。"
+    page = _text(bb.lead("", bb.split_stance("導言。\n- 今晚事件｜核心 PCE 公布")["rest"]))
+    assert page == "一分鐘版導言。今晚事件。核心 PCE 公布。"
 
 
 def test_source_names_get_their_own_labelled_line():
-    page = bb.lead("中性", LEAD, [])
+    page = bb.lead("中性", LEAD)
     assert "一致。</div>" in page and ">來源：自由財經</div>" in page
     assert ">來源：鉅亨</div>" in bb.calls(bb.split_stance(CALLS[1])["calls"])
     assert "來源：" not in bb.lead("中性", "沒有來源的導言。", [])
@@ -61,9 +61,9 @@ def test_paragraphs_never_stop_at_a_semicolon():
     cut = bb.paragraphs(long)
     assert len(cut) == 2 and all(p.endswith("。") for p in cut)
     assert "".join(cut).replace("。", "") == long.replace("；", "").replace("。", "")
-    for page in (bb.lead("中性", LEAD, []), bb.point(long), bb.reading(f"<p>{long}</p>")):
+    for page in (bb.lead("中性", LEAD), bb.point(long), bb.reading(f"<p>{long}</p>")):
         assert not re.search("；</(?:div|td|li)>", page)
-    assert "同向；但外資" in _text(bb.lead("中性", LEAD, []))       # 一般長度的句子連分號都不動
+    assert "同向；但外資" in _text(bb.lead("中性", LEAD))       # 一般長度的句子連分號都不動
 
 
 def test_paragraphs_do_not_cut_inside_brackets_or_quotes():
@@ -76,15 +76,15 @@ def test_paragraphs_do_not_cut_inside_brackets_or_quotes():
 
 def test_paragraph_gaps_are_wider_than_the_line_gap_after_theming():
     """17px、行高 1.7 的行距留白約 12px;段距要明顯更大,才看得出分段。"""
-    lead = bt.apply(bb.lead("中性", LEAD, []))
+    lead = bt.apply(bb.lead("中性", LEAD))
     item = bt.apply(bb.reading("<p><strong>標題</strong>：" + "先進封裝的需求下修，時程延後會先反映在稼動率。" * 8 + "</p>"))
-    assert "margin-bottom:18px" in lead and "margin-top:14px" in item and "line-height:1.7;" in lead
-    assert "color:#12305a" in item and "padding:0 0 24px" in item
+    assert "margin-bottom:16px" in lead and "margin-top:14px" in item and "line-height:1.7;" in lead
+    assert "color:#16202e" in item and "padding:0 0 18px" in item
 
 
 def test_market_note_is_split_and_prediction_outcomes_get_their_own_line():
     page = mt.render({"MACRO": {"SPX": {}}, "TAIEX_PRED": {"last_close": 38667.0}}, reading="費半五日大漲，加權落後，顯示權值股尚未跟上美股定價。" * 6)
-    assert page.count("怎麼讀") == 1 and page.count("margin-top:16px") >= 2
+    assert page.count("市場數字") == 1 and page.count("margin:0 0 16px") >= 2
     row = pe.render_pulse([{"label": "Fed", "detail": "升息1碼 84.5%(0pp)・利率不變 14.5%(0pp)・<b>約翰・史密斯</b> 1%"}])
     assert "84.5%(0pp)<br>利率不變 14.5%(0pp)<br>&lt;b&gt;約翰・史密斯" in row
 

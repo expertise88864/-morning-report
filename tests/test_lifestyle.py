@@ -17,8 +17,8 @@ def test_render_weather_html():
     locs = [{"name": "彰化市", "t_min": 24, "t_max": 29, "rain_prob": 85, "label": "陣雨"},
             {"name": "台中北區", "t_min": 24, "t_max": 29, "rain_prob": 100, "label": "陣雨"}]
     h = mr._render_weather_html(locs)
-    assert "早安" in h and "彰化市" in h and "台中北區" in h
-    assert "降雨 100%" in h and "帶傘" in h
+    assert "彰化市" in h and "台中北區" in h
+    assert "雨 100%" in h and "帶傘" in h
     assert mr._render_weather_html([]) == ""   # 失敗時整卡消失,不留空殼
 
 
@@ -2062,13 +2062,13 @@ def _quotes_for_night():
 
 
 def test_night_txf_embedded_in_taiex_section():
-    """夜盤台指期併在「預測與檢討」表格下方,不再出現獨立夜盤卡。"""
+    """夜盤台指期併在「開盤預估」表格下方,不再出現獨立夜盤卡。"""
     q = {**_quotes_for_night(),
          "TAIEX_PRED": {"pred_open": 46200, "last_close": 46000, "weighted_pct": 0.4,
                         "ci_lower": 45900, "ci_upper": 46500, "consensus": "偏多"},
          "NIGHT_TXF": {"date": "2026/07/14", "night_close": 45058.0, "night_pct": -1.11}}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-07-14", "每日報")
-    assert 0 < html.find("預測與檢討") < html.find("夜盤台指期")
+    assert 0 < html.find("開盤預估") < html.find("夜盤台指期")
     assert html.count("夜盤台指期") == 1
     assert "45,058（-1.11%）" in html and "-1.11%" in html
 
@@ -2497,7 +2497,7 @@ def test_weather_card_shows_signal_and_suspension():
     susp = [{"title": "彰化縣停止上班上課", "link": "https://x/chc"}]
     typhoon = [{"title": "陸上颱風警報", "link": "https://www.cwa.gov.tw/", "typhoon": True}]   # 11-09:颱風時才算
     h = mr._render_weather_html(locs, susp, typhoon)
-    assert "已達停班停課參考標準" in h and "#b91c1c" in h    # 紅字警示
+    assert "已達停班停課參考標準" in h and "#b4232a" in h    # 紅字警示
     assert "彰化縣停止上班上課" in h and "https://x/chc" in h  # 公告連結
     # 平常日:無警示無公告
     calm = [{"name": "彰化市", "t_min": 25, "t_max": 33, "rain_prob": 10,
@@ -3620,14 +3620,13 @@ def test_weather_card_renders_the_week_and_cwa_alerts(monkeypatch):
     h = mr._render_weather_html(locs, [], alerts)
     # 2026-12-22 使用者:天氣留在前面 → 改成一地一列、一天一欄,縮短高度。
     # 判準只看**那張表**:警特報標題本來就帶「08/23」,整張卡比對會誤判。
-    table = h[h.index("<table"):h.index("</table>")]
-    assert "<br>23</th>" not in table and "<br>24</th>" in table, "今天混進一週列"
+    # 2026-12-25 樣張:一行列完,兩地高溫合併成範圍。
+    week = h[h.index("白天高溫：") + 5:].split("</div>")[0]
     # **未來要真的是七天**(r1 外審的 off-by-one 教訓:格數要數出來)
-    assert table.count("<tr>") == 1 + 2 * len(mr.WEATHER_LOCATIONS)   # 2026-12-24:地名獨立一行
-    assert table.count("%</span>") == 7 * len(mr.WEATHER_LOCATIONS)
-    assert "彰化市" in table and "台中北區" in table
+    assert len(week.split("、")) == 7 and week.startswith(locs[0]["week"][1]["wd"]), "今天混進一週列"
+    assert "彰化市" in h and "台中北區" in h
     assert "豪雨特報" in h and "海上颱風警報" in h
-    assert "🌀" in h and "#b91c1c" in h, "颱風沒有紅字標記"
+    assert "#b4232a" in h, "颱風沒有紅字標記"
     # 天氣源掛掉 → 警特報仍在
     h2 = mr._render_weather_html([], [], alerts)
     assert "海上颱風警報" in h2

@@ -51,8 +51,8 @@ def test_render_html_smoke_has_core_sections():
     # 免責/來源/產生方式信尾三行已依使用者要求移除(2026-07-14),不再斷言存在
     assert "不構成投資建議" not in html
     # 由 fixture 資料驅動的區段
-    assert "跨市場表現" in html and "費城半導體" in html          # 美股/總經
+    assert "市場數字" in html and "費城半導體" in html          # 美股/總經
     assert "煙霧測試龍頭" in html                            # Top5 卡已加回(使用者 2026-07-18)
     assert "124.43" in html                                      # 00662 公允價(六段)
-    assert "預測與檢討" in html                                # 六段結構標題(防整段被移除)
+    assert "開盤預估" in html                                # 六段結構標題(防整段被移除)
     assert "偏多" in html                                        # 立場(由 Python 權威驅動)

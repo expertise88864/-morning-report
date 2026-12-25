@@ -138,5 +138,5 @@ def test_weekend_forecast_card_names_the_actual_target_session():
         "ci_lower": 45900, "ci_upper": 46500, "consensus": "偏多"})
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"},
                           "x", "2026-09-12", "每日報")
-    assert "2026-09-14 開盤預估" in html and "2026-09-12 開盤預估" not in html
+    assert "9/14（一）開盤預估" in html and "9/12" not in html
     assert "今天開盤大約落在" not in html

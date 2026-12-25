@@ -91,8 +91,8 @@ def test_rate_limited_main_source_falls_back_and_the_card_says_so(monkeypatch):
     locs = mr.fetch_weather()
     assert [loc["name"] for loc in locs] == NAMES
     page = mr._render_weather_html(locs)
-    assert "彰化市</b> 19~24°C 晴時多雲・降雨 10%" in page and "None" not in page
-    assert "彰化市、台中北區天氣來源：中央氣象署" in page and page.count(">—</span>") == 4 * len(NAMES)
+    assert "彰化市</b> 19–24°　晴時多雲　雨 10%" in page and "None" not in page
+    assert "彰化市、台中北區天氣來源：中央氣象署" in page
 
 
 def test_only_the_missing_place_uses_the_backup():

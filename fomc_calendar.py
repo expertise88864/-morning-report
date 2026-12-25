@@ -2,6 +2,10 @@
 import datetime as dt
 from zoneinfo import ZoneInfo
 
+#: 2027 年會議結束日(federalreserve.gov,2026-12-09 更新版)。10/26-27 官網標為「貨幣政策策略會議」,
+#: 沒有寫明會公布利率決策,先不列;年底再對一次官網。
+MEETINGS_2027 = tuple(dt.date(2027, m, d) for m, d in ((1, 27), (3, 17), (4, 28), (6, 9), (7, 28), (9, 15), (11, 17)))
+
 
 def events(meetings, start: dt.date, end: dt.date) -> list[dict]:
     result = []

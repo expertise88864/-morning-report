@@ -16,10 +16,10 @@ def test_sections_are_numbered_in_the_order_they_appear():
     html = ("<h2>二、總經指標</h2><h2>五、行情與開盤展望</h2><h2>七、昨夜三大重點</h2>"
             "<h2>七之二、世界大事速覽</h2><h2>八、科技板塊脈動</h2><h2>九、其他類股資訊</h2>")
     out = rp.display_pass(html)
-    for want in (">昨夜重點<", ">世界大事速覽<", ">科技板塊脈動<", ">其他類股資訊<"):
+    for want in (">深度解讀<", ">世界大事<", ">科技<", ">其他類股<"):
         assert want in out
     assert "、" not in "".join(__import__("re").findall(r"<h2>([^<]*)</h2>", out))
-    assert "A 級＝有具體數字" in out   # 科技段的 A/B 級說明仍接得上
+    assert "把握＝" in out   # 科技段的說明仍接得上
 
 
 def test_00662_pct_matches_the_displayed_fair_price(fake_yf):

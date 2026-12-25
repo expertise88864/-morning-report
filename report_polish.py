@@ -43,13 +43,13 @@ def order_sections(text: str) -> str:
 
 
 _GRADE_NOTE = ('<div style="font-size:13px;line-height:1.6;color:#5b6675;margin:0 0 8px;">'
-               "※ A 級＝有具體數字或正式公告；B 級＝只有方向性訊號、資訊有限。信心＝對這個判斷的把握。標「未核實」的數字＝在引用的新聞、行情與官方營收財報裡都對不到。</div>")
-_TECH_H = re.compile(r"(<h[1-6]\b[^>]*>\s*科技板塊脈動(?:(?!</h[1-6]>).)*</h[1-6]>)", re.S)
+               "※ 把握＝對這個判斷的信心。標「未核實」的數字＝在引用的新聞、行情與官方營收財報裡都對不到。</div>")
+_TECH_H = re.compile(r"(<h[1-6]\b[^>]*>\s*科技(?:板塊脈動)?(?:(?!</h[1-6]>).)*</h[1-6]>)", re.S)
 
 
 def display_pass(html: str) -> str:
     """只用在寄出去的那份(存檔與跨日回顧靠內部段落名,外審 PR #41):標題去掉編號、換掉寫稿用語、
-    補 A/B 級說明。失敗就寄原信。"""
+    補「把握」與「未核實」的說明。失敗就寄原信。"""
     try:
         import brief_blocks
         out = brief_blocks.plain_headings(str(html or ""))   # 2026-12-22 新版:隱藏過的段落讓編號跳號,標題改不編號
@@ -217,6 +217,7 @@ def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
         if not path.exists():
             continue
         raw = gzip.open(path, "rt", encoding="utf-8").read()
+        raw = re.sub(r"<!--NUM_START-->.*?<!--NUM_END-->", "", raw, flags=re.S)   # 深度解讀後面的行事曆與市場數字
         links = [htmllib.unescape(u) for u in re.findall(r'href="([^"]+)"', raw)]
         text = htmllib.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(?:p|li|div|tr|h\d)>", "\n", raw)))
         start = text.find("昨夜三大重點")

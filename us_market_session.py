@@ -35,6 +35,7 @@ def _date(value: object) -> dt.date | None:
 
 
 def _holiday(day: dt.date) -> bool:
+    """美股這一天整天休市(不含週末與提早收盤)。"""
     return day.strftime("%m-%d") in _HOLIDAYS.get(day.year, ())
 
 

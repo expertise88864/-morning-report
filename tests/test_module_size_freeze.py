@@ -199,7 +199,7 @@ MODULE_CEILINGS = {
     "gnews_resolve.py": 152,   # Google 新聞轉址還原成原文網址(2026-12-22)
     "release_series.py": 245,   # 定期公布的數據附上前幾期(使用者 2026-12-22:前後期比較);外審 PR #97 補年份、變動量、預測與 ADP 的判斷
     "source_depth.py": 99,   # 內文摘錄與「僅標題」標示(2026-12-22)
-    "legacy_actor_guard.py": 104,   # +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
+    "legacy_actor_guard.py": 112,   # +行事曆日期核對、同一件事只寫一次(2026-12-25 樣張);前值 104; +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
     "price_reaction_guard.py": 52,  # Preserve quoted/source text while qualifying a price-cause claim.
     "news_taxonomy_guard.py": 30,  # Accounting phrase is not a new earnings event.
     "prose_join.py": 25,
@@ -217,13 +217,19 @@ MODULE_CEILINGS = {
     "mover_news.py": 75,   # 大漲大跌權值股補查新聞(2026-10-30)
     "announcement_filter.py": 110,   # 觀測站例行公告不上卡(2026-10-29);募資、法說、生技(10-30)
     "brief_theme.py": 175,   # 信件的統一配色、字型與字級(2026-12-22 新版版面;手機閱讀)
-    "brief_blocks.py": 315,   # 整條粗體時標籤成對(2026-12-25);前值 310; 信頭、導言、三個判斷、情境表與新聞的手機排版;+模型自訂主題的判斷、來源獨立一行、分段規則(2026-12-23 實信);前值 280
-    "market_table.py": 235,   # 前一交易日用日期判斷(2026-12-24 補審);前值 220;跨市場表現表;+整批下載缺一天時逐檔補回(2026-12-24 實信);前值 205
+    "brief_blocks.py": 340,   # 兩個判斷五格、一分鐘版、短版新聞(2026-12-25 樣張);前值 315; 整條粗體時標籤成對(2026-12-25);前值 310; 信頭、導言、三個判斷、情境表與新聞的手機排版;+模型自訂主題的判斷、來源獨立一行、分段規則(2026-12-23 實信);前值 280
+    "market_table.py": 235,   # 前一交易日用日期判斷(2026-12-24 補審);前值 220;市場數字表;+整批下載缺一天時逐檔補回(2026-12-24 實信);前值 205
     "bar_gaps.py": 118,   # 美股固定休市日(2026-12-24 補審);前值 95;Yahoo 日線漏掉的交易日(2026-12-24 實信:費半方向寫反)
     "figure_guard.py": 172,   # 別家公司、假設句、別人的看法不改(2026-12-24 補審);前值 150;寄出前核對文字與本報數字、立場(2026-12-24 使用者)
     "index_open.py": 76,   # 同一班不重查(2026-12-24 補審);前值 70;加權預測的對照值 09:01(2026-12-24 使用者)
     "second_source.py": 168,   # 各商品比對自己的交易日、缺月不採用(2026-12-24 補審);前值 160;重要行情的第二來源核對(2026-12-24 使用者)
-    "forecast_review.py": 140,   # 預測與檢討表
+    "forecast_review.py": 148,   # 開盤預估表;+區間與上一個交易日誤差(2026-12-25 樣張);前值 140
+    "deep_read.py": 120,   # 深度解讀與一分鐘版(2026-12-25 使用者選定的樣張)
+    "one_event.py": 95,   # 同一件事只寫一次、過長縮短(2026-12-25)
+    "ahead.py": 145,   # 未來三週行事曆(2026-12-25)
+    "base_rates.py": 78,   # 大漲大跌隔天的歷史對照(2026-12-25)
+    "podcast_card.py": 42,   # 每日信的 Podcast 短卡(2026-12-25)
+    "weather_card.py": 52,   # 信首天氣(2026-12-25)
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)
     "tw_holidays.py": 120,   # OpenAPI 缺當年時改查證交所網站、信頭休市說明(2026-12-25 實信);前值 60;   # 證交所休市日表(2026-10-26);上一個交易日(2026-11-18 連假累計)
     "conclusion_guard.py": 45,

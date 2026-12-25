@@ -58,8 +58,8 @@ def _load(day: dt.date, get) -> dict[str, tuple[str, bool]]:
     except Exception as exc:            # noqa: BLE001 - 少一個來源,不中斷晨報
         print(f"::warning::[holidays] 證交所休市日抓取失敗: {type(exc).__name__}", file=sys.stderr)
         table = {}
-    # 前後兩週會用到的年份都要有:年底往後看元旦,年初往回看上一個交易日
-    for year in sorted({(day + dt.timedelta(days=n)).year for n in (-14, 0, 14)}):
+    # 前兩週與後三週會用到的年份都要有:年初往回看上一個交易日,年底往後看元旦與「接下來的日子」
+    for year in sorted({(day + dt.timedelta(days=n)).year for n in (-14, 0, 21)}):
         if any(d.startswith(f"{year}-") for d in table):
             continue
         try:

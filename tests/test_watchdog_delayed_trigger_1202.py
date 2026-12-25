@@ -43,7 +43,7 @@ def test_conclusion_source_markdown_link_keeps_only_the_name():
     import brief_blocks
     url = "https://uncollected.example/story"
     row = f"外資買超。　[鉅亨]({url})"
-    for out in (brief_blocks.lead("中性", row, []), brief_blocks.calls([("結論", row, "跌破月線")])):
+    for out in (brief_blocks.lead("中性", row), brief_blocks.calls([("結論", row, "", "跌破月線")])):
         assert "](" not in out and url not in out and "<a " not in out and "鉅亨" in out
 
 

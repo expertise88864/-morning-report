@@ -35,9 +35,9 @@ def test_render_uses_producer_evidence_without_mutating_legacy():
     quote = '利率不會立刻下降。'
     legacy = {'notable_quote': quote, 'summary_points': ['保留摘要']}
     before = deepcopy(legacy)
-    assert quote not in _render_podcast_html([{'show': '節目', 'digest': legacy}], [], html)
+    assert quote not in _render_podcast_html([{'show': '節目', 'digest': legacy}], [], html, related_sources={})
     verified = validate(legacy, quote)
-    assert quote in _render_podcast_html([{'show': '節目', 'digest': verified}], [], html)
+    assert quote in _render_podcast_html([{'show': '節目', 'digest': verified}], [], html, related_sources={})
     assert legacy == before
 
 

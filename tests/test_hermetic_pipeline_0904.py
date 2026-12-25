@@ -325,7 +325,7 @@ def test_a_valid_specialized_analysis_reaches_the_letter(monkeypatch):
     # 這幾句只可能來自 fixture 的分析,經由真的渲染鏈進到 HTML。
     import analysis_render as ar
     import email_mobile
-    assert ar.SECTION_TECH.split("、")[-1] in body or ar.SECTION_WORLD.split("、")[-1] in body
+    assert ar.SECTION_TECH and (">科技</h2>" in body or ">世界大事</h2>" in body)   # 讀者看到的標題(2026-12-25 樣張)
     # 兩句走的是**不同的渲染路徑**,所以兩句都要在:
     #   `why_it_matters` → `_news_line` → `_blocks` → 八/九段的卡片內文
     #   `key_drivers[].statement` → `_claim_line` → 七、昨夜三大重點

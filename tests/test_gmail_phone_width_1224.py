@@ -26,15 +26,15 @@ def _history(count=60):
     return [(d, 30000.0 + 100 * i) for i, d in enumerate(_days(count))]
 
 
-def test_market_table_keeps_all_seven_values_in_five_equal_columns():
+def test_market_table_has_close_and_three_periods_in_five_columns():
     page = mt.render({"MACRO": {}, "MARKET_HISTORY": {"SOX": _history()}})
     soup = BeautifulSoup(page, "html.parser")
     table = soup.find("table")
     assert "table-layout:fixed" in table["style"] and "mail-wide" not in page
-    assert [th.get_text("/") for th in table.find_all("th")] == ["市場/收盤", "1 日", "5 日", "1 個月", "今年/位置"]
+    assert [th.get_text("/") for th in table.find_all("th")] == ["", "收盤", "1 日", "5 日", "今年"]
     row = next(tr for tr in table.find_all("tr") if "費城半導體" in tr.get_text())
     cells = [td.get_text("/") for td in row.find_all("td")]
-    assert len(cells) == 5 and cells[0].endswith("35,900") and cells[4].endswith("100")
+    assert len(cells) == 5 and cells[1] == "35,900" and cells[2].endswith("%")
 
 
 def test_a_day_missing_from_the_price_history_does_not_shift_the_index_changes():
@@ -54,10 +54,9 @@ def test_a_day_missing_from_the_price_history_does_not_shift_the_index_changes()
 
 
 def test_front_blocks_use_the_full_width_without_a_number_column():
-    page = bb.calls([("2330 今日參考 2,042 元", "夜盤上漲。", "站上 2,076 元")] * 3)
-    assert "<table" not in page and [f"判斷 {i}" in page for i in (1, 2, 3)] == [True] * 3
-    lead = bb.lead("中性", "", [("市場立場", "中性", None), ("台積電開盤", "2,042", -1.1), ("加權開盤", "37,442", 0.5)])
-    assert "table-layout:fixed" in lead and lead.count("<td") == 3 and "-1.1%" in lead
+    page = bb.calls([("2330 今日參考 2,042 元", "夜盤上漲。", "", "站上 2,076 元")] * 3)
+    assert "<table" not in page and [f"{i}. 2330 今日" in page for i in (1, 2, 3)] == [True] * 3
+    assert "<table" not in bb.lead("今天觀望", "", "中性") and "立場中性：今天觀望" in bb.lead("今天觀望", "", "中性")
 
 
 def test_mail_shell_has_no_second_frame_or_minimum_width():

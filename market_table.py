@@ -208,16 +208,14 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
     for group, lines in groups:
         body.append((group,))
         for r in lines:
-            body.append((_name(r["name"]) + _under(_close(r)), *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "m1")),
-                         _cell(r["ytd"], r["rate"]) + _under("–" if r["rank"] is None else str(r["rank"]))))
+            body.append((_name(r["name"]), _close(r), *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "ytd"))))
     from brief_blocks import paragraphs   # brief_blocks 用到這裡的 table,放函式內避免循環
-    note = "".join(f'<div style="font-size:17px;line-height:1.7;margin-top:16px;">{p}</div>'
-                   for p in paragraphs("<b>怎麼讀</b>　" + htmllib.escape(reading, quote=False))) if reading else ""
-    return ("<h2>跨市場表現</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">1bp＝0.01 個百分點；位置＝一年內的百分位，100 是一年最高</div>'
-            + table(("市場<br>收盤", "1 日", "5 日", "1 個月", "今年<br>位置"), body, "30%", even=True) + note
+    note = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 16px;">{p}</div>'
+                   for p in paragraphs(htmllib.escape(reading, quote=False))) if reading else ""
+    return ("<h2>市場數字</h2>" + note
+            + table(("", "收盤", "1 日", "5 日", "今年"), body, "30%", even=True)
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
-                      for n in (*notes, second_source.note(quotes)) if n))
+                      for n in ("利率的變化以 bp 表示，1bp＝0.01 個百分點", *notes, second_source.note(quotes)) if n))
 
 
 def prompt_block(quotes: dict) -> str:

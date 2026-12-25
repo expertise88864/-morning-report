@@ -24,7 +24,7 @@ def project(episodes: list, report_text: str, *, diagnostics: dict | None = None
              'output_points': 0, 'all_overlap_episodes': 0}
     for episode in output:
         digest = episode.get('digest') or {}
-        points = [p for p in digest.get('summary_points') or [] if isinstance(p, str) and p.strip()]
+        points = [p for p in digest.get('brief') or digest.get('summary_points') or [] if isinstance(p, str) and p.strip()]
         stats['input_points'] += len(points)
         unique, repeated = [], []
         seen = set(references)

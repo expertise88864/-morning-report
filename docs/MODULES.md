@@ -236,8 +236,14 @@
 | [`reader_selection`](../reader_selection.py) | 挑選要顯示的內容;唯讀,不呼叫模型、不寫 state |
 | [`brief_theme`](../brief_theme.py) | 信件的統一版面:一套顏色、一套字級、一種標題 |
 | [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的手機排版 |
+| [`deep_read`](../deep_read.py) | 深度解讀與一分鐘版 |
+| [`one_event`](../one_event.py) | 同一件事全信只寫一次、每則不過長 |
+| [`ahead`](../ahead.py) | 接下來的日子:未來三週的行事曆 |
+| [`base_rates`](../base_rates.py) | 大漲或大跌之後隔天怎麼走:用本報存檔的加權收盤計算 |
+| [`podcast_card`](../podcast_card.py) | 每日信的 Podcast 卡:一句結論加三點 |
+| [`weather_card`](../weather_card.py) | 信首的天氣:今天兩地各一行、一句建議、未來一週一行 |
 | [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
-| [`forecast_review`](../forecast_review.py) | 預測與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較 |
+| [`forecast_review`](../forecast_review.py) | 開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較 |
 | [`report_polish`](../report_polish.py) | 信件內容的確定性整理 |
 | [`report_tidy`](../report_tidy.py) | 模型照不照規則不一定,這幾件事由 Python 收尾 |
 | [`news_heading`](../news_heading.py) | 從新聞標題取公司名稱當卡片標籤;不從「受影響標的」反推公司 |

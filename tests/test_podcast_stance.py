@@ -75,7 +75,7 @@ def test_mentions_without_a_stance_are_left_out_of_the_mail():
     held = stance.validate_ticker({'name': '有表態公司', 'direction': 'bullish', 'stance_basis': 'investment_view',
                                    'stance_quote': quote, 'reason': '看好'}, quote)
     output = render._render_podcast_html([
-        {'show': '節目', 'title': '一集', 'digest': {'tickers': [row] * 8 + [held]}}], snapshot, html)
+        {'show': '節目', 'title': '一集', 'digest': {'tickers': [row] * 8 + [held]}}], snapshot, html, related_sources={})
     assert '未確認多空表態' not in output and row['reason'] not in output
     assert '有表態公司' in output and output.count('[看多]') == 1      # 先濾掉沒表態的,才取前八檔
     assert row['direction'] == 'bullish'
@@ -116,7 +116,7 @@ def test_real_producer_to_render_uses_transcript_evidence(monkeypatch, basis, qu
     assert prompt.count('<UNTRUSTED_SOURCE_DATA>') == 1
     assert prompt.count('</UNTRUSTED_SOURCE_DATA>') == 1
     assert result['tickers'][0]['direction'] == expected
-    output = render._render_podcast_html([{'show': '節目', 'digest': result}], [], html)
+    output = render._render_podcast_html([{'show': '節目', 'digest': result}], [], html, related_sources={})
     assert ('[看多]' in output) == (expected == 'bullish')
     assert result['direction_quality']['attributed'] == int(expected == 'bullish')
 

@@ -8,6 +8,7 @@ import pytest
 
 import brief_blocks as bb
 import brief_theme as bt
+import deep_read as dr
 import forecast_review as fr
 import market_table as mt
 import morning_report as mr
@@ -42,9 +43,9 @@ def test_stance_splits_into_lead_three_calls_and_cross_market():
     parts = bb.split_stance(STANCE)
     assert parts["rest"] == "昨天加權上漲 2.82%。" and parts["cross"] == "費半與利率同漲。"
     assert [c[0] for c in parts["calls"]] == ["開高有限", "看通膨", "降低槓桿"]
-    assert parts["calls"][1] == ("看通膨", "核心 PCE 高於預期會壓評價。", "低於 0.2%")
+    assert parts["calls"][1] == ("看通膨", "核心 PCE 高於預期會壓評價。", "", "低於 0.2%")
     page = bb.calls(parts["calls"])
-    assert "今天的三個判斷" in page and page.count("什麼情況代表看錯") == 3
+    assert "今天的判斷" in page and page.count("看錯的條件") == 3 and "反面證據" not in page
 
 
 def test_malformed_calls_stay_visible_and_the_echoed_format_line_is_dropped():
@@ -61,7 +62,7 @@ def test_big_move_line_is_not_repeated_when_the_lead_already_says_it():
 
 def test_model_text_is_escaped_in_every_front_block():
     bad = "<script>x</script>"
-    pages = (bb.lead(bad, bad, [(bad, bad, None)]), bb.calls([(bad, bad, bad)]),
+    pages = (bb.lead(bad, bad), bb.calls([(bad, bad, bad, bad)], bad), dr.render(dr.parse(f"- 重點｜{bad}｜{bad}\n  發生什麼｜{bad}"), str),
              mt.render({"MACRO": {"SOX": {"close": 10.0}}}, reading=bad, notes=(bad,)))
     assert all("<script>" not in p and "&lt;script&gt;" in p for p in pages)
 
@@ -97,10 +98,10 @@ def _text(page):
 def test_news_items_get_a_title_line_short_paragraphs_and_a_source_line():
     out = bb.reading(NEWS)
     assert ">台積電（2330）公布財測</div>" in out and ">全球晶圓代工龍頭（先進製程）</div>" in out
-    paragraphs = re.findall(r'<div style="margin-top:14px;">(.*?)</div>', out)
+    paragraphs = re.findall(r'<div style="margin-top:\d+px;">(.*?)</div>', out)
     assert len(paragraphs) >= 2 and all(len(_text(p)) <= bb._PARA_MAX + bb._PARA_MIN for p in paragraphs)
     assert all(p.endswith("。") for p in paragraphs) and "<strong>粗體。還沒結束</strong>" in out   # 粗體裡面不切
-    assert 'B 級・信心:中　來源：<a href="https://x.example/a">科技新報</a> CMoney</div>' in out
+    assert '把握：中　來源：<a href="https://x.example/a">科技新報</a> CMoney</div>' in out
     assert "list-style:none" in out and out.count("<li") == out.count("</li>") == 1
     # 只重新排列:正文逐字相同
     body = "先進封裝的需求下修，時程延後會先反映在稼動率與擴產節奏上面。" * 5
@@ -165,7 +166,7 @@ def test_market_table_shows_rates_in_basis_points_and_skips_missing_rows():
     page = mt.render(quotes)
     assert "+3bp" in page and "5.01%" in page and "-0.7%" in page
     assert "黃金" not in page and "加權指數" not in page
-    assert page.count("–") >= 6                # 沒有歷史:期間欄留白,不編數字
+    assert page.count("–") >= 4                # 沒有歷史:期間欄留白,不編數字
     assert mt.render({}) == ""
 
 
@@ -193,7 +194,7 @@ def test_forecast_review_compares_with_using_the_previous_close():
 
 def test_a_worse_than_naive_forecast_says_so():
     page = fr.render(_history(pred=99.0, actual=100.5), [("台積電", 100.0, 101.0, "")], "2026-12-22")
-    assert "台積電的平均誤差高於直接用昨收，點位只供參考。" in page and "2026-12-22 開盤預估" in page
+    assert "台積電的平均誤差高於直接用昨收，點位只供參考。" in page and "12/22（二）開盤預估" in page
 
 
 def test_split_scale_mismatch_is_not_counted_as_an_error():
@@ -216,7 +217,7 @@ def test_the_mail_puts_weather_first_then_conclusion_calls_and_forecast():
               "WEATHER": [{"name": "彰化市", "t_min": 11, "t_max": 22, "label": "有霧", "rain_prob": 0, "week": []}]}
     analysis = "## 十一、我的明確立場\n> **立場：中性**\n" + STANCE + "\n\n## 十二、一句話總結\n中性，不追高"
     page = mr.render_html(quotes, {"error": "x"}, {"mid": 2212.0, "last_2330": 2195.0}, analysis, "2026-12-22", "每日報")
-    order = [page.find(w) for w in ("台股晨報</h1>", "彰化市", "中性，不追高", "今天的三個判斷", "預測與檢討")]
+    order = [page.find(w) for w in ("台股晨報</h1>", "彰化市", "立場中性：不追高", "開盤預估", "今天的判斷")]
     assert -1 not in order and order == sorted(order)
     assert "判斷｜" not in page
 
@@ -228,7 +229,7 @@ def test_the_prompt_asks_for_exactly_what_the_renderer_reads():
             assert bb._CALL.match(line)
         if line.startswith("- 跨市場"):
             assert bb._CROSS.match(line)
-    assert "- 情境｜" in bb.NEWS_LAYOUT and "維持整段敘述" in bb.NEWS_LAYOUT
+    assert "- 情境｜" in bb.NEWS_LAYOUT and "同一件事全信只寫一次" in bb.NEWS_LAYOUT
 
 
 # ---- 外審 PR #104 第 1 輪 ----
@@ -282,7 +283,7 @@ def test_the_base_uses_the_session_of_the_displayed_close():
 
 
 def test_lead_keeps_comparison_signs_and_long_bold_text():
-    out = bb.lead("一句話", "VIX < 15 顯示市場偏樂觀。" + "**" + "外資期貨空單續增。" * 14 + "**", [])
+    out = bb.lead("一句話", "VIX < 15 顯示市場偏樂觀。" + "**" + "外資期貨空單續增。" * 14 + "**")
     assert "VIX &lt; 15" in out and "**" not in out and out.count("<b>") == out.count("</b>")
     assert bb.paragraphs("VIX < 15 樂觀。") == ["VIX < 15 樂觀。"]
 
@@ -306,4 +307,4 @@ def test_the_grade_note_survives_a_heading_with_a_small_second_line():
     import report_polish
     page = '<div data-brief="1"></div><h2 style="x">八、科技板塊脈動（半導體／AI）</h2><p>內文</p><h2>九、其他類股資訊</h2>'
     out = report_polish.display_pass(page)
-    assert out.count("A 級＝") == 1 and out.index("A 級＝") < out.index("內文")
+    assert out.count("把握＝") == 1 and out.index("把握＝") < out.index("內文")

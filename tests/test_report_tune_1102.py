@@ -122,7 +122,7 @@ def test_prompts_carry_the_1102_rules():
     import prompt_profiles
     import writing_rules
     legacy = open(writing_rules.__file__, encoding="utf-8").read()
-    assert "每條 2～3 句、約 60～100 字" in legacy and "60 字上限是硬性的" not in legacy
+    assert "每則都要回答三件事" in legacy and "60 字上限是硬性的" not in legacy
     assert "依嚴重性與影響範圍取捨" in legacy
     src = open(mr.__file__, encoding="utf-8").read()
     assert "台灣當天的大事優先" in src and "七之五、近期預測檢討" not in src

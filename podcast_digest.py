@@ -147,6 +147,8 @@ notable_quote 與 stance_quote 必須逐字取自轉錄；含疑似辨識錯誤�
 
 請整理重點,輸出 JSON:
 {
+  "headline": "一句話講出本集最值得知道的主張或消息,30 字內,寫結論不寫「本集討論…」;主持人的看法要看得出是看法(如「估…」「看好…」)",
+  "brief": ["給手機讀的**恰好 3 條**重點,每條 25-45 字、只講一件事、附一個具體數字或理由;不足 3 條就照實少寫。只能從下面 summary_points 的內容縮寫,不可新增"],
   "summary_points": ["**最多 5 條**本集重點,依重要性排序,不足五條不湊數。每條一句話,具體(含數字/事件/邏輯),不要空泛。
                       【2026-07-31 依實測降量】原本 5-15 條,實測單日 182 條要點、
                       平均每集 10.7 條,讀者讀不完。**寧可少而準**。
@@ -374,6 +376,7 @@ def _lang_violation(digest: dict) -> str:
     fields = []
     for p in digest.get("summary_points") or []:
         fields.append(str(p))
+    fields += [str(digest.get("headline") or ""), *map(str, digest.get("brief") or [])]
     for t in digest.get("tickers") or []:
         fields.append(str(t.get("reason", "")))
     fields.append(str(digest.get("market_view", "")))

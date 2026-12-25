@@ -221,12 +221,14 @@ def test_render_podcast_international_point_cap():
     import html as htmllib
     intl = [{"show": "Odd Lots", "title": "x",
              "digest": {"summary_points": [f"pt{i}" for i in range(10)]}}]
-    h = mr._render_podcast_html(intl, [], htmllib)
+    h = mr._render_podcast_html(intl, [], htmllib, related_sources={})
     assert "pt4" in h and "pt5" not in h          # Every show: five points.
     tw = [{"show": "股癌", "title": "x",
            "digest": {"summary_points": [f"pt{i}" for i in range(12)]}}]
-    h2 = mr._render_podcast_html(tw, [], htmllib)
+    h2 = mr._render_podcast_html(tw, [], htmllib, related_sources={})
     assert "pt4" in h2 and "pt5" not in h2
+    daily = mr._render_podcast_html(tw, [], htmllib)      # 每日信三點(2026-12-25 樣張)
+    assert "pt2" in daily and "pt3" not in daily
 
 
 def test_render_podcast_html(tmp_path, monkeypatch):
@@ -236,7 +238,7 @@ def test_render_podcast_html(tmp_path, monkeypatch):
     path.write_text(json.dumps(_digest_state(_now_iso(1))), encoding="utf-8")
     eps = mr.load_podcast_digest()
     snapshot = [{"code": "3324", "foreign_30d_lot": 5200, "pct_5d": 3.1}]
-    html_out = mr._render_podcast_html(eps, snapshot, htmllib)
+    html_out = mr._render_podcast_html(eps, snapshot, htmllib, related_sources={})
     assert "Podcast 重點" in html_out
     assert "股癌" in html_out and "雙鴻" in html_out
     assert "看多" in html_out               # direction 中文化

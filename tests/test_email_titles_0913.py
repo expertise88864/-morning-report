@@ -26,4 +26,4 @@ def test_long_podcast_title_remains_complete_and_escaped():
     assert html.escape(title) in rendered
     assert '<closing topic>' not in rendered
     assert '本集的完整摘要。' in rendered
-    assert "font-weight:400;color:#64748b;font-size:13px;" in rendered
+    assert "font-weight:700" in rendered

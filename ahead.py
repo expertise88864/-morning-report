@@ -1,0 +1,140 @@
+"""接下來的日子:未來三週的行事曆(2026-12-25 使用者選定的閱讀樣張)。
+
+來源都是既有的:七天內的經濟數據與財報、規則式日期(FOMC、結算、三巫)、台股與美股休市日、
+台積電法說,以及新聞裡寫明的日期。最後一種由模型挑選,但日期要在它引用的那則新聞裡找得到才留。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html as htmllib
+import re
+
+from brief_theme import SUB
+from market_table import table
+
+DAYS, MAX_ROWS = 21, 12
+FORMAT = ("- 新聞裡寫明日期、而且落在未來三週內的重要事件(法案期限、開庭、法說、選舉、制度上路),最多 4 件,每件一行:"
+          "「- 日子｜2027-01-27｜事件（25 字內）｜[媒體名][N12]」。日期照新聞寫的,新聞沒寫日期就不列;"
+          "行事曆清單、休市日與台積電法說會由程式排,不必寫。")
+_ROW = re.compile(r"^\s*(?:[-*•]\s+)?\**日子\**\s*[｜|]\s*(\d{4}-\d{2}-\d{2})\s*[｜|]\s*([^｜|\n]+?)\s*(?:[｜|]\s*(.*))?$")
+_ID = re.compile(r"\[(N\d{1,4})\]")
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+#: 台積電正式公告過的法說日期;其餘是依往例推估。
+_CONFIRMED = {"2027-01-14"}
+
+
+def _mentions(text: str, day: dt.date) -> bool:
+    """這則新聞有沒有寫到這一天。只寫「28 日」時要同月才算,由發布月份判斷不了就不收。"""
+    en = _MONTHS[day.month - 1]
+    return bool(re.search(rf"(?<!\d){day.month}\s*月\s*{day.day}\s*[日號]|(?<![\d/]){day.month}/{day.day}(?![\d/])"
+                          rf"|{day.isoformat()}|\b{en}[a-z]*\.?\s+{day.day}\b(?!,?\s*\d{{3}}\b)|\b{day.day}\s+{en}", text))
+
+
+def verify(text: str, lookup) -> str:
+    """拿掉日期在引用新聞裡找不到的「日子」。要在編號換成連結之前做;失敗就整批拿掉。"""
+    out = []
+    for line in str(text or "").split("\n"):
+        row = _ROW.match(line)
+        if row:
+            try:
+                day = dt.date.fromisoformat(row[1])
+                items = [lookup(i) or {} for i in _ID.findall(line)]
+                if not any(_mentions(" ".join(str(n.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")), day)
+                           for n in items):
+                    print("[ahead] 新聞裡找不到這個日期,略過 1 件", flush=True)
+                    continue
+            except (ValueError, AttributeError, TypeError):
+                continue
+        out.append(line)
+    return "\n".join(out)
+
+
+def take(text: str) -> tuple[str, list[dict]]:
+    """抽出「日子」各行,回 (其餘文字, 事件)。"""
+    left, events = [], []
+    for line in str(text or "").split("\n"):
+        row = _ROW.match(line)
+        if not row:
+            left.append(line)
+            continue
+        try:
+            events.append({"date": dt.date.fromisoformat(row[1]), "title": re.sub(r"\[[^\]]*\](?:\([^)]*\))?|\*", "", row[2]).strip(), "note": ""})
+        except ValueError:
+            continue
+    return "\n".join(left), events
+
+
+def _closures(start: dt.date, end: dt.date, names: dict, us_closed) -> list[dict]:
+    """休市日;相同名稱的連續日子(春節)合成一列。"""
+    rows: list[dict] = []
+    day = start
+    while day <= end:
+        taiwan, us = names.get(day.isoformat()), us_closed(day)
+        if day.weekday() < 5 and (taiwan or us):
+            who = "台股與美股休市" if taiwan and us else "台股休市" if taiwan else "美股休市"
+            name = str(taiwan or "")
+            title = who + (f"（{name}）" if name and "交易" not in name else "")
+            last = rows[-1] if rows else None
+            if last and last["title"] == title and (day - last.get("until", last["date"])).days <= 3:
+                last["until"] = day
+            else:
+                rows.append({"date": day, "title": title, "note": ""})
+        day += dt.timedelta(days=1)
+    return rows
+
+
+def _day(value) -> dt.date | None:
+    if isinstance(value, dt.datetime):
+        return value.date()
+    if isinstance(value, dt.date):
+        return value
+    try:
+        return dt.date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def _label(row: dict) -> str:
+    def one(day: dt.date) -> str:
+        return f"{day.month}/{day.day}（{'一二三四五六日'[day.weekday()]}）"
+    return one(row["date"]) + (f"<br>到 {one(row['until'])}" if row.get("until") else "")
+
+
+def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc: list) -> list[dict]:
+    end = today + dt.timedelta(days=DAYS)
+    pool: list[dict] = []
+    for text in tsmc:         # 排在前面:同一天新聞也寫到時留這一列
+        day = _day(text)
+        if day:
+            pool.append({"date": day, "title": "台積電法說會", "impact": "high",
+                         "note": "" if text in _CONFIRMED else "依往例推估，正式日期以公司公告為準"})
+    pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)]
+    pool += _closures(today + dt.timedelta(days=1), end, names, us_closed)
+    out: list[dict] = []
+    for row in sorted((r for r in pool if r["date"] and today <= r["date"] <= end),
+                      key=lambda r: (r["date"], str(r.get("time") or ""))):
+        # 新聞也寫了台積電法說:同一天只留程式排的那一列
+        if any(o["date"] == row["date"] and ("法說" in o["title"] and "法說" in row["title"] or o["title"] == row["title"]) for o in out):
+            continue
+        out.append(row)
+    if len(out) > MAX_ROWS:       # 太多時先拿掉影響較小的;休市日與高衝擊事件留著
+        minor = [r for r in out if r.get("impact") not in (None, "high")]
+        out = [r for r in out if r not in minor[:len(out) - MAX_ROWS]][:MAX_ROWS]
+    return out
+
+
+def render(items: list[dict]) -> str:
+    """`title`、`note` 是外部文字,這裡跳脫。"""
+    import econ_terms
+    body = []
+    for row in items:
+        title = econ_terms.annotate(str(row.get("title") or ""))
+        why = econ_terms.explain(str(row.get("title") or ""))   # 這是什麼數據、看什麼(2026-08-27 使用者)
+        note = "　".join(x for x in (str(row.get("time") or ""), econ_terms.annotate(str(row.get("note") or "")), why) if x)
+        small = f'<div style="font-size:13px;line-height:1.6;color:{SUB};">{htmllib.escape(note)}</div>' if note else ""
+        body.append((f"<b>{_label(row)}</b>", f"<!--L-->{htmllib.escape(title)}{small}"))
+    if not body:
+        return ""
+    return ("<h2>接下來的日子</h2>"
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">未來三週，台北時間；經濟數據附預期值與前值</div>'
+            + table(("日期", "事件"), body, "31%").replace("align=right", "align=left").replace("<!--L-->", ""))

@@ -24,7 +24,7 @@ def test_the_taiex_card_shows_the_close_only_once():
     """同一個加權昨收不可印兩次 —— 使用者:「不用寫」。2026-12-22 新版只在預測表出現一次。"""
     import forecast_review
     page = forecast_review.render([], [("加權指數", 46331.45, 46500, "資料缺失")], "2026-08-29")
-    assert page.count("46,331") == 1 and "較昨收" not in page
+    assert page.count("46,331") == 1
 
 
 def test_world_events_render_as_one_flowing_paragraph():

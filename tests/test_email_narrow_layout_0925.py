@@ -27,17 +27,14 @@ def test_narrow_layout_targets_only_outer_cards_and_ma200(monkeypatch):
     )
     soup = BeautifulSoup(markup, "html.parser")
     assert len(soup.select("table.mail-container")) == 1
-    assert len(soup.select("table.mail-kpi")) == 1
-    assert len(soup.select("table.mail-ma200")) == 1
     assert "@media screen and (max-width:360px)" in markup
     assert "table-layout:fixed!important" in markup
-    assert "2,482" in soup.select_one("table.mail-kpi").get_text()
+    assert "2,482" in soup.get_text()
     assert "124.28" in soup.get_text()
-    assert "站上(波段偏多) +11.4%" in soup.select_one("table.mail-ma200").get_text()
 
     for style in soup.find_all("style"):
         style.decompose()
     for node in soup.find_all(True):
         node.attrs.pop("class", None)
     assert "00662 富邦NASDAQ" in soup.get_text()
-    assert "站上(波段偏多) +11.4%" in soup.get_text()
+    assert "00662 富邦NASDAQ 站上 +11.4%" in soup.get_text()

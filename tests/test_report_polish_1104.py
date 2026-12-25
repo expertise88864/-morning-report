@@ -51,10 +51,10 @@ def test_display_pass_renumbers_scrubs_and_adds_the_grade_note():
             '<h2>七之四、敘事變化(昨日觀點)</h2><h2 style="y">八、科技板塊脈動</h2><p>x</p><h2>十、台灣本地動態</h2>')
     out = rp.display_pass(html)
     # 2026-12-22 新版:標題不編號,段落缺席時也就沒有跳號問題
-    for want in (">昨夜重點<", ">世界大事速覽<", ">敘事變化(昨日觀點)<", ">科技板塊脈動<", ">台灣本地動態<"):
+    for want in (">深度解讀<", ">世界大事<", ">敘事變化(昨日觀點)<", ">科技<", ">台灣<"):
         assert want in out
-    assert "新聞清單" not in out and out.count("A 級＝") == 1
-    assert out.index(">科技板塊") < out.index("A 級＝") < out.index("<p>x</p>")
+    assert "新聞清單" not in out and out.count("把握＝") == 1
+    assert out.index(">科技<") < out.index("把握＝") < out.index("<p>x</p>")
 
 
 class _Twse:

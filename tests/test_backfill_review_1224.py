@@ -177,7 +177,7 @@ def test_unpublished_rain_probability_is_never_zero(monkeypatch):
     monkeypatch.setattr(mr, "_http_get", lambda *a, **k: _R(_meteo([10, None, 0])))
     locs = mr.fetch_weather()
     assert [w["rain_prob"] for w in locs[0]["week"]] == [10, None, 0]
-    assert ">—</span>" in mr._render_weather_html(locs) and ">0%</span>" in mr._render_weather_html(locs)
+    assert "雨 10%" in mr._render_weather_html(locs) and "雨 0%" not in mr._render_weather_html(locs)
     for rain in (None, [], [None, 10, 10]):
         monkeypatch.setattr(mr, "_http_get", lambda *a, rain=rain, **k: _R(_meteo(rain)))
         assert mr.fetch_weather() == []         # 今天沒有降雨機率就交給備援
@@ -196,7 +196,7 @@ def test_judgement_rows_keep_decimals_and_long_topics():
     assert bb._call_cells("3. 籌碼風險｜結論｜原因｜條件")[0] == "籌碼風險：結論"
     topic = "費城半導體與台積電 ADR 對台股開盤的影響"
     assert len(topic) > 16
-    assert bb.split_stance(f"- {topic}｜偏弱｜跌幅大｜費半翻紅")["calls"] == [(f"{topic}：偏弱", "跌幅大", "費半翻紅")]
+    assert bb.split_stance(f"- {topic}｜偏弱｜跌幅大｜費半翻紅")["calls"] == [(f"{topic}：偏弱", "跌幅大", "", "費半翻紅")]
 
 
 # ── #108 ──────────────────────────────────────────────

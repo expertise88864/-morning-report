@@ -744,6 +744,10 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
     # 國際快訊壓到 6 條,把版面留給台股(iPhone Gmail 102KB);其餘(含未知/新增節目)維持 15 條
     cards = []
     for ep in episodes[:max(1, max_episodes)]:
+        if related_sources is None:      # 每日信用精簡卡;附相關報導的星期日長版維持原樣
+            import podcast_card
+            cards.append(podcast_card.render(ep, _episode_age_tag(ep, as_of), compact_points or podcast_card.POINTS))
+            continue
         d = ep.get("digest") or {}
         max_pts = 5
         if compact_points is not None:               # 局部縮減:進一步壓低每集條數
@@ -824,6 +828,8 @@ def _render_sector_rotation_table(rot: dict, heat: dict) -> str:
     rows.sort(key=lambda r: (r.get("relative") or 0), reverse=True)
     strong = {r[0] for r in (rot.get("strong") or [])}
     weak = {r[0] for r in (rot.get("weak") or [])}
+    if len(rows) > 6:                    # 2026-12-25 樣張:只列最強與最弱各三類
+        rows = rows[:3] + rows[-3:]
 
     def _col(v) -> str:
         return "#dc2626" if (v or 0) >= 0 else "#16a34a"

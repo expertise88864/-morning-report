@@ -1,6 +1,6 @@
 """接下來的日子:未來三週的行事曆(2026-12-25 使用者選定的閱讀樣張)。
 
-來源都是既有的:七天內的經濟數據與財報、規則式日期(FOMC、結算、三巫)、台股與美股休市日、
+來源:七天內的經濟數據與財報、下週以後的官方數據日程(econ_dates)、規則式日期(FOMC、結算、三巫)、台股與美股休市日、
 台積電法說,以及新聞裡寫明的日期。最後一種由模型挑選,但日期要在它引用的那則新聞裡找得到才留。
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import re
 from brief_theme import SUB
 from market_table import table
 
-DAYS, MAX_ROWS = 21, 12
+DAYS, MAX_ROWS = 21, 14
 FORMAT = ("- 新聞裡寫明日期、而且落在未來三週內的重要事件(法案期限、開庭、法說、選舉、制度上路),最多 4 件,每件一行:"
           "「- 日子｜2027-01-27｜事件（25 字內）｜[媒體名][N12]」。日期照新聞寫的,新聞沒寫日期就不列;"
           "行事曆清單、休市日與台積電法說會由程式排,不必寫。")
@@ -117,9 +117,9 @@ def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc
         if any(o["date"] == row["date"] and ("法說" in o["title"] and "法說" in row["title"] or o["title"] == row["title"]) for o in out):
             continue
         out.append(row)
-    if len(out) > MAX_ROWS:       # 太多時先拿掉影響較小的;休市日與高衝擊事件留著
+    if len(out) > MAX_ROWS:       # 太多時先拿掉影響較小、日期較遠的;休市日與高衝擊事件留著
         minor = [r for r in out if r.get("impact") not in (None, "high")]
-        out = [r for r in out if r not in minor[:len(out) - MAX_ROWS]][:MAX_ROWS]
+        out = [r for r in out if r not in minor[-(len(out) - MAX_ROWS):]][:MAX_ROWS]
     return out
 
 
@@ -136,5 +136,5 @@ def render(items: list[dict]) -> str:
     if not body:
         return ""
     return ("<h2>接下來的日子</h2>"
-            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">未來三週，台北時間；經濟數據附預期值與前值</div>'
+            f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">未來三週，台北時間；經濟數據附前值，當週的另附預期值</div>'
             + table(("日期", "事件"), body, "31%").replace("align=right", "align=left").replace("<!--L-->", ""))

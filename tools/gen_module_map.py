@@ -57,7 +57,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "fallback_watch_gap"),
     ("10. 給讀者的文字整理", "標題、排序、用語與來源連結;不改證據、不改分數。",
      "analysis_render analysis_render_depth card_curation editorial_priority reader_editorial reader_fact_labels "
-     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read one_event ahead base_rates podcast_card weather_card market_table forecast_review report_polish report_tidy news_heading industry_class "
+     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read one_event ahead econ_dates base_rates podcast_card weather_card market_table forecast_review report_polish report_tidy news_heading industry_class "
      "company_profiles econ_terms sector_readout top5_readout content_overlap source_link_policy source_placement "
      "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe weather_cwa"),
     ("11. Email 版面", "HTML 元件、手機閱讀與信件大小。",

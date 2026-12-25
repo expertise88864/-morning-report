@@ -1,0 +1,116 @@
+"""未來三週的美國重要經濟數據:公布日與前值(2026-12-25 使用者同意新增)。
+
+ForexFactory 的免費日曆只有當週,下週以後的數據會缺席。這裡補上:
+  * CPI、就業、PPI、職缺:勞工統計局官網公布的全年日程(該站拒絕程式抓取,FRED 的年度日程又還是空的,
+    所以和 FOMC 一樣每年抄一次);零售銷售:普查局官網。
+  * GDP、PCE:經濟分析局公開的日程檔,每天讀。
+  * 前值:FRED(沿用既有金鑰)。沒有金鑰或查不到就只列日期,不編數字。
+只供行事曆顯示,不進提示詞、預測或計分。任何一段失敗都回部分結果。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+from zoneinfo import ZoneInfo
+
+BEA = "https://apps.bea.gov/API/signup/release_dates.json"
+FRED = "https://api.stlouisfed.org/fred/series/observations"
+_ET, _TPE = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei")
+
+
+def _year(year: int, text: str) -> tuple:
+    return tuple(dt.date(year, *map(int, day.split("/"))) for day in text.split())
+
+
+#: 官網公布的發布日(美東)。來源 bls.gov/schedule/news_release 的 cpi、empsit、ppi、jolts 與
+#: census.gov/economic-indicators,2026-12-25 抄錄。每年底更新下一年。
+TABLE = {
+    "CPI": _year(2027, "1/13 2/11 3/10 4/13 5/12 6/10 7/14 8/11 9/14 10/14 11/10 12/10"),
+    "JOBS": _year(2027, "1/8 2/5 3/5 4/2 5/7 6/4 7/2 8/6 9/3 10/8 11/5 12/3"),
+    "PPI": _year(2027, "1/14 2/12 3/12 4/14 5/13 6/11 7/15 8/10 9/10 10/15 11/12 12/15"),
+    "JOLTS": _year(2027, "1/5 2/2 3/9 3/30 5/4 6/2 6/29 8/3 8/31 10/5 11/2 12/1"),
+    "RETAIL": _year(2027, "1/15 2/17 3/16 4/16 5/14 6/16 7/16 8/16 9/16 10/15 11/16 12/15"),
+}
+COVERED_UNTIL = max(day for days in TABLE.values() for day in days)
+_BEA_NAMES = {"Gross Domestic Product": "GDP", "Personal Income and Outlays": "PCE"}
+
+#: 代號 → (標題, 影響, 當週日曆裡同一項數據的寫法, 前值要查的 (序列, 單位, 說法))。
+#: 標題裡的英文縮寫由 econ_terms 換成「中文（英文）」。
+RELEASES = {
+    "CPI": ("美國CPI", "high", r"\bCPI\b", (("CPIAUCSL", "pch", "月增 {:.1f}%"), ("CPIAUCSL", "pc1", "年增 {:.1f}%"))),
+    "JOBS": ("美國非農就業與失業率", "high", r"Non-?\s?Farm Employment|Nonfarm|Unemployment Rate",
+             (("PAYEMS", "chg", "新增 {:.1f} 萬人"), ("UNRATE", "lin", "失業率 {:.1f}%"))),
+    "PPI": ("美國PPI", "medium", r"\bPPI\b", (("PPIFIS", "pch", "月增 {:.1f}%"),)),
+    "RETAIL": ("美國零售銷售", "medium", r"Retail Sales", (("RSAFS", "pch", "月增 {:.1f}%"),)),
+    "JOLTS": ("美國職缺數（JOLTS）", "medium", r"JOLTS", (("JTSJOL", "lin", "{:.0f} 萬個"),)),
+    "GDP": ("美國GDP", "medium", r"\bGDP\b", (("A191RL1Q225SBEA", "lin", "季增年率 {:.1f}%"),)),
+    "PCE": ("美國PCE", "high", r"\bPCE\b", (("PCEPILFE", "pch", "核心月增 {:.1f}%"), ("PCEPILFE", "pc1", "核心年增 {:.1f}%"))),
+}
+_THOUSANDS = {"PAYEMS", "JTSJOL"}      # 單位是千,換成萬
+
+
+def _bea(get) -> list[tuple[str, dt.datetime]]:
+    reply = get(BEA, timeout=15, retries=1)
+    reply.raise_for_status()
+    data, out = reply.json(), []
+    for name, code in _BEA_NAMES.items():
+        entry = data.get(name) if isinstance(data, dict) else None
+        for stamp in (entry or {}).get("release_dates") or [] if isinstance(entry, dict) else []:
+            when = dt.datetime.fromisoformat(str(stamp))
+            if when.tzinfo:
+                out.append((code, when.astimezone(_TPE)))
+    return out
+
+
+def _table() -> list[tuple[str, dt.datetime]]:
+    return [(code, dt.datetime.combine(day, dt.time(10 if code == "JOLTS" else 8, 0 if code == "JOLTS" else 30), _ET).astimezone(_TPE))
+            for code, days in TABLE.items() for day in days]
+
+
+def _previous(code: str, get, key: str) -> str:
+    said = []
+    for series, units, words in RELEASES[code][3]:
+        reply = get(FRED, timeout=10, retries=1, params={"series_id": series, "units": units, "api_key": key,
+                                                         "file_type": "json", "sort_order": "desc", "limit": 1})
+        reply.raise_for_status()
+        rows = (reply.json() or {}).get("observations") or []
+        value = float(rows[0]["value"]) / (10 if series in _THOUSANDS else 1)
+        said.append(words.format(value).replace("新增 -", "減少 ").replace("增 -", "減 "))
+    return "前值 " + "、".join(said)
+
+
+def fetch(now: dt.datetime, days: int, get, key: str) -> list[dict]:
+    """[{code, date, time, title, note, impact}],時間是台北時間、還沒公布的才列。"""
+    end = (now + dt.timedelta(days=days)).date()
+    if end > COVERED_UNTIL:
+        print("::warning::econ_dates_table_expiring:請抄下一年的官方日程到 econ_dates.TABLE", flush=True)
+    found = _table()
+    try:
+        found += _bea(get)
+    except Exception as exc:  # noqa: BLE001 - 少兩項數據不可讓晨報斷
+        print(f"::warning::econ_dates_bea_failed:{type(exc).__name__}", flush=True)
+    out, seen = [], set()
+    for code, when in sorted(set(found), key=lambda x: x[1]):
+        if not now < when or when.date() > end:
+            continue
+        note = ""
+        if key and code not in seen:      # 同一項數據三週內有兩次時,只有第一次的前值已經知道
+            try:
+                note = _previous(code, get, key)
+            except Exception as exc:  # noqa: BLE001 - 只印型別:例外文字帶著金鑰
+                print(f"::warning::econ_dates_previous_failed:{code}:{type(exc).__name__}", flush=True)
+        seen.add(code)
+        title, impact, _, _ = RELEASES[code]
+        out.append({"code": code, "date": when.date(), "time": when.strftime("%H:%M"), "title": title, "note": note, "impact": impact})
+    return out
+
+
+def missing(rows: list | None, calendar: list | None) -> list[dict]:
+    """當週日曆(附預期值)同一天已經有同一項美國數據時,就不重複列。"""
+    out = []
+    for row in rows or []:
+        pattern = RELEASES[row["code"]][2]
+        if not any(str(e.get("date"))[:10] == str(row["date"])[:10] and "[USD]" in str(e.get("title"))
+                   and re.search(pattern, str(e.get("title")), re.I) for e in calendar or []):
+            out.append(row)
+    return out

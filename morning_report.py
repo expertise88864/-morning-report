@@ -172,7 +172,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, econ_dates   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
     _next_tw_weekday,   # 批#31:夜盤查詢需「當日或下一個台股平日」(週末報用下週一)
@@ -15618,7 +15618,8 @@ def _render_days_ahead(quotes: dict, dated: list, report_date: str) -> str:
     """每日信的三週行事曆。明天以後的規則式日期當場算;今天的以抓取時濾過「已發生」的為準。"""
     today = dt.date.fromisoformat(str(report_date)[:10])
     ruled = [e for e in _rule_based_events(today, ahead.DAYS) if e["date"] > today]
-    events = _dedupe_calendar_events([dict(e) for e in [*(quotes.get("EVENT_CALENDAR") or []), *ruled]])
+    week = quotes.get("EVENT_CALENDAR") or []
+    events = _dedupe_calendar_events([dict(e) for e in [*week, *ruled, *econ_dates.missing(quotes.get("ECON_DATES"), week)]])
     return ahead.render(ahead.rows(today, events, dated, tw_holidays.NAMES, _us_session._holiday, TSMC_EARNINGS_ESTIMATES))
 
 
@@ -24027,6 +24028,10 @@ def _phase_news_policy_sports(ctx) -> None:
     except Exception as e:
         print(f"[main] 風險事件日曆失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["EVENT_CALENDAR"] = []
+    try:   # 下週以後的官方數據日程;只供「接下來的日子」顯示,不進提示詞(2026-12-25 使用者)
+        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get, FRED_API_KEY)
+    except Exception as e:
+        print(f"[main] 經濟數據日程失敗(不影響晨報): {type(e).__name__}", file=sys.stderr)
     try:
         quotes["TW_CALENDAR"] = fetch_tw_calendar(now_tpe)
     except Exception as e:

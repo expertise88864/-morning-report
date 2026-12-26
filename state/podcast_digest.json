@@ -7453,6 +7453,101 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "39a127cf-2c9c-4d56-89fb-6ad8e4f5f624",
+        "title": "【全新一週】2027 趨勢－簡立峰：你不用 AI，AI 也會打你！當 NVIDIA 大到不能倒，台灣最該怕的不是 AI 泡沫，而是如何走入「輕資本」？│EP246",
+        "title_key": "全新一週2027趨勢簡立峰你不用aiai也會打你當nvidia大到不能倒台灣最該怕的不是ai泡沫而是如何走入輕資本ep246",
+        "published": "Sat, 26 Dec 2026 22:30:00 GMT",
+        "processed_at": "2026-12-26T23:00:10Z",
+        "digest": {
+          "headline": "模型層已商品化，台灣 AI 風險在集中不在泡沫",
+          "brief": [
+            "模型層已商品化：ChatGPT 占 B2C 約六成、Claude Code 占 B2B 約七成，後進模型難突圍",
+            "決策模型只回是或否、速度快好幾倍、成本極低且可跑本地端，正橫掃新創圈應用",
+            "來賓估台灣 AI 泡沫機率不高，真正風險是押寶單一公司與全押美國，宜分散"
+          ],
+          "summary_points": [
+            "模型層已商品化：B2C 由 ChatGPT 約六成市佔、B2B 由 Claude Code 約七成市佔卡住，除非出現重大突破，其他模型難被一般用戶感知；Google 改打性價比與大幅降價，來賓認為目的是逼靠租資料中心的兩家對手現金流承壓。",
+            "前沿模型有三大新方向：五六月出現的長程推理（long horizon reasoning）讓 AI 會自己做筆記、長時間執行任務；九月後的 RSI 自我改善可自己改程式、自己找訓練資料；以及只回「是／否」的決策模型，速度快好幾百倍、成本極低、可跑在本地端，正帶出 model router、local AI OS 等新創應用。",
+            "對於台灣最怕的 AI 泡沫，來賓認為美國把 NVIDIA 視為大到不能倒、會事先出手相救（類比 2008 年救銀行），泡沫機率反而較低；真正的風險是集中度——只押寶一家公司、場域全押美國，建議分散到 ASIC、Intel、AMD，以及歐洲、日本的大需求。",
+            "台灣應用端仍停留在把 AI 當工具、尚未當代理，短期難見營收增加，來賓預期會出現「積極老闆導入 AI 代理、被董事會檢討」的反覆過程；疊加 AI 資安風暴（外部 AI 攻擊進來、內部管控不良），企業會走三步退一步。",
+            "新創要走輕資本：台灣市場小不適合一人創業，應少數人挑利基傳產做 AI 化；美國是直接併購傳產以取得數據與客戶（新併購標的也從財報轉為數據與客戶），台灣較可能是與傳產合作。硬體設計自動化是台灣下一步要小心的變化。",
+            "來賓自身使用習慣的深度變化：從一則新聞事件一路追問到最新演算法論文只要約 10 分鐘，過去要花數週；今年推理突破（System 1 走向 System 2）讓模型產出前先自我查核，幻覺大幅減少，2026 年 token 用量成長 60 倍以上。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "來賓認為 NVIDIA 大到不能倒、美國會出手維護 AI 產業，泡沫風險因此下降。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "造成NVIDIA的股價沒有無量下跌,造成其他後面的資金沒有排擠效應,那這種情形下是好事",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Google",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "來賓認為 Google 改打性價比與大幅降價策略聰明，但模型層已商品化、一般用戶無感。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "它現在很聰明的改變就是性價比,然後大幅降價嘛",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Intel",
+              "code": "INTC",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "來賓主張分散押寶風險時，點名 ASIC、Intel、AMD 都是可以布局的方向。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你有ASIC可以壓,你有Intel、AMD可以壓,所以分散風險是台灣未來可以思考",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "AMD",
+              "code": "AMD",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "同為來賓建議分散單一公司押寶風險的可押標的之一。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "你有ASIC可以壓,你有Intel、AMD可以壓,所以分散風險是台灣未來可以思考",
+                "direction": "neutral"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "分散布局：公司面別只押寶一家，可考慮 ASIC、Intel、AMD；市場面別全押美國，可承接歐洲與日本需求；新創則走輕資本、選利基傳產做 AI 化。",
+          "notable_quote": "所以分散風險是台灣未來可以思考,另外場域的分散風險,不適合全壓美國,那現在也可以看出來,歐洲需求還是很大,日本需求很大",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "所以分散風險是台灣未來可以思考,另外場域的分散風險,不適合全壓美國,那現在也可以看出來,歐洲需求還是很大,日本需求很大"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "ba8019bf-eb41-4370-8a7e-878aeeffff80",
         "title": "科技早餐 12/24｜鴻海攜川崎重工布局 AI 機器人！英特爾傳獲中國逾 200 萬顆 AI 晶片採購承諾",
         "title_key": "科技早餐1224鴻海攜川崎重工布局ai機器人英特爾傳獲中國逾200萬顆ai晶片採購承諾",
@@ -8281,95 +8376,6 @@
           }
         },
         "shown_at": "2026-12-13T22:15:37Z"
-      },
-      {
-        "guid": "3a1afd84-bb4d-47c5-ad0e-4c239037eb91",
-        "title": "科技早餐 12/11｜Google 企業 AI 代理將納入 OpenAI 模型！AI 雲端新創 Nscale 資料中心融資受阻",
-        "title_key": "科技早餐1211google企業ai代理將納入openai模型ai雲端新創nscale資料中心融資受阻",
-        "published": "Thu, 10 Dec 2026 21:30:00 GMT",
-        "processed_at": "2026-12-11T07:27:13Z",
-        "digest": {
-          "summary_points": [
-            "Google 把企業版 Gemini AI 代理擴大推到全球市場，並開放企業在 Google 平台上選用 Anthropic 的 Claude 模型、下週開放 OpenAI 模型預覽；節目的解讀是：Google 真正要爭的是企業部署與管理 AI 的主導權，模型與代理可以分開選，即使企業採用對手模型，仍會留在 Google 平台上。",
-            "Nscale 取消了一筆 16.5 億美元的 AI 軟體新創收購案，改為策略合作；同時，因預融資進度延誤，它逐步縮減美國西維吉尼亞州 AI 資料中心的施工。這座資料中心是 Nscale 為 Anthropic 提供算力的重要據點，雙方算力合約總額最高約 450 億美元；Nscale 正與 NVIDIA 協商信用擔保，但談判延誤。節目的推論是：AI 雲端新創即使取得大額客戶合約，資金能否即時到位，才是交付算力的關鍵風險。",
-            "博通公布財報，AI 半導體營收大幅成長，並上修 2027 會計年度的 AI 半導體營收預測，動能來自科技大廠對客製化 AI 晶片的需求；同一天，SEMI 也上調預測，估今年全球半導體製造設備銷售額成長超過 3 成 5、達 1820 億美元，2028 年上看 2790 億美元。節目把這兩件事放在一起，當作 AI 投資外溢到晶片製造、記憶體與先進封裝的訊號。",
-            "馬來西亞準備建立兩套獨立的主權 AI 系統，分別採用美國與中國技術，原先規劃投入約 4.8 億美元、傾向採用華為 AI 晶片，但美國要求美國企業參與。節目的判斷是：中國是馬來西亞最大貿易夥伴、美國是重要出口市場與科技夥伴，雙軌布局雖可兼顧，但在中美科技競爭下，維持技術選擇權可能要付出更高的建制與營運成本。",
-            "金融業的 AI 布局：摩根大通透過 AI 市場實驗室開發金融專屬基礎模型，從大量交易數據預測市場價格走勢，理由是傳統分析方式的效益會隨數據量增加而遞減；英國 Revolut 自研基礎模型用於信用評估與詐欺偵測，偵測到的詐欺案件增加 65%。節目以此帶出「數據成為資本、AI 成為新勞動力」的企業經營模式變化。注意：摩根大通新模型仍在開發，交易成效有待驗證。"
-          ],
-          "tickers": [
-            {
-              "name": "Google",
-              "code": "GOOGL",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "節目解讀，Google 開放企業選用對手模型，真正目的是搶下企業 AI 部署與管理的主導權，不是單看模型勝負。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "博通",
-              "code": "AVGO",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "財報顯示 AI 半導體營收大幅成長，並上修 2027 會計年度 AI 半導體營收預測，是本集少數的正面財報訊號。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "NVIDIA 投資的 Nscale 因預融資延誤縮減資料中心施工，正與 NVIDIA 協商信用擔保；節目以此提醒 AI 基建資金鏈風險。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "摩根大通",
-              "code": "JPM",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "以 AI 市場實驗室開發金融專屬基礎模型預測價格走勢，但仍在開發階段，實際交易成效有待驗證。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "Google 爭奪的是企業部署及管理 AI 的主導權",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "Google 爭奪的是企業部署及管理 AI 的主導權"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 4,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-12T00:51:09Z"
       }
     ]
   },

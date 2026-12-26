@@ -73,6 +73,20 @@ def test_an_older_night_is_never_presented_as_the_latest():
     assert tn.fetch(_get(OSError("x")), SPOTS, SAT) == {}            # FinMind 只到 12/24 盤後 = 前一夜
     monday = {**SPOTS, "1151228": 38100.0}                          # 12/28 收盤後,週四那一夜不算最新
     assert tn.fetch(_get(QUOTE, DAY + NIGHT), monday, dt.date(2026, 12, 29)) == {}
+    # 週二早上證交所查不到、FinMind 還沒有週一的日盤:不可拿週四那一夜頂替(外審 PR #117)
+    tuesday = {**QUOTE, "200007": QUOTE["200007"] + 4 * 86400}
+    assert tn.fetch(_get(tuesday, DAY + NIGHT), {}, dt.date(2026, 12, 29)) == {}
+
+
+def test_rows_without_a_date_are_ignored():
+    undated = [_day(None, "position", 39000.0, 1.0, 39000.0), _day(None, "after_market", 39000.0, 1.0)]
+    assert tn.fetch(_get(QUOTE, DAY + undated), SPOTS, SAT)["night_pct"] == -0.78
+    assert tn.fetch(_get(OSError("x"), DAY + undated), SPOTS, SAT) == {}
+
+
+def test_a_limit_up_night_is_kept():
+    up = {**QUOTE, "6": 42108.0, "11": 3828.0, "21": 38280.0}
+    assert tn.fetch(_get(up, OSError("x")), SPOTS, SAT)["night_pct"] == 10.0
 
 
 @pytest.mark.parametrize("body", [[], [None], OSError("x"), {"date": None}])

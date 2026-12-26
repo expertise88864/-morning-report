@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 
 _QUOTE = "https://ws.api.cnyes.com/ws/api/v1/quote/quotes/TWF:TXF:FUTURES"
 _DAILY = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanFuturesDaily&data_id=TX&start_date="
@@ -35,14 +36,15 @@ def _tried(what: str, call, empty):
 
 
 def _months(rows: list[dict]) -> list[dict]:
-    """只留單一月份的契約(價差組合有「/」、週契約有 W)。"""
-    return [r for r in rows if len(str(r.get("contract_date"))) == 6 and str(r["contract_date"]).isdigit()]
+    """只留日期正常、單一月份的契約(價差組合有「/」、週契約有 W)。沒有日期的列不可用:「None」比任何日期都大。"""
+    return [r for r in rows if len(str(r.get("contract_date"))) == 6 and str(r["contract_date"]).isdigit()
+            and re.fullmatch(r"\d{4}-\d\d-\d\d", str(r.get("date")))]
 
 
 def _last_session(spots: dict, rows: list[dict]) -> str:
     """最近一個有日盤的交易日(西元,YYYY-MM-DD):證交所與 FinMind 取較新的。"""
     days = [f"{int(d[:3]) + 1911}-{d[3:5]}-{d[5:]}" for d in map(str, spots or {}) if d.isdigit() and len(d) == 7]
-    return max(days + [str(r.get("date")) for r in rows if r.get("trading_session") == "position"], default="")
+    return max(days + [r["date"] for r in rows if r.get("trading_session") == "position"], default="")
 
 
 def _from_quote(rows: list[dict], session: str, settled: list[float]) -> dict:
@@ -55,7 +57,7 @@ def _from_quote(rows: list[dict], session: str, settled: list[float]) -> dict:
         print(f"[taifex_night] 鉅亨最後成交 {at:%m/%d %H:%M} 不是 {session} 那一夜的收盤,不採用", flush=True)
         return {}
     pct = (last / reference - 1) * 100
-    if abs(last - change - reference) > 1 or abs(pct) > LIMIT_PCT:
+    if abs(last - change - reference) > 1 or round(abs(pct), 2) > LIMIT_PCT:   # 剛好漲停會算成 10.000000000000009
         print("::warning::taifex_night_quote_inconsistent", flush=True)
         return {}
     if settled and all(abs(reference - price) > 1 for price in settled):
@@ -64,14 +66,15 @@ def _from_quote(rows: list[dict], session: str, settled: list[float]) -> dict:
     return {"date": f"{at:%Y/%m/%d}", "day_close": None, "night_close": last, "night_pct": round(pct, 2), "source": "cnyes"}
 
 
-def _from_daily(rows: list[dict], session: str) -> dict:
-    """期交所把夜盤記在**下一個**交易日;同一天有好幾個月份時取成交量最大的。"""
-    after = [r for r in rows if r.get("trading_session") == "after_market" and str(r.get("date")) > session
+def _from_daily(rows: list[dict], session: str, today: dt.date) -> dict:
+    """期交所把夜盤記在**下一個**交易日;同一天有好幾個月份時取成交量最大的。
+    早上最新的那一夜一定記在今天或以後:認不出最近交易日時,也不可拿前幾天的夜盤頂替(外審 PR #117)。"""
+    after = [r for r in rows if r.get("trading_session") == "after_market" and r["date"] > session and r["date"] >= today.isoformat()
              and (r.get("close") or 0) > 1000 and (r.get("volume") or 0) > 0]
     if not after:
         return {}
-    first = min(str(r["date"]) for r in after)
-    row = max((r for r in after if str(r["date"]) == first), key=lambda r: r["volume"])
+    first = min(r["date"] for r in after)
+    row = max((r for r in after if r["date"] == first), key=lambda r: r["volume"])
     pct = float(row["spread_per"])
     if abs(pct) > LIMIT_PCT:
         return {}
@@ -89,7 +92,7 @@ def fetch(get, spots: dict, today: dt.date) -> dict:
     settled = [float(r["settlement_price"]) for r in rows if r.get("date") == session
                and r.get("trading_session") == "position" and (r.get("settlement_price") or 0) > 1000]
     out = (_tried("鉅亨報價", lambda: _from_quote(_json(get, _QUOTE), session, settled), {})
-           or _tried("FinMind 夜盤", lambda: _from_daily(rows, session), {}))
+           or _tried("FinMind 夜盤", lambda: _from_daily(rows, session, today), {}))
     if out:
         print(f"[taifex_night] {out['date']} 夜盤 {out['night_close']:.0f}({out['night_pct']:+.2f}%,{out['source']}"
               f"{',基準已核對' if settled else ',基準未核對'})", flush=True)

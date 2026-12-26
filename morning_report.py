@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_open as _taifex_open   # noqa: E401 - 行數上限
+import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -2084,8 +2084,8 @@ def fetch_taifex_night_session() -> dict:
         except Exception as e:
             print(f"[taifex_night] {date_str} 失敗: {e}", file=sys.stderr)
             continue
-    print("[taifex_night] 所有日期皆失敗", file=sys.stderr)
-    return {}
+    print("[taifex_night] 官網所有日期皆失敗,改用備援來源", file=sys.stderr)
+    return _taifex_night.fetch(_http_get, _fmtqik_taiex_by_roc_date(), today)
 
 
 def _fmtqik_taiex_by_roc_date() -> dict:

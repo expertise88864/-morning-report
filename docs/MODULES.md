@@ -98,6 +98,7 @@
 | [`data_quality`](../data_quality.py) | 資料品質檢查:來源有回應、但內容明顯異常時擋下 |
 | [`net_retry`](../net_retry.py) | 逾時的同一天再試一次 |
 | [`taifex_open`](../taifex_open.py) | 期交所官方開放資料 API:官網報表下載被擋時的備援 |
+| [`taifex_night`](../taifex_night.py) | 夜盤台指期的備援 |
 | [`official_numbers`](../official_numbers.py) | 官方營收與財報數字 |
 | [`sector_rotation`](../sector_rotation.py) | 把既有的五日類股輪動資料彙整成摘要,純計算 |
 

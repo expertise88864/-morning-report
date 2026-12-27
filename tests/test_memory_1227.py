@@ -221,9 +221,9 @@ def test_the_title_is_an_argument_without_stance_or_trading_orders(summary, want
 
 def test_a_title_is_never_lost_and_the_stance_is_a_small_label():
     assert bb.headline("不追高") == "不追高" and bb.headline("") == ""
-    page = bb.lead("休兵買到時間", "導言。", "偏空")
-    assert "font-size:22px" in page.split("休兵買到時間")[0] and 'font-size:13px' in page.split("立場：偏空")[0].rsplit("<div", 1)[1]
-    assert "立場" not in bb.lead("休兵買到時間", "導言。")
+    page = bb.lead("休兵買到時間", "導言。", "開盤偏弱")
+    assert "font-size:22px" in page.split("休兵買到時間")[0] and 'font-size:15px' in page.split("開盤偏弱")[0].rsplit("<div", 1)[1]
+    assert "font-size:15px" not in bb.lead("休兵買到時間", "導言。")
     assert cl.cut_actions("先降槓桿，AI 伺服器籌碼轉弱") == "AI 伺服器籌碼轉弱" and cl.cut_actions("不追價") == "不追價"
 
 

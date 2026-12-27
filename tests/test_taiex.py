@@ -361,12 +361,12 @@ def test_render_stance_display_prefers_python(monkeypatch):
                 "## 十三、一句話總結\n偏多操作 00662 逢低加碼")
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, analysis,
                           "2026-07-18 (Sat)", "每日報")
-    assert "偏空" in html                          # 批#26:標籤顯示、淨分不外露
+    assert "偏空" not in html                      # 2026-12-27 使用者:立場詞不再顯示,分數照算照存
     # (KPI 不顯示淨分數字由 test_render_html_includes_kpi_strip_with_full_data
     #  以 -4 乾淨覆蓋;-8 會誤中 charset=utf-8,此處不重複脆弱檢查)
     # Codex r1 P1 合規防線:LLM 相反立場的結論/方向性建議不得殘留
     assert "偏多操作 00662 逢低加碼" not in html
-    assert ">立場：偏空</div>" in html and "留意下行風險" in html
+    assert "立場：" not in html and "留意下行風險" in html
     assert "依系統計分" not in html
     # 批#26:立場變化歸因卡已自信件移除(仍在後台計算)
     assert "立場變化歸因" not in html
@@ -453,7 +453,7 @@ def test_summary_stance_word_catches_a_contrary_claim():
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, analysis,
                           "2026-07-18 (Sat)", "每日報")
     assert "偏空風險升高,偏多仍可加碼 00662" not in html
-    assert ">立場：偏多</div>" in html and "開盤預測不代表盤中走勢" in html
+    assert "立場：" not in html and "開盤預測不代表盤中走勢" in html
     assert "依系統計分" not in html
 
 
@@ -505,9 +505,9 @@ def test_batch34_stance_defense_catches_unparseable_label():
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, analysis,
                           "2026-06-02", "每日報")
     assert "全面加碼" not in html            # LLM 的反向建議必須被移除
-    assert ">立場：偏空</div>" in html and "留意下行風險" in html
+    assert "立場：" not in html and "留意下行風險" in html
     assert "依系統計分" not in html           # 確定性摘要不外露內部說明
-    assert "偏空" in html                     # 仍呈現 Python 權威立場
+    assert "開盤方向資料不足" in html          # 沒有加權預估時不假裝有方向
 
 
 def test_batch34r1_fetch_2330_recent_drops_ghost_bars(monkeypatch):

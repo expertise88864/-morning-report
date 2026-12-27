@@ -55,4 +55,4 @@ def test_render_html_smoke_has_core_sections():
     assert "煙霧測試龍頭" in html                            # Top5 卡已加回(使用者 2026-07-18)
     assert "124.43" in html                                      # 00662 公允價(六段)
     assert "開盤預估" in html                                # 六段結構標題(防整段被移除)
-    assert "偏多" in html                                        # 立場(由 Python 權威驅動)
+    assert "開盤之後往哪走，歷史資料看不出來" in html              # 開盤氣氛與波動取代立場詞(2026-12-27)

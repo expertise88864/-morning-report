@@ -119,12 +119,12 @@ def _inline(text: str) -> str:
     return re.sub(r"\*\*([^*\n]+?)\*\*", r"<b>\1</b>", safe)
 
 
-def header(report_date: str, weekday: str, clock: str, note: str = "") -> str:
+def header(report_date: str, weekday: str, clock: str, note: str = "", title: str = "台股晨報") -> str:
     """白底信頭:日期、產出時間與報名;平日休市時多一行說明。"""
     when = "　".join(x for x in (str(report_date), weekday, f"產出 {clock}" if clock else "") if x)
     return (f'<div style="padding:0 0 12px;border-bottom:3px solid {NAVY};margin-bottom:14px;">'
             f'<div style="font-size:13px;color:{SUB};" data-brief="1">{htmllib.escape(when)}</div>'
-            f'<h1 style="margin:2px 0 0;font-size:26px;color:{NAVY};">台股晨報</h1>'
+            f'<h1 style="margin:2px 0 0;font-size:26px;color:{NAVY};">{htmllib.escape(title)}</h1>'
             + (f'<div style="font-size:15px;line-height:1.6;margin-top:6px;font-weight:700;color:{INK};">{htmllib.escape(note)}</div>' if note else "") + "</div>")
 
 

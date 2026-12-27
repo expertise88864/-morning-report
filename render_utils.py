@@ -739,6 +739,7 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
         return ""
     import brief_blocks
     from podcast_stance import direction as attributed_direction
+    from weekend_quality import repeated
     dir_label = {"bullish": ("看多", "#dc2626"), "bearish": ("看空", "#16a34a"),
                  "neutral": ("中性", "#64748b")}
     # 國際快訊壓到 6 條,把版面留給台股(iPhone Gmail 102KB);其餘(含未知/新增節目)維持 15 條
@@ -782,7 +783,8 @@ def _render_podcast_html(episodes: list[dict], snapshot: list[dict], htmllib,
         extras = ""
         for key, label in (("market_view", "大盤觀點"), ("action_view", "操作思路")):
             val = str(d.get(key) or "").strip()
-            if val and val not in (d.get("summary_points") or [])[:max_pts]:
+            val = val.removeprefix(f"主持人的{label}").removeprefix(label).lstrip("：: ")
+            if val and not repeated(val, (d.get("summary_points") or [])[:max_pts]):
                 extras += (f"<div style='font-size:16px;line-height:1.7;color:#334155;margin-top:12px;'>"
                            f"<b>{label}：</b>{htmllib.escape(val)}</div>")
         from podcast_quotes import display_quote

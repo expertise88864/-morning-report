@@ -39,7 +39,7 @@ def test_weekly_stats_use_the_same_week_as_the_recap_table():
     stats = mr._compute_weekly_review_stats(week, today="2026-11-29")
     assert stats["taiex"]["n"] == 3 and stats["taiex"]["mae_pct"] == 2.0
     html = mr._render_weekly_recap_html(hist, sunday)
-    assert "11-19" not in html and "11-23" in html and "11-27" in html
+    assert "11/19" not in html and "11/23（一）" in html and "11/27（五）" in html
     assert "本週(週一至週五)" in mr._format_weekly_review(stats)
 
 

@@ -65,8 +65,22 @@ def tennis_note(comp: dict, event: str = '') -> str:
     return ''
 
 
+#: 網球查詢會混進別的運動(12-27 實信:板球「悉尼六人隊」):標題要看得出是網球。
+_TENNIS = re.compile(r'網球|網壇|網協|(?<![A-Za-z])(?:ATP|WTA|ITF|tennis|Wimbledon|THE SIX)(?![A-Za-z])|大滿貫|大師賽|球王|球后|台維斯盃|[澳法溫美]網|公開賽'
+                     r'|種子|搶七|直落[二三2３3]|[男女][單雙]|黃澤林|張之臻|曾俊欣|吳易昺|商竣程|布雲朝克特|鄭欽文|王欣瑜|謝淑薇|詹詠然|詹皓晴|梁恩碩|盧彥勳', re.I)
+#: 部落格平台、機器翻譯站與時尚網站的運動八卦(12-27 實信)。
+_WEAK_SITE = re.compile(r'vocus|方格子|Martin Cid|馬丁西德|JUKSY', re.I)
+
+
+def about_tennis(title: str) -> bool:
+    from render_utils import _TENNIS_PLAYER_ZH as players
+    return bool(_TENNIS.search(title)) or any(k.lower() in title.lower() or v in title for k, v in players.items())
+
+
 def news_allowed(entry: dict) -> bool:
     title = str(entry.get('title') or '')
+    if _WEAK_SITE.search(title):
+        return False
     # Promotional programme schedules are not result/news reports, even if freshly reposted.
     # 2026-10-14 使用者:門票/賽程懶人包與 365Scores 機翻比賽報告也是低資訊頁。
     return not re.search(r'轉播預告|轉播表|直播連結|無廣告.*體育|免費直播|回饋列車.*小球員|特別感謝.*支持與陪伴'

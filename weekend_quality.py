@@ -4,6 +4,7 @@ import re
 import sys
 
 import news_memory as memory
+from news_display_quality import forum_post
 
 
 def load_context(episodes, directory, now, degraded):
@@ -39,7 +40,7 @@ def related_news(episodes, directory, now):
             title = str(row.get('title') or '')
             url = memory.source_url(row.get('url'))
             if (stamp is None or not dt.timedelta(0) <= now - stamp <= dt.timedelta(days=7)
-                    or not url or url in seen):
+                    or not url or url in seen or forum_post(title)):
                 continue
             # Latin names require word boundaries (AMD must not match an acronym suffix).
             pattern = re.escape(name)
@@ -51,6 +52,15 @@ def related_news(episodes, directory, now):
             rows.append({'title': title, 'url': url, 'published_at': stamp.astimezone(memory.TPE).isoformat()})
         result[name] = sorted(rows, key=lambda r: r['published_at'], reverse=True)[:2]
     return result
+
+
+def repeated(text: str, points: list) -> bool:
+    """「操作思路」只是把上面某一點換句話再說一次(12-27 實信)。"""
+    def pairs(value):
+        value = re.sub(r"\W|主持人(?:的操作思路|認為|判斷|指出)?", "", str(value))
+        return {value[i:i + 2] for i in range(len(value) - 1)}
+    mine = pairs(text)
+    return bool(mine) and any(len(mine & pairs(p)) >= 0.5 * len(mine) for p in points)
 
 
 def award_key(title):

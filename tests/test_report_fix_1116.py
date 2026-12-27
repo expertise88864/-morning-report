@@ -68,4 +68,4 @@ def test_review_pr54_round3_only_fixed_absence_phrasings_are_dropped():
                  "已知日期事件：資料中查無可核實的日期事件。"):
         assert "已知日期事件" not in wr.readable(f"### 下週關注方向\n{meta} 未定期觀察條件：\n\n- 甲\n"), meta
     import pathlib
-    assert "沒有就連這個小標都不寫、也不必說明沒有" in pathlib.Path(wr.__file__).read_text(encoding="utf-8")
+    assert "不必說明哪些事沒有日期" in pathlib.Path(wr.__file__).read_text(encoding="utf-8")

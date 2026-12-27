@@ -68,6 +68,7 @@
 | [`news_temporal_context`](../news_temporal_context.py) | 整理新聞的發布先後;先後順序不代表事件演變或因果關係 |
 | [`release_series`](../release_series.py) | 定期公布的數據附上前幾期 |
 | [`week_review`](../week_review.py) | 每週回顧:彙整有來源的事件發展;不連網、不呼叫模型 |
+| [`week_themes`](../week_themes.py) | 星期日回顧用的本週主題與事件日期 |
 
 ## 4. 市場資料與交易日
 

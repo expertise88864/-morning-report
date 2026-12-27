@@ -6,7 +6,7 @@ import re
 from typing import Any, Iterable, Mapping
 
 from news_display_quality import unique
-from sports_quality import news_allowed
+from sports_quality import about_tennis, news_allowed
 from tennis_news_context import completed_preview
 
 
@@ -30,7 +30,7 @@ def stale_scorecard(title: str, today: dt.date) -> bool:
 
 
 def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
-           limit: int = 3, *, tennis_results=None) -> tuple[list[dict[str, str]], dict[str, int]]:
+           limit: int = 3, *, tennis_results=None, topic: str = "") -> tuple[list[dict[str, str]], dict[str, int]]:
     """挑選體育新聞:排除過期、重複與已有結果的預告;同時回傳各類排除的數量。"""
     if now.tzinfo is None:
         raise ValueError("sports selection requires timezone-aware report time")
@@ -40,7 +40,7 @@ def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
     for entry in entries:
         report["input"] += 1
         title = str(entry.get("title") or "").strip()
-        if (not title or not news_allowed(entry) or stale_scorecard(title, now.date())
+        if (not title or not news_allowed(entry) or (topic == "網球" and not about_tennis(title)) or stale_scorecard(title, now.date())
                 or completed_preview(title, tennis_results, now)
                 or re.match(r"^\s*[\[【]推薦[\]】]\s*(?:網球|MLB|NBA|中職|棒球)", title, re.I)):
             report["excluded"] += 1

@@ -42,6 +42,36 @@ def result_row(event: dict, fallback_date: str) -> dict | None:
     return game_row(event, fallback_date)
 
 
+def recent_results(get, now: dt.datetime, hours: int = 27, lookback: int = 5) -> list[dict]:
+    """昨天那封信之後打完的比賽;沒有就往回找最近有賽果的一天。
+
+    原本停在第一個有賽果的美東日期:美國當天下午有一場早場,前一天傍晚的比賽就全部消失(12-27 實信)。
+    開賽 27 小時內的才算新:06:00 出刊時,昨天凌晨三點以前開打的已經在昨天那封信裡。
+    """
+    today, seen = now.astimezone(ET).date(), {}
+    for back in range(lookback + 1):
+        day = f"{today - dt.timedelta(days=back):%Y%m%d}"
+        response = get(URL, params={"dates": day}, timeout=15)
+        response.raise_for_status()
+        for event in response.json().get("events") or []:
+            row = result_row(event, f"{day[4:6]}/{day[6:]}")
+            if row:
+                seen[event.get("id") or (event.get("date"), event.get("shortName"))] = (_start(event), row)
+        if back and seen:
+            break
+    games = sorted(seen.values(), key=lambda g: g[0])
+    fresh = [row for start, row in games if start > now - dt.timedelta(hours=hours)]
+    return fresh or [row for start, row in games if start.astimezone(ET).date() == games[-1][0].astimezone(ET).date()]
+
+
+def _start(event: dict) -> dt.datetime:
+    try:
+        start = dt.datetime.fromisoformat(str(event.get("date") or "").replace("Z", "+00:00"))
+        return start if start.tzinfo else start.replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        return dt.datetime.min.replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=2)
+
+
 def game_row(event: dict, fallback_date: str) -> dict | None:
     """Never present scheduled 0:0 as a result; event timestamps are Taipei-local."""
     comp = (event.get("competitions") or [{}])[0]

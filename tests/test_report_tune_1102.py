@@ -63,8 +63,8 @@ def test_week_forecast_table_lists_monday_to_friday_of_that_week():
              "weighted_final_2330": 10.0, "actual_open_2330": 10.0}
             for d in ("2026-10-24", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31")]
     h = mr._render_weekly_recap_html(hist, dtm.date(2026, 11, 1))
-    assert all(f"10-{d}" in h for d in (27, 28, 29, 30))
-    assert "10-24" not in h and "10-31" not in h        # 上週、週六都不算
+    assert all(f"10/{d}（" in h for d in (27, 28, 29, 30))
+    assert "10/24" not in h and "10/31" not in h        # 上週、週六都不算
 
 
 def test_sunday_week_review_carries_the_forecast_review(monkeypatch, tmp_path):

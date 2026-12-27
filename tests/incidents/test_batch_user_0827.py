@@ -230,7 +230,7 @@ def test_week_review_is_wired_into_the_sunday_email():
     src = (_ROOT / "morning_report.py").read_text(encoding="utf-8")
     i = src.index("def run_weekend_digest")
     seg = src[i:src.index("def ", i + 10)]
-    assert "analyze_week_in_review(now_tpe)" in seg
+    assert "analyze_week_in_review(now_tpe, upcoming)" in seg
     assert "week_review_html=week_review_html" in seg
     j = src.index("def render_weekend_digest_html")
     seg2 = src[j:j + 2600]

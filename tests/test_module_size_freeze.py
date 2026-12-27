@@ -179,7 +179,7 @@ MODULE_CEILINGS = {
     "polymarket_binary.py": 55,
     "polymarket_outcomes.py": 55,
     "polymarket_pulse_history.py": 240,
-    "nba_scoreboard.py": 100,
+    "nba_scoreboard.py": 115,   # 昨天出刊後打完的比賽(2026-12-27);前值 100
     "source_link_policy.py": 40,
     "delivery_destination.py": 25,
     "macro_observation_time.py": 80,  # Market-date provenance; no networking or state.
@@ -240,7 +240,7 @@ MODULE_CEILINGS = {
     "local_news_event_dates.py": 30,
     "company_ingress.py": 35,
     "scenario_window.py": 85,
-    "sports_quality.py": 95,   # Next Gen 每盤 4 局不誤標「非完整盤數」(2026-12-11 bug fix);前值 85
+    "sports_quality.py": 110,   # 網球新聞要看得出是網球(2026-12-27);前值 95; Next Gen 每盤 4 局不誤標「非完整盤數」(2026-12-11 bug fix);前值 85
     "podcast_reupload.py": 70,   # 含外審兩輪的完整標題鍵與來源日期(2026-12-11)
     "podcast_pick.py": 70,   # 科技報橘 1、盤勢 1~2(有股癌 2)、總經科技國際 2;聯名重複由下一集或下一檔補位(2026-12-11 使用者;外審 PR #78)
     "card_curation.py": 270,   # 新聞卡主角/主題去重/產業輪替/影響標的節制(2026-10-27)
@@ -300,7 +300,8 @@ MODULE_CEILINGS = {
     "numeric_evidence_audit.py": 65,
     "podcast_input.py": 20,
     "news_research_runtime.py": 250,
-    "week_review.py": 260,
+    "week_review.py": 290,   # 日期規則、讀者用語與「標題：內文」格式(2026-12-27);前值 260
+    "week_themes.py": 175,   # 本週主題與事件日期(2026-12-27)
     "weekend_quality.py": 130,
     # 2026-09-06: candidate delivery gate and offline contract tests are new root
     # modules. Freeze their measured initial sizes; no existing cap is raised.

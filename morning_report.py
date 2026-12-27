@@ -124,7 +124,7 @@ from render_utils import (  # A5-Step2/B2:渲染純函式已抽出,re-export 保
     build_news_link_index,
     _wrap_stance,
     _render_model_evidence_html,
-    _render_event_calendar_html,
+    _render_event_calendar_html,  # noqa: F401 — re-export:星期日改用「接下來的日子」後,本體未直接用
     _podcast_ticker_crosscheck,  # noqa: F401 — re-export:test_podcast 經 mr.* 呼叫,morning_report 本體未直接用
     _render_podcast_html,
     _render_sports_html,
@@ -173,6 +173,7 @@ import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, marke
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
     _next_tw_weekday,   # 批#31:夜盤查詢需「當日或下一個台股平日」(週末報用下週一)
@@ -15449,25 +15450,20 @@ def _render_weekly_recap_html(history: list[dict], sunday: Optional[dt.date] = N
             continue
         e_t = f"{(at / pt - 1) * 100:+.2f}%" if (pt and at) else "—"
         e_2 = f"{(a2 / p2 - 1) * 100:+.2f}%" if (p2 and a2) else "—"
-        rows.append(
-            f"<tr><td style='padding:6px 12px;border-bottom:1px solid #e2e8f0;"
-            f"font-size:13px;color:#0f172a;'>{tgt[5:]}</td>"
-            f"<td style='padding:6px 12px;border-bottom:1px solid #e2e8f0;text-align:right;"
-            f"font-size:13px;'>{e_t}</td>"
-            f"<td style='padding:6px 12px;border-bottom:1px solid #e2e8f0;text-align:right;"
-            f"font-size:13px;'>{e_2}</td></tr>")
+        try:
+            day = _week_themes.label(dt.date.fromisoformat(str(tgt)[:10]))
+        except ValueError:
+            day = "—"
+        rows.append((day, e_t, e_2))
     if not rows:
         return ""
-    return (
-        '<div style="border:1px solid #c4b5fd;border-radius:10px;overflow:hidden;margin:14px 0;">'
-        '<div style="background:#f5f3ff;color:#5b21b6;padding:8px 14px;font-weight:700;'
-        'font-size:14px;">本週預測回顧(實際開盤 vs 預測的偏差)</div>'
-        '<table style="width:100%;border-collapse:collapse;background:#fff;">'
-        '<tr style="background:#faf5ff;"><th style="padding:6px 12px;text-align:left;'
-        'font-size:12px;color:#6d28d9;">日期</th><th style="padding:6px 12px;text-align:right;'
-        'font-size:12px;color:#6d28d9;">加權誤差</th><th style="padding:6px 12px;'
-        'text-align:right;font-size:12px;color:#6d28d9;">2330 誤差</th></tr>'
-        + "".join(rows) + "</table></div>")
+    monday = sunday - dt.timedelta(days=sunday.weekday()) if sunday else None
+    off = [d for d in ((monday + dt.timedelta(days=n)) for n in range(5)) if d.isoformat() in tw_holidays.CLOSED] if monday else []
+    return ("<h2>本週預測回顧</h2>"
+            f'<div style="font-size:13px;line-height:1.6;color:{_theme.SUB};margin:-8px 0 6px;">'
+            "實際開盤和預測差多少：＋代表開得比預測高，－代表比預測低"
+            + (f"。{'、'.join(map(_week_themes.label, off))}休市" if off else "") + "</div>"
+            + _mt.table(("日期", "加權指數", "台積電"), rows, "40%"))
 
 
 # ===== 風險事件日曆(未來 7 天:經濟數據/FOMC/結算日/三巫/財報) =====
@@ -15620,12 +15616,16 @@ def fetch_event_calendar(now_tpe: Optional[dt.datetime] = None,
 
 
 def _render_days_ahead(quotes: dict, dated: list, report_date: str) -> str:
-    """每日信的三週行事曆。明天以後的規則式日期當場算;今天的以抓取時濾過「已發生」的為準。"""
+    return ahead.render(_days_ahead_rows(quotes, dated, report_date))
+
+
+def _days_ahead_rows(quotes: dict, dated: list, report_date: str) -> list[dict]:
+    """三週行事曆的各列。明天以後的規則式日期當場算;今天的以抓取時濾過「已發生」的為準。"""
     today = dt.date.fromisoformat(str(report_date)[:10])
     ruled = [e for e in _rule_based_events(today, ahead.DAYS) if e["date"] > today]
     week = quotes.get("EVENT_CALENDAR") or []
     events = _dedupe_calendar_events([dict(e) for e in [*week, *ruled, *econ_dates.missing(quotes.get("ECON_DATES"), week)]])
-    return ahead.render(ahead.rows(today, events, dated, tw_holidays.NAMES, _us_session._holiday, TSMC_EARNINGS_ESTIMATES))
+    return ahead.rows(today, events, dated, tw_holidays.NAMES, _us_session._holiday, TSMC_EARNINGS_ESTIMATES)
 
 
 # ===== 台股行事曆:公開申購 + 除權息預告 =====
@@ -19704,7 +19704,7 @@ def _espn_match_odds_line(comp: dict, zh_by_side: dict) -> str:
             return ""
         parts = "・".join(f"{name} {pc}%"
                           for (name, _), pc in zip(probs, pcts))
-        provider = str((odds.get("provider") or {}).get("name") or "").strip()
+        provider = str((odds.get("provider") or {}).get("name") or "").strip().replace("Draft Kings", "DraftKings")
         # 含「和」=足球 90 分鐘三向市場(非晉級/奪冠盤)——明確標示,
         # 不可宣稱為冠軍機率(淘汰賽可能延長/PK;Codex review)
         label = "賭盤(90分鐘)" if draw is not None else "賭盤"
@@ -20873,24 +20873,12 @@ def fetch_sports_digest(now_tpe: Optional[dt.datetime] = None) -> dict:
             out["cpbl_fixtures"] = cf
     except Exception as e:
         print(f"[sports] CPBL 今日賽程抓取失敗: {e}", file=sys.stderr)
-    # NBA:往回找最近一場(冠軍賽系列非每天打),取比分+系列賽戰況(如 NY leads 3-1)
+    # NBA:昨天出刊後打完的比賽;沒有就往回找最近一天(冠軍賽系列非每天打),含系列賽戰況(如 NY leads 3-1)
     try:
-        for back in range(1, 6):
-            day = (now_tpe - dt.timedelta(days=back)).strftime("%Y%m%d")
-            r = _http_get(
-                "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
-                params={"dates": day}, timeout=15)
-            r.raise_for_status()
-            events = r.json().get("events", [])
-            from nba_scoreboard import result_row
-            finals = []
-            for e in events:
-                row = result_row(e, f"{day[4:6]}/{day[6:]}")
-                if row:
-                    finals.append(row)
-            if finals:
-                out["nba"] = finals
-                break
+        from nba_scoreboard import recent_results
+        finals = recent_results(_http_get, now_tpe)
+        if finals:
+            out["nba"] = finals
     except Exception as e:
         print(f"[sports] NBA 抓取失敗: {e}", file=sys.stderr)
     # NBA 關注球隊(opt-in;未設 NBA_FAVORITE_TEAMS 時不動作,維持只顯示冠軍賽)
@@ -21013,7 +21001,7 @@ def fetch_sports_digest(now_tpe: Optional[dt.datetime] = None) -> dict:
             # when=2d:同在地快訊——伺服器端 1d 過濾會吃掉 24-30h 新聞,cutoff 才是精確閘
             feed = _feedparser_parse_url_with_timeout(_gnews_rss(query, when="2d"))
             from sports_news_selection import select as select_sports_news
-            out["news"][label], selection = select_sports_news(feed.entries, now_tpe,
+            out["news"][label], selection = select_sports_news(feed.entries, now_tpe, topic=label,
                 tennis_results=(out.get("tennis") or {}).get("results") if label == "網球" else None)
             print(f"[sports] {label} selection={selection}", file=sys.stderr)
         except Exception as e:
@@ -23329,7 +23317,7 @@ def _build_weekend_policy_prompt(gazette_records) -> str:
 """
 
 
-def _build_week_review_prompt(now_tpe) -> str:
+def _build_week_review_prompt(now_tpe, upcoming: Optional[list] = None) -> str:
     """Keep the public seam; weekly material and source retrieval live in a leaf module."""
     import week_review
     # 2026-11-02 使用者:「近期預測檢討」從週一七之五改到週日信(統計照舊由 Python 算)
@@ -23343,13 +23331,15 @@ def _build_week_review_prompt(now_tpe) -> str:
         now_tpe, load_history_state=load_history_state,
         EVENT_TIMELINE_FILE=EVENT_TIMELINE_FILE, _external_text=_external_text,
         _DEGRADED_STEPS=_DEGRADED_STEPS, _register_state_corrupt=_register_state_corrupt,
-        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast)
+        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast, upcoming=upcoming,
+        sessions=_week_themes.sessions(now_tpe.date() - dt.timedelta(days=now_tpe.weekday()),
+                                       tw_holidays.NAMES, _us_session._holiday))
 
 
-def analyze_week_in_review(now_tpe) -> str:
+def analyze_week_in_review(now_tpe, upcoming: Optional[list] = None) -> str:
     """跑週日本週回顧。任何失敗回空字串(該段整段省略,週報不可斷)。"""
     try:
-        prompt = _build_week_review_prompt(now_tpe)
+        prompt = _build_week_review_prompt(now_tpe, upcoming)
     except Exception as e:                  # noqa: BLE001
         print(f"[weekend] 本週回顧素材組裝失敗({type(e).__name__}),整段省略",
               file=sys.stderr)
@@ -23375,6 +23365,11 @@ def analyze_week_in_review(now_tpe) -> str:
         return ""
     finally:
         _LLM_DEADLINE = previous_deadline
+    try:                                    # 休市日的「台股大漲」、上週的事寫成本週某一天(12-27 實信)
+        import week_review
+        text = _week_themes.repair(text, now_tpe.date(), tw_holidays.CLOSED, week_review.open_archive(NEWS_MEMORY_DIR, now_tpe))
+    except Exception as e:                  # noqa: BLE001 - 核對不成仍寄原文
+        print(f"::warning::[weekend] 回顧日期核對略過: {type(e).__name__}", file=sys.stderr)
     return text
 
 
@@ -23384,11 +23379,14 @@ def _render_week_review_html(analysis_md: str, htmllib) -> str:
         return ""
     # 模型自加的 `---` 水平線:`_md_to_html` 不認得,會印成三個橫槓的
     # 文字行(2026-08-30 實信)。段落間距版面已有,直接拿掉。
+    import re
     import week_review
-    analysis_md = week_review.readable(analysis_md)   # 也把編號列改成項目符號、拿掉寫稿說明(11-15 實信)
+    analysis_md = week_review.readable(analysis_md)  # 也把編號列改成項目符號、拿掉寫稿說明(11-15 實信)
     from render_utils import _md_to_html as _md, _style_analysis_html
-    # 與平日段落同一版式:不再包卡片(11-08 使用者:iPhone 上卡片內距吃掉寬度,一行少 6 字)
-    return _style_analysis_html("<h2>本週回顧與下週展望</h2>" + _md(analysis_md))
+    # 與平日段落同一版式:不再包卡片(11-08 使用者:iPhone 上卡片內距吃掉寬度,一行少 6 字);標題獨立一行、短段落(12-27)
+    # 小節標題要比各條的標題大一級,才分得出層次
+    return re.sub(r"<h3\b[^>]*>(.*?)</h3>", rf'<h4 style="margin:32px 0 14px;font-size:21px;font-weight:700;color:{_theme.NAVY};">\1</h4>',
+                  _bb.reading(_style_analysis_html("<h2>本週回顧與下週展望</h2>" + _md(analysis_md))))
 
 
 def analyze_weekend_policy(gazette_records) -> str:
@@ -23480,7 +23478,7 @@ def _weekend_digest_has_content(sports: dict, podcast_eps: list,
         return True
     fresh_dates = {(now_tpe - dt.timedelta(days=1)).strftime("%m/%d"),
                    now_tpe.strftime("%m/%d")}
-    if any((g.get("date") in fresh_dates) for g in (sports.get("nba") or [])):
+    if any((str(g.get("date"))[:5] in fresh_dates) for g in (sports.get("nba") or [])):   # 日期後面帶開賽時間
         return True
     if any((s.get("date") in fresh_dates) for s in (sports.get("cpbl_scores") or [])):
         return True
@@ -23495,23 +23493,16 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
                                policy_analysis_html: str = "",
                                week_review_html: str = "",
                                polymarket_html: str = "") -> str:
-    """週日綜合輕量信:天氣/風險事件/政策解析/在地/Podcast/體育/文獻。
+    """週日綜合輕量信:天氣/接下來的日子/政策解析/本週回顧/在地/Podcast/體育/文獻。
 
-    **段落順序與平日晨報一致**(2026-08-23 使用者):天氣 → 未來 7 天風險
-    事件 → 重大政策深度解析 → 在地快訊 → Podcast → 體育 → 醫學文獻。
-    先前是體育與 Podcast 在前、風險事件墊底 —— 兩封信同一組區塊卻不同順序,
-    讀者每週要重新找一次東西在哪。
+    段落順序是 2026-08-23 使用者定的,有測試釘住,不要調動。
+    版面用平日那一套(12-27:原本還是舊版的綠底樣式)。
     """
     body = "".join(s for s in (
+        _bb.header(report_date, "", dt.datetime.now(TPE).strftime("%H:%M"), _week_ahead_note(report_date), title="週日綜合"),
         weather_html,
-        '<div style="margin:8px 0 16px;padding:10px 14px;background:#f0fdf4;'
-        'border-left:5px solid #16a34a;border-radius:4px;font-size:13px;color:#475569;">'
-        '週日綜合:本日不開盤,僅彙整週末新增的體育戰績、Podcast 與重大政策訊息。'
-        '</div>',
         calendar_html,
         policy_analysis_html,
-        # 本週回顧(2026-08-27 使用者):放在政策解析之後、在地快訊之前 ——
-        # 它是「本週的總結」,收在硬資料(天氣/行事曆/政策)之後最順。
         week_review_html,
         polymarket_html,
         local_news_html,
@@ -23519,37 +23510,37 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
         sports_html,
         journals_html,
     ) if s)
-    return _finalize_email("", f"""<!DOCTYPE html>
+    return _finalize_email("", compact_inline_styles(_theme.apply(f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>週末綜合 {report_date}</title>
+  <title>週日綜合 {report_date}</title>
 </head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
   <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;">
     <tr>
       <td align="center" style="padding:0;">
         <table role="presentation" class="mail-sunday" style="max-width:680px;width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;">
-          <tr>
-            <td style="background:#065f46;background:linear-gradient(135deg,#065f46,#16a34a);padding:26px 28px 20px;color:#ffffff;">
-              <div style="font-size:13px;letter-spacing:2px;opacity:0.85;margin-bottom:6px;">WEEKEND DIGEST</div>
-              <h1 style="margin:0;font-size:26px;font-weight:700;color:#ffffff;line-height:1.3;">週日綜合</h1>
-              <div style="margin-top:6px;font-size:15px;opacity:0.92;">{report_date} ・ <span style="background:rgba(255,255,255,0.18);padding:2px 10px;border-radius:12px;font-size:13px;">週日綜合</span></div>
-            </td>
-          </tr>
-          <tr><td style="padding:16px 6px 8px;">
+          <tr><td lang="zh-Hant-TW" style="padding:12px 6px 8px;font-family:{_theme.FONT};">
             {body}
           </td></tr>
-          <tr>
-            <td style="padding:10px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;"></td>
-          </tr>
         </table>
       </td>
     </tr>
   </table>
 </body>
-</html>""", _RUN_MANIFEST)
+</html>""")), _RUN_MANIFEST)
+
+
+def _week_ahead_note(report_date: str) -> str:
+    """星期日信頭的一句話:今天不開盤,下週哪幾天休市。"""
+    try:
+        sunday = dt.date.fromisoformat(str(report_date)[:10])
+    except ValueError:
+        return "本日不開盤"
+    off = [d for d in (sunday + dt.timedelta(days=n) for n in range(1, 6)) if d.isoformat() in tw_holidays.CLOSED]
+    return "本日不開盤" + (f"；下週台股 {'、'.join(map(_week_themes.label, off))}休市" if off else "")
 
 
 def run_weekend_digest(now_tpe: dt.datetime) -> int:
@@ -23586,6 +23577,18 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     except Exception as e:
         print(f"[weekend] 風險事件日曆失敗: {e}", file=sys.stderr)
         calendar = []
+    # 「接下來的日子」與平日同一張表;休市日也給回顧與信頭用(12-27 實信:只查七天內,年底那週整段是空的)
+    tw_holidays.target_session(now_tpe.strftime("%Y-%m-%d"), _http_get)
+    try:
+        econ_rows = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
+    except Exception as e:
+        print(f"[weekend] 經濟數據日程失敗: {type(e).__name__}", file=sys.stderr)
+        econ_rows = []
+    try:
+        upcoming = _days_ahead_rows({"EVENT_CALENDAR": calendar, "ECON_DATES": econ_rows}, [], report_date)
+    except Exception as e:
+        print(f"::warning::[weekend] 接下來的日子略過: {type(e).__name__}", file=sys.stderr)
+        upcoming = []
     try:
         local_news = fetch_local_news(now_tpe)   # 在地快訊週日也要有(Codex review)
     except Exception as e:
@@ -23659,10 +23662,11 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     # 路徑),抓不到就整段省略——政策區缺席好過整封信炸掉。
     gazette_records = []
     try:
-        import tw_policy_sources as _tps
-        gazette_records = _tps.fetch_gazette(_http_get_relaxed_strict)
-        print(f"[weekend] 公報 {len(gazette_records)} 筆,關注分類 "
-              f"{sum(1 for r in gazette_records if _tps.is_focus_record(r))} 筆")
+        if SHOW_POLICY_DEEPDIVE:      # 這段隱藏時不必抓:公報網站會拒絕 GitHub 的連線,每週白等半分鐘
+            import tw_policy_sources as _tps
+            gazette_records = _tps.fetch_gazette(_http_get_relaxed_strict)
+            print(f"[weekend] 公報 {len(gazette_records)} 筆,關注分類 "
+                  f"{sum(1 for r in gazette_records if _tps.is_focus_record(r))} 筆")
     except Exception as e:
         print(f"[weekend] 行政院公報略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_gazette")
@@ -23682,7 +23686,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         # 11-02 使用者:預測回顧表(一~五)放回顧段前,回顧段第一小節即預測檢討
         week_review_html = (_safe_block("週回顧", _render_weekly_recap_html,
                                         load_history_state() or [], now_tpe.date())
-                            + _render_week_review_html(analyze_week_in_review(now_tpe), _htmllib))
+                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib))
     except Exception as e:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_week_review")
@@ -23702,7 +23706,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     podcast_html = _render_podcast_html(podcast_eps, [], _htmllib,
         max_episodes=max(1, len(podcast_eps)), as_of=now_tpe, related_sources=podcast_context)
     journals_html = _render_journals_html(journals or [], _htmllib)
-    calendar_html = _render_event_calendar_html(calendar or [])
+    calendar_html = _safe_block("接下來的日子", ahead.render, upcoming)
     local_news_html = _render_local_news_html(local_news or {})
     html = render_weekend_digest_html(
         report_date, weather_html, sports_html, podcast_html,
@@ -23731,7 +23735,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
 
     _mark_phase("週末:渲染")
 
-    subject = f"📰 週日綜合 {report_date} | 體育 / Podcast / 政策 / 醫界"
+    subject = f"📰 週日綜合 {report_date} | 本週回顧 / Podcast / 體育 / 醫界"
     # 寄信成功後才標記 podcast 已顯示(避免漏寄)。週日不寫入預測歷史:weekend 筆記的
     # target_session_date 會指向週一,與週六晨報的「週一預測」撞號,save_history_state
     # 去重時會誤刪週六的真實預測紀錄。因此這裡 entry=None,只單獨 push podcast 狀態檔。

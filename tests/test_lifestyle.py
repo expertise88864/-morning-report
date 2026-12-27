@@ -1339,7 +1339,7 @@ def test_render_weekend_digest_html_shell():
                                    "date": "06/13"}], "groups": []}}, htmllib)
     h = mr.render_weekend_digest_html(
         "2026-06-14 (Sun)", "", sports_html, "", "", "", "")
-    assert "週日綜合" in h and "WEEKEND DIGEST" in h
+    assert "週日綜合" in h and "data-brief" in h and "gradient" not in h      # 與平日同一套版面(12-27)
     assert "世界盃足球賽" in h and "巴西 2 : 0 喀麥隆" in h
     assert "本日不開盤" in h
 

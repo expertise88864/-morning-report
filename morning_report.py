@@ -4225,7 +4225,7 @@ def _third_wednesday(yyyymm: str) -> Optional[dt.date]:
         y, m = int(yyyymm[:4]), int(yyyymm[4:6])
         d = dt.date(y, m, 1)
         offset = (2 - d.weekday()) % 7          # 週三 weekday=2
-        return d + dt.timedelta(days=offset + 14)
+        return tw_holidays.on_or_after(d + dt.timedelta(days=offset + 14))   # 遇休市順延,與行事曆同一天
     except (ValueError, IndexError):
         return None
 

@@ -28,6 +28,11 @@ def test_previous_position_is_from_another_session():
     assert fd.previous({"date": "2026/12/24"}, history) == -98603
     assert fd.previous({"date": "2026/12/28"}, history) == -99484
     assert fd.previous({}, []) is None
+    # 大額交易人那支沒抓到時資料日是空的:12/25 早上產的報仍是 12/24 的部位(外審 PR #134)
+    history = [{"date": "2026-12-24", "taifex_foreign_oi": -98603, "taifex_chip_source_date": None},
+               {"date": "2026-12-25", "taifex_foreign_oi": -99484, "taifex_chip_source_date": None}]
+    assert fd.previous({"date": "2026/12/24"}, history) == -98603
+    assert fd.previous({"date": "2026/12/28"}, history) == -99484
 
 
 def test_reversed_wording_from_two_real_mails_is_corrected():
@@ -38,6 +43,26 @@ def test_reversed_wording_from_two_real_mails_is_corrected():
     sent = "前文。\n- 降溫：昨日外資台指期淨空 -96,653 口；今日收斂至 -93,429 口，空單減少 1,497 口，判斷被削弱。後文。"
     fixed, _ = fd.correct(sent, DEC16)
     assert "96,653" not in fixed and "增加 1,497 口" in fixed and fixed.startswith("前文。\n- 外資台指期") and fixed.endswith("。後文。")
+
+
+def test_every_sentence_in_the_mail_is_corrected_not_just_one():
+    """重點和檢討各寫一次時兩處都要改,否則信會自己打架(外審 PR #134)。"""
+    old = "昨日外資台指期淨空 -96,653 口；今日收斂至 -93,429 口，空單減少 1,497 口。"
+    fixed, log = fd.correct(f"重點：外資台指期淨空減少 1,497 口。\n檢討：{old}\n再述：{old}後文。", DEC16)
+    assert "減少" not in fixed and "96,653" not in fixed and fixed.count("增加 1,497 口") == 3 and len(log) == 3
+    assert fixed.startswith("重點：外資台指期淨空增加 1,497 口。\n") and fixed.endswith("。後文。")
+
+
+def test_the_fund_side_in_the_same_sentence_is_a_known_figure():
+    sent = "但外資台指期淨空擴至 105,166 口（投信淨多 100,000 口，兩者合計淨空 5,166 口），追蹤池現貨卻合計買超 23.8 萬張。"
+    assert fd.correct(sent, DEC23)[0] == sent.replace("擴至", "減至")
+
+
+def test_a_news_link_is_never_edited():
+    link = "[外資台指期淨空擴至 105,166 口，法人估短線震盪](https://example.com/news)"
+    assert fd.correct(link, DEC23) == (link, [])
+    text = "外資台指期淨空擴至 105,166 口，前次 120,000 口 [標題｜第二段](https://example.com/news)"
+    assert "](https://example.com/news)" in fd.correct(text, DEC23)[0] and "[標題" in fd.correct(text, DEC23)[0]
 
 
 def test_correct_conditional_and_unrelated_wording_is_left_alone():
@@ -82,6 +107,7 @@ def test_settlement_day_moves_past_a_holiday(monkeypatch):
     rows = [e for e in mr._rule_based_events(dt.date(2027, 9, 13)) if "結算" in e["title"]]
     assert [e["date"] for e in rows] == [dt.date(2027, 9, 16)] and "急殺" not in rows[0]["note"]
     assert tw_holidays.on_or_after(dt.date(2027, 9, 14)) == dt.date(2027, 9, 14)
+    assert mr._third_wednesday("202709") == dt.date(2027, 9, 16), "選擇權籌碼和行事曆的結算日要同一天"
 
 
 def test_untested_taiwan_rules_are_gone_from_the_prompt():

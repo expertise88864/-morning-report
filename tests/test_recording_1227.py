@@ -83,6 +83,31 @@ def test_the_daily_path_reaches_the_letter_and_replays_from_its_recording(monkey
     assert "伺服器供應鏈的拉貨會先慢下來" in out["html"]
 
 
+def test_the_replay_clock_still_sees_timed_events_and_restored_datetimes(monkeypatch, tmp_path):
+    """重播把「現在」固定住之後,錄存還原的時間仍要被認成時間,否則 48 小時事件整段消失(外審 PR #121)。"""
+    monkeypatch.setenv("RECORD_DIR", str(tmp_path))
+    at = dt.datetime.now(mr.TPE)
+    soon = (at + dt.timedelta(hours=20)).replace(second=0, microsecond=0)
+    calendar = [{"date": soon.replace(tzinfo=None), "time": f"{soon:%H:%M}", "title": "CPI y/y", "note": "預期 2.7%"}]
+    rec.save("inputs", quotes={"EVENT_CALENDAR": calendar}, news=[])
+    recorded = mr._format_event_scenarios(calendar)
+    assert f"{soon:%H:%M}" in recorded
+
+    monkeypatch.setattr(mr.dt, "datetime", mr.dt.datetime)   # 測試結束後還原真正的時鐘
+    tool._freeze(tmp_path)
+    assert abs(mr.dt.datetime.now(mr.TPE) - at) < dt.timedelta(minutes=1)
+    (_, _, _, parts), = rec.load(tmp_path)
+    assert mr._format_event_scenarios(parts["quotes"]["EVENT_CALENDAR"]) == recorded
+
+
+def test_a_sunday_recording_says_it_cannot_be_replayed(monkeypatch, tmp_path):
+    monkeypatch.setenv("RECORD_DIR", str(tmp_path))
+    rec.save("llm", prompt="週日", text="週日綜合")
+    with pytest.raises(SystemExit, match="週日綜合"):
+        tool.main(["replay", str(tmp_path)])
+    assert not (tmp_path / "replay.html").exists()
+
+
 def test_pack_restores_types_json_would_lose():
     value = {"tuple": (1, "a"), 3: {"~": 1}, "set": {"x"}, "day": dt.date(2026, 12, 27), "none": None,
              "at": dt.datetime(2026, 12, 27, 6, 6, tzinfo=mr.TPE), "n": np.float64(1.5), "b": np.bool_(True),

@@ -83,9 +83,18 @@ def _freeze(folder: Path) -> None:
     import run_recording
     sys.path.insert(0, str(ROOT))
     import morning_report as mr
-    at = next(mr.dt.datetime.fromisoformat(row[1]) for row in run_recording.load(folder) if row[0] == "inputs")
+    moments = [row[1] for row in run_recording.load(folder) if row[0] == "inputs"]
+    if not moments:
+        raise SystemExit("這份錄存沒有平日班的輸入(週日綜合只錄模型呼叫),不能重播")
+    real = mr.dt.datetime
+    at = real.fromisoformat(moments[0])
 
-    class Then(mr.dt.datetime):
+    class _AnyDatetime(type):
+        """其他模組用 `isinstance(x, dt.datetime)` 判斷;錄存還原的是原本的類別,兩種都要算數。"""
+        def __instancecheck__(cls, value):
+            return isinstance(value, real)
+
+    class Then(real, metaclass=_AnyDatetime):
         @classmethod
         def now(cls, tz=None):
             return at.astimezone(tz) if tz else at.astimezone(mr.TPE).replace(tzinfo=None)

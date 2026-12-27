@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -22182,6 +22182,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
                               + _data_watch.render(quotes.get("DATA_RESULTS")))
+                  + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
                   + deep_html)
 
     truncation_notice = ""
@@ -23714,9 +23715,9 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         policy_analysis_html = ""
     # 本週回顧(2026-08-27 使用者):素材全在 state,失敗整段省略
     try:
-        # 11-02 使用者:預測回顧表(一~五)放回顧段前,回顧段第一小節即預測檢討
-        week_review_html = (_safe_block("週回顧", _render_weekly_recap_html,
-                                        load_history_state() or [], now_tpe.date())
+        # 2026-12-27 使用者:回顧段前放本週成績單;抓不到行情才退回原本的預測回顧表(11-02)
+        week_review_html = ((_safe_block("本週成績單", _period.sunday, yf, _http_get, load_history_state() or [], now_tpe.date())
+                             or _safe_block("週回顧", _render_weekly_recap_html, load_history_state() or [], now_tpe.date()))
                             + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib))
     except Exception as e:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
@@ -25006,6 +25007,7 @@ def _phase_llm_analysis(ctx) -> None:
         quotes["EVENT_CALENDAR"] = _polish.drop_reported_earnings(quotes.get("EVENT_CALENDAR"), news, now_tpe.date())
         quotes["NEWS_REPORTED"] = _polish.load_previous(EMAIL_ARCHIVE_DIR, now_tpe.date())
         quotes["TOLD_BEFORE"] = _told.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
+        quotes["YEAR_FACTS"] = _period.year_facts(_http_get, now_tpe.year - 1) if _period.is_year_end(now_tpe.date()) else {}
         quotes["EVIDENCE_PREDICTIONS"] = predictions   # 自家預測值也是資料,不算查無來源
     except Exception as e:
         print(f"[main] 舊聞比對失敗(不影響晨報): {e}", file=sys.stderr)

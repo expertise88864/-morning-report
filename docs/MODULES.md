@@ -261,6 +261,7 @@
 | [`podcast_card`](../podcast_card.py) | 每日信的 Podcast 卡:一句結論加三點 |
 | [`weather_card`](../weather_card.py) | 信首的天氣:今天兩地各一列、警示、一句建議、未來一週一天一欄 |
 | [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
+| [`period_card`](../period_card.py) | 週日的「本週成績單」與 1/1 的「年終檢討」 |
 | [`forecast_review`](../forecast_review.py) | 開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較 |
 | [`report_polish`](../report_polish.py) | 信件內容的確定性整理 |
 | [`report_tidy`](../report_tidy.py) | 模型照不照規則不一定,這幾件事由 Python 收尾 |

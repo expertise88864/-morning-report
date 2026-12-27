@@ -34,24 +34,29 @@ _SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows} | _
 
 
 def fetch(yf) -> dict:
-    """{鍵: [(日期, 收盤), …]};整批一次抓。失敗回空,表格只剩收盤與單日漲跌。"""
-    try:
-        out: dict = {}
-        for _ in range(2):      # 整批下載偶爾會漏一兩檔(2026-12-27 連抓三次各漏不同檔),漏的再抓一次
-            missing = {k: s for k, s in _SYMBOLS.items() if k not in out}
+    """{鍵: [(日期, 收盤), …]};整批一次抓。抓不到的少那幾檔,已經抓到的留著;全失敗時表格只剩收盤與單日漲跌。"""
+    out: dict = {}
+    for _ in range(2):      # 整批下載偶爾會漏一兩檔(2026-12-27 連抓三次各漏不同檔),漏的再抓一次
+        missing = {k: s for k, s in _SYMBOLS.items() if k not in out}
+        if not missing:
+            break
+        try:
             frame = yf.download(list(missing.values()), period="13mo", group_by="ticker",
-                                auto_adjust=False, progress=False, threads=True) if missing else None
-            for key, symbol in missing.items():
-                if symbol not in frame.columns.get_level_values(0):
-                    continue
+                                auto_adjust=False, progress=False, threads=True)
+            found = set(frame.columns.get_level_values(0))
+        except Exception as exc:  # noqa: BLE001 - 少幾欄不可讓晨報斷
+            print(f"[market-table] 較長期間的價格抓取失敗: {type(exc).__name__}", file=sys.stderr)
+            continue
+        for key, symbol in ((k, s) for k, s in missing.items() if s in found):
+            try:
                 closes = _filled(yf, symbol, frame[symbol]["Close"].dropna())
                 rows = [(d.strftime("%Y-%m-%d"), float(v)) for d, v in closes.items() if v > 0]
-                if len(rows) >= 30:
-                    out[key] = rows
-        return out
-    except Exception as exc:  # noqa: BLE001 - 少幾欄不可讓晨報斷
-        print(f"[market-table] 較長期間的價格抓取失敗: {type(exc).__name__}", file=sys.stderr)
-        return {}
+            except Exception as exc:  # noqa: BLE001 - 一檔壞掉不影響其他檔
+                print(f"[market-table] {symbol} 的日線無法使用: {type(exc).__name__}", file=sys.stderr)
+                continue
+            if len(rows) >= 30:
+                out[key] = rows
+    return out
 
 
 def _filled(yf, symbol: str, closes):

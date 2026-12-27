@@ -29,6 +29,7 @@ def test_broken_or_short_data_gives_no_number():
     bars = _bars()
     assert mood.estimate(bars[:200], _vix(bars)) == {} == mood.estimate(bars, [])
     assert mood.estimate(bars, _vix(bars)[:-30]) == {}, "VIX 停在六週前"
+    assert mood.estimate(bars, _vix(bars)[-5:]) == {} == mood.estimate(bars, _vix(bars)[-1:]), "VIX 只有最近幾天"
     holes = [(d, float("nan"), h, low) if i % 7 == 0 else (d, o, h, low) for i, (d, o, h, low) in enumerate(bars)]
     assert mood.estimate(holes, _vix(bars))["mid"] > 0
 

@@ -32,6 +32,8 @@ def estimate(bars: list, vix: list) -> dict:
     logs = [math.log(max(r, 0.05)) for r in ranges]
     rows = [(i, bisect.bisect_left(days, bars[i][0]) - 1) for i in range(max(22, len(bars) - WINDOW), len(bars))]
     rows = [(i, k) for i, k in rows if k >= 0]
+    if len(rows) < RECENT:      # VIX 只抓到最近幾天時,迴歸會剛好穿過每一點,範圍變成零寬
+        return {}
     x, y = np.array([_features(logs, i, vix[k][1]) for i, k in rows]), np.array([logs[i] for i, _ in rows])
     weights = np.linalg.lstsq(x, y, rcond=None)[0]
     middle = float(np.dot(_features(logs, len(logs), vix[-1][1]), weights))

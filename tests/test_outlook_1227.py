@@ -11,6 +11,7 @@ def test_the_outlook_appears_only_on_its_sunday():
     assert ol.DAY.weekday() == 6
     page = re.sub(r"<[^>]+>", " ", ol.render(ol.DAY))
     assert "2027 展望" in page and page.count("判定：") == len(ol.QUESTIONS) == 8
+    assert "明年" not in page, "1/3 寄出時「明年」是 2028"
     assert ol.render(dt.date(2026, 12, 27)) == "" == ol.render(dt.date(2027, 1, 10))
     assert "_outlook.render" in inspect.getsource(mr.run_weekend_digest)
 

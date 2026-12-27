@@ -104,6 +104,39 @@ def test_backstage_words_become_reader_language():
     assert "- **晶片出口管制**：" in out and "- **美國通膨、利率預期**：" in out
 
 
+def test_removing_a_sentence_keeps_the_item_title():
+    out = week_review.readable("- **事件成真與落空**：清單沒有提供可對照的相反結果，暫無法列落空。法案過關已成真。\n- **落空**：清單沒有相反結果，暫無法列落空。\n- **下一條**：內容。")
+    assert out == "- **事件成真與落空**：法案過關已成真。\n- **下一條**：內容。"
+
+
+def test_clock_times_and_links_are_not_item_titles():
+    raw = ("- 12/28（一）16:00 台灣景氣燈號公布，若維持紅黃燈將支撐傳產與內需族群。\n"
+           "- [中央社](https://example.com/news/123) 指出下週景氣燈號將公布，市場關注內需表現。")
+    assert week_review.readable(raw) == raw
+    assert week_review.readable("- 美國失業率：4.0% 持平，但非農就業減少六千人，市場看法分歧。").startswith("- **美國失業率**：4.0%")
+
+
+def test_common_words_still_count_towards_a_match():
+    """30 天存檔裡「央行」「升息」很常見:只能不拿來找候選,不能從分數裡扣掉。"""
+    noise = [_row("2026-12-16", f"央行升息{a}{b}議題報導") for a in "甲乙丙丁戊己庚" for b in "子丑寅卯辰巳午"]
+    fixed = wt.repair("週五央行升息半碼。", SUNDAY, CLOSED, _archive(ROWS + noise))
+    assert fixed == "上週央行升息半碼。"
+    only_common = _archive([_row("2026-12-16", f"央行升息半碼{a}{b}") for a in "甲乙丙丁戊己庚" for b in "子丑寅卯辰巳午"])
+    assert only_common.same(wt.tokens("央行升息半碼"))[0][0] == 1.0
+
+
+def test_closed_day_check_survives_an_unreadable_archive(monkeypatch):
+    monkeypatch.setattr(mr.tw_holidays, "CLOSED", CLOSED)
+    monkeypatch.setattr(mr, "_build_week_review_prompt", lambda *a, **k: "prompt")
+    monkeypatch.setattr(mr, "DEEPSEEK_API_KEY", "x")
+    monkeypatch.setattr(mr, "_call_llm_text", lambda *a, **k: "台股週五大漲。")
+
+    def broken(*a, **k):
+        raise ValueError("corrupt")
+    monkeypatch.setattr(week_review, "open_archive", broken)
+    assert mr.analyze_week_in_review(NOW) == "台股週四大漲。"
+
+
 def test_sunday_mail_uses_the_weekday_layout(monkeypatch):
     monkeypatch.setattr(mr.tw_holidays, "CLOSED", frozenset({"2027-01-01"}))
     page = mr.render_weekend_digest_html("2026-12-27 (Sun)", "", "", "", "", "<h2>接下來的日子</h2>",

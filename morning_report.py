@@ -23367,7 +23367,12 @@ def analyze_week_in_review(now_tpe, upcoming: Optional[list] = None) -> str:
         _LLM_DEADLINE = previous_deadline
     try:                                    # 休市日的「台股大漲」、上週的事寫成本週某一天(12-27 實信)
         import week_review
-        text = _week_themes.repair(text, now_tpe.date(), tw_holidays.CLOSED, week_review.open_archive(NEWS_MEMORY_DIR, now_tpe))
+        try:
+            archive = week_review.open_archive(NEWS_MEMORY_DIR, now_tpe)
+        except Exception as e:              # noqa: BLE001 - 存檔讀不到仍可核對休市日(外審 PR #118)
+            print(f"::warning::[weekend] 新聞存檔讀取失敗: {type(e).__name__}", file=sys.stderr)
+            archive = None
+        text = _week_themes.repair(text, now_tpe.date(), tw_holidays.CLOSED, archive)
     except Exception as e:                  # noqa: BLE001 - 核對不成仍寄原文
         print(f"::warning::[weekend] 回顧日期核對略過: {type(e).__name__}", file=sys.stderr)
     return text

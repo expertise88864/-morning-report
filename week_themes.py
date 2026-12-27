@@ -67,20 +67,19 @@ class Archive:
         for i, r in enumerate(self.rows):
             r["size"] = self._sum(r["words"])
             for w in r["words"]:
-                if count[w] <= max(20, len(self.rows) * _COMMON):
-                    self._where[w].append(i)
+                self._where[w].append(i)
 
     def _sum(self, words) -> float:
         return sum(self._weight.get(w, 1.0) for w in words)
 
     def same(self, words: set[str], least: float = _SAME) -> list[tuple[float, int]]:
         """[(相似度, 位置)],最像的在前。"""
-        size, shared = self._sum(words), collections.Counter()
-        for w in words:
-            for i in self._where.get(w, ()):
-                shared[i] += self._weight[w]
-        found = [(s / max(0.01, min(size, self.rows[i]["size"])), i) for i, s in shared.items()
-                 if len(words & self.rows[i]["words"]) >= 3]
+        size, limit = self._sum(words), max(20, len(self.rows) * _COMMON)
+        known = [w for w in words if w in self._where]
+        # 太常見的詞只是不拿來找候選;算分時兩則共有的詞全部要算,完全相同才會是 1(外審 PR #118)
+        near = {i for w in ([w for w in known if len(self._where[w]) <= limit] or known) for i in self._where[w]}
+        shared = ((i, words & self.rows[i]["words"]) for i in near)
+        found = [(self._sum(both) / max(0.01, min(size, self.rows[i]["size"])), i) for i, both in shared if len(both) >= 3]
         return sorted((x for x in found if x[0] >= least), key=lambda x: (-x[0], x[1]))
 
     def before(self, title: str) -> list[dict]:

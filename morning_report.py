@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import index_drivers as _drivers, market_rules as _rules, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -11500,7 +11500,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"  上漲家數佔比: {breadth.get('advance_ratio',0):.1f}%"
             f"（{_polish.breadth_label(breadth.get('advance_ratio', 0))[1]}）\n"
             f"  ※ ≥ 60% 普漲、≤ 40% 普跌;若指數漲但廣度低 = 少數權值股撐盤,健康度差。"
-            + _polish.big_move_rule(quotes.get("TAIEX_SESSION_PCT"), breadth, _session_wording.yesterday(quotes))
+            + _polish.big_move_rule(quotes.get("TAIEX_SESSION_PCT"), breadth, _session_wording.yesterday(quotes)) + _drivers.prompt_note(quotes.get("INDEX_DRIVERS"))
         )
     else:
         breadth_block = "（大盤廣度資料抓取失敗）"
@@ -11952,7 +11952,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 【TWSE 融資融券（Opt 4）】
 {margin_block}
 ※ 融資、融券只描述借錢買股與借券放空的增減，檢定過對後市沒有預測力：不得推論過熱、軋空或後市方向，也不得把「外資賣、散戶買」這類背離當成訊號。
-
+{_rules.prompt_note(quotes.get("MARKET_RULES"))}
 【一週動能對比（Opt 6）】
 {weekly_block}
 ※ 看 5 日累積漲跌幅，判斷昨日是「延續」或「逆轉」
@@ -21478,6 +21478,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     analysis_for_render, _reasons = _judged.take_reasons(analysis_for_render)   # 上次判斷的檢討,印在信的前段
     scenario_html = scenario_html or _data_watch.scenarios(quotes, dt.datetime.now(TPE))   # 模型沒寫成表格時由程式補(12-27)
+    scenario_html += _data_watch.note((quotes.get("NOWCAST") or {}).get("before")) if scenario_html else ""
     # 敘述-數字交叉驗證(僅記錄):戲劇性漲跌詞與實際幅度不符 → 印警告供監看
     try:
         _drama = _audit_dramatic_macro_claims(analysis_for_render, quotes.get("MACRO") or {})
@@ -21777,7 +21778,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
           <div style="font-size:14px;color:#0f172a;line-height:1.7;">
             {_polish.taiex_card_text(taiex_pred, quotes.get('TAIEX_SESSION_PCT'))}成交金額 <b>{quotes.get('TAIEX_SESSION_VALUE_YI') or breadth.get('total_value_yi',0):,.0f} 億</b><br>
             上漲 <b style="color:#dc2626;">{adv}</b>・下跌 <b style="color:#16a34a;">{dec}</b>・平盤 {unch} 檔<br>
-            上漲佔比 <b style="color:{b_color};">{adv_ratio:.1f}%</b>，{b_label}{_fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION"))}
+            上漲佔比 <b style="color:{b_color};">{adv_ratio:.1f}%</b>，{b_label}{_fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION"))}{_drivers.card(quotes)}
           </div>
         </div>
         """
@@ -22157,7 +22158,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _safe_block("今天要知道的事", deep_read.one_minute, _top)
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
-                              + _data_watch.render(_big.others(quotes)))
+                              + _data_watch.render(_big.others(quotes), (quotes.get("NOWCAST") or {}).get("after")))
                   + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
                   + deep_html)
 
@@ -24787,8 +24788,11 @@ def _phase_events_and_models(ctx) -> None:
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
     quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date(), tw0050)
+    quotes["INDEX_DRIVERS"] = _drivers.load(_http_get, quotes, _fetch_twse_stock_day_all(), _get_twse_listing_basics_cached())   # 誰推動指數(12-28)
+    quotes["MARKET_RULES"] = _rules.load(_http_get, quotes, str(target_session_date or ""))
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
+    quotes["NOWCAST"] = _nowcast.load(_http_get, quotes, now_tpe, _data_watch.upcoming(quotes, now_tpe))   # 通膨公布前後才讀
     quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。

@@ -66,7 +66,7 @@ def load(get, quotes: dict, now: dt.datetime) -> dict:
                 parts.append((name, value, before))
         except Exception as exc:   # noqa: BLE001 - 少一列分項
             print(f"[big-day] CPI 分項 {series} 讀取失敗: {type(exc).__name__}", flush=True)
-    return card(rows, parts, month.month, data_watch._session(quotes, when))
+    return card(rows, parts, month.month, data_watch._session(quotes, when) + str((quotes.get("NOWCAST") or {}).get("after") or ""))
 
 
 def card(rows: list, parts: list, month: int, session: str) -> dict:

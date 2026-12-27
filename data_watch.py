@@ -27,11 +27,11 @@ MAX_SHOWN = 4
 _EARLY, _MONTHLY, _LATE, _WEEKLY, _QUARTERLY = 55, 62, 80, 9, 150
 #: 行事曆標題 → (中文, 序列, 換算, 單位, 倍率, 期別上限, 走勢類別)。GDP 只收初值:修正值的日期和初值相同,分不出更新了沒有。
 SERIES = (
-    (r"^Core PCE Price Index m/m", "核心 PCE 月增率", "PCEPILFE", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^PCE Price Index m/m", "PCE 月增率", "PCEPI", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _EARLY, "prices"),
-    (r"^CPI m/m", "CPI 月增率", "CPIAUCSL", "pch", "%", 1, _EARLY, "prices"),
-    (r"^CPI y/y", "CPI 年增率", "CPIAUCNS", "pc1", "%", 1, _EARLY, "prices"),
+    (r"^Core PCE Price Index m/m", "核心 PCE 月增率", "PCEPILFE", "pch", "%", 1, _MONTHLY, "pce"),
+    (r"^PCE Price Index m/m", "PCE 月增率", "PCEPI", "pch", "%", 1, _MONTHLY, "pce"),
+    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _EARLY, "cpi"),
+    (r"^CPI m/m", "CPI 月增率", "CPIAUCSL", "pch", "%", 1, _EARLY, "cpi"),
+    (r"^CPI y/y", "CPI 年增率", "CPIAUCNS", "pc1", "%", 1, _EARLY, "cpi"),
     (r"^Core PPI m/m", "核心 PPI 月增率", "PPIFES", "pch", "%", 1, _EARLY, "prices"),
     (r"^PPI m/m", "PPI 月增率", "PPIFIS", "pch", "%", 1, _EARLY, "prices"),
     (r"^Average Hourly Earnings m/m", "平均時薪月增率", "CES0500000003", "pch", "%", 1, _EARLY, "prices"),
@@ -43,12 +43,16 @@ SERIES = (
     (r"^Unemployment Claims", "初領失業金人數", "ICSA", "lin", " 萬人", 0.0001, _WEEKLY, "slack"),
     (r"^Advance GDP q/q", "GDP 初值季增年率", "A191RL1Q225SBEA", "lin", "%", 1, _QUARTERLY, "growth"),
 )
-#: 走勢類別 → 高於與低於時(先動的市場, 台股可能反應)。條件式的說法,不寫幅度。
-_HOT = ("美債殖利率與美元先走高", "降息預期降溫，半導體與高本益比股票的評價受壓，加權與 2330 開盤偏弱")
-_COOL = ("美債殖利率與美元先回落", "降息預期升溫，半導體與高本益比股票的壓力減輕，加權與 2330 開盤偏強")
-_STRONG = ("美債殖利率先走高", "景氣擔憂降低，但降息預期也會降溫；先看費半往哪邊走")
-_SOFT = ("美債殖利率先回落", "降息預期升溫，但景氣擔憂也會升高；先看費半往哪邊走")
-_MOVES = {"prices": (_HOT, _COOL), "growth": (_STRONG, _SOFT), "slack": (_SOFT, _STRONG)}
+#: 走勢類別 → 高於與低於時(先動的市場, 台股可能反應)。升息或降息循環都說得通的寫法:「降息預期降溫」在 2026 年底已經過時。
+#: 只有核心 CPI 的反應測得到方向(2021 年起 71 次,而且仍有約一半的日子相反);PCE 測不到,其他沒有測過(2026-12-28 使用者同意)。
+_HOT = ("美債殖利率與美元先走高", "市場會押利率更高；過去費半與 0050 隔天開盤平均偏弱，但約一半的日子沒有跟著跌")
+_COOL = ("美債殖利率與美元先回落", "市場會押利率更低；過去費半與 0050 隔天開盤平均偏強，但不是每次都這樣")
+_SILENT = ("可能只有小幅變動", "過去公布後，費半與台股開盤都測不到固定反應")
+_UP = ("美債殖利率與美元先走高", "市場會押利率更高；先看費半往哪邊走")
+_DOWN = ("美債殖利率與美元先回落", "市場會押利率更低；先看費半往哪邊走")
+_STRONG = ("美債殖利率先走高", "景氣擔憂降低，但市場也會押利率更高；先看費半往哪邊走")
+_SOFT = ("美債殖利率先回落", "市場會押利率更低，但景氣擔憂也會升高；先看費半往哪邊走")
+_MOVES = {"cpi": (_HOT, _COOL), "pce": (_SILENT, _SILENT), "prices": (_UP, _DOWN), "growth": (_STRONG, _SOFT), "slack": (_SOFT, _STRONG)}
 
 
 def _known(title: str) -> tuple | None:
@@ -170,9 +174,15 @@ def remember(quotes: dict, now: dt.datetime) -> list[dict]:
 
 def prompt_block(quotes: dict) -> str:
     rows = [e["text"] for e in quotes.get("DATA_RESULTS") or [] if e["found"]]
+    rows += [said] if (said := (quotes.get("NOWCAST") or {}).get("after")) else []
     return ("\n【昨天公布的數據（程式從官方資料庫讀出,照抄不可改寫;不可寫成漲跌的唯一原因）】\n" + "\n".join(rows) + "\n") if rows else ""
 
 
-def render(rows: list | None) -> str:
-    lines = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 12px;">{htmllib.escape(e["text"])}</div>' for e in rows or [])
+def note(text: str | None) -> str:
+    return f'<div style="font-size:17px;line-height:1.7;margin:0 0 12px;">{htmllib.escape(text)}</div>' if text else ""
+
+
+def render(rows: list | None, after: str | None = None) -> str:
+    """`after` 是公布前模型估計的對照;沒有結果可寫時(CPI 已經在專版裡)不單獨出現。"""
+    lines = "".join(note(e["text"]) for e in rows or []) + (note(after) if rows else "")
     return f'<div style="font-size:15px;font-weight:700;color:{SUB};margin:0 0 6px;">數據公布的結果</div>{lines}<div style="height:12px;"></div>' if lines else ""

@@ -66,14 +66,14 @@ def _card_count(text: str, *, html: bool) -> int:
 INLINE_LIMITS = (("structural", 97_000), ("headings_only", 100_000))
 
 
-def build(analysis: str, html: str, manifest: dict, first_pass) -> str:
-    """依信的大小決定多少結構樣式留在行內;都放不下就全部收進樣式表。"""
+def build(analysis: str, html: str, manifest: dict, first_pass, most: float = float("inf")) -> str:
+    """依信的大小決定多少結構樣式留在行內;都放不下就全部收進樣式表。`most`:超過這個大小呼叫端會刪內容,先放棄行內樣式。"""
     import email_style_dictionary
     for name, limit in INLINE_LIMITS:
         try:
             keep = getattr(email_style_dictionary, name)
             out = finalize(analysis, first_pass(html, keep=keep), manifest, keep)
-            if len(out.encode("utf-8")) <= limit:
+            if len(out.encode("utf-8")) <= min(limit, most):
                 return out
         except Exception as exc:  # noqa: BLE001 - 少了行內樣式仍要寄得出去
             print(f"::warning::inline_structure_failed:{type(exc).__name__}", file=sys.stderr)

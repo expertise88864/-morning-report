@@ -22219,7 +22219,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         看到的都是**實際會寄出的大小** —— 否則溢位邏輯會照著虛胖的數字去砍
         區塊,而那些區塊其實塞得下。
         """
-        return _build_email(analysis, _theme.apply(_assemble_raw()), _RUN_MANIFEST, compact_inline_styles)
+        return _build_email(analysis, _theme.apply(_assemble_raw()), _RUN_MANIFEST, compact_inline_styles,
+                            float("inf") if overflow_mode == "full" else LIMIT_KB * 1024)
 
     def _assemble_raw() -> str:
         return f"""<!DOCTYPE html>
@@ -23538,7 +23539,7 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
         sports_html,
         journals_html,
     ) if s)
-    return _finalize_email("", compact_inline_styles(_theme.apply(f"""<!DOCTYPE html>
+    return _build_email("", _theme.apply(f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="utf-8">
@@ -23558,7 +23559,7 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
     </tr>
   </table>
 </body>
-</html>""")), _RUN_MANIFEST)
+</html>"""), _RUN_MANIFEST, compact_inline_styles)
 
 
 def _week_ahead_note(report_date: str) -> str:

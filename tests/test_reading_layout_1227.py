@@ -8,7 +8,9 @@ import brief_blocks as bb
 import email_content_audit as ea
 import email_mobile
 import email_style_dictionary as styles
+import morning_report as mr
 import render_utils as ru
+import report_polish as polish
 
 
 @pytest.mark.parametrize("title, expected", [
@@ -30,6 +32,16 @@ def test_the_first_sentence_becomes_the_headline_without_losing_a_word():
     assert head == "公司宣布在台中再蓋兩座廠"
     assert page.index("台積電（2330）") < page.index("公司宣布") and "全球晶圓代工龍頭" in page
     assert page.count("公司宣布在台中再蓋兩座廠") == 1 and "供應商的營收要等設備進廠" in page
+
+
+def test_the_only_sentence_before_what_to_watch_stays_in_the_body():
+    """兩句的新聞:第一句搬走後只剩「接下來看」,連它的小標都會不見(外審 PR #124)。"""
+    page = bb.reading(_news("台積電（2330）", "公司宣布在台中再蓋兩座廠。", "接下來看：1 月董事會的核准進度，以及後續資本支出怎麼規劃，供應商何時開始認列營收。"))
+    assert re.search(r'font-weight:700[^>]*>([^<]+)</div>', page)[1] == "台積電（2330）"
+    assert "公司宣布在台中再蓋兩座廠。" in page and ">接下來看</b>　1 月董事會" in page
+    longer = bb.reading(_news("台積電（2330）", "公司宣布在台中再蓋兩座廠。", "供應商的營收要等設備進廠。接下來看：1 月董事會的核准進度，以及後續資本支出怎麼規劃。"))
+    assert re.search(r'font-weight:700[^>]*>([^<]+)</div>', longer)[1] == "公司宣布在台中再蓋兩座廠"
+    assert "供應商的營收要等設備進廠。" in longer and ">接下來看</b>" in longer
 
 
 @pytest.mark.parametrize("title, first", [
@@ -65,6 +77,17 @@ def test_no_divider_when_there_is_little_after_the_core():
         assert "核心到這裡" not in bb.plain_headings(page)
 
 
+def test_the_sunday_digest_has_no_core_and_keeps_its_structure():
+    """週日第一段就是「接下來的日子」,本週回顧不是可以跳過的部分(外審 PR #124)。"""
+    page = mr.render_weekend_digest_html("2026-12-27 (Sun)", "", "<h2>體育快訊</h2>" + "字" * 90, "<h2>Podcast</h2>" + "字" * 90, "<h2>醫學新知</h2>字",
+                                         "<h2>接下來的日子</h2>字", week_review_html="<h2>本週預測回顧</h2>字<h2>本週回顧與下週展望</h2>" + "字" * 90)
+    shown = polish.display_pass(page)
+    assert "本週回顧與下週展望" in shown and "核心到這裡" not in shown and "重點約" not in shown
+    assert mr._RUN_MANIFEST["llm"]["email_html"]["structure_inline"] == "structural"
+    heads = re.findall(r"<h2\b[^>]*>", _no_sheet(page))
+    assert len(heads) >= 5 and all("font-weight:700" in h for h in heads)
+
+
 def test_a_minus_sign_never_starts_a_line():
     assert email_mobile.full_width("<b>費半近 5 日 -4.43%</b>") == "<b>費半近 5 日\u00a0-4.43%</b>"
     assert email_mobile.full_width("<i title='漲 -1'>A - B</i>") == "<i title='漲 -1'>A - B</i>"
@@ -93,6 +116,9 @@ def test_a_long_letter_keeps_less_inline_so_gmail_does_not_clip_it(monkeypatch):
     sizes = {n: len(ea.finalize("", ru.compact_inline_styles(_page(400), keep=k), {}, k).encode())
              for n, k in (("structural", styles.structural), ("headings_only", styles.headings_only), ("", None))}
     assert sizes["structural"] > sizes["headings_only"] > sizes[""]
+    monkeypatch.setattr(ea, "INLINE_LIMITS", (("structural", 10**9), ("headings_only", 10**9)))
+    page = ea.build("", _page(400), {}, ru.compact_inline_styles, sizes[""] + 1)     # 會刪內容的模式:先放棄行內樣式
+    assert len(page.encode()) == sizes[""]
     for limits, expected in (((sizes["structural"] - 1, sizes["headings_only"]), "headings_only"),
                              ((1, 1), "")):
         manifest = {}

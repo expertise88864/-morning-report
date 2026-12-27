@@ -23,6 +23,8 @@ def add(html: str) -> str:
     parts = re.split(r"(?=<h2\b)", html)
     names = [re.sub(r"<[^>]+>", "", re.sub(r"<span\b.*?</span>", "", p[:p.find("</h2>")], flags=re.S)).strip() for p in parts]
     core = [i for i, n in enumerate(names) if i and n.startswith(_CORE)]
+    if "一分鐘版" not in names[1:]:       # 週日綜合沒有核心段落:每一段都是主菜
+        return html
     if not core or len(parts) - core[-1] < 4 or "data-core" in html:
         return html
     cut = core[-1] + 1

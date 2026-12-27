@@ -1,4 +1,4 @@
-"""把美國官方公布的 FOMC 會議結束日換算成台北的決議公布時刻。"""
+"""把美國官方公布的 FOMC 會議結束日換算成台北的決議與會議紀要公布時刻。"""
 import datetime as dt
 from zoneinfo import ZoneInfo
 
@@ -10,10 +10,12 @@ MEETINGS_2027 = tuple(dt.date(2027, m, d) for m, d in ((1, 27), (3, 17), (4, 28)
 def events(meetings, start: dt.date, end: dt.date) -> list[dict]:
     result = []
     for meeting in meetings:
-        local = dt.datetime.combine(meeting, dt.time(14), ZoneInfo('America/New_York'))
-        taipei = local.astimezone(ZoneInfo('Asia/Taipei'))
-        if start <= taipei.date() <= end:
-            result.append({'date': taipei.date(), 'time': taipei.strftime('%H:%M'),
-                           'title': 'FOMC 利率決策（台北時間）',
-                           'note': '決策日前後美股波動放大', 'impact': 'high'})
+        # 會議紀要在決議後三週、同一時刻公布(聯準會官網)
+        for days, title, note in ((0, 'FOMC 利率決策（台北時間）', '決策日前後美股波動放大'),
+                                  (21, 'FOMC 會議紀要（台北時間）', '看委員對下次利率的分歧')):
+            local = dt.datetime.combine(meeting + dt.timedelta(days=days), dt.time(14), ZoneInfo('America/New_York'))
+            taipei = local.astimezone(ZoneInfo('Asia/Taipei'))
+            if start <= taipei.date() <= end:
+                result.append({'date': taipei.date(), 'time': taipei.strftime('%H:%M'),
+                               'title': title, 'note': note, 'impact': 'high'})
     return result

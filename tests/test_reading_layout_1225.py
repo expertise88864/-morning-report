@@ -220,3 +220,14 @@ def test_tomorrow_only_compares_news_paragraphs_not_the_numbers(tmp_path):
         f.write(page)
     said = "".join(report_polish.load_previous(tmp_path, dt.date(2026, 12, 29))["paragraphs"])
     assert "六百億美元" in said and "合約價季增一成五" in said and "接下來的日子" not in said and "經濟數據附預期值" not in said
+
+
+def test_a_long_holiday_is_shown_to_its_real_end():
+    """1/18 的信只看到 2/8,春節卻休到 2/10(2026-12-27 查出)。"""
+    import datetime as dt
+
+    import ahead
+    names = {f"2027-02-{d:02d}": "農曆春節" for d in (4, 5, 8, 9, 10)}
+    row, = ahead._closures(dt.date(2027, 1, 19), dt.date(2027, 2, 8), names, lambda d: False)
+    assert (row["date"], row["until"]) == (dt.date(2027, 2, 4), dt.date(2027, 2, 10))
+    assert ahead._closures(dt.date(2027, 1, 19), dt.date(2027, 2, 3), names, lambda d: False) == []

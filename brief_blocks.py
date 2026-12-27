@@ -139,9 +139,10 @@ def headline(summary: str, instead: str = "") -> str:
     text = _STANCE_HEAD.sub("", str(summary or "").strip())
     if str(summary or "").startswith("今日系統立場"):      # 立場不一致時的替代句,沒有論點也不是操作指令
         return str(instead) or text
-    parts = re.split(r"(?<=[，；。：,;])", text)
+    parts = re.split(r"(?<=[，；。：;])|(?<=,)(?!\d)", text)      # 「2,042 元」的逗號不是斷句(12/24)
     left = "".join(p for p in parts if not ACTION.search(p)).strip().rstrip("，；。：,;")
-    return str(instead) if instead and _visible(left) < 8 else left or text
+    # 只剩「等外資現貨連買再動作」這種半句(12/26),也不算論點
+    return str(instead) if instead and (_visible(left) < 8 or re.match(r"[等若再]", left)) else left or text
 
 
 def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:

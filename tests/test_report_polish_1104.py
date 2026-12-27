@@ -268,3 +268,19 @@ def test_prompt_limits_local_project_news():
     import prompt_profiles
     assert "簽約、規劃、炒周邊房市不寫" in open(mr.__file__, encoding="utf-8").read()
     assert "地方建設題材(超巨蛋" in open(prompt_profiles.__file__, encoding="utf-8").read()
+
+
+def test_monday_is_compared_with_saturday_not_only_the_sunday_digest(tmp_path):
+    """週日綜合信沒有分析段落;週一只讀到它的話,週六寫過的新聞會整批再來一次(2026-12-27 查出)。"""
+    import datetime as dt
+    import gzip
+
+    import report_polish
+    long = "聯發科調升全年營收展望，手機與車用晶片訂單都比上一季增加，法人認為庫存調整已經結束，明年第一季淡季不淡。"
+    for day, html in (("2026-12-26", f'<h2>昨夜三大重點</h2><p>{long}</p><a href="https://a.example/1">x</a><h2>台股波段觀察</h2><p>完</p>'),
+                      ("2026-12-27", '<h2>本週回顧</h2><a href="https://a.example/2">y</a>')):
+        with gzip.open(tmp_path / f"{day}.html.gz", "wt", encoding="utf-8") as handle:
+            handle.write(html)
+    seen = report_polish.load_previous(tmp_path, dt.date(2026, 12, 28))
+    assert seen["paragraphs"] == [long] and set(seen["links"]) == {"https://a.example/1", "https://a.example/2"}
+    assert report_polish.load_previous(tmp_path / "none", dt.date(2026, 12, 28)) == {}

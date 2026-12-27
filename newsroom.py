@@ -85,8 +85,11 @@ def split_prompt(prompt: str) -> dict:
     end = data.find("</UNTRUSTED_SOURCE_DATA>", news)
     if news < 0 or end < 0:
         raise Failed("prompt:news")
+    # 昨日回顧、跨日線索與歷史來源寫在「七之四」的規格裡;其他幾組、查核與結論也要引用前情,一起放進背景
+    memory = specs["七之四"].partition("\n")[2].partition("\n對照上方昨日紀錄")[0].strip()
     return {"data": data, "facts": facts, "specs": specs, "layout": prompt[at[4]:].strip(),
-            "background": data[:news].rstrip() + "\n\n" + data[end + len("</UNTRUSTED_SOURCE_DATA>"):].lstrip(),
+            "background": data[:news].rstrip() + "\n\n" + data[end + len("</UNTRUSTED_SOURCE_DATA>"):].lstrip()
+            + "\n\n" + memory,
             "rules": prompt[at[0]:at[1]].strip("═\n "), "frame": prompt[at[1]:at[3]].strip("═\n ")}
 
 
@@ -119,7 +122,7 @@ def parse_plan(text: str, known) -> dict:
     plan, used = {"line": "", "against": "", "topics": []}, set()
     rows = []
     for raw in str(text or "").splitlines():
-        cells = [c.strip() for c in re.split(r"[｜|]", raw.strip().lstrip("-*• ").strip())]
+        cells = [c.strip().strip("*").strip() for c in re.split(r"[｜|]", re.sub(r"^[\s\-*•]*(?:\d+[.、)]\s*)?", "", raw))]
         if cells[0] == "主軸" and len(cells) > 1 and not plan["line"]:
             plan["line"] = cells[1][:80]
         elif cells[0] == "反面" and len(cells) > 1:
@@ -214,6 +217,7 @@ def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
 def split_sections(text: str) -> dict:
     """成稿 → `{段名: 整段(含標題)}`;同名段落只取第一次。"""
     text = re.sub(r"(?m)^```\w*\s*$", "", str(text or ""))
+    text = re.sub(rf"(?m)^\*\*({_CN}、[^*\n]{{2,20}})\*\*\s*$", r"## \1", text)      # 標題寫成粗體
     heads, out = [m for m in _HEAD.finditer(text) if m[1] is None or m[1] in ORDER], {}
     for m, after in zip(heads, heads[1:] + [None]):
         block = text[m.start():after.start() if after else len(text)].strip()
@@ -258,7 +262,7 @@ def parse_issues(text: str, count: int) -> dict:
         number = re.search(r"\d+", cells[1]) if cells[0] == "問題" and len(cells) >= 4 else None
         if number and 1 <= int(number[0]) <= count:
             found.setdefault(int(number[0]), []).append(f"「{cells[2][:40]}」{'｜'.join(cells[3:])[:160]}")
-    if not found and "沒有問題" not in str(text or ""):
+    if not found and not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or "")):
         raise Failed("check:unreadable")
     return found
 
@@ -471,7 +475,7 @@ class Desk:
         reply = self._step("polish", lambda: self._send(
             base + "\n\n" + parts["rules"] + "\n\n" + parts["layout"] + "\n\n# 今天的主軸\n" + _brief(plan)
             + "\n\n# 草稿\n" + draft + "\n\n# 查核問題\n" + listed + POLISH))
-        if not _UNIT.search(reply) and "不用改" not in reply:
+        if not _UNIT.search(reply) and not re.search(r"(?:不用|無需|不需要?|不必)再?修?改", reply):
             raise Failed("polish:unreadable")
         pieces = _UNIT.split(reply)[1:]
         used = refused = 0

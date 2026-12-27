@@ -1,4 +1,6 @@
 """fetch_tw_top100_universe 測試：正常解析排名 / OpenAPI 失敗時 fallback。"""
+import pytest
+
 import morning_report as mr
 
 
@@ -332,6 +334,23 @@ def test_snapshot_uses_universe_codes(monkeypatch):
     mr.fetch_tw0050_snapshot(universe)
     assert captured["target_codes"] == {"2330", "2454"}
     assert "2330.TW" in captured["tickers"] and "2454.TW" in captured["tickers"]
+
+
+@pytest.mark.parametrize("days, want", [(60, 10.0), (15, None)])
+def test_the_month_change_starts_twenty_sessions_ago(monkeypatch, days, want):
+    """12/23 信把三個月的跌幅寫成「單月跌 39.18%」:基準要是 20 個交易日前,不是下載範圍的第一天。"""
+    import pandas as pd
+    closes = [200.0] * (days - 21) + [100.0] * 20 + [110.0] if days > 21 else [100.0] * (days - 1) + [110.0]
+    frame = pd.DataFrame({"Open": closes, "Close": closes, "Volume": [1000.0] * days},
+                         index=pd.bdate_range(end="2026-12-24", periods=days))
+    for name in ("fetch_twse_institutional", "fetch_twse_institutional_cumulative", "fetch_tw_monthly_revenue",
+                 "fetch_tdcc_major_holders", "fetch_tw_eps", "fetch_twse_short_balance", "_fetch_twse_margin_per_stock"):
+        monkeypatch.setattr(mr, name, lambda *a, **k: {}, raising=False)
+    monkeypatch.setattr(mr, "_fetch_twse_stock_day_all", lambda *a, **k: [])
+    monkeypatch.setattr(mr._oq, "align", lambda sub, code, rows: sub)
+    monkeypatch.setattr(mr.yf, "download", lambda *a, **k: pd.concat({"2330.TW": frame}, axis=1))
+    row, = mr.fetch_tw0050_snapshot({"2330": {"name": "台積電", "industry": "半導體業", "market_cap": 1e13}})
+    assert row["month_pct"] == want
 
 
 def test_parse_twse_historical_market_day():

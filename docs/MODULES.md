@@ -93,7 +93,7 @@
 | [`taiex_close`](../taiex_close.py) | 加權指數昨收:Yahoo ^TWII 少一天時改用證交所收盤 |
 | [`market_fresh`](../market_fresh.py) | 總經列的資料新鮮度 |
 | [`macro_observation_time`](../macro_observation_time.py) | 總經數據寫進文字時帶上它自己的日期,不讓舊資料看起來像最新報價 |
-| [`fomc_calendar`](../fomc_calendar.py) | 把美國官方公布的 FOMC 會議結束日換算成台北的決議公布時刻 |
+| [`fomc_calendar`](../fomc_calendar.py) | 把美國官方公布的 FOMC 會議結束日換算成台北的決議與會議紀要公布時刻 |
 | [`event_clock`](../event_clock.py) | 行事曆事件的共用時間過濾,與事件來源無關 |
 | [`calendar_uncertainty`](../calendar_uncertainty.py) | 只有日期、沒有時間的行事曆項目照樣顯示,不自行編造時間 |
 | [`scenario_window`](../scenario_window.py) | 情境預測的時間範圍一律由行事曆計算,不採用模型寫的日期 |

@@ -4619,8 +4619,9 @@ def fetch_tw0050_snapshot(universe: Optional[dict] = None,
                 if close < low20:
                     low20_break = True
 
-            month_first = safe_float(sub.iloc[0]["Close"])
-            month_pct = (close - month_first) / month_first * 100 if month_first else 0
+            # 20 個交易日前的收盤;原本拿三個月前那天當基準卻標成「月」(12/23 信:華邦電「單月跌 39%」,實際 +8.9%)
+            month_first = safe_float(sub.iloc[-21]["Close"]) if len(sub) >= 21 else None
+            month_pct = (close - month_first) / month_first * 100 if month_first else None
 
             # 5 日累積動能 + 20日MA 位置（看「結構是否健康」,避免追過熱)
             pct_5d = None
@@ -4679,7 +4680,7 @@ def fetch_tw0050_snapshot(universe: Optional[dict] = None,
                 "liquidity_eligible": bool(trade_value and trade_value >= TW_LIQUIDITY_MIN_TWD),
                 "high20_break": bool(high20_break),
                 "low20_break": bool(low20_break),
-                "month_pct": round(month_pct, 2),
+                "month_pct": round(month_pct, 2) if month_pct is not None else None,
                 # 新增:5日累積動能 + 距 MA20(看是否過熱)
                 "pct_5d": round(pct_5d, 2) if pct_5d is not None else None,
                 "ma20_dist_pct": round(ma20_dist_pct, 2) if ma20_dist_pct is not None else None,
@@ -11331,10 +11332,12 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             p5d = s.get("pct_5d")
             d20 = s.get("ma20_dist_pct")
             p5d_str = f" 5日{p5d:+5.2f}%" if p5d is not None else " 5日-"
+            p20 = s.get("month_pct")
+            p20_str = f" 20日{p20:+6.2f}%" if p20 is not None else " 20日-"
             d20_str = f" MA20{d20:+5.2f}%" if d20 is not None else " MA20-"
             rows.append(
                 f"{s['code']} {s['name']:<6} 收{s['close']:>8} "
-                f"日{s['day_pct']:+5.2f}% 月{s['month_pct']:+6.2f}%{p5d_str}{d20_str} "
+                f"日{s['day_pct']:+5.2f}%{p20_str}{p5d_str}{d20_str} "
                 f"量比{(str(s['vol_ratio']) if s['vol_ratio'] else '-'):>5} "
                 f"外資{s['foreign_lot']:+8.0f}張 "
                 f"投信{s['invest_lot']:+6.0f}張 "
@@ -16360,7 +16363,7 @@ def _render_event_timeline_html(active: list[dict], htmllib) -> str:
 # 顯示」,上限 3)與「建商動態」(合新建設/國雄建設);學區改精準校名
 # (明道中學/葳格/斗六高中)。全部查詢 2026-07-18 live 探活(36/14/8/84 則)。
 LOCAL_NEWS_QUERIES: list[tuple] = [
-    # 彰基/中國醫(使用者夫妻任職)整合於此(2026-07-15 拍板,自醫界卡遷入;
+    # 彰基/中國醫整合於此(2026-07-15 拍板,自醫界卡遷入;
     # 兩院的裁罰/感染等硬新聞仍會依一般規則上醫界卡,此處涵蓋建設/決策/一般消息)
     ("彰基/中國醫", "彰化基督教醫院 OR 彰基 OR 中國醫藥大學附設醫院 OR 中醫大附醫"),
     # 醫界追蹤(2026-08-29 使用者):台大「等床 12 天死亡」事件的後續 ——
@@ -18702,14 +18705,15 @@ def _render_local_news_html(local: dict) -> str:
     if not local:
         return ""
     import html as _h
+    from render_utils import safe_href      # 在地新聞的 Google 網址常超過 500 字,用 2048 的上限,不然會變成點了沒反應的空連結
     rows = []
     for label, items in local.items():
         lines = "".join(
             "<div style='font-size:13px;color:#334155;line-height:1.85;margin-top:4px;'>"
             "<span style='color:#94a3b8;'>・</span>"
-            + (f"<a href='{_h.escape(_safe_source_url(i.get('link')), quote=True)}' "
+            + (f"<a href='{_h.escape(link, quote=True)}' "
                f"style='color:#0f172a;text-decoration:none;'>{_h.escape(str(i.get('title', '')))}</a>"
-               if i.get("link") else _h.escape(str(i.get("title", ""))))
+               if (link := safe_href(i.get("link"), max_chars=2048)) else _h.escape(str(i.get("title", ""))))
             + "</div>"
             for i in items)
         rows.append(
@@ -19586,13 +19590,14 @@ def fetch_polymarket_pulse(now_tpe: Optional[dt.datetime] = None) -> list[dict]:
     #    which-company-has-best-ai-model-end-of-july-299,live 實測)。
     try:
         complete = []
-        ai_rows = _poly_outright("which-company-has-best-ai-model-end-of-2026",
+        ai_slug = f"which-company-has-best-ai-model-end-of-{now_tpe.astimezone(dt.timezone.utc).year}"
+        ai_rows = _poly_outright(ai_slug,
                                  top=5, min_prob=0.03, capture=complete)
         if ai_rows:
             _poly_annotate_deltas("pulse|年底最佳AI模型", ai_rows, now_tpe)
             rows.append({"label": "年底最佳 AI 模型",
                          "detail": _poly_prob_line(ai_rows), "outcomes": complete, "display_limit": len(ai_rows),
-                         "source_url": "https://polymarket.com/event/which-company-has-best-ai-model-end-of-2026"})
+                         "source_url": "https://polymarket.com/event/" + ai_slug})
     except Exception as e:
         print(f"[poly] 年度 AI 模型盤略過: {e}", file=sys.stderr)
     from polymarket_local_elections import fetch_rows

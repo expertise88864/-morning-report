@@ -211,7 +211,9 @@ _ANALYSIS_ENDS = ("台股波段觀察", "台股客觀關注", "近 5 日資金�
 
 
 def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
-    """前一封信寫過什麼:連結 + 分析段落(不含行情表與個股卡,那些數字每天都會再出現)。"""
+    """前一封信寫過什麼:連結 + 分析段落(不含行情表與個股卡,那些數字每天都會再出現)。
+    週日綜合信沒有分析段落:連結留著,再往前找到週六那封,不然週一會重寫週六寫過的新聞。"""
+    seen: dict = {}
     for back in range(1, lookback_days + 1):
         path = directory / f"{today - dt.timedelta(days=back)}.html.gz"
         if not path.exists():
@@ -223,8 +225,10 @@ def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
         start = text.find("昨夜三大重點")
         ends = [i for i in (text.find(m, start) for m in _ANALYSIS_ENDS) if i > 0]
         body = text[start:min(ends) if ends else 0] if start >= 0 else ""   # 找不到終點就不比,寧可少擋
-        return {"links": links, "paragraphs": [p.strip() for p in body.split("\n") if len(p.strip()) >= 40]}
-    return {}
+        seen = {"links": seen.get("links", []) + links, "paragraphs": [p.strip() for p in body.split("\n") if len(p.strip()) >= 40]}
+        if seen["paragraphs"]:
+            break
+    return seen
 
 
 _DOME = re.compile(r"超巨蛋|台中大巨蛋|台中巨蛋")

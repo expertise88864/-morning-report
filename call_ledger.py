@@ -57,18 +57,26 @@ def _closes(quotes: dict, key: str, before: str) -> list[tuple[str, float]]:
     return [(str(r[0]), float(r[1])) for r in rows if str(r[0]) < before]
 
 
-def _weekdays(start: dt.date, count: int) -> dt.date:
-    """從 start 起(含)第 count 個平日。"""
+def _open(key: str, day: dt.date) -> bool:
+    """這個市場這一天有沒有收盤;1/1 台股美股都休市,不能當到期日。"""
+    import tw_holidays
+    import us_market_session
+    shut = day.isoformat() in tw_holidays.CLOSED if key in ("TAIEX", "2330", "0050") else us_market_session._holiday(day)
+    return day.weekday() < 5 and not shut
+
+
+def _sessions(start: dt.date, count: int, key: str) -> dt.date:
+    """從 start 起(含)第 count 個有收盤的日子。"""
     day = start
     while True:
-        count -= day.weekday() < 5
+        count -= _open(key, day)
         if count <= 0:
             return day
         day += dt.timedelta(days=1)
 
 
-def _span(start: dt.date, end: dt.date) -> int:
-    return sum((start + dt.timedelta(days=i)).weekday() < 5 for i in range((end - start).days + 1))
+def _span(start: dt.date, end: dt.date, key: str) -> int:
+    return sum(_open(key, start + dt.timedelta(days=i)) for i in range((end - start).days + 1))
 
 
 def _moves(closes: list, days: int, below: bool) -> list[float]:
@@ -116,7 +124,7 @@ def _parse(text: str, today: dt.date) -> dict | None:
         key = next(k for i, k in enumerate(MARKETS) if found[f"k{i}"])
         if found["unit"] and not (key == "10Y" and found["unit"] in "%％"):
             continue
-        last_day, due = _weekdays(today, WINDOW), None
+        last_day, due = _sessions(today, WINDOW, key), None
         wrote = _DUE.search(text)
         if wrote:
             try:
@@ -126,6 +134,9 @@ def _parse(text: str, today: dt.date) -> dict | None:
                 due = None
         if not due or not today <= due <= last_day + dt.timedelta(days=2):
             due = last_day
+        while not _open(key, due) and due > today:      # 寫的日子剛好休市:退到前一個有收盤的日子
+            due -= dt.timedelta(days=1)
+        due = due if _open(key, due) else last_day
         return {"m": key, "op": "below" if found["below"] else "above", "lv": float(found["level"].replace(",", "")),
                 "due": due.isoformat()}
     return None
@@ -154,7 +165,7 @@ def _settle(calls: list, quotes: dict, today: str) -> tuple[list, list]:
         check = _parse(_plain(wrong), day) if day else None
         closes = _closes(quotes, check["m"], today) if check else []
         if check and closes and 0.5 < check["lv"] / closes[-1][1] < 2:
-            days, below = _span(day, _date(check["due"])), check["op"] == "below"
+            days, below = _span(day, _date(check["due"]), check["m"]), check["op"] == "below"
             chance, last = _chance(closes, max(days, 1), below, check["lv"]), closes[-1][1]
             done = check["lv"] >= last if below else check["lv"] <= last
             if done or chance is not None and not RARE <= chance <= OFTEN:
@@ -244,10 +255,12 @@ def said(quotes: dict, headline: str, today_calls: list, now: dt.datetime) -> di
 
 
 def carried(result: dict, today_calls: list) -> list:
-    """還沒到期的帶到下一封;今天寫了同一個市場同一個方向的,以今天的為準。"""
-    new = {(c.get("m"), c.get("op")) for c in today_calls if "lv" in c}
+    """還沒到期的帶到下一封。今天的條件一樣容易或更容易成立才取代舊的;放寬到更遠的價位,舊的仍要對答案。"""
+    def replaced(old: dict) -> bool:
+        return any(c.get("m") == old["m"] and c.get("op") == old["op"]
+                   and (c["lv"] >= old["lv"] if old["op"] == "below" else c["lv"] <= old["lv"]) for c in today_calls if "lv" in c)
     return [{k: c[k] for k in ("on", "t", "m", "op", "lv", "due", "px") if k in c} for c in (result or {}).get("calls") or []
-            if c["status"] == "open" and (c["m"], c["op"]) not in new]
+            if c["status"] == "open" and not replaced(c)]
 
 
 def corrections(quotes: dict, today: str) -> list[dict]:
@@ -271,7 +284,8 @@ def corrections(quotes: dict, today: str) -> list[dict]:
         if any(abs(value / rows[before] - 1) > 0.001 for value in own) or len(stored) == 2 and abs(stored[1] / rows[day] - 1) > 0.001:
             continue
         real = (rows[day] / rows[before] - 1) * 100
-        if abs(real - said) > 1 or real * said < 0 and abs(real - said) >= 0.5:
+        # 寫成 0(持平)卻有 0.5 以上的漲跌,和方向寫反一樣要更正(12/26 把 12/24 費半 −0.90% 寫成持平)
+        if abs(real - said) > 1 or real * said <= 0 and abs(real - said) >= 0.5:
             out.append({"name": name, "on": last["date"], "day": day, "said": said, "real": round(real, 2)})
     return out
 

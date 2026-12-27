@@ -5,6 +5,9 @@ import datetime as dt
 HIKE_TOTAL_SLUG = "how-many-fed-rate-hikes-in-2026-20260623190717369"
 HIKE_TOTAL_ZH = {f"{n} ({25 * n} bps)": f"累計{n}碼" for n in range(5)}
 HIKE_TOTAL_ZH["5+ (125+ bps)"] = "累計5碼以上"
+#: 2027 年的合約改成數「宣布升息幾次」,一次升 2 碼也只算一次(合約條文,2026-12-27 核對),名稱不可沿用「碼」。
+HIKE_COUNT_SLUG = "how-many-fed-rate-hikes-in-2027"
+HIKE_COUNT_ZH = {"0": "不升息", **{str(n): f"升息{n}次" for n in range(1, 8)}, "8+": "升息8次以上"}
 # 使用者 2026-10-15:升降息盤只列機率最高前三個(完整選項仍進快照)。
 DISPLAY_TOP = 3
 
@@ -47,22 +50,24 @@ def decision_rows(now, *, search, outright, annotate, format_line, is_future,
 
 
 def total_hikes_row(now, *, events, outright, annotate, format_line, is_future, warn):
-    """Verified 2026 contract measures 25bp units, not the count of meetings."""
+    """2026 年的合約數的是幾碼;美東跨年後換成 2027 年的合約,數的是幾次。"""
     # The calendar-year contract closes at US midnight, not Taipei midnight.
-    if now.astimezone(dt.timezone.utc) >= dt.datetime(2027, 1, 1, 4, 59, tzinfo=dt.timezone.utc):
-        return []
+    utc = now.astimezone(dt.timezone.utc)
+    slug, names, label = HIKE_TOTAL_SLUG, HIKE_TOTAL_ZH, "2026 全年累計升息幅度（1碼=25基點）"
+    if utc >= dt.datetime(2027, 1, 1, 4, 59, tzinfo=dt.timezone.utc):
+        slug, names, label = HIKE_COUNT_SLUG, HIKE_COUNT_ZH, "2027 全年升息次數"
     try:
-        found = events({"slug": HIKE_TOTAL_SLUG})
-        if not found or found[0].get("closed") or not is_future(found[0], now.astimezone(dt.timezone.utc)):
+        found = events({"slug": slug})
+        if not found or found[0].get("closed") or not is_future(found[0], utc):
             return []
         complete = []
-        options = outright(HIKE_TOTAL_SLUG, HIKE_TOTAL_ZH, top=DISPLAY_TOP, min_prob=0.0, capture=complete)
+        options = outright(slug, names, top=DISPLAY_TOP, min_prob=0.0, capture=complete)
         if not options:
             return []
-        annotate(f"pulse|{HIKE_TOTAL_SLUG}", options, now)
-        return [{"label": "2026 全年累計升息幅度（1碼=25基點）", "detail": format_line(options), "outcomes": complete,
+        annotate(f"pulse|{slug}", options, now)
+        return [{"label": label, "detail": format_line(options), "outcomes": complete,
                  "display_limit": len(options),
-                 "source_url": "https://polymarket.com/event/" + HIKE_TOTAL_SLUG}]
+                 "source_url": "https://polymarket.com/event/" + slug}]
     except Exception as exc:
         warn(f"Fed annual hikes: {exc}")
         return []

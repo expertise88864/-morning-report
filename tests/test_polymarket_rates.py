@@ -77,6 +77,18 @@ def test_total_contract_is_units_not_meetings_and_expires():
     before = dt.datetime(2027, 1, 1, 6, tzinfo=mr.TPE)
     assert rates.total_hikes_row(before, events=events, **opts)
     assert rates.total_hikes_row(before.replace(hour=13), events=events, **opts) == []
+
+
+def test_after_new_year_the_2027_contract_counts_hikes_not_units():
+    """2027 年的合約條文:一次宣布算一次,不論幾碼。元旦後不可從信裡消失,也不可寫成「碼」。"""
+    opts = helpers([], [])
+    def outright(slug, zh, **kwargs):
+        assert slug == rates.HIKE_COUNT_SLUG
+        return [{'name': zh['2'], 'prob': 38}]
+    opts['outright'] = outright
+    row, = rates.total_hikes_row(dt.datetime(2027, 1, 2, 6, tzinfo=mr.TPE), events=lambda _: [{'endDate': '2028-01-01T04:59:00Z'}], **opts)
+    assert row['label'] == '2027 全年升息次數' and row['detail'] == '升息2次 38%'
+    opts['outright'] = lambda *a, **k: []
     assert rates.total_hikes_row(NOW, events=lambda _: [{'closed': True}], **opts) == []
 
 

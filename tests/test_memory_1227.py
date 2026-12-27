@@ -73,8 +73,42 @@ def test_unfinished_calls_travel_with_the_next_mail_until_replaced():
     now = dt.datetime(2026, 12, 25, 6, 10, tzinfo=TPE)
     other = {"on": "2026-12-25", "t": "加權守穩", "m": "TAIEX", "op": "below", "lv": 36500.0, "due": "2026-12-31", "px": 37272.0}
     assert [c["t"] for c in cl.said(quotes, "標題", [other], now)["calls"]] == ["2330 開高後震盪", "加權守穩"]
-    newer = {**CALL, "on": "2026-12-25", "lv": 2100.0}
+    newer = {**CALL, "on": "2026-12-25", "lv": CALL["lv"] - 5}
     assert cl.said(quotes, "標題", [newer], now)["calls"] == [newer]
+
+
+def test_moving_the_goalposts_does_not_drop_the_earlier_call():
+    """12/28 說跌破 37,250 就是看錯,12/29 改寫 36,500;12/29 收 37,000 時,12/28 那條仍要認錯。"""
+    first = {"on": "2026-12-28", "t": "加權守得住", "m": "TAIEX", "op": "below", "lv": 37250.0, "due": "2026-12-31", "px": 38040.0}
+    second = {**first, "on": "2026-12-29", "lv": 36500.0}
+    kept = cl.carried({"calls": [{**first, "status": "open"}]}, [second])
+    assert kept == [first]
+    quotes = {"HISTORY": [{"date": "2026-12-29", "calls": kept + [second]}],
+              "MARKET_HISTORY": {"TAIEX": [["2026-12-28", 37900.0], ["2026-12-29", 37000.0]]}}
+    assert [(c["lv"], c["status"]) for c in cl.review(quotes, "2026-12-30")["calls"]] == [(37250.0, "wrong"), (36500.0, "open")]
+    assert cl.carried({"calls": [{**first, "status": "open"}]}, [{**second, "lv": 37500.0}]) == []
+
+
+@pytest.mark.parametrize("text, due", [
+    ("加權指數收盤跌破 37,250 點", "2027-01-04"),                  # 沒寫日期:第五個交易日,1/1 不算
+    ("加權指數收盤跌破 37,250 點（1/1 收盤前）", "2026-12-31"),     # 寫到休市日:退到前一個交易日
+    ("費半收盤跌破 9,300 點（1/1 收盤前）", "2026-12-31"),
+    ("加權指數收盤跌破 37,250 點（12/31 收盤前）", "2026-12-31"),
+])
+def test_a_deadline_never_falls_on_a_market_holiday(monkeypatch, text, due):
+    import tw_holidays
+    monkeypatch.setattr(tw_holidays, "CLOSED", frozenset({"2026-12-25", "2027-01-01"}))
+    assert cl._parse(text, dt.date(2026, 12, 28))["due"] == due
+
+
+def test_a_move_reported_as_flat_is_corrected():
+    """12/26 把 12/24 費半的 −0.90% 寫成持平。"""
+    quotes = {"HISTORY": [{"date": "2026-12-26", "sox_pct": 0.0, "headline": "x"}],
+              "MARKET_HISTORY": {"SOX": [["2026-12-23", 9831.27], ["2026-12-24", 9743.25]]}}
+    fix, = cl.corrections(quotes, "2026-12-28")
+    assert (fix["said"], fix["real"]) == (0.0, -0.9)
+    quotes["MARKET_HISTORY"]["SOX"][1][1] = 9800.0          # −0.32%:說持平不算錯
+    assert cl.corrections(quotes, "2026-12-28") == []
 
 
 def test_the_same_day_rerun_and_old_mails_are_not_the_previous_mail():
@@ -177,7 +211,7 @@ def test_doubtful_differences_are_not_corrected(rows, last):
 @pytest.mark.parametrize("summary, want", [
     ("中性，休兵買到時間，晶片禁令還沒落地", "休兵買到時間，晶片禁令還沒落地"),
     ("立場偏空：費半轉弱拖累台股，先降槓桿、不追高。", "費半轉弱拖累台股"),
-    ("週一觀望，等外資現貨連買再動作", "等外資現貨連買再動作"),
+    ("週一觀望，等外資現貨連買再動作", "川普要簽晶片禁令"),      # 剩下的半句仍是操作指令(12/26 實信)
     ("中性，不追高", "川普要簽晶片禁令"),
     ("今日系統立場：中性。方向尚未形成一致訊號，先等待量能與後續事件確認。價位估算見下方預測表。", "川普要簽晶片禁令"),
 ])

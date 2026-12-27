@@ -68,13 +68,16 @@ def _closures(start: dt.date, end: dt.date, names: dict, us_closed) -> list[dict
     """休市日;相同名稱的連續日子(春節)合成一列。"""
     rows: list[dict] = []
     day = start
-    while day <= end:
+    # 休市跨過視窗尾端(春節)時往後看完,才不會把結束日寫早
+    while day <= end or rows and (day - rows[-1].get("until", rows[-1]["date"])).days <= 3:
         taiwan, us = names.get(day.isoformat()), us_closed(day)
         if day.weekday() < 5 and (taiwan or us):
             who = "台股與美股休市" if taiwan and us else "台股休市" if taiwan else "美股休市"
             name = str(taiwan or "")
             title = who + (f"（{name}）" if name and "交易" not in name else "")
             last = rows[-1] if rows else None
+            if last and day > end and last["title"] != title:
+                break
             if last and last["title"] == title and (day - last.get("until", last["date"])).days <= 3:
                 last["until"] = day
             else:

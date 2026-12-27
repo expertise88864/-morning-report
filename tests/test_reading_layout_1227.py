@@ -126,3 +126,18 @@ def test_a_long_letter_keeps_less_inline_so_gmail_does_not_clip_it(monkeypatch):
         page = ea.build("", _page(400), manifest, ru.compact_inline_styles)
         assert manifest["llm"]["email_html"]["structure_inline"] == expected and len(page.encode()) == sizes[expected]
         assert _no_sheet(page).count("上漲") == 400
+
+
+@pytest.mark.parametrize("summary, want", [
+    ("中性，2330 近 2,042 元不追高、槓桿先降", "第一則重點的標題"),                 # 曾印成「2330 近 2」
+    ("中性，2330 收在 2,042 元、外資回補，槓桿先降", "2330 收在 2,042 元、外資回補"),
+    ("立場資料不足：週一觀望，等外資現貨連買再動作。", "第一則重點的標題"),
+])
+def test_the_headline_never_breaks_a_number_or_keeps_half_a_sentence(summary, want):
+    assert bb.headline(summary, "第一則重點的標題") == want
+
+
+def test_long_local_links_stay_clickable_and_missing_ones_are_plain_text():
+    url = "https://news.google.com/rss/articles/" + "A" * 900 + "?oc=5"
+    out = mr._render_local_news_html({"建設": [{"title": "長網址", "link": url}, {"title": "壞網址", "link": "javascript:1"}]})
+    assert f"href='{url}'" in out and "href=''" not in out and "壞網址" in out

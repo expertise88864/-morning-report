@@ -121,7 +121,23 @@ def numbered(text: str) -> str:
 
 
 def _flat(text: str) -> str:
-    return re.sub(r"[\W_]+", "", str(text or ""))
+    """去掉標點與空白再比對;數字的負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
+    parts = re.findall(r"-?\d[\d,]*(?:\.\d+)?|[^\W\d_]", re.sub("[−－](?=\\d)", "-", str(text or "")))
+    return "".join(f" {p.replace(',', '')} " if p[-1].isdigit() else p for p in parts)
+
+
+_DOWN = re.compile(r"跌|減|降|低|少|負|賣|空|縮|衰")
+
+
+def _same_direction(new: str, said: str) -> bool:
+    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。"""
+    signed = {(n.lstrip("+-"), n[0]) for n in re.findall(r"(?<!\d)[+-]\d[\d,]*(?:\.\d+)?", re.sub("[−－](?=\\d)", "-", said))}
+    for clause in re.split(r"[，。；、]", re.sub("[−－](?=\\d)", "-", new)):
+        for sign, number in re.findall(r"((?<!\d)[+-]|)(?<![\d.,])(\d[\d,]*(?:\.\d+)?)", clause):
+            known = {s for n, s in signed if n == number}
+            if len(known) == 1 and known != {sign or ("-" if _DOWN.search(clause) else "+")}:
+                return False
+    return True
 
 
 def _open_marks(text: str) -> tuple:
@@ -145,7 +161,7 @@ def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]
             new = new[1:-1]
         fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and not body.startswith(("#", ">"))
                 and new != body and _open_marks(new) == _open_marks(body) and not _LEAK.search(new)
-                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said)
+                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said) and _same_direction(new, said)
                 and 0.4 * len(body) <= len(new) <= 1.6 * len(body) + 10)
         if fine:
             parts[at] = old.replace(body, new)

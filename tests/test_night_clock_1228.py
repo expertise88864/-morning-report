@@ -48,6 +48,14 @@ def test_wrong_date_is_never_guessed():
         assert night_clock.prompt_note(quotes, "2026-12-28") == "" == night_clock.label(quotes, "2026-12-28")
 
 
+def test_an_unknown_us_close_is_not_called_closed():
+    """外審 PR #136:美股收盤日讀不到時,不可以說美股還沒交易過。"""
+    quotes = _quotes("2026/12/28")
+    quotes.pop("QQQ", None)
+    note = night_clock.prompt_note(quotes, "2026-12-28")
+    assert "台股還沒有交易過" in note and "台股與美股都" not in note and "不可寫美股有沒有反映" in note
+
+
 def test_us_trading_during_a_taiwan_holiday_moves_the_last_price():
     quotes = _quotes("2027/01/04", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-04")
     assert "1/6 清晨以後" in night_clock.prompt_note(quotes)

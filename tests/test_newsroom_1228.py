@@ -176,7 +176,8 @@ def test_the_redundant_half_is_cut_and_process_names_survive():
 
 @pytest.mark.parametrize("text", ["公告未揭露單價，目前無法判斷 1 月 14 日法說會是否上修資本支出。",
                                   "無人機訂單放量，今年出貨看增 30%，市場暫無法估算 2027 年毛利率能否守住 50%。",
-                                  "公司未公布單價，目前無法判斷是否影響毛利。", "記憶體缺貨延續到明年，市場無法估算影響多大。"])
+                                  "公司未公布單價，目前無法判斷是否影響毛利。", "公司未公布金額，目前無法估算影響但已停止接單。", "公司未公布金額，目前無法估算影響到何時。",
+                                  "記憶體缺貨延續到明年，市場無法估算影響多大。"])
 def test_a_half_that_says_something_else_is_never_cut(text):
     """外審 PR #136:刪贅句不可以連日期、數字或另一件事一起刪。"""
     assert prose_lint.trim(text) == text
@@ -230,6 +231,20 @@ def test_a_source_sentence_with_bars_is_not_pasted_into_the_closing():
     ("## 十二、一句話總結與展望\n", "十二、一句話總結與未來展望", "## 十二、一句話總結與展望\n")])
 def test_brackets_and_headings_survive_a_correction(old, new, out):
     assert _one(old, "台股週四外資買超主導盤勢", new)[0] == out
+
+
+def test_a_sign_or_decimal_point_can_never_be_flipped():
+    """外審 PR #136:比對原句時正負號被去掉,捏造的「+0.90%」曾通過,結論會寫成相反方向。"""
+    source, old = "費城半導體指數收盤 -0.90%，9,743.25 點", "費城半導體指數上一個交易日收盤持平。"
+    for quote, new in (("費城半導體指數收盤 +0.90%", "費城半導體指數上一個交易日收盤 +0.90%"),
+                       ("費城半導體指數收盤 -0.90%", "費城半導體指數上一個交易日收盤 +0.90%"),
+                       ("費城半導體指數收盤 -0.90%", "費城半導體指數上一個交易日收盤上漲 0.90%"),
+                       ("費城半導體指數收盤 -9.0%", "費城半導體指數上一個交易日收盤 -9.0%")):
+        assert nr.correct_closing(old, f"更正｜1｜{quote}｜{new}", source)[1] == 0, new
+    for new in ("費城半導體指數上一個交易日收盤下跌 0.90%", "費城半導體指數上一個交易日收盤 −0.90%"):
+        assert nr.correct_closing(old, f"更正｜1｜費城半導體指數收盤 -0.90%｜{new}", source)[1] == 1, new
+    dated = nr.correct_closing(old, "更正｜1｜2026-12-24 費城半導體指數收盤 -0.90%｜12 月 24 日費城半導體指數收盤，下跌 0.90%", "2026-12-24 " + source)
+    assert dated[1] == 1
 
 
 def test_each_view_stays_on_its_own_topic():

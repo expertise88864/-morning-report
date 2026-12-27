@@ -59,9 +59,12 @@ def prompt_note(quotes: dict | None, today: str | None = None) -> str:
     us = _day(((quotes or {}).get("QQQ") or {}).get("date"))
     closes = f"台股 {_md(night['start'])} 13:30、夜盤 {_md(night['end'])} 清晨 5 點" + (f"、美股 {_md(us)} 收盤(台北隔天清晨)" if us else "")
     seen = max(night["end"], us + dt.timedelta(days=1)) if us else night["end"]
+    # 美股收盤日讀不到就不替美股下結論:台股放長假時美股可能已經開過好幾天(外審 PR #136)
+    who = "台股與美股都" if us else "台股"
+    unknown = "" if us else "美股最近一次收盤是哪一天讀不到,不可寫美股有沒有反映。"
     return (text + f"  ※ 期交所把這一夜記在 {_md(night['booked'])},信上不可寫「{_md(night['booked'])} 夜盤」「昨晚夜盤」,寫「{_md(night['end'])} 清晨收盤的夜盤」。\n"
-            f"  ※ 最後的價格:{closes}。{_md(seen)} 清晨以後才出現的消息,台股與美股都還沒有交易過:"
-            "不可寫「夜盤已反映」「夜盤先跌是因為」這些消息,要寫「開盤才會第一次反映」。先看新聞的時間再下筆。\n")
+            f"  ※ 最後的價格:{closes}。{_md(seen)} 清晨以後才出現的消息,{who}還沒有交易過:"
+            "不可寫「夜盤已反映」「夜盤先跌是因為」這些消息,要寫「台股開盤才會第一次反映」。" + unknown + "先看新聞的時間再下筆。\n")
 
 
 def rewrite(text: str, quotes: dict | None, today: str | None = None) -> str:

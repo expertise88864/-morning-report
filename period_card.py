@@ -112,9 +112,9 @@ def year_facts(get, year: int, pause=time.sleep) -> dict:
     return out
 
 
-def _accuracy(history: list | None, start: str, end: str, least: int, title: str, since: str = "") -> str:
-    """開盤預估的平均誤差,和「直接拿昨收當答案」比。"""
-    parts = []
+def _accuracy(history: list | None, start: str, end: str, least: int, title: str, dated: bool = False) -> str:
+    """開盤預估的平均誤差,和「直接拿昨收當答案」比。`dated`:寫出從哪一天算起。"""
+    parts, began = [], []
     for name, (pred_key, open_key, prev_key) in forecast_review.FIELDS.items():
         days = {}
         for r in history or []:
@@ -126,10 +126,12 @@ def _accuracy(history: list | None, start: str, end: str, least: int, title: str
         if len(days) >= least:
             ours, naive = (sum(v[i] for v in days.values()) / len(days) for i in (0, 1))
             parts.append((name, len(days), ours, naive))
+            began.append(min(days))
     if not parts:
         return ""
     counts = {n for _, n, _, _ in parts}
     lost = [name for name, _, ours, naive in parts if ours >= naive]
+    since = f"{_short(min(began))} 起，" if dated else ""
     note = f"平均差多少，{since}{min(counts)}{'' if len(counts) == 1 else f'～{max(counts)}'} 個交易日" + (f"；{'、'.join(lost)}沒有贏過昨收" if lost else "") + ("；加權對的是 09:01 的指數" if any(name == "加權指數" for name, *_ in parts) else "")
     return (f'<h3>{title}</h3><div style="font-size:13px;line-height:1.6;color:{SUB};margin:0 0 6px;">{note}</div>'
             + table(("", "我們的預估", "直接用昨收"), [(name, f"{ours:.2f}%", f"{naive:.2f}%") for name, _, ours, naive in parts], "34%"))
@@ -143,23 +145,29 @@ def _judged(history: list | None, closes: dict, monday: str, sunday: str) -> lis
             key = (c.get("on"), c.get("t")) if isinstance(c, dict) else None
             if key and c.get("t") and monday <= str(c.get("on")) < sunday and key not in seen:
                 seen.add(key)
-                judged.append({**c, **call_ledger._judge(c, {"MARKET_HISTORY": closes}, sunday)})
+                # 這個市場的收盤沒抓到就是不知道,不能說成「還沒到期」(外審 PR #130)
+                blind = "lv" in c and not closes.get(c.get("m"))
+                judged.append({**c, **({"status": "unknown"} if blind else call_ledger._judge(c, {"MARKET_HISTORY": closes}, sunday))})
     return judged
 
 
 def spoken(history: list | None, day: dt.date) -> list[str]:
-    """給週日撰稿看:這週寫下的判斷與程式核對的結果(收盤價用成績單那一份)。"""
+    """給週日撰稿看:這週寫下的判斷與程式核對的結果(收盤價用成績單那一份)。沒抓到收盤就不給,成績單也沒有印。"""
+    if not _SEEN:
+        return []
     monday = day - dt.timedelta(days=day.weekday())
-    return [f"{_short(c['on'])}說「{c['t']}」→ {call_ledger._outcome(c)}" for c in _judged(history, _SEEN, str(monday), str(day))]
+    return [f"{_short(c['on'])}說「{c['t']}」→ {call_ledger._outcome(c)}" for c in _judged(history, _SEEN, str(monday), str(day))
+            if c["status"] != "unknown"]
 
 
 def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
     judged = _judged(history, closes, monday, sunday)
     if not judged:
         return ""
-    count = {s: sum(c["status"] == s for c in judged) for s in ("wrong", "held", "open")}
+    count = {s: sum(c["status"] == s for c in judged) for s in ("wrong", "held", "open", "event", "unknown")}
     text = _para(f"<b>這週寫下的 {len(judged)} 條判斷</b>：看錯 {count['wrong']} 條，到期沒有看錯 {count['held']} 條，還沒到期 {count['open']} 條"
-                 + (f"，另外 {len(judged) - sum(count.values())} 條要看事件。" if len(judged) > sum(count.values()) else "。"))
+                 + (f"，{count['event']} 條要看事件" if count["event"] else "")
+                 + (f"，{count['unknown']} 條沒有收盤價可以核對" if count["unknown"] else "") + "。")
     for c in [c for c in judged if c["status"] == "wrong"][:3]:
         text += _para(f"看錯：{_short(c['on'])}說「{htmllib.escape(c['t'])}」。{htmllib.escape(call_ledger._outcome(c))}")
     return text
@@ -266,8 +274,7 @@ def year_end(closes: dict, facts: dict, history: list | None, year: int) -> str:
     order = sorted(moves, key=lambda d: moves[d])
     largest = "".join(_para(f"<b>{_short(d)}　{moves[d]:+.2f}%（{points[d]:+,.0f} 點）</b>" + (f"<br>{CAUSES[d]}" if d in CAUSES else ""))
                       for d in sorted([*order[:2], *order[-2:]]))
-    first = min((str(r.get("target_session_date"))[:10] for r in history or [] if isinstance(r, dict) and r.get("target_session_date")), default="")
-    ours = _accuracy(history, start, end, 20, "我們自己的開盤預估準不準", f"{_short(first)} 起，" if first else "")
+    ours = _accuracy(history, start, end, 20, "我們自己的開盤預估準不準", dated=True)
     return (f"<h2>{year} 年終檢討</h2>" + _para(lead)
             + '<div style="height:14px;"></div>' + table(("", "年底<br>去年底", "全年", "最高", "最低"), _body(closes, start, end, cells), "24%")
             + "".join(_para(t) for t in (swing, money, rates) if t)

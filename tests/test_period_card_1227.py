@@ -75,6 +75,21 @@ def test_the_weeks_calls_are_scored_once():
     assert "12/22說「加權守得住」" in page and page.count("加權守得住") == 1
 
 
+def test_calls_without_prices_are_unknown_not_open(monkeypatch):
+    """週日抓不到收盤時,已經看錯的判斷不可以說成「還沒到期」(外審 PR #130)。"""
+    call = {"on": "2026-12-22", "t": "加權守得住", "m": "TAIEX", "op": "below", "lv": 200.0, "due": "2026-12-28", "px": 205.0}
+    event = {"on": "2026-12-24", "t": "看新聞", "w": "有沒有公告"}
+    history = [{"calls": [call, event]}]
+    gspc = {"GSPC": [("2025-12-31", 100.0), ("2026-12-18", 110.0), ("2026-12-24", 120.0)]}
+    page = _text(pc.week(gspc, {}, history, SUNDAY))
+    assert "還沒到期 0 條，1 條要看事件，1 條沒有收盤價可以核對。" in page
+    monkeypatch.setattr(pc, "_SEEN", gspc)
+    said = pc.spoken(history, SUNDAY)
+    assert len(said) == 1 and "看新聞" in said[0]
+    monkeypatch.setattr(pc, "_SEEN", {})
+    assert pc.spoken(history, SUNDAY) == []
+
+
 def test_flows_must_match_the_period_and_add_up():
     good = _flows("115年12月21日 至 115年12月24日 三大法人買賣金額統計表")
     assert pc.week_flow(lambda url, **k: Reply(good), dt.date(2026, 12, 21)) == {"外資": 10.0, "投信": -2.0}
@@ -131,6 +146,33 @@ def test_accuracy_says_which_forecast_lost_to_yesterdays_close():
     page = _text(pc._accuracy(history, "2026-12-21", "2026-12-27", 2, "準不準"))
     assert "台積電 5.00% 1.00%" in page and "台積電沒有贏過昨收" in page
     assert pc._accuracy(history, "2026-12-21", "2026-12-27", 3, "準不準") == ""
+
+
+def test_the_start_date_belongs_to_the_reviewed_year():
+    keys = pc.forecast_review.FIELDS["台積電"]
+    history = [dict(zip(("target_session_date", *keys), (day, 95.0, 100.0, 99.0))) for day in ("2026-05-15", "2027-01-04", "2027-01-05")]
+    page = _text(pc._accuracy(history, "2027-01-01", "2027-12-31", 2, "準不準", dated=True))
+    assert "1/4 起，2 個交易日" in page and "5/15" not in page
+
+
+@pytest.mark.parametrize("second", ["raise", None])
+def test_a_failed_retry_keeps_what_was_already_downloaded(second):
+    import pandas as pd
+    asked = []
+
+    class Yahoo:
+        @staticmethod
+        def download(symbols, **_):
+            asked.append(list(symbols))
+            if len(asked) == 2:
+                if second:
+                    raise OSError("429")
+                return None
+            days = pd.bdate_range("2026-10-01", periods=40)
+            return pd.DataFrame({(s, "Close"): [100.0] * 40 for s in symbols if s != "^SOX"}, index=days)
+
+    out = mr._mt.fetch(Yahoo)
+    assert "SOX" not in out and "TAIEX" in out and len(asked) == 2
 
 
 def test_dropped_symbols_are_downloaded_once_more():

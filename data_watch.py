@@ -116,7 +116,7 @@ def _actual(series: tuple, when: dt.datetime, get) -> float | None:
     reply.raise_for_status()
     day, value = reply.text.strip().splitlines()[-1].split(",")[:2]
     fresh = when.astimezone(_ET).date() - dt.date.fromisoformat(day) <= dt.timedelta(days=series[6])
-    return round(float(value) * series[5], 1) if fresh and value.strip() not in ("", ".") else None
+    return round(float(value) * series[5], 1) + 0.0 if fresh and value.strip() not in ("", ".") else None
 
 
 def _session(quotes: dict, when: dt.datetime) -> str:

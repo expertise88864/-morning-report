@@ -280,3 +280,7 @@ def test_look_back_survives_a_dead_source(capsys):
     quotes = {"HISTORY": [{"date": "2026-12-23", "data_watch": dw.upcoming({"EVENT_CALENDAR": [PCE]}, NOW)}]}
     cl.look_back(quotes, dt.datetime(2026, 12, 24, 6, 10, tzinfo=TPE), down)
     assert quotes["DATA_RESULTS"][0]["found"] is False and quotes["CALL_REVIEW"]["calls"] == []
+
+
+def test_a_tiny_decline_is_shown_as_zero_not_minus_zero():
+    assert "）：0%，" in _after("d,v\n2026-11-01,-0.012\n")["DATA_RESULTS"][0]["text"]

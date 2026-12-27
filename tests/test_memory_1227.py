@@ -349,3 +349,9 @@ def test_look_back_survives_a_dead_source(capsys):
 
 def test_a_tiny_decline_is_shown_as_zero_not_minus_zero():
     assert "）：0%，" in _after("d,v\n2026-11-01,-0.012\n")["DATA_RESULTS"][0]["text"]
+
+
+def test_a_call_title_is_not_cut_inside_a_number():
+    """「加權近 37,250 點不追高」曾會剩下「加權近 37」,還存進歷史隔天再引用(外審 PR #127)。"""
+    assert cl.cut_actions("加權近 37,250 點不追高") == "加權近 37,250 點不追高"
+    assert cl.cut_actions("加權守住 37,250 點，先降槓桿") == "加權守住 37,250 點"

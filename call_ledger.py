@@ -184,7 +184,7 @@ def _settle(calls: list, quotes: dict, today: str) -> tuple[list, list]:
 
 def cut_actions(title: str) -> str:
     """拿掉只寫操作指令的那一小段;整句都是指令時照原文(寧可照登也不留空)。"""
-    parts = re.split(r"(?<=[，；。：,;])", str(title or ""))
+    parts = re.split(r"(?<=[，；。：;])|(?<=,)(?!\d)", str(title or ""))
     left = "".join(p for p in parts if not bb.ACTION.search(p)).strip().rstrip("，；：,;")
     return left if len(_plain(left)) >= 6 else title
 

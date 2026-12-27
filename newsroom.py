@@ -117,12 +117,17 @@ PLAN = """
 """
 
 
+def _cells(raw: str) -> list[str]:
+    """「1. **選題**｜七｜…」→ 各欄;行首編號、項目符號與粗體都不影響內容。"""
+    return [c.strip().strip("*").strip() for c in re.split(r"[｜|]", re.sub(r"^[\s\-*•]*(?:\d+[.、)]\s*)?", "", raw))]
+
+
 def parse_plan(text: str, known) -> dict:
     """稿單 → `{"line", "against", "topics": [{"section", "title", "ids", "ask"}]}`。"""
     plan, used = {"line": "", "against": "", "topics": []}, set()
     rows = []
     for raw in str(text or "").splitlines():
-        cells = [c.strip().strip("*").strip() for c in re.split(r"[｜|]", re.sub(r"^[\s\-*•]*(?:\d+[.、)]\s*)?", "", raw))]
+        cells = _cells(raw)
         if cells[0] == "主軸" and len(cells) > 1 and not plan["line"]:
             plan["line"] = cells[1][:80]
         elif cells[0] == "反面" and len(cells) > 1:
@@ -258,11 +263,13 @@ def parse_issues(text: str, count: int) -> dict:
     """查核結果 → `{則號: [問題]}`;看不出結論就算這一步失敗。"""
     found: dict = {}
     for raw in str(text or "").splitlines():
-        cells = [c.strip() for c in re.split(r"[｜|]", raw.strip().lstrip("-*• "))]
+        cells = _cells(raw)
         number = re.search(r"\d+", cells[1]) if cells[0] == "問題" and len(cells) >= 4 else None
         if number and 1 <= int(number[0]) <= count:
             found.setdefault(int(number[0]), []).append(f"「{cells[2][:40]}」{'｜'.join(cells[3:])[:160]}")
-    if not found and not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or "")):
+    # 列了問題卻讀不出來時,不可因為結尾寫「其餘沒有發現問題」就當成沒事
+    if not found and (re.search(r"問題\**\s*[｜|]", str(text or ""))
+                      or not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or ""))):
         raise Failed("check:unreadable")
     return found
 

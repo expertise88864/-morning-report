@@ -348,3 +348,8 @@ def test_harmless_formatting_does_not_throw_the_whole_edition_away():
         assert nr.parse_issues(fine, 3) == {}
     with pytest.raises(nr.Failed):
         nr.parse_issues("我先看看稿子", 3)
+    # 查核列的格式也一樣放寬;讀不出來的問題不可被結尾的「沒有發現問題」蓋掉(外審 PR #127)
+    listed = nr.parse_issues("1. **問題**｜3｜「營收大增 50%」｜素材寫年增 5%\n其餘則數沒有發現問題。", 5)
+    assert list(listed) == [3] and "素材寫年增 5%" in listed[3][0]
+    with pytest.raises(nr.Failed):
+        nr.parse_issues("問題｜第三則｜營收寫錯\n其餘沒有發現問題。", 5)

@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -11343,7 +11343,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                 f"日{s['day_pct']:+5.2f}%{p20_str}{p5d_str}{d20_str} "
                 f"量比{(str(s['vol_ratio']) if s['vol_ratio'] else '-'):>5} "
                 f"外資{s['foreign_lot']:+8.0f}張 "
-                f"投信{s['invest_lot']:+6.0f}張 "
+                f"投信{s['invest_lot']:+6.0f}張{_facts.mark(s)} "
                 f"自營{s['dealer_lot']:+6.0f}張 "
                 f"總{s['total_lot']:+8.0f}張 | "
                 f"30日外資{s.get('foreign_30d_lot',0):+8.0f}張 "
@@ -11559,16 +11559,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
     # TAIFEX 外資台指期未平倉（Task E）
     taifex = quotes.get("TAIFEX_OI", {}) or {}
-    if taifex.get("foreign_oi_net") is not None:
-        taifex_block = (
-            f"  日期: {taifex.get('date','—')}\n"
-            f"  外資台指期未平倉淨額: {taifex.get('foreign_oi_net',0):+d} 口"
-            f"（正=淨多部位、負=淨空部位；絕對淨額逾 2 萬口僅標記規模，不能單憑此預測開盤）\n"
-            f"  投信淨額: {taifex.get('invest_oi_net',0):+d} 口\n"
-            f"  自營商淨額: {taifex.get('dealer_oi_net',0):+d} 口"
-        )
-    else:
-        taifex_block = "（TAIFEX 資料抓取失敗或未更新）"
+    taifex_block = _futures.prompt_block(taifex)      # 增減方向由程式寫(2026-12-28)
     # 大額交易人 + 台指選擇權 P/C(借鏡 node-twstock,TAIFEX OpenAPI;附加在期貨 block,只餵 LLM 不單獨渲染)
     lt = quotes.get("TAIFEX_LARGE_TRADERS", {}) or {}
     if lt.get("top10_net") is not None:
@@ -11581,13 +11572,13 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     if pcr.get("pc_oi_ratio") is not None:
         taifex_block += (
             f"\n  台指選擇權 Put/Call 比(未平倉): {pcr['pc_oi_ratio']}%"
-            f"（>100=未平倉偏 Put/避險偏空;極端偏高常是散戶過度避險 → 反向偏多訊號）")
+            f"（>100=未平倉偏 Put;檢定過,對隔天漲跌沒有預測力）")
 
     # Opt 4: 融資融券 block
     margin = quotes.get("MARGIN", {}) or {}
     if margin.get("margin_balance"):
         _bal, _prev = margin["margin_balance"] / 1e5, (margin.get("margin_balance_prev") or 0) / 1e5   # 千元 → 億元
-        margin_block = (f"  日期: {margin.get('date','—')}，融資餘額: {_bal:,.1f} 億元" + (f"，較前一交易日 {_bal - _prev:+,.1f} 億元" if _prev else "") + "（變動需與外資籌碼交叉判讀）")
+        margin_block = (f"  日期: {margin.get('date','—')}，融資餘額: {_bal:,.1f} 億元" + (f"，較前一交易日 {_bal - _prev:+,.1f} 億元" if _prev else "") + "")
     else:
         margin_block = "（融資融券資料抓取失敗）"
 
@@ -11955,12 +11946,12 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【TAIFEX 三大法人台指期未平倉（聚合部位資料）】
 {taifex_block}
-※ 外資台指期淨未平倉是交易類別的聚合部位；不得推斷同一交易人避險、今日開盤方向，或宣稱比現貨訊號更領先。先核對資料日期與日變化；缺資料就說不確定。
+※ 外資台指期淨未平倉是交易類別的聚合部位；不得推斷同一交易人避險、今日開盤方向，或宣稱比現貨訊號更領先。
+{_futures.RULE}
 
-【TWSE 融資融券（散戶情緒，Opt 4）】
+【TWSE 融資融券（Opt 4）】
 {margin_block}
-※ 融資增加=散戶積極做多（過熱反向指標）；融券增加=散戶看空（軋空反向指標）
-※ 與外資籌碼背離時為強訊號：外資買+散戶賣=強多 / 外資賣+散戶買=強空
+※ 融資、融券只描述借錢買股與借券放空的增減，檢定過對後市沒有預測力：不得推論過熱、軋空或後市方向，也不得把「外資賣、散戶買」這類背離當成訊號。
 
 【一週動能對比（Opt 6）】
 {weekly_block}
@@ -15505,10 +15496,10 @@ def _rule_based_events(today: dt.date, horizon_days: int = 7) -> list[dict]:
     events.extend(fomc_calendar.events((*FOMC_2026, *fomc_calendar.MEETINGS_2027), today, end))
     for probe in (today, (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)):
         y, m = probe.year, probe.month
-        settle = _third_weekday_of_month(y, m, 2)
+        settle = tw_holidays.on_or_after(_third_weekday_of_month(y, m, 2))   # 遇休市順延
         if today <= settle <= end:
             events.append({"date": settle, "time": "13:30", "title": "台指期/選擇權結算日",
-                           "note": "結算日波動天生較大,慎防尾盤急拉急殺", "impact": "high"})
+                           "note": "本月台指期與選擇權到期", "impact": "high"})
         if m in (3, 6, 9, 12):
             witch = _third_weekday_of_month(y, m, 4)
             if today <= witch <= end:
@@ -24779,8 +24770,7 @@ def _phase_events_and_models(ctx) -> None:
     #      保留原警示分級與門檻，方向仍需更多證據。
     try:
         if isinstance(taifex_oi, dict) and taifex_oi.get("foreign_oi_net") is not None:
-            prev_oi = next((h.get("taifex_foreign_oi") for h in reversed(history)
-                            if h.get("taifex_foreign_oi") is not None), None)
+            prev_oi = _futures.previous(taifex_oi, history)
             if prev_oi is not None:
                 taifex_oi["foreign_oi_prev"] = prev_oi
                 taifex_oi["foreign_oi_chg"] = taifex_oi["foreign_oi_net"] - prev_oi
@@ -24810,7 +24800,7 @@ def _phase_events_and_models(ctx) -> None:
     # 把 universe snapshot 也塞進 quotes,讓 render_html 可以畫「籌碼悄悄站隊 Top 10」
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
-    quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date())
+    quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date(), tw0050)
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
     quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版

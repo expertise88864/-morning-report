@@ -108,6 +108,7 @@
 | [`official_numbers`](../official_numbers.py) | 官方營收與財報數字 |
 | [`sector_rotation`](../sector_rotation.py) | 把既有的五日類股輪動資料彙整成摘要,純計算 |
 | [`market_facts`](../market_facts.py) | 兩句官方數字:三大法人現貨買賣超、美債 2 年期與實質利率 |
+| [`futures_desk`](../futures_desk.py) | 外資台指期淨空的說法:方向由程式寫,投信的反向部位一起列 |
 | [`co_move`](../co_move.py) | 利率、美元與股市今天是不是同方向、近 60 日的關係有多強 |
 | [`open_mood`](../open_mood.py) | 開盤氣氛與今天波動:取代信上的「立場:偏多／中性／偏空」 |
 

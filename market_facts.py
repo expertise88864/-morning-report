@@ -52,8 +52,33 @@ def rates(get, today: dt.date) -> dict:
             "two_change": round((two - before[1]) * 100)}
 
 
-def fetch(get, session: str, today: dt.date) -> dict:
-    out = {}
+def _offset(row: dict) -> float:
+    """外資與投信方向相反、張數幾乎相同(0.8～1.25 倍)且兩邊都至少 5 億元:回外資金額(億元),否則 0。"""
+    foreign, fund, close = (float(row.get(k) or 0) for k in ("foreign_lot", "invest_lot", "close"))
+    if foreign * fund >= 0 or not 0.8 <= abs(foreign / fund) <= 1.25 or min(abs(foreign), abs(fund)) * close / 1e5 < 5:
+        return 0.0
+    return foreign * close / 1e5
+
+
+def mark(row: dict) -> str:
+    return "（投信反向等量）" if _offset(row) else ""
+
+
+def offsets(rows: list | None) -> dict:
+    """ETF 換股期間外資與投信幾乎等量對作的合計(市值前 100 大)。12/24 外資買超 253 億,其中約 227 億是這種。
+
+    平常只有 0～4 檔;6 檔、總額 100 億、淨額 50 億以上才回(2026-10、12 月共 12 天驗過)。
+    """
+    both = sorted(((_offset(r), r) for r in rows or [] if _offset(r)), key=lambda pair: -abs(pair[0]))
+    foreign = sum(v for v, _ in both)
+    if len(both) < 6 or sum(abs(v) for v, _ in both) < 100 or abs(foreign) < 50:
+        return {}
+    return {"n": len(both), "外資": foreign, "投信": sum(float(r["invest_lot"]) * float(r["close"]) / 1e5 for _, r in both),
+            "names": [str(r.get("name") or r.get("code")) for _, r in both[:3]]}
+
+
+def fetch(get, session: str, today: dt.date, rows: list | None = None) -> dict:
+    out = {"offsets": offsets(rows)}
     for name, work in (("flows", lambda: flows(get, session)), ("rates", lambda: rates(get, today))):
         try:
             out[name] = work()
@@ -70,13 +95,21 @@ def _moved(bp: int) -> str:
     return f"升 {bp}bp" if bp > 0 else f"降 {-bp}bp" if bp < 0 else "持平"
 
 
+def _rest(money: dict, pair: dict | None) -> str:
+    if not pair:
+        return ""
+    rest = {k: money[k] - pair[k] for k in ("外資", "投信")}
+    left = "、".join(f"{k}約{'買' if v > 0 else '賣'}超 {abs(v):,.0f} 億元" for k, v in rest.items())
+    return f"其中 {pair['n']} 檔是外資和投信幾乎等量對作（{'、'.join(pair['names'])}等），比較像 ETF 換股或避險，不能當成看好或看壞；扣掉後{left}。"
+
+
 def sentences(facts: dict | None) -> list[str]:
     """給讀者看的一到兩句;給模型的也是同一份。"""
     out, facts = [], facts or {}
     money, rate = facts.get("flows"), facts.get("rates")
     if money:
         parts = [f"{k}{'買' if money[k] > 0 else '賣'}超 {abs(money[k]):,.0f} 億元" for k in ("外資", "投信", "自營商")]
-        out.append(f"{_day(money['date'])} 全市場法人：{'、'.join(parts)}。")
+        out.append(f"{_day(money['date'])} 全市場法人：{'、'.join(parts)}。" + _rest(money, facts.get("offsets")))
     if rate:
         gap = round((rate["ten"] - rate["two"]) * 100)
         out.append(f"{_day(rate['date'])} 美債 2 年期 {rate['two']:.2f}%，近 5 個交易日{_moved(rate['two_change'])}；"
@@ -93,6 +126,7 @@ def backing(block: str, facts: dict | None) -> str:
         side = "買超" if value > 0 else "賣超"
         if re.search(rf"{name}[^。；]{{0,20}}{side}", block):
             out.append(f"{name}{side} {abs(value):,.0f} 億元")
+    out += re.findall(r"扣掉後.*", "".join(sentences(facts)[:1])) if facts.get("offsets") and "扣掉" in block else []
     rate = facts.get("rates")
     if rate and re.search(r"年期|殖利率|實質利率", block):
         out += [f"{rate[k]:.2f}%" for k in ("two", "ten", "real")]
@@ -102,4 +136,6 @@ def backing(block: str, facts: dict | None) -> str:
 
 def prompt_note(quotes: dict) -> str:
     lines = sentences(quotes.get("MARKET_FACTS"))
+    if (quotes.get("MARKET_FACTS") or {}).get("offsets"):
+        lines = [*lines, "標了「投信反向等量」的股票，外資買賣超不可當成看好或看壞的理由；要寫就把兩邊張數一起寫。"]
     return "官方數字（照抄，不可自算；談「誰在買」以這裡的全市場金額為準）：" + "".join(lines) + "\n" if lines else ""

@@ -100,6 +100,13 @@ def closure_note(report_date: str, target: str) -> str:
     return f"今天台股休市{why}，以下預估是 {session.month}/{session.day}（週{'一二三四五六日'[session.weekday()]}）開盤"
 
 
+def on_or_after(day: dt.date) -> dt.date:
+    """`day` 當天或之後最近的台股交易日。"""
+    while day.weekday() >= 5 or day.isoformat() in CLOSED:
+        day += dt.timedelta(days=1)
+    return day
+
+
 def previous_session(day: dt.date) -> dt.date:
     """`day` 之前最近的台股交易日(跳過週末與休市日表;颱風等臨時休市無法事先得知)。"""
     day -= dt.timedelta(days=1)

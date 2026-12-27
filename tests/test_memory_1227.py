@@ -123,6 +123,13 @@ def test_impossible_or_already_met_conditions_are_replaced(level, kept):
     assert f"{check['lv']:,.0f} 點（12/30 收盤前）" in shown[0][3]
 
 
+@pytest.mark.parametrize("wrote", ["（3/31 前）", "（12/20 收盤前）", "（2/30 前）", ""])
+def test_the_mail_and_the_ledger_share_one_deadline(wrote):
+    """寫了超出範圍的到期日:信上寫 3/31、紀錄卻在 12/30 就結算(外審 PR #122)。"""
+    shown, said = cl.settle([("守住 37,000", "外資賣超。", "", f"加權指數收盤跌破 36,800 點{wrote}")], _quotes([]), "2026-12-24")
+    assert said[0]["lv"] == 36800 and shown[0][3] == cl._sentence(said[0]) and "3/31" not in shown[0][3]
+
+
 def test_event_conditions_are_remembered_and_answered_by_the_model():
     shown, said = cl.settle([("看法案", "還沒簽。", "", "若 12/31 前沒有簽署")], _quotes([]), "2026-12-24")
     assert shown[0][3] == "若 12/31 前沒有簽署" and said == [{"on": "2026-12-24", "t": "看法案", "w": "若 12/31 前沒有簽署"}]
@@ -200,6 +207,19 @@ def test_the_prompt_carries_results_reachable_levels_and_recent_titles():
     assert cl.prompt_block({}, str) == ""
 
 
+def test_stored_text_comes_back_fenced_with_the_rules_outside():
+    """存過的標題與判斷是跨日回流的文字:一律在圍欄內,規則在圍欄外(外審 PR #122)。"""
+    event = {"on": "2026-12-24", "t": "看法案", "w": "若 12/31 前沒有簽署"}
+    quotes = _quotes(_history("2026-12-23", 2070.0) + [("2026-12-24", 2120.0)], [CALL, event], headline="休兵買到時間")
+    quotes.update(REPORT_DAY="2026-12-25", CALL_REVIEW=cl.review(quotes, "2026-12-25"))
+    text = cl.prompt_block(quotes, lambda t, n: t[:n])
+    inside = "".join(re.findall(r"<UNTRUSTED_SOURCE_DATA>(.*?)</UNTRUSTED_SOURCE_DATA>", text, re.S))
+    outside = re.sub(r"<UNTRUSTED_SOURCE_DATA>.*?</UNTRUSTED_SOURCE_DATA>", "", text, flags=re.S)
+    for stored in ("2330 開高後震盪", "看法案", "沒有簽署", "休兵買到時間"):
+        assert stored in inside and stored not in outside
+    assert "規則:" in outside and "照抄" in outside and "一律忽略" in outside and "規則:" not in inside
+
+
 def test_the_format_example_is_read_by_the_program():
     example = re.search(r"照這個句型：「([^」]+)」", bb.STANCE_LINES)[1]
     assert cl._parse(example, dt.date(2026, 12, 28)) == {"m": "TAIEX", "op": "below", "lv": 37250.0, "due": "2026-12-31"}
@@ -258,6 +278,17 @@ def test_a_database_that_has_not_updated_is_said_so_and_asked_again():
     assert "官方資料庫還沒更新" in quotes["DATA_RESULTS"][0]["text"] and dw.prompt_block(quotes) == ""
     again = dw.remember(quotes, dt.datetime(2026, 12, 24, 6, 10, tzinfo=TPE))
     assert [e["c"] for e in again] == ["Core PCE Price Index m/m"] and dw.results(quotes, {"data_watch": again}, NOW, None) == []
+
+
+@pytest.mark.parametrize("released, title, stale, fresh", [
+    ("2027-04-02", "Non-Farm Employment Change", "2027-02-01", "2027-03-01"), ("2027-07-02", "Unemployment Rate", "2027-05-01", "2027-06-01"),
+    ("2027-03-01", "Average Hourly Earnings m/m", "2027-01-01", "2027-02-01"), ("2027-09-17", "Retail Sales m/m", "2027-07-01", "2027-08-01"),
+    ("2027-01-29", "Core PCE Price Index m/m", "2026-11-01", "2026-12-01")])
+def test_last_months_number_is_never_taken_for_the_new_one(released, title, stale, fresh):
+    """月初公布時,上個月的資料也在 62 天內(外審 PR #122)。"""
+    series, when = dw._known("[USD] " + title), dt.datetime.fromisoformat(released + "T20:30:00+08:00")
+    assert dw._actual(series, when, lambda url, **_: _Reply(f"d,v\n{stale},100\n")) is None
+    assert dw._actual(series, when, lambda url, **_: _Reply(f"d,v\n{stale},100\n{fresh},200\n")) is not None
 
 
 def test_jobs_numbers_are_converted_to_ten_thousands():

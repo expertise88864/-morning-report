@@ -118,15 +118,19 @@ def closes(quotes: dict) -> dict:
 
 
 def recall(quotes: dict, history: list | None) -> list:
-    """單日漲跌要等於「今天的收盤 ÷ 本報存過的前一個交易日收盤 − 1」;不符就以存過的為準。回傳改了哪些。"""
-    fixed = []
+    """單日漲跌要等於「今天的收盤 ÷ 本報存過的前一個交易日收盤 − 1」;不符就以存過的為準。回傳改了哪些。
+
+    兩個來源已經一致的不改(可能是分割,或本報那天存錯);收盤對不上的無法判斷,也不改。
+    """
+    fixed, status = [], quotes.get("SECOND_SOURCE") or {}
+    settled = {*(status.get("agreed") or ()), *(status.get("disagree") or ())}
     try:
         from pandas import bdate_range
 
         import bar_gaps
         for key, row in _rows(quotes).items():
             day, close = str(row.get("session") or row.get("date") or ""), row.get("close")
-            if not close or not day or row.get("error") or row.get("stale"):
+            if key in settled or not close or not day or row.get("error") or row.get("stale"):
                 continue
             last = dt.date.fromisoformat(day)
             shut = {d.date() for d in bar_gaps._NYSE.holidays(last - dt.timedelta(days=10), last)}
@@ -134,8 +138,8 @@ def recall(quotes: dict, history: list | None) -> list:
             before = [d for d in days if d not in shut][-1].isoformat()
             known = [c[1] for c in ((r.get("us_closes") or {}).get(key) for r in history or [])
                      if isinstance(c, list) and len(c) == 2 and c[0] == before and c[1]]
-            if not known:
-                continue
+            if not known or (key not in MACRO and row.get("prev_close") and abs(known[-1] / row["prev_close"] - 1) > 0.2):
+                continue        # 個股與 ETF 差兩成以上是分割或減資,不是漏一天
             pct = (close / known[-1] - 1) * 100
             if row.get("change_pct") is not None and abs(pct - row["change_pct"]) <= PCT_GAP:
                 continue

@@ -19,7 +19,7 @@ import week_themes
 PER_FEED, PER_QUERY = 50, 10
 #: 同一件事在一個名額層最多占幾格;兩則標題的字詞(罕見字詞權重高)重疊到三成算同一件事。
 PER_EVENT, SAME_EVENT = 2, 0.3
-_NUMBER = re.compile(r"(?<![\d.])\d[\d,]*(?:\.\d+)?")
+_NUMBER = re.compile(r"(?<![\d.])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?")
 
 
 def numbers(text: str) -> set[str]:

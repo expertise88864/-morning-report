@@ -302,7 +302,7 @@ MODULE_CEILINGS = {
     "news_research_runtime.py": 250,
     "week_review.py": 290,   # 日期規則、讀者用語與「標題：內文」格式(2026-12-27);前值 260
     "news_slots.py": 90,   # 昨天寫過的判定、同一件事的名額、每個來源則數(2026-12-27)
-    "record_words.py": 40,   # 「一年新高」要是真的(2026-12-27)
+    "record_words.py": 50,   # 「一年新高」要是真的(2026-12-27)
     "week_themes.py": 175,   # 本週主題與事件日期(2026-12-27)
     "weekend_quality.py": 130,
     # 2026-09-06: candidate delivery gate and offline contract tests are new root

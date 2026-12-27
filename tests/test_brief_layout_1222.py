@@ -217,7 +217,7 @@ def test_the_mail_puts_weather_first_then_conclusion_calls_and_forecast():
               "WEATHER": [{"name": "彰化市", "t_min": 11, "t_max": 22, "label": "有霧", "rain_prob": 0, "week": []}]}
     analysis = "## 十一、我的明確立場\n> **立場：中性**\n" + STANCE + "\n\n## 十二、一句話總結\n中性，不追高"
     page = mr.render_html(quotes, {"error": "x"}, {"mid": 2212.0, "last_2330": 2195.0}, analysis, "2026-12-22", "每日報")
-    order = [page.find(w) for w in ("台股晨報</h1>", "彰化市", "立場中性：不追高", "開盤預估", "今天的判斷")]
+    order = [page.find(w) for w in ("台股晨報</h1>", "彰化市", ">不追高</div>", "立場：中性", "開盤預估", "今天的判斷")]
     assert -1 not in order and order == sorted(order)
     assert "判斷｜" not in page
 

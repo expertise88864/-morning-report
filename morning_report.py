@@ -173,6 +173,7 @@ import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, marke
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
@@ -9829,7 +9830,7 @@ def detect_market_alerts(quotes: dict, fair: dict, predictions: dict, taifex_oi:
             "detail": (f"Absorption Ratio 近期標準化偏移 +{z:.1f}σ"
                        f"(AR={absorp.get('ar')}、{absorp.get('n_assets')}檔取前{absorp.get('n_factors')}主成分)。"
                        f"前幾主成分吃下的變異佔比快速上升 → 全市場連動性增強、分散避險效果下降,"
-                       f"小衝擊易全面擴散;Kritzman 實證此訊號常領先大盤回檔,操作宜降槓桿、提防多殺多。"),
+                       f"小衝擊易全面擴散;Kritzman 實證此訊號常領先大盤回檔。"),
         })
 
     # 3. 外資台指期淨空：日變化與現貨對照是相異指標。
@@ -11805,8 +11806,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     _p_mid = predictions.get("mid") if _p_ok else None
     _p_last = predictions.get("last_2330") if isinstance(predictions, dict) else None
     # 結論卡的 2330 / 00662 / 0050 三行操作建議已刪(2026-09-03 使用者:
-    # 價位在六段的表格裡就好)。只留十二段範例要用的 2330 中樞值。
-    _mid2330_txt = str(round(_p_mid)) if _p_mid else "（資料未提供）"
+    # 價位在六段的表格裡就好)。
 
     # PR-2 第二階段:系統立場計分區塊(Python 分數=權威;LLM 抄錄+解釋)。
     # CR-02:計算失敗只標未知,不可讓 LLM 補算成權威;其餘分析照常。
@@ -11932,7 +11932,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【跨市場表現（期間漲跌由程式計算，照抄不可自算）】
 {_mt.prompt_block(quotes) or "（今日未取得）"}
-{base_rates.prompt_note(quotes)}
+{base_rates.prompt_note(quotes)}{_judged.prompt_block(quotes, _external_text)}
 判讀規則：
 - VIX < 15 樂觀、15-20 中性、20-25 警戒、>25 恐慌
 - 百分位 < 30% 為低檔（偏多訊號）、> 70% 為高檔（偏空訊號）
@@ -12005,7 +12005,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【市場警告訊號（Task H）】
 {alerts_block}
-※ 如有 red 級警告，必須在「我的明確立場」段顯著提及並反映在操作建議中。
+※ 如有 red 級警告，必須在「我的明確立場」段顯著提及，並說明它對判斷的影響。
 
 【美股交易日狀態（影響全部美股訊號可信度）】
 {us_holiday_block}
@@ -12244,13 +12244,12 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 {_stance_format_block}
 ## 十二、一句話總結
 
-20 字內。給一句**具體可執行**的結論（含立場 + 動作）。
-**立場用詞必須與第十二段「立場標籤」完全一致（偏多／偏空／中性／資料不足）
-——不可另創說法**(標籤為「資料不足」時動作寫觀望或等資料,不可硬給方向)
-（不要用「樂觀/保守/審慎」等同義詞改寫,讓讀者一眼看到同一個立場詞；
- 風險或操作紀律可在動作裡補述,但開頭立場詞要一致）。
+這一行就是整封信的標題，16～32 字，寫今天的論點：一個事件或變化，加上它對哪個市場代表什麼、還缺什麼。
+讀者只看這一行，就要知道今天和昨天差在哪裡。資料不足時照樣寫論點，把限制留給導言。
+不寫立場詞（偏多／偏空／中性／資料不足由程式另外標示），不寫動作（不追、觀望、加減碼、降槓桿），也不寫價位。
+標題裡的事件一定要在正文出現過，不可比正文更肯定。
 
-範例：「偏多,2330 守穩 {_mid2330_txt} 元逢回加碼、台股科技類股順勢」（**2330 價位請用上方 Python 提供的新台幣中樞值，不可寫成美元 ADR 價**）
+範例：「休兵買到時間，晶片禁令還沒落地：週四的大漲先不當成新趨勢」
 {_bb.NEWS_LAYOUT}"""
 
 
@@ -21484,6 +21483,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render, _dated = ahead.take(analysis_for_render)   # 「日子」各行排進行事曆
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
+    analysis_for_render, _reasons = _judged.take_reasons(analysis_for_render)   # 上次判斷的檢討,印在信的前段
+    scenario_html = scenario_html or _data_watch.scenarios(quotes, dt.datetime.now(TPE))   # 模型沒寫成表格時由程式補(12-27)
     # 敘述-數字交叉驗證(僅記錄):戲劇性漲跌詞與實際幅度不符 → 印警告供監看
     try:
         _drama = _audit_dramatic_macro_claims(analysis_for_render, quotes.get("MACRO") or {})
@@ -21570,6 +21571,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         "在此基礎上，", stance_detail)
     stance_detail = "\n".join(x for x in (_polish.big_move_line(quotes.get("TAIEX_SESSION_PCT"), quotes.get("BREADTH"), _session_wording.yesterday(quotes)), stance_detail) if x)   # 分行:「> 立場」的記號才剝得掉(11-27)
     _stance_parts = _bb.split_stance(stance_detail)
+    _stance_parts["calls"], _said = _judged.settle(_stance_parts["calls"], quotes, str(report_date)[:10])
     analysis_for_render = _strip_llm_sections(
         analysis_for_render, ("我的明確立場", "一句話總結"))
     # 截斷是內容損失,要留痕;Podcast 只比對最後會顯示的分析。
@@ -22118,6 +22120,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
     # 七段照標籤寫時排成深度解讀與一分鐘版的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(analysis_for_render)
+    summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
+    quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
         deep_read.render(_top, lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
@@ -22158,8 +22162,11 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                              tw_holidays.closure_note(report_date, quotes.get("TARGET_SESSION")))
                   + weather_html
                   + _bb.lead(summary_text, _stance_parts["rest"], stance["label"] if _py_authority else "")
+                  + _safe_block("上次看錯了", _judged.front, quotes.get("CALL_REVIEW"), _reasons)
                   + forecast_html + _safe_block("今天要知道的事", deep_read.one_minute, _top)
-                  + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")))
+                  + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
+                              _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
+                              + _data_watch.render(quotes.get("DATA_RESULTS")))
                   + deep_html)
 
     truncation_notice = ""
@@ -24782,6 +24789,7 @@ def _phase_events_and_models(ctx) -> None:
     # 把 universe snapshot 也塞進 quotes,讓 render_html 可以畫「籌碼悄悄站隊 Top 10」
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
+    _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
     try:
@@ -25162,6 +25170,7 @@ def _phase_render(ctx) -> Optional[int]:
             "vix": (quotes.get("MACRO", {}) or {}).get("VIX", {}).get("close"),
             "sox_pct": (quotes.get("MACRO", {}) or {}).get("SOX", {}).get("change_pct"),
             "us_closes": _second.closes(quotes),   # 下一班核對前收用(12-27)
+            **(quotes.get("SAID") or {}),   # 標題、判斷與預告的數據,下一封對答案(12-27)
             "usdtwd": quotes.get("USDTWD"),
             # 標記今日 usdtwd 是否為 stale 昨值降級——供 _last_known_usdtwd 讀取時跳過,
             # 避免「昨值被當成新的真觀測」讓 max_age_days 護欄失效而無限延用(Codex review)。

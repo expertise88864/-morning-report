@@ -28,7 +28,9 @@ GROUPS: tuple = (
 #: 前收與歷史日線同一口徑的市場(期貨換月、匯率官方值、利率不同口徑,不拿來補)
 _EXACT_PREV = {"TAIEX", "SOX", "TSM", "VIX", "N225", "KOSPI", "SSE"}
 PERIODS = (("d5", 5), ("m1", 21))
-_SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows}
+#: 不顯示在表裡,只給判斷帳本(call_ledger)核對用。
+_LEDGER_ONLY = {"2330": "2330.TW", "0050": "0050.TW"}
+_SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows} | _LEDGER_ONLY
 
 
 def fetch(yf) -> dict:

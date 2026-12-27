@@ -52,7 +52,7 @@ def _get(url, **kwargs):
         return _Reply(_tw_page())
     assert url == ed.FRED and "headers" not in kwargs and "api_key" not in kwargs["params"]
     want = (kwargs["params"]["id"], kwargs["params"]["transformation"])
-    value = {("CPIAUCSL", "pch"): "0.3", ("CPIAUCSL", "pc1"): "3.1", ("PAYEMS", "chg"): "-50",
+    value = {("CPIAUCSL", "pch"): "0.3", ("CPIAUCNS", "pc1"): "3.1", ("PAYEMS", "chg"): "-50",
              ("UNRATE", "lin"): "4.6", ("JTSJOL", "lin"): "7620"}.get(want, "-0.2")
     return _Reply(f"observation_date,{want[0]}\n2026-10-01,9.9\n2026-11-01,{value}\n")
 

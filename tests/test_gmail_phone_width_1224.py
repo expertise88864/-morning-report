@@ -56,7 +56,7 @@ def test_a_day_missing_from_the_price_history_does_not_shift_the_index_changes()
 def test_front_blocks_use_the_full_width_without_a_number_column():
     page = bb.calls([("2330 今日參考 2,042 元", "夜盤上漲。", "", "站上 2,076 元")] * 3)
     assert "<table" not in page and [f"{i}. 2330 今日" in page for i in (1, 2, 3)] == [True] * 3
-    assert "<table" not in bb.lead("今天觀望", "", "中性") and "立場中性：今天觀望" in bb.lead("今天觀望", "", "中性")
+    assert "<table" not in bb.lead("今天觀望", "", "中性") and "立場：中性" in bb.lead("今天觀望", "", "中性")
 
 
 def test_mail_shell_has_no_second_frame_or_minimum_width():

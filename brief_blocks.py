@@ -18,8 +18,8 @@ from market_table import table
 STANCE_LINES = """**第 3 行 — 導言（2～3 句，合計 120 字內）**：昨天台股與美股發生什麼，哪幾項訊號互相確認、哪幾項矛盾。每句必附數據並以句號結束，不用分號串接，不重複下面的判斷。
 **第 4 行起 — 兩個判斷**：恰好兩行，每行照這個格式，用全形直線分成五格，不換行；第一格固定寫「判斷」兩個字，不可換成主題名稱：
 - 判斷｜結論｜根據｜反面證據｜看錯條件
-結論 20 字內，要說得出位置、時間或動作，不可只寫「偏多」，也不可只重複開盤預估的數字。根據 1～2 句，附數據並寫出「傳導機制」：把指標一路推到本報涵蓋的個股與 ETF，例：「VIX 16.2(低檔)→成長股估值折扣收斂→台股科技類股定價偏多」。反面證據 1～2 句，寫今天資料裡與結論相反的訊號；真的沒有才寫「目前沒有相反的訊號」。看錯條件寫一個看得到的數字或事件（例：收盤站上某價位、某數據高於預期），不可寫「情況改變」。
-兩行依序回答：大盤或 2330 接下來一兩個交易日的方向與理由；資金、籌碼或利率透露的風險，以及該怎麼做。
+結論 20 字內，要說得出位置或時間，不可只寫「偏多」，也不可只重複開盤預估的數字。根據 1～2 句，附數據並寫出「傳導機制」：把指標一路推到本報涵蓋的個股與 ETF，例：「VIX 16.2(低檔)→成長股估值折扣收斂→台股科技類股定價偏多」。反面證據 1～2 句，寫今天資料裡與結論相反的訊號；真的沒有才寫「目前沒有相反的訊號」。看錯條件優先寫價位，照這個句型：「加權指數收盤跌破 37,250 點（12/31 收盤前）」，一格只寫一個；市場限加權指數、台積電（2330）、0050、費半、台積電 ADR、標普 500、那斯達克100、美債10年期殖利率、VIX，價位從【看錯條件可用的價位】的範圍內挑。只有判斷本身繫於某個事件時才改寫事件，並寫明日期。隔天的信會用收盤價回頭對答案。
+兩行依序回答：大盤或 2330 接下來一兩個交易日的方向與理由；資金、籌碼或利率透露的風險，並說明這對未來幾天與未來幾個月各代表什麼（0050 與 2330 看半導體，00662 看那斯達克；幾個月的前提沒有改變就直說）。只談資訊，結論與根據都不寫買賣、加減碼、追不追價或降槓桿。
 **再一行 — 跨市場**：- 跨市場｜用 2 句解讀【跨市場表現】的 5 日與今年變化，先講結論，再指出哪兩個市場互相矛盾或互相確認。期間漲跌只能抄那張表，不可自行計算。
 """
 
@@ -45,6 +45,8 @@ _SCENE = re.compile(r"^[\s>*\-•]*情境\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+
 _ROW = re.compile(r"^[\s>]*([-*•]\s+|\d+(?:[、)]\s*|\.(?!\d)\s*))?\**([^|｜\s][^|｜]*[｜|].+)$")
 _LABEL_PREFIX = re.compile(r"^(?:結論|理由|根據|反面證據|看錯的?條件|什麼情況代表看錯)\s*[:：]\s*")
 _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+#: 標題與判斷不寫操作指令(2026-12-27 使用者:「不再寫『降槓桿』這類動作」)。
+ACTION = re.compile(r"槓桿|[加減]碼|不追|追價|追高|觀望|逢[低高]|停[損利]|布局|進場|出場|抱緊|[買賣]進|賣出")
 _TAIL_LINKS = re.compile(r"(?:\s*\[[^\]\n]+\]\(https?://[^)\s]+\))+\s*$")
 
 
@@ -128,13 +130,23 @@ def header(report_date: str, weekday: str, clock: str, note: str = "", title: st
             + (f'<div style="font-size:15px;line-height:1.6;margin-top:6px;font-weight:700;color:{INK};">{htmllib.escape(note)}</div>' if note else "") + "</div>")
 
 
+_STANCE_HEAD = re.compile(r"^(?:今日系統立場\s*[:：]\s*)?(?:立場)?\s*[:：]?\s*(?:偏多|偏空|中性|資料不足)\s*[，,：:。、]\s*")
+
+
+def headline(summary: str, instead: str = "") -> str:
+    """標題寫今天的論點(2026-12-27 使用者):拿掉開頭的立場詞與「降槓桿」這類動作;剩不下一句話時用第一則重點的標題。"""
+    text = _STANCE_HEAD.sub("", str(summary or "").strip())
+    if str(summary or "").startswith("今日系統立場"):      # 立場不一致時的替代句,沒有論點也不是操作指令
+        return str(instead) or text
+    parts = re.split(r"(?<=[，；。：,;])", text)
+    left = "".join(p for p in parts if not ACTION.search(p)).strip().rstrip("，；。：,;")
+    return str(instead) if instead and _visible(left) < 8 else left or text
+
+
 def lead(summary: str, rest: str, label: str = "") -> str:
-    """一分鐘版的開頭:立場一句、導言兩三句。總結沒寫出立場時補在前面。"""
-    if label and re.match(re.escape(label) + r"[，,：:。、]", summary):
-        summary = f"立場{label}：{summary[len(label):].lstrip('，,：:、。 ')}"
-    elif label and label not in summary:
-        summary = f"立場{label}：{summary}" if summary else f"立場{label}"
-    head = (f'<div style="font-size:21px;font-weight:700;line-height:1.5;margin:0 0 10px;">{_inline(summary)}</div>' if summary else "")
+    """一分鐘版的開頭:標題一句(今天的論點)、立場小標籤、導言兩三句。"""
+    head = f'<div style="font-size:21px;font-weight:700;line-height:1.5;margin:0 0 6px;">{_inline(summary)}</div>' if summary else ""
+    head += f'<div style="font-size:13px;line-height:1.5;color:{SUB};margin:0 0 12px;">立場：{htmllib.escape(label)}</div>' if label else ""
     lines, sources = [], []
     for line in str(rest or "").split("\n"):
         line, names = _cut_sources(re.sub(r"^[\s>]*(?:[-*•]\s+)?", "", line))
@@ -144,8 +156,8 @@ def lead(summary: str, rest: str, label: str = "") -> str:
     return f'<h2>一分鐘版</h2><div data-block="conclusion">{head}{body}</div>' if head or body else ""
 
 
-def calls(items: list, history: str = "") -> str:
-    """兩個判斷:根據、反面證據、看錯的條件。`history` 是程式算的歷史對照,放在第一個判斷。"""
+def calls(items: list, history: str = "", before: str = "") -> str:
+    """兩個判斷:根據、反面證據、看錯的條件。`history` 是程式算的歷史對照,放在第一個判斷;`before` 是上次判斷的結果。"""
     rows = ""
     for i, item in enumerate(items, 1):
         cut = [_cut_sources(x) for x in item]
@@ -154,7 +166,7 @@ def calls(items: list, history: str = "") -> str:
                  + deep_read.labelled([(name, text + ("。" if re.search(r"[\u4e00-\u9fff\w%）]$", text) else "")) for name, text in (
                      ("根據", why), ("反面證據", against), ("歷史對照", _inline(history) if i == 1 else ""), ("看錯的條件", wrong)) if text])
                  + _source_line([n for _, names in cut for n in names]) + "</div>")
-    return f"<h2>今天的判斷</h2>{rows}" if rows else ""
+    return f"<h2>今天的判斷</h2>{before}{rows}" if rows or before else ""
 
 
 _SCENE_SECTION = re.compile(r"(?ms)^#{1,3}\s*七之三、[^\n]*\n(.*?)(?=^#{1,3}\s|\Z)")
@@ -180,9 +192,14 @@ def take_scenarios(text: str) -> tuple[str, str]:
             event = _cells(line.lstrip("#>*- "))
     if len(rows) != 3 or not event:
         return left, ""
+    return left, scene_table(event, rows)
+
+
+def scene_table(event: list, rows: list) -> str:
+    """關鍵數據的三種情況;模型寫的與程式補的(data_watch)共用。`rows` 是已跳脫的 HTML。"""
     body = table(("結果", "先動的市場", "台股可能反應"), rows, "26%").replace("align=right", "align=left")
-    return left, ("<h2>關鍵數據的三種情況</h2>"
-                  f'<div style="font-size:13px;color:{SUB};margin:-6px 0 6px;">{_inline("　".join(event))}</div>' + body)
+    return ("<h2>關鍵數據的三種情況</h2>"
+            f'<div style="font-size:13px;color:{SUB};margin:-6px 0 6px;">{_inline("　".join(event))}</div>' + body)
 
 
 _ITEM = re.compile(r"<(p|li)\b[^>]*>(.*?)</\1>", re.S)

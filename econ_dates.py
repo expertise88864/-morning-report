@@ -40,7 +40,7 @@ _BEA_NAMES = {"Gross Domestic Product": "GDP", "Personal Income and Outlays": "P
 #: 代號 → (標題, 影響, 當週日曆裡同一項數據的寫法, 前值要查的 (序列, 單位, 說法))。
 #: 標題裡的英文縮寫由 econ_terms 換成「中文（英文）」。
 RELEASES = {
-    "CPI": ("美國CPI", "high", r"\bCPI\b", (("CPIAUCSL", "pch", "月增 {:.1f}%"), ("CPIAUCSL", "pc1", "年增 {:.1f}%"))),
+    "CPI": ("美國CPI", "high", r"\bCPI\b", (("CPIAUCSL", "pch", "月增 {:.1f}%"), ("CPIAUCNS", "pc1", "年增 {:.1f}%"))),
     "JOBS": ("美國非農就業與失業率", "high", r"Non-?\s?Farm Employment|Nonfarm|Unemployment Rate",
              (("PAYEMS", "chg", "新增 {:.1f} 萬人"), ("UNRATE", "lin", "失業率 {:.1f}%"))),
     "PPI": ("美國PPI", "medium", r"\bPPI\b", (("PPIFIS", "pch", "月增 {:.1f}%"),)),

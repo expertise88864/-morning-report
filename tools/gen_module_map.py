@@ -53,7 +53,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "reader_price_causality_guard conclusion_guard figure_guard record_words stance_authority stance_score_alignment stance_score_claims "
      "quality_rejection_detail llm_postprocess"),
     ("9. 觀察點與備援延續", "昨天說要觀察的事,今天有沒有交代。",
-     "legacy_watch watch_assessment watch_expiry fallback_delivered fallback_recap fallback_recap_runtime "
+     "call_ledger data_watch legacy_watch watch_assessment watch_expiry fallback_delivered fallback_recap fallback_recap_runtime "
      "fallback_watch_gap"),
     ("10. 給讀者的文字整理", "標題、排序、用語與來源連結;不改證據、不改分數。",
      "analysis_render analysis_render_depth card_curation editorial_priority reader_editorial reader_fact_labels "

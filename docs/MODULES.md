@@ -216,6 +216,8 @@
 
 | 模組 | 負責什麼 |
 |---|---|
+| [`call_ledger`](../call_ledger.py) | 判斷帳本:記住每天信上的兩個判斷,到期前用收盤價對答案,看錯就在下一封的前段寫「看錯了」和原因 |
+| [`data_watch`](../data_watch.py) | 重大美國數據:公布前一定列出三種情況,公布後隔天一定對照結果 |
 | [`legacy_watch`](../legacy_watch.py) | 備援路徑的觀察點跨日追蹤 |
 | [`watch_assessment`](../watch_assessment.py) | 觀察點檢討不完整時的保守顯示方式,共用且不改 state |
 | [`watch_expiry`](../watch_expiry.py) | 觀察點到期的唯讀診斷,依已知交易日計算 |

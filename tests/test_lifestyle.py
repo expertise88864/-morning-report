@@ -1229,6 +1229,23 @@ def test_run_weekend_digest_skips_when_no_new_content(monkeypatch):
                        str(mr.DELIVERY_RECEIPT_FILE)]],         "無內容的週日沒有更新 manifest → 看門狗會誤報"
 
 
+def test_the_2027_outlook_is_sent_even_when_everything_else_is_missing(monkeypatch):
+    """展望只有 1/3 這一天能出現:沒有其他新內容、或本週回顧壞掉,都不能讓它消失(外審 PR #133)。"""
+    import datetime as dt
+    bodies = []
+    _stub_weekend_sources(monkeypatch, podcast=[])
+
+    def broken(*a, **k):
+        raise ValueError("回顧壞了")
+    monkeypatch.setattr(mr, "_render_week_review_html", broken)
+    monkeypatch.setattr(mr, "archive_report_html", lambda *a, **k: None)
+    monkeypatch.setattr(mr, "send_email", lambda *a: bodies.append(" ".join(map(str, a))))
+    monkeypatch.setattr(mr, "mark_podcast_episodes_shown", lambda eps: None)
+    monkeypatch.setattr(mr, "_git_commit_and_push_state", lambda *a, **k: None)
+    assert mr.run_weekend_digest(dt.datetime(2027, 1, 3, 6, 0, tzinfo=mr.TPE)) == 0
+    assert len(bodies) == 1 and "2027 展望" in bodies[0]
+
+
 def test_sunday_polymarket_alone_sends_daily_and_monday_comparison(monkeypatch, tmp_path):
     import datetime as dt
     from polymarket_pulse_history import prepare

@@ -23633,7 +23633,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     if not polymarket_html and not _weekend_digest_has_content(sports, podcast_eps, journals, now_tpe,
                                        alerts=cwa_alerts,
                                        suspension=suspension,
-                                       week_review_ready=_wr_ready):
+                                       week_review_ready=_wr_ready or _outlook.today(now_tpe.date())):
         print("[weekend] 無新增體育/Podcast/颱風警報/停班課 → 本週日不寄信")
         # r2(Codex,P1):**這條路徑也必須更新 manifest**。批#69 的看門狗判定
         # 「今天有沒有跑」靠的就是它,而我寫在看門狗裡的理由正是
@@ -23694,12 +23694,12 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         # 2026-12-27 使用者:回顧段前放本週成績單;抓不到行情才退回原本的預測回顧表(11-02)
         week_review_html = ((_safe_block("本週成績單", _period.sunday, yf, _http_get, load_history_state() or [], now_tpe.date())
                              or _safe_block("週回顧", _render_weekly_recap_html, load_history_state() or [], now_tpe.date()))
-                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib)
-                            + _safe_block("2027 展望", _outlook.render, now_tpe.date()))
+                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib))
     except Exception as e:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_week_review")
         week_review_html = ""
+    week_review_html += _safe_block("2027 展望", _outlook.render, now_tpe.date())   # 只出現一天,不跟著回顧段一起失敗
 
     _mark_phase("週末:公報/政策解析")
 

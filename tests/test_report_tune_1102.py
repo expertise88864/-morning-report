@@ -101,12 +101,9 @@ def test_legacy_world_block_lists_severe_events_first():
     news = [{"title": "東部海域地震規模5.6 最大震度宜蘭花蓮3級", "source": "中央社國際"},
             {"title": "美國阿拉巴馬州美式足球賽場外爆槍響　1死8傷", "source": "中央社國際"},
             {"title": "伊朗軍方宣稱　若與美國爆發新戰事恐比先前更漫長", "source": "中央社國際"}]
-    import world_severity as ws
-    first = sorted(news, key=lambda x: -ws.rank(x.get("title")))[0]["title"]
-    assert first.startswith("伊朗軍方")
-    import inspect
-    assert "world_severity.rank" in inspect.getsource(mr._build_prompt) or \
-        "world_severity.rank" in open(mr.__file__, encoding="utf-8").read()
+    import world_desk
+    order = [n["title"][:4] for n in world_desk.pick(news, lambda n: "中央社國際")]
+    assert order.index("東部海域") > order.index("伊朗軍方")
 
 
 def test_editorial_order_puts_minor_incidents_behind_real_events():

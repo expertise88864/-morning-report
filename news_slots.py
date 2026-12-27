@@ -53,9 +53,9 @@ class Told:
         return False
 
 
-def spread(items: list, limit: int, per_event: int = PER_EVENT) -> list:
-    """依原順序取 `limit` 則,同一件事超過 `per_event` 則的先讓位;位子有剩才補回來。"""
-    if len(items) <= limit:
+def spread(items: list, limit: int, per_event: int = PER_EVENT, refill: bool = True) -> list:
+    """依原順序取 `limit` 則,同一件事超過 `per_event` 則的先讓位;位子有剩才補回來(`refill=False` 不補)。"""
+    if refill and len(items) <= limit:
         return list(items)
     words = [week_themes.tokens(n.get("title")) for n in items]
     seen = collections.Counter(w for group in words for w in group)
@@ -74,7 +74,7 @@ def spread(items: list, limit: int, per_event: int = PER_EVENT) -> list:
             events.append(event := [])
         event.append(i)
         (taken if len(event) <= per_event else spare).append(i)
-    chosen = taken[:limit] + spare[:max(0, limit - len(taken))]
+    chosen = taken[:limit] + (spare[:max(0, limit - len(taken))] if refill else [])
     return [items[i] for i in sorted(chosen)]
 
 

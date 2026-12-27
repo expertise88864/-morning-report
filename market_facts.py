@@ -81,7 +81,7 @@ def sentences(facts: dict | None) -> list[str]:
         gap = round((rate["ten"] - rate["two"]) * 100)
         out.append(f"{_day(rate['date'])} 美債 2 年期 {rate['two']:.2f}%，近 5 個交易日{_moved(rate['two_change'])}；"
                    f"10 年期比 2 年期{'高' if gap >= 0 else '低'} {abs(gap)}bp。"
-                   f"10 年期實質利率（扣掉通膨預期）{rate['real']:.2f}%，近 5 個交易日{_moved(rate['real_change'])}；這個數字越高，高本益比股票的壓力越大。")
+                   f"10 年期實質利率（扣掉通膨預期）{rate['real']:.2f}%，近 5 個交易日{_moved(rate['real_change'])}；這個數字影響的是長期評價，不是單日漲跌的原因。")
     return out
 
 

@@ -932,11 +932,11 @@ def test_every_world_category_keeps_its_four_slots():
     import news_coverage
     cats = [label[3:] for label, _, _ in gnews_registry.QUERIES if label.startswith("世界-")] + ["中央社國際"]
     assert set(cats) == set(news_coverage.WORLD)        # 拆出的類別也要有取材保留名額
-    news = [{"source": c if c == "中央社國際" else f"世界-{c}", "title": f"{c}消息{i}", "published": "2026-12-22"}
-            for c in cats for i in range(5)]
+    news = [{"source": c if c == "中央社國際" else f"世界-{c}", "title": "".join(chr(0x4E00 + 997 * (5 * k + i) % 19000 + j * 211) for j in range(9)), "tag": c, "published": "2026-12-22"}
+            for k, c in enumerate(cats) for i in range(5)]     # 每則標題的字都不同:同一件事最多兩則
     blk = mr._build_prompt(_empty_quotes(), {"error": "x"}, {"error": "x"}, news, [], "").split("【昨日世界大事新聞")[1]
     for c in cats:
-        assert f"{c}消息3" in blk and f"{c}消息4" not in blk, c
+        assert sum(n["title"] in blk for n in news if n["tag"] == c) == 4, c
 
 
 def test_world_items_excluded_from_market_buckets():

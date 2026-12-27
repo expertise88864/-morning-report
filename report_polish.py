@@ -210,6 +210,19 @@ def drop_reported_earnings(events: list, news: list, today: dt.date) -> list:
 _ANALYSIS_ENDS = ("台股波段觀察", "台股客觀關注", "近 5 日資金輪動", "個股排名", "Podcast 重點", "體育快訊", "在地快訊")
 
 
+def _without_tables(raw: str) -> str:
+    return re.sub(r"<!--NUM_START-->.*?<!--NUM_END-->", "", raw, flags=re.S)   # 深度解讀後面的行事曆與市場數字
+
+
+def written(raw: str) -> list:
+    """一封存檔信的分析段落(純文字);找不到終點就回空,寧可少擋。"""
+    text = htmllib.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(?:p|li|div|tr|h\d)>", "\n", _without_tables(raw))))
+    start = text.find("昨夜三大重點")
+    ends = [i for i in (text.find(m, start) for m in _ANALYSIS_ENDS) if i > 0]
+    body = text[start:min(ends) if ends else 0] if start >= 0 else ""
+    return [p.strip() for p in body.split("\n") if len(p.strip()) >= 40]
+
+
 def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
     """前一封信寫過什麼:連結 + 分析段落(不含行情表與個股卡,那些數字每天都會再出現)。
     週日綜合信沒有分析段落:連結留著,再往前找到週六那封,不然週一會重寫週六寫過的新聞。"""
@@ -219,13 +232,9 @@ def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
         if not path.exists():
             continue
         raw = gzip.open(path, "rt", encoding="utf-8").read()
-        raw = re.sub(r"<!--NUM_START-->.*?<!--NUM_END-->", "", raw, flags=re.S)   # 深度解讀後面的行事曆與市場數字
+        raw = _without_tables(raw)
         links = [htmllib.unescape(u) for u in re.findall(r'href="([^"]+)"', raw)]
-        text = htmllib.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(?:p|li|div|tr|h\d)>", "\n", raw)))
-        start = text.find("昨夜三大重點")
-        ends = [i for i in (text.find(m, start) for m in _ANALYSIS_ENDS) if i > 0]
-        body = text[start:min(ends) if ends else 0] if start >= 0 else ""   # 找不到終點就不比,寧可少擋
-        seen = {"links": seen.get("links", []) + links, "paragraphs": [p.strip() for p in body.split("\n") if len(p.strip()) >= 40]}
+        seen = {"links": seen.get("links", []) + links, "paragraphs": written(raw)}
         if seen["paragraphs"]:
             break
     return seen
@@ -262,13 +271,19 @@ def fresh_news(news: list, previous: dict | None, today=None) -> list:
     return kept
 
 
+#: 名字後面還接著這些字就是另一款模型(K3.2 與 K3.2 Flash)。
+_OTHER_MODEL = r"(?![A-Za-z0-9]|\.\d|[\s\-]*(?:flash|pro|mini|max|lite|turbo|coder|thinking|ultra|nano|preview|helium)\b)"
+
+
 def fresh_model_rows(rows: list, previous: dict | None) -> list:
     """OpenRouter 近 14 日新模型每天都在清單上;昨天寫過的那一筆不再給。"""
     text = "\n".join((previous or {}).get("paragraphs") or [])
 
     def told(row) -> bool:
+        # 目錄寫 `anthropic/claude-opus-5.6`,信裡寫「Claude Opus 5.6」:去掉廠商名,連字號、點與空白都當成同一種(12-27,同一價格報了五天)
         match = re.search(r"上架\s+(\S+?):", str(row))
-        return bool(match and match[1] in text)
+        parts = [re.escape(p) for p in re.split(r"[\-_.]+", match[1].split("/")[-1]) if p] if match else []
+        return bool(parts) and bool(re.search(r"[\s\-_.·]*".join(parts) + _OTHER_MODEL, text, re.I))
     return [r for r in rows or [] if not told(r)]
 
 

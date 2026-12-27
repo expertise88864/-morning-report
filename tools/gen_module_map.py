@@ -22,7 +22,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("1. 主流程", "把一天的工作串成八個階段;從 `main()` 與 `_PIPELINE` 讀起。",
      "morning_report app_context num_utils"),
     ("2. 新聞抓取與篩選", "決定去哪裡找新聞、哪些留下、哪些值得讀全文。",
-     "gnews_registry gnews_resolve fetch_plan fulltext_fetch source_depth source_text news_rules news_coverage "
+     "extra_news world_desk tech_desk told_before gnews_registry gnews_resolve fetch_plan fulltext_fetch source_depth source_text news_rules news_coverage "
      "news_display_quality news_staleness news_taxonomy_guard news_identity_guards news_ids announcement_filter "
      "official_announcements mover_news finance_editorial tw_policy_sources local_news_routing local_news_event_dates "
      "world_severity typhoon_staleness content_risk company_ingress"),
@@ -33,7 +33,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("4. 市場資料與交易日", "行情、總經、交易日曆,以及資料過期或缺漏時的補救。",
      "us_market_session us_quote_backup us_quote_recovery us_earnings session_calendar tw_holidays official_quotes bar_gaps second_source index_open trading_halts "
      "corporate_splits futures_roll taiex_close market_fresh macro_observation_time fomc_calendar event_clock "
-     "calendar_uncertainty scenario_window data_quality net_retry taifex_open taifex_night official_numbers sector_rotation market_facts"),
+     "calendar_uncertainty scenario_window data_quality net_retry taifex_open taifex_night official_numbers sector_rotation market_facts co_move"),
     ("5. 預測、計分與回測", "數值預測與選股研究;係數凍結,改動須有回測證據。",
      "model_confidence model_history_store history_quality valuation forecast_shadow fair_00662 fz_score factor_ic alpha_factors overfit_check "
      "backtest_runner portfolio_risk calibration_table"),

@@ -94,7 +94,7 @@ KNOWN_DEGRADED = frozenset({
     # 把不匹配的值擋在計分外;這是「今天的籌碼可能是舊的」的訊號)。
     "chips:pcr_site_fallback", "chips:large_site_fallback",
     # 時間預算不夠而跳過的加值步驟(核心報告仍完整)。
-    "重大事件全文擷取", "podcast", "story_ledger", "story_ledger_save",
+    "重大事件全文擷取", "補充素材", "podcast", "story_ledger", "story_ledger_save",
     "medical_journals", "sports", "policy",
     # 全案審查 2026-09-03 TC-2:這幾個先前**發得出來卻沒登記**,而掃描式守衛
     # 的正規式(單行、雙引號、純 ASCII)看不到它們 —— 中文/連字號、經

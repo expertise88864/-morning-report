@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -2647,6 +2647,7 @@ def fetch_macro_indicators() -> dict:
         "RSP":   "RSP",       # S&P 500 等權重 ETF;與市值加權 SPY 比較看「漲勢廣度」
     }
     out: dict[str, dict] = {}
+    closes: dict = {}
     for name, sym in tickers.items():
         try:
             _tk = yf.Ticker(sym)
@@ -2654,7 +2655,7 @@ def fetch_macro_indicators() -> dict:
             if len(d) < 2:
                 out[name] = {"error": "資料不足"}
                 continue
-            close = safe_float(d.iloc[-1]["Close"])
+            close, closes[name] = safe_float(d.iloc[-1]["Close"]), d["Close"]
             prev  = safe_float(d.iloc[-2]["Close"])
             close, prev = _fresh.latest_close(name, _tk, d, close, prev) if name in _fresh.ASIA else (close, prev)
             pct = ((close - prev) / prev * 100) if prev else None
@@ -2685,6 +2686,7 @@ def fetch_macro_indicators() -> dict:
             print(f"[macro] {name} 抓取失敗: {e}", file=sys.stderr)
             out[name] = {"error": str(e)[:60]}
 
+    out["CO_MOVE"] = {"rows": _co_move.check(closes)}   # 常見因果今天成不成立,給模型核對
     # VIX 期限結構：VIX9D vs VIX
     # ratio > 1 = backwardation（短期波動率 > 中期）→ 市場短期恐慌升溫，偏空訊號
     # ratio < 1 = contango（正常結構）→ 中性
@@ -9894,7 +9896,7 @@ def detect_market_alerts(quotes: dict, fair: dict, predictions: dict, taifex_oi:
         alerts.append({
             "level": "orange",
             "title": "美元指數急升",
-            "detail": f"DXY 漲 {dxy_pct:.2f}%（> 0.8%）。新興市場資金外流壓力大、台幣可能急貶。",
+            "detail": f"DXY 漲 {dxy_pct:.2f}%（> 0.8%）。留意台幣與亞洲貨幣是否同步走弱。",
         })
 
     # 5. 10Y 殖利率急升（壓抑成長股估值）
@@ -9904,7 +9906,7 @@ def detect_market_alerts(quotes: dict, fair: dict, predictions: dict, taifex_oi:
         alerts.append({
             "level": "orange",
             "title": "10Y 殖利率急升",
-            "detail": f"10Y 殖利率漲 {ten_y_change:.2f}%。成長股折現率壓力升高、估值將承壓。",
+            "detail": f"10Y 殖利率漲 {ten_y_change:.2f}%。利率影響長期評價，不代表今天股市會跌。",
         })
 
     # 6. 2330 預測與實際偏離過大（從 calibration 推斷）
@@ -11112,6 +11114,10 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    news: list[dict], tw0050: list[dict],
                    calibration: str = "") -> str:
     news = _polish.fresh_news(news, quotes.get("NEWS_REPORTED"), quotes.get("TARGET_SESSION"))   # 昨天信裡寫過的不再給(11-04 使用者)
+    extra = {k: _polish.fresh_news(v, quotes.get("NEWS_REPORTED"), quotes.get("TARGET_SESSION"))
+             for k, v in (quotes.get("EXTRA_NEWS") or {}).items()}
+    archive = _told.Archive(quotes.get("TOLD_BEFORE") or [])
+    told = lambda n: _external_text(_told.mark(n, archive), 130)   # noqa: E731 - 〔M/D 已寫〕
     def fmt_news(n: dict, with_full: bool = False) -> str:
         imp = n.get("importance", "normal")
         cat = n.get("category", "general")
@@ -11132,7 +11138,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
         safe_title = _sanitize_untrusted_text(str(n.get("title") or ""))
         safe_summary = _sanitize_untrusted_text(str(n.get("summary") or ""))[:600]
         text = (f"- {_legacy_actor_guard.tag(n)}{prefix}[來源{grade}:{n['source']}]{cred} "
-                f"{safe_title}（{safe_summary}）")
+                f"{safe_title}{told(n)}（{safe_summary}）")
         if with_full and n.get("fulltext") and _legacy_actor_guard.shown(n):
             # 網頁全文=不可信外部資料,先剝除疑似注入指令句。
             # 批#38:此處**不再各自加圍欄**——整個 news_block 已由外層單一
@@ -11163,8 +11169,9 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # 批#38:安全規則移到圍欄**外**(見本函式後段的整塊圍欄)——規則寫在圍欄內
     # 等於讓不可信資料與規則同處一區,規則本身也變成可被後續內容覆寫的素材。
     news_block = "★★★ 重大事件（必讀，含全文摘錄）★★★\n"
+    crit_news, high_news, norm_news = (_slots.spread(rows, n) for rows, n in ((crit_news, 10), (high_news, 20), (norm_news, 30)))   # 同一件事最多兩格(12-27)
     if crit_news:
-        news_block += "\n".join(fmt_news(n, with_full=True) for n in _slots.spread(crit_news, 10)) + "\n\n"   # 同一件事最多兩格(12-27)
+        news_block += "\n".join(fmt_news(n, with_full=True) for n in crit_news) + "\n\n"
     else:
         news_block += "（昨日無自動辨識的 Fed/數據/政策重大事件）\n\n"
     # high 也帶全文(fetch_news_fulltext 對 high 也抓了,個股新聞多半在這層,
@@ -11173,11 +11180,11 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     if high_news:
         # 地緣/政策新聞在 news 串接順序較前(各 RSS 來源),個股催化(company_label)由公司查詢
         # 最後 append → 排在後面;取 20 則確保兩者都進得來,不會被個股催化擠掉地緣/政策。
-        news_block += "\n".join(fmt_news(n, with_full=True) for n in _slots.spread(high_news, 20)) + "\n\n"
+        news_block += "\n".join(fmt_news(n, with_full=True) for n in high_news) + "\n\n"
     else:
         news_block += "（無）\n\n"
     news_block += "★ 一般新聞（參考）★\n"
-    news_block += "\n".join(fmt_news(n) for n in _slots.spread(norm_news, 30))
+    news_block += "\n".join(fmt_news(n) for n in norm_news)
 
     # 重點公司新聞(Google News 查詢)獨立成段,確保「科技板塊脈動 / 關注三檔」一定取得到個股素材。
     # (這些多半被分類為 normal,易被 norm[:30] 截掉;故額外保證露出。)
@@ -11256,21 +11263,9 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # (dedup 後仍保留;來源前綴僅為 fallback)。每類最多 4 則:保留跨類別多樣性
     # (國際/災難/科學/AI),同時控 prompt 長度(Codex 第二意見)。
     # 11-02 使用者:「足夠嚴重的世界大事」—— 依嚴重性穩定排序(不刪),地方小事不再先佔名額
-    import world_severity
-    world_lines: list[str] = []
-    _world_per_cat: dict[str, int] = {}
-    for n in sorted(news, key=lambda x: -world_severity.rank(x.get("title"))):
-        cat = _world_cat_of(n)
-        if not cat or n.get("date_missing"):
-            continue
-        _world_per_cat[cat] = _world_per_cat.get(cat, 0) + 1
-        if _world_per_cat[cat] > 4:
-            continue
-        published = str(n.get("published_dt") or n.get("published") or "")[:16]
-        world_lines.append(f"- {_legacy_actor_guard.tag(n)}[{published}][{cat}] {_external_text(n['title'])}{_legacy_actor_guard.excerpt(n, _external_text)}")
-    if world_lines:
-        news_block += ("\n\n【昨日世界大事新聞(非市場導向;[類別] 標示,標題末為來源媒體)】\n"
-                       + "\n".join(world_lines[:28]))     # 7 類 × 4 則;取材對應在圍欄外(LM-7)
+    # 2026-12-27:加 Google「世界」主題英文版與法廣中文,依嚴重度排、同一件事最多兩則(見 `extra_news`)
+    news_block += _extra.blocks(extra, news, [*crit_news, *high_news, *norm_news], _world_cat_of, told,
+                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)
@@ -11288,7 +11283,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                        + "\n".join(_ai_lines))
         if _ai_price:
             news_block += ("\n[OpenRouter 近 14 日新上架模型與 API 定價"
-                           "(USD/百萬 tokens;官方目錄)]\n"
+                           "(USD/百萬 tokens;最低轉售價)]\n"
                            + "\n".join(_ai_price))
         if _ai_mkt:
             news_block += ("\n[Polymarket 最佳 AI 模型盤(市場定價)]\n"   # 解讀規則在圍欄外(LM-7)
@@ -11316,10 +11311,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
                    + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) +
-                   "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n"
-                   "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;"
-                   "OpenRouter 定價是官方目錄硬數據、Polymarket AI 模型盤是市場定價,"
-                   "兩者可直接引用;與新聞敘事對照 —— 盤沒動=事件被市場視為噪音。")
+                   "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
+                   "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
     # 類股熱度表(本報自算的行情數據,非外部文字 → 置於圍欄外;
     # 供「九、其他類股」判斷哪些類股在動、誰領漲;不進計分)
@@ -11932,14 +11925,12 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【跨市場表現（期間漲跌由程式計算，照抄不可自算）】
 {_mt.prompt_block(quotes) or "（今日未取得）"}
-{base_rates.prompt_note(quotes)}{_facts.prompt_note(quotes)}{_judged.prompt_block(quotes, _external_text)}
+{base_rates.prompt_note(quotes)}{_facts.prompt_note(quotes)}{_co_move.prompt_note(quotes.get("MACRO"))}{_judged.prompt_block(quotes, _external_text)}
 判讀規則：
 - VIX < 15 樂觀、15-20 中性、20-25 警戒、>25 恐慌
-- 百分位 < 30% 為低檔（偏多訊號）、> 70% 為高檔（偏空訊號）
+- 百分位只說明在過去一年的高低位置，本身不代表偏多或偏空
 - SOX 是半導體風險參考；連動係數與預測貢獻只能引用本日 Python 明確提供的值，不自填固定 β 或重要性排名
-- 10Y 殖利率上升 → 成長股估值壓力（折現率↑）
-- DXY 升 → 美元強 → 新興市場資金流出
-- 13W (3M 國庫券) 殖利率變動反映 Fed 短期利率預期
+{_co_move.RULES}- 13W (3M 國庫券) 殖利率變動反映 Fed 短期利率預期
 - N225 (日經 225) 與台股同屬亞股、開盤時間相近，是台股開盤情緒的同步參考
 - KOSPI (韓國綜合) 出口結構(記憶體/半導體)與台股最像，韓股重挫常領先反映半導體風險；資料抓不到時忽略即可
 - SSE (上證綜指) 反映中國盤面，影響台股資金面與兩岸題材；中國重挫常壓抑台股風險偏好
@@ -11947,8 +11938,6 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 - **NQ 期貨**（NQ=F）是期貨的**單日漲跌**,涵蓋美股現貨整個交易時段,大部分與 QQQ 重疊。與 QQQ 同向同幅時**不可**寫成「收盤後續強／續弱」或另一個獨立訊號;只有兩者差距明顯時,差距才代表收盤後的變動。NQ 或 ES 寫「資料缺失」就是換月期間無法核對,不要自行補數字。
 - **ES 期貨**（ES=F）同 NQ，反映 S&P 廣度。若 NQ 與 ES 同向 → 訊號確認;若分歧（如 NQ 漲、ES 跌）→ 純粹 AI/半導體題材在帶,而非市場整體
 - **VIX9D vs VIX 期限結構**：VIX9D > VIX（backwardation）表示「短期波動率預期高於中期」,等於市場認為「現在很怕,但很快會過去」——對成長股是短線偏空訊號;VIX9D < VIX（contango,正常）= 中性。
-- **WTI 原油**單日 > +3% = 通膨壓力訊號（壓抑 Fed 寬鬆預期）→ 偏空成長股;< -3% = 減壓 → 偏多。地緣戰爭風險升溫常推升油價。
-- **黃金**急漲（單日 > +2%）= 系統性避險升溫,通常伴隨美元走弱與股市修正
 
 【SEC 8-K 主要公司公告（近 48 小時，涵蓋 NASDAQ-100 + TSMC ADR）】
 {sec_block}
@@ -12012,7 +12001,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【今日 00662 估值（Python 已算）】
 {fair}
-（fair_price 是 QQQ×beta＋匯率推得的合理價，不做偏差修正；calibration 欄位說明原因）
+（fair_price 的算法寫在 method 欄位，不做偏差修正；calibration 欄位說明原因）
 
 【今日 2330 三模型預測（Python 已算）】
 {predictions}
@@ -12109,8 +12098,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 【AI 前沿模型動態】——新模型發布(Kimi/DeepSeek/GPT/Claude/Gemini)、評測跑分與
 排行變化(Arena/SWE-bench 等)、API 定價與算力成本對比。鐵則:(1) 必須引用**具體
 分數/價格數字與對比**(如「K3 輸入 $3/M vs GPT-5.6 Sol $5/M」——OpenRouter 定價
-清單可直接引用);(2) 必須寫出對**算力需求 → 台積電先進製程/CoWoS/AI 供應鏈**的
-傳導方向;(3) 開源低成本模型衝擊(如 Kimi K3 嚇跌半導體)要分清「情緒/估值修正」
+清單可直接引用);(2) 先寫這件事對使用者、
+開發者或競爭者改變了什麼;來源有提到算力、晶片或訂單時才寫到台積電與供應鏈,沒有就不硬接;(3) 開源低成本模型衝擊(如 Kimi K3 嚇跌半導體)要分清「情緒/估值修正」
 與「實際訂單/產能」兩個層次,不可混為一談;(4) 格式與本段其他條目一致
 (事件+數字+來源 → 傳導機制 → 方向+信心);(5) OpenRouter、Polymarket 也是來源,照 R10b 寫 `[OpenRouter][N12]`、`[Polymarket][N13]`,不可只寫（OpenRouter）。
 
@@ -16398,6 +16387,7 @@ LOCAL_NEWS_QUERIES: list[tuple] = [
     ("交通異動", "台74 OR 國道1號 中部 OR 台中 道路 施工"),
     # 2026 九合一選情(使用者 2026-07-16:台中市長民調類新聞;實測 58 則且切題。
     # 選後(2026-11-28)此主題自然乾涸,屆時可撤)
+    ("疫情", "茲卡 OR 登革熱 OR 腸病毒 OR 群聚 感染 OR 疫情 台中 OR 彰化 OR 南投 OR 雲林"),   # 12-17 國內首例本土茲卡在台中,14 封信都沒寫到
     ("選情", "台中市長 選舉 OR 台中市長 民調 OR 彰化縣長 選舉 OR 雲林縣長 選舉 OR 南投縣長 選舉"),
 ]
 
@@ -16595,7 +16585,7 @@ def fetch_local_news(now_tpe: Optional[dt.datetime] = None,
 # 3 天 100/43/46 則,Kimi K3、Gemini 3.5 Pro 延期、Arena 榜單全命中);
 # 定價走 OpenRouter 免金鑰目錄 API(344 模型,created+每 token 價格)。
 _AI_MODEL_NEWS_QUERIES = (
-    "Kimi OR DeepSeek OR GPT-5.6 OR Claude OR Gemini 模型",
+    "OpenAI OR Anthropic OR Gemini OR DeepSeek OR Qwen OR Kimi OR Mistral OR Grok 模型",   # 不寫版本號(12-27)
     "AI 模型 跑分 OR 評測 OR 排行 OR 定價",
 )
 
@@ -16618,9 +16608,10 @@ def fetch_ai_model_news(hours: int = 30) -> list[dict]:
                           headers={"User-Agent": "Mozilla/5.0"})
             r.raise_for_status()
             feed = feedparser.parse(r.content)
+            before = len(out)
             for entry in feed.entries:
-                if len(out) >= 8:
-                    return out
+                if len(out) - before >= 5:      # 兩條查詢各五則,前一條不能吃光名額(12-27)
+                    break
                 pub = entry.get("published_parsed") or entry.get("updated_parsed")
                 if not pub:            # 同在地快訊:缺日期 fail-closed(見該處)
                     continue
@@ -16658,7 +16649,7 @@ def fetch_openrouter_new_models(days: int = 14, limit: int = 8) -> list[str]:
             break
         mid = str(m.get("id") or "")
         created = m.get("created") or 0
-        if not mid or "auto" in mid or mid.endswith(":free"):
+        if not mid or "auto" in mid or ":" in mid or mid.startswith("~"):   # :free/:batch/:tee 是同一款的變體(12-27)
             continue
         if not isinstance(created, (int, float)) or now_ts - created > days * 86400:
             break   # 依 created 降冪,一過窗即可停
@@ -23090,7 +23081,7 @@ def build_data_quality(quotes: dict, fair: dict, predictions: dict,
     # 批#87:USDTWD 列為選配,**避免與上面那條專屬檢查重複計數** ——
     # 匯率已經有 `add("USD/TWD 匯率", ...)` 獨立把關,再算進總經完整度的話,
     # 一次 TWD=X 失敗會同時讓兩個項目變紅,看起來像兩個問題。
-    _MACRO_OPTIONAL = {"VIX_TERM", "5Y", "30Y", "MOVE", "RSP", "KOSPI",
+    _MACRO_OPTIONAL = {"VIX_TERM", "CO_MOVE", "5Y", "30Y", "MOVE", "RSP", "KOSPI",
                        "USDTWD"}
     countable = {k: v for k, v in macro.items() if k not in _MACRO_OPTIONAL}
     ok_n = sum(1 for v in countable.values()
@@ -24115,6 +24106,10 @@ def _phase_news_policy_sports(ctx) -> None:
         except Exception as e:
             print(f"[main] 全文擷取失敗: {e}", file=sys.stderr)
 
+    # 5.25 國際、前沿科技、環境與疫情的補充素材(2026-12-27);不併進 news,不進計分
+    if _run_budget_ok(_core_tail_seconds() + 180, "補充素材"):
+        _extra.run(sys.modules[__name__], quotes)
+
     # 5.3 (Task C) SEC 8-K 主要公司公告
     print("[main] 抓 SEC 8-K 主要公司公告…")
     try:
@@ -25008,6 +25003,7 @@ def _phase_llm_analysis(ctx) -> None:
     try:   # 11-04 使用者:已公布的財報不留在行事曆、昨天寫過的新聞不重複;失敗照舊出信
         quotes["EVENT_CALENDAR"] = _polish.drop_reported_earnings(quotes.get("EVENT_CALENDAR"), news, now_tpe.date())
         quotes["NEWS_REPORTED"] = _polish.load_previous(EMAIL_ARCHIVE_DIR, now_tpe.date())
+        quotes["TOLD_BEFORE"] = _told.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
         quotes["EVIDENCE_PREDICTIONS"] = predictions   # 自家預測值也是資料,不算查無來源
     except Exception as e:
         print(f"[main] 舊聞比對失敗(不影響晨報): {e}", file=sys.stderr)

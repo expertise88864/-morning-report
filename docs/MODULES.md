@@ -19,6 +19,10 @@
 
 | 模組 | 負責什麼 |
 |---|---|
+| [`extra_news`](../extra_news.py) | 給撰稿看的補充素材:國際、前沿科技、環境與疫情 |
+| [`world_desk`](../world_desk.py) | 國際素材:Google 新聞「世界」主題英文版與法廣中文,依嚴重度排序,英文先找中文報導 |
+| [`tech_desk`](../tech_desk.py) | 前沿科技素材:一般新聞每天四五百則搶 30 格,AI、資安、晶片管制常排不進去 |
+| [`told_before`](../told_before.py) | 這則新聞最近兩週寫過沒有、當時怎麼說 |
 | [`gnews_registry`](../gnews_registry.py) | 所有 Google 新聞查詢的登記表 |
 | [`gnews_resolve`](../gnews_resolve.py) | 把 Google 新聞的轉址還原成原始文章網址 |
 | [`fetch_plan`](../fetch_plan.py) | 安排哪些新聞要抓全文,時間優先分給重要事件 |
@@ -104,6 +108,7 @@
 | [`official_numbers`](../official_numbers.py) | 官方營收與財報數字 |
 | [`sector_rotation`](../sector_rotation.py) | 把既有的五日類股輪動資料彙整成摘要,純計算 |
 | [`market_facts`](../market_facts.py) | 兩句官方數字:三大法人現貨買賣超、美債 2 年期與實質利率 |
+| [`co_move`](../co_move.py) | 利率、美元與股市今天是不是同方向、近 60 日的關係有多強 |
 
 ## 5. 預測、計分與回測
 

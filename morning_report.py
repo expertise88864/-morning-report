@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -4876,13 +4876,15 @@ def build_historical_calibration(hist_2330: Optional[pd.DataFrame],
 
 #: 00662 公允價規則版本(AGENTS.md 第 5 條)。v1 = 含 EMA 偏差修正;v2(2026-11-26 使用者同意)= 不修正
 #: (119 日回測:修正讓 MAE 0.758% → 0.808%,配對 t=2.47)。歷史 `model_00662_version` 缺值 = v1。
+#: v3(2026-12-27 使用者同意)= 加入昨收溢價,見 `fair_00662`;缺溢價那天退回 v2,版本照實記。
 FAIR_00662_MODEL_VERSION, FAIR_00662_BIAS = 2, False
 
 
 def calc_00662_fair_value(qqq_close: float, qqq_prev_close: float,
                            usdtwd: float, last_00662_price: Optional[float],
                            usdtwd_prev: Optional[float] = None,
-                           ex_div_amt: float = 0.0, since_trade: Optional[dt.date] = None) -> dict:
+                           ex_div_amt: float = 0.0, since_trade: Optional[dt.date] = None,
+                           target_day: Optional[dt.date] = None) -> dict:
     """
     精準版 00662 公允淨值與合理價估算（V2 — 不依賴外部 NAV API）。
 
@@ -4986,6 +4988,10 @@ def calc_00662_fair_value(qqq_close: float, qqq_prev_close: float,
         adjusted_pct = qqq_pct + fx_pct
         fair_price = last_00662_price * (1 + adjusted_pct)
         method = "簡化版（歷史資料不足）"
+    old_price, version = fair_price - (ex_div_amt or 0.0), FAIR_00662_MODEL_VERSION   # 舊算法只留作背景對照
+    newer = _fair662.implied(qqq_pct, fx_pct, premium_pct, since_trade, target_day)
+    if newer:
+        fair_price, method, version = last_00662_price * (1 + newer[0]), newer[1], _fair662.VERSION
     if ex_div_amt:
         fair_price -= ex_div_amt
 
@@ -5003,7 +5009,7 @@ def calc_00662_fair_value(qqq_close: float, qqq_prev_close: float,
         "method": method,
         # 折溢價（vs NDX 隱含 NAV）：正=溢價（市價>合理NAV）；負=折價；None=資料不足
         "premium_pct": round(premium_pct, 3) if premium_pct is not None else None,
-        "model_version": FAIR_00662_MODEL_VERSION,
+        "model_version": version, "fair_price_v2": round(old_price, 2),
     }
     if ex_div_amt:
         result["ex_div_amt"] = round(ex_div_amt, 4)
@@ -18038,11 +18044,11 @@ def exdiv_events_in_window(history: list, codes, start: str, end: str) -> list:
 
 
 FORECAST_LEDGER_FILE = STATE_ROOT / "forecast_ledger.json"
-#: 每日產生 2 題 + 1 筆 top5 + 1 筆 mz_shadow,600 約等於 150 個交易日
+#: 每日約 4 列;5000 約五年(前值 600 只夠 150 個交易日,會刪掉算準不準要用的舊紀錄,2026-12-27)
 #: Top5 帳本列的 schema 世代(批#73)。新增欄位時遞增,
 #: 讓渲染/統計端分得出世代而不是猜格式。
 TOP5_LEDGER_SCHEMA_VERSION = 2
-_FORECAST_LEDGER_KEEP = 600
+_FORECAST_LEDGER_KEEP = 5000
 # 殘差樣本不足時的保守預設波動(%):歷史 |開盤-預測| 的量級,僅用於
 # 機率換算的 sigma 起點,非計分係數(樣本 >=10 後改用實際殘差 stdev)
 _FORECAST_DEFAULT_SIGMA = {"2330_open_up": 1.3, "taiex_open_up": 0.9}
@@ -21766,11 +21772,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             # 批#20 #2:Top5 追蹤成績(帳本統計;無結算資料時顯示累積中)
             _tk = (quotes.get("TOP5_TRACK") or {}).get("stats") or {}
             if _tk:
-                _seg = ";".join(
-                    f"{h}日 超額 {s['mean_excess_pct']:+.2f}%・勝率 {s['win_rate']:.0f}%"
-                    f"(近{s['n']}期)、累計{s['n_all']}期 {s['mean_all_pct']:+.2f}%・{s['win_rate_all']:.0f}%" for h, s in sorted(_tk.items(), key=lambda kv: int(kv[0])))
-                track_note = (f'<div style="font-size:12px;color:#475569;margin:6px 0;">'
-                              f'<b>五檔策略追蹤成績</b>（帳本追蹤五檔，非上方 Top3 成績；等權 vs 大盤）:{_seg}</div>')
+                track_note = _t5r.track(_tk)
             else:
                 track_note = ('<div style="font-size:11px;color:#94a3b8;margin:4px 0;">'
                               '五檔策略帳本已啟動（非上方 Top3 成績），5/20 日超額成績累積中</div>')
@@ -22172,7 +22174,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     ], str(quotes.get("TARGET_SESSION") or report_date)[:10], str(quotes.get("LAST_TRADING_SESSION") or ""),
         "　".join(x for x in _taiex_facts if x),
         {"台積電": predictions.get("range") if isinstance(predictions, dict) else None,
-         "加權指數": (taiex_pred.get("ci_lower"), taiex_pred.get("ci_upper"))})
+         "加權指數": (taiex_pred.get("ci_lower"), taiex_pred.get("ci_upper"))}, _fair662.reason(fair))
     forecast_html += _prediction_delta_note(quotes.get("HISTORY") or [], report_date, {
         "2330": _p_mid, "加權": _tx_pred, "00662": _f_price, "0050": _t_pred})
 
@@ -23948,7 +23950,7 @@ def _us_price_predictions(quotes: dict, inputs: dict, hist_2330, ex_div: dict) -
         fair = calc_00662_fair_value(
             qqq_q["close"], qqq_q["prev_close"],
             usdtwd_today, inputs["last_00662"], usdtwd_prev=usdtwd_prev,
-            ex_div_amt=ex_div.get("00662", 0.0), since_trade=_halts.last_trade("00662", day))
+            ex_div_amt=ex_div.get("00662", 0.0), since_trade=_halts.last_trade("00662", day), target_day=day)
     else:
         fair = {"error": "QQQ 行情抓取失敗，無法估算 00662 合理價"}
         print("[main] QQQ 行情缺失 → 00662 估值降級", file=sys.stderr)
@@ -25196,7 +25198,7 @@ def _phase_render(ctx) -> Optional[int]:
             # 避免「昨值被當成新的真觀測」讓 max_age_days 護欄失效而無限延用(Codex review)。
             "usdtwd_stale": bool(quotes.get("USDTWD_STALE")),
             "fair_00662": fair.get("fair_price"),
-            "model_00662_version": fair.get("model_version"),
+            "model_00662_version": fair.get("model_version"), "fair_00662_v2": fair.get("fair_price_v2"),
             # 三個 model 的「原始」預測值（供 calibrate_predictions 算各模型 MAE 與權重）
             "model1_2330": predictions.get("model1_1to1"),
             "model2_2330": predictions.get("model2_regression"),
@@ -25212,8 +25214,8 @@ def _phase_render(ctx) -> Optional[int]:
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
             "night_txf_pct": night_txf.get("night_pct"),
-            **_shadow.predict(predictions.get("last_2330"), (tw0050_pred or {}).get("last"), night_txf.get("night_pct"),
-                              _us_session.usable_value(quotes.get("TSM"), "change_pct"), ex_div),   # 新公式並行測試(12-27)
+            **_shadow.record(quotes, {"2330": predictions.get("last_2330"), "0050": (tw0050_pred or {}).get("last"),
+                                      "TAIEX": taiex_pred.get("last_close")}, night_txf, target_session_date, ex_div),   # 並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),
             # 批#45:期權部位訊號**只餵 LLM、從未存進歷史** → 沒有時序就算不出 IC,
             # MCS/事件研究永遠評估不了它們,也就永遠無法拿證據決定要不要納入計分。

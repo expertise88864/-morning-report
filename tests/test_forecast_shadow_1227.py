@@ -14,20 +14,22 @@ TODAY = dt.date(2026, 12, 27)
 
 
 def test_the_new_formula_uses_night_futures_and_adr():
-    assert fs.predict(2000.0, 90.0, 1.0, 2.0) == {"shadow_2330": 2029.6, "shadow_0050": 90.94}
+    out = fs.predict({"2330": 2000.0, "0050": 90.0, "TAIEX": 38000.0}, 1.0, (2.0, 0.0))
+    assert (out["shadow_2330"], out["shadow_0050"], out["shadow_TAIEX"]) == (2028.6, 90.91, 38383.8)
 
 
 @pytest.mark.parametrize("args, keys", [
-    ((2000.0, 90.0, None, 2.0), set()), ((2000.0, 90.0, 1.0, None), set()), ((None, 90.0, 1.0, 2.0), {"shadow_0050"}),
-    ((2000.0, 90.0, 1.0, 2.0, {"2330": 5.0}), {"shadow_0050"}), ((2000.0, 90.0, 0.0, 0.0, {}), {"shadow_2330", "shadow_0050"}),
+    ((2000.0, 90.0, None, (2.0, 0.0)), set()), ((2000.0, 90.0, 1.0, None), set()), ((None, 90.0, 1.0, (2.0, 0.0)), {"shadow_0050"}),
+    ((2000.0, 90.0, 1.0, (2.0, 0.0), {"2330": 5.0}), {"shadow_0050"}), ((2000.0, 90.0, 0.0, (0.0, 0.0), {}), {"shadow_2330", "shadow_0050"}),
 ])
 def test_missing_inputs_or_ex_dividend_days_are_left_out(args, keys):
-    assert set(fs.predict(*args)) == keys
+    out = fs.predict({"2330": args[0], "0050": args[1]}, *args[2:])
+    assert set(out) - {"shadow_version", "shadow_adr"} == keys
 
 
 def _history(n, new=2010.0, now=2040.0):
     days = [(dt.date(2027, 1, 4) + dt.timedelta(days=i)).isoformat() for i in range(n)]
-    return [{"target_session_date": d, "shadow_2330": new, "weighted_final_2330": now, "actual_open_2330": 2000.0, "prev_close_2330": 2000.0,
+    return [{"target_session_date": d, "shadow_version": 2, "shadow_2330": new, "weighted_final_2330": now, "actual_open_2330": 2000.0, "prev_close_2330": 2000.0,
              "shadow_0050": 90.1, "pred_0050": 90.9, "actual_open_0050": 90.0, "last_0050": 90.0} for d in days]
 
 
@@ -35,8 +37,9 @@ def test_progress_is_reported_from_the_fifth_day_and_judged_on_the_twentieth():
     assert fs.sentence(_history(4), "2027-12-31") == "" and fs.sentence([], "2027-12-31") == ""
     text = fs.sentence(_history(5), "2027-12-31")
     assert "第 5 個交易日" in text and "台積電平均誤差 0.50%，現行 2.00%" in text and "滿 20 天再決定" in text
-    assert "可以切換" in fs.sentence(_history(20), "2027-12-31")
-    assert "維持現行公式" in fs.sentence(_history(20, new=2050.0), "2027-12-31")
+    assert "已滿 20 天，新公式較準的有台積電、0050" in fs.sentence(_history(20), "2027-12-31")
+    assert fs.progress([{**r, "shadow_version": 1} for r in _history(20)], "2027-12-31") == {}, "舊係數的紀錄不混算"
+    assert "較準的有0050。" in fs.sentence(_history(20, new=2050.0), "2027-12-31")
     assert fs.progress(_history(5), "2027-01-06")["2330"]["n"] == 2, "今天與之後的交易日還沒有結果"
 
 

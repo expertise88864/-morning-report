@@ -144,7 +144,7 @@ def _title(report_day: str) -> str:
 
 
 def render(history: list | None, current: list, report_day: str, last_session: str = "", extra: str = "",
-           ranges: dict | None = None) -> str:
+           ranges: dict | None = None, etf_note: str = "公允價") -> str:
     """一分鐘版裡的預估表。`current`:[(顯示名, 昨收, 今日預估, 缺值原因)];`ranges`:{顯示名: (低, 高)}。"""
     stats = review(history, report_day)
     body, shown = [], []
@@ -152,7 +152,7 @@ def render(history: list | None, current: list, report_day: str, last_session: s
         s = stats.get(name) or {}
         shown += [name] if s and (not last_session or s["last_day"] == last_session) else []
         span = (ranges or {}).get(name) or ()
-        under = ("公允價" if name == "00662" else f"{'四種算法' if name == '台積電' else '區間'} {_price(span[0])}–{_price(span[1])}"
+        under = (htmllib.escape(etf_note) if name == "00662" else f"{'四種算法' if name == '台積電' else '區間'} {_price(span[0])}–{_price(span[1])}"
                  if len(span) == 2 and all(isinstance(v, (int, float)) for v in span) else "")
         ready = bool(prev and pred)
         body.append((f"<b>{htmllib.escape(name)}</b>" + _small(under if ready else htmllib.escape(reason)),

@@ -115,7 +115,8 @@
 | [`model_history_store`](../model_history_store.py) | 共用 model_history loader(純 stdlib,無第三方依賴) |
 | [`history_quality`](../history_quality.py) | 研究用歷史資料的保守排除條件;原始存檔與事件分數都不更動 |
 | [`valuation`](../valuation.py) | 個股內在價值估算 — 移植 virattt/ai-hedge-fund 的 Valuation agent 邏輯,改吃 FinMind 台股財報 |
-| [`forecast_shadow`](../forecast_shadow.py) | 2330 與 0050 預估公式的並行測試:納入夜盤台指期 |
+| [`forecast_shadow`](../forecast_shadow.py) | 2330、0050 與加權預估公式的並行測試:納入夜盤台指期與連假期間的 ADR |
+| [`fair_00662`](../fair_00662.py) | 00662 開盤預估 v3:加入「昨收溢價」 |
 | [`fz_score`](../fz_score.py) | 財報品質評分:Piotroski F-score(9 分)+ Altman Z-score(破產風險) |
 | [`factor_ic`](../factor_ic.py) | 因子有效性檢驗(Information Coefficient)— 用完整性驗證後的合併歷史面板 |
 | [`alpha_factors`](../alpha_factors.py) | WorldQuant Alpha101 風格的公式因子工具箱 + IC 驗效(離線研究、不進每日信) |

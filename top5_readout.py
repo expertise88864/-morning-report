@@ -139,3 +139,19 @@ def rows(stocks: list, institutional_missing: bool = False) -> str:
              _cell(_num(s.get("day_pct")), False),
              "缺資料" if institutional_missing else _flow(s)) for s in stocks]
     return table(("個股", "昨收", "漲跌", "法人"), body, "40%")
+
+
+#: 開盤買進、當日收盤賣出的回測(2026-07-20~12-24,104 個交易日,前五檔等權對 09:01 加權;95% 區間 -0.75%~-0.13%)。
+_INTRADAY = "2026 年 7 月 20 日到 12 月 24 日共 104 個交易日，開盤買進、當天收盤賣出，平均輸大盤 0.45%，只有 38% 的日子贏"
+
+
+def track(stats: dict) -> str:
+    """名單的成績,只寫全部期數(近 12 期一天就能從 +1.35% 變成 +0.34%)。2026-12-27 使用者同意直接寫會輸。"""
+    parts = []
+    for days, s in sorted((stats or {}).items(), key=lambda kv: int(kv[0])):
+        mean, wins = _num(s.get("mean_all_pct")), _num(s.get("win_rate_all"))
+        if mean is not None and wins is not None and s.get("n_all"):
+            parts.append(f"持有 {days} 日平均{'贏' if mean >= 0 else '輸'}大盤 {abs(mean):.2f}%（{s['n_all']} 期，{wins:.0f}% 贏）")
+    return ('<div style="font-size:13px;line-height:1.6;color:#475569;margin:6px 0;">'
+            f"<b>五檔成績</b>（追蹤前五檔，不只上面列出的）：{_INTRADAY}。{'；'.join(parts)}{'。' if parts else ''}"
+            "這份名單是「今天哪些股票值得看新聞」，不是買進名單。</div>")

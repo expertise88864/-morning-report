@@ -58,7 +58,7 @@ KNOWN_DEGRADED = frozenset({
     "newsroom:fallback",
     # 推理強度沒被 provider 套用:影響深度,不影響管線是否走完。
     "llm:effort_not_applied:primary",
-    "llm:effort_not_applied:extractor",
+    "llm:effort_not_applied:extractor", "llm:effort_not_applied:newsroom",
     # TAIFEX 來源日期對不上該交易日(2026-08-11 首次在生產觸發:
     # 端點回前一天的資料)。行為是對的 —— 寧可留空也不要錯位
     # (批#83),缺的那一格與原因都在 manifest["chips"]。

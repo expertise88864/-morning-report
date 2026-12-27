@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import html as htmllib
 import re
 
 import official_numbers
@@ -29,11 +30,20 @@ def _pct(now: float, before: float) -> float | None:
     return (now / before - 1) * 100 if before else None
 
 
+def _shown(history: list | None) -> list[str]:
+    return [str(r["revenue_table"]) for r in history or [] if isinstance(r, dict) and r.get("revenue_table")]
+
+
+def marker(card: dict | None, history: list | None, today: str) -> str | None:
+    """存進歷史的「月份@第一次出現的日期」。沒有新表的日子照抄最近一次:同一個目標交易日的紀錄會被後一天覆蓋,
+    只記在當天的話,週六出過的表到週二會再出一次(外審 PR #131)。"""
+    return f"{card['ym']}@{today}" if card else max(_shown(history), default=None)
+
+
 def build(data: dict, history: list | None, today: dt.date) -> dict:
     """{ym, month, listed, total, yoy, mom, rows, groups};還不能出或這個月出過了就回空。"""
     wanted = _wanted(today)
-    if today.day > LAST_DAY or any(isinstance(r, dict) and r.get("revenue_table") == wanted
-                                   and str(r.get("date"))[:10] != today.isoformat() for r in history or []):
+    if today.day > LAST_DAY or any(m.startswith(f"{wanted}@") and not m.endswith(today.isoformat()) for m in _shown(history)):
         return {}
     listed = {c: d for c, d in data.items() if d.get("listed") and d.get("ym") == wanted and d.get("rev") is not None}
     whole = [d for d in listed.values() if d.get("last") is not None and d.get("ago") is not None]
@@ -78,7 +88,7 @@ def _reading(card: dict) -> str:
     month, yoy, mom = card["month"], card["yoy"], card["mom"]
     before = 12 if month == 1 else month - 1
     if month in (1, 2):
-        return "春節落在 1 月或 2 月每年不同，這兩個月的增減會失真，要等 2 月數字出來合併看。"
+        return "春節落在 1 月或 2 月每年不同，單月增減會失真，" + ("要等 2 月數字出來合併看。" if month == 1 else "1、2 月合併起來看才準。")
     if yoy > 0 and mom < 1:
         pace = f"和 {before} 月幾乎持平" if mom > -1 else f"比 {before} 月少了 {abs(mom):.1f}%"
         return f"和去年比仍在成長，但{pace}，{month} 月沒有再加速。"
@@ -91,7 +101,7 @@ def render(card: dict | None) -> str:
     if not card:
         return ""
     def names(items) -> str:
-        return "、".join(f"{name} {value:+.0f}%" for name, value in items)
+        return "、".join(f"{htmllib.escape(name)} {value:+.0f}%" for name, value in items)
     strong = (f"年增最多的產業：{names(card['best'])}" + (f"；最弱：{names(card['worst'])}" if card["worst"] else "")
               + "。金融業營收受資產評價影響大，沒有列入。") if card["best"] else ""
     return (f"<h3>{card['month']} 月營收總表</h3>"
@@ -107,5 +117,5 @@ def place(page: str, card: dict | None) -> str:
     block = render(card)
     if not block:
         return page
-    head = re.search(r"<h2\b[^>]*>\s*(?:十、)?台灣(?:本地動態)?\s*</h2>", page)
+    head = re.search(r"<h2\b[^>]*>\s*(?:十、\s*)?台灣(?:本地動態)?\s*(?:[（(][^<]*)?</h2>", page)
     return page[:head.end()] + block + page[head.end():] if head else page + block

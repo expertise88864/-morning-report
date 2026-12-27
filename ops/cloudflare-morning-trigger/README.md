@@ -15,11 +15,12 @@ guarantee a delivery time: runner queues and report duration still apply.
   intended time. The Taipei date, not the UTC date, identifies the day.
 - Read GitHub on every invocation. An active report, a report that ran today and is
   not proven unsent, or today's remote receipt/manifest blocks another start.
-- "Proven unsent" (2026-12-27) means one of two things, both read from GitHub:
-  the finished run failed or was cancelled on its first attempt, and its receipt
-  check ran and found no receipt to hand over; and, if today's manifest exists, it
-  says the send failed with `uncertain: false`, i.e. the mail server never took the
-  message. Success, time-outs, re-runs, missing steps and older manifests all block.
+- "Proven unsent" (2026-12-27): the report leaves a mark on its machine just before it
+  hands the message to the mail server, and a workflow step that also runs after a
+  cancellation or time-out succeeds only when that mark is absent. A run on its first
+  attempt that failed or was cancelled with that step, or that was cancelled before any
+  machine was assigned, sent nothing. Success, re-runs, a lost machine and missing
+  steps all block. Today's failed-delivery manifest does not block a proven run.
 - One exception (2026-12-16): a *scheduled* run that had already finished before
   05:07 Taipei does not count as started today. GitHub is late but never early,
   so it was yesterday's trigger delayed past midnight, and the report exits

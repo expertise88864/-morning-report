@@ -7,6 +7,7 @@ so the credential-bearing publish job does not install third-party packages.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -15,6 +16,17 @@ import delivery_contract as _delivery_contract
 from receipt_freshness import may_replace_receipt_file
 
 RECEIPT_REPO_PATH = "state/delivery_receipt.json"
+
+
+def mark_mail_started() -> None:
+    """把信交給伺服器之前留下記號(`MAIL_STARTED_MARK`)。workflow 看不到記號,才能證明本班沒有寄信。"""
+    mark = os.environ.get("MAIL_STARTED_MARK", "").strip()
+    if not mark:
+        return
+    try:
+        Path(mark).touch()
+    except OSError as e:        # 留不下記號也要寄信
+        print(f"::error::寄信記號寫入失敗({type(e).__name__})", flush=True)
 
 
 def receipt_attempt_allowed(producer_attempt: str, current_attempt: str) -> bool:

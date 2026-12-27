@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
+import podcast_pick as _pick, podcast_reupload as _reup, receipt_handoff as _handoff, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import session_wording as _session_wording
 import fallback_watch_gap as _fwg
@@ -22436,6 +22436,7 @@ def send_email(html: str, subject: str) -> None:
                 # at-least-once —— 同日備援班與看門狗看不到寄送證據時仍會
                 # 補寄(`deliver_report` docstring 明寫)。先前這裡寫「寧可漏寄
                 # 一次也不要寄多份」,讓維護者以為投遞狀態未知 = 不會再寄。
+                _handoff.mark_mail_started()   # 沒有這個記號,觸發器才能補寄(12-27)
                 _submitted = True
                 refused = s.send_message(msg)
             # 部分收件者被拒不會拋例外(全部被拒才 raise)。
@@ -22490,7 +22491,6 @@ def send_email(html: str, subject: str) -> None:
             if _submitted:
                 print(f"[mail] ⚠ 訊息已送出但回應異常({type(e).__name__}),"
                       f"投遞狀態未知——不重送以免重複寄信", file=sys.stderr)
-                e.delivery_uncertain = True   # 06:05 觸發器據此不補寄(12-27)
                 raise
             if _attempt >= len(_delays):
                 raise
@@ -22613,7 +22613,7 @@ def _mark_delivery_in_manifest(**fields) -> None:
         # 而下一班又從收據把它讀回來當 prior,一路傳染。
         delivery = {k: v for k, v in (base.get("delivery") or {}).items()
                     if k not in ("attempted", "success", "skipped_reason",
-                                 "error", "uncertain", "delivered_at", "first_delivered_at")}
+                                 "error", "delivered_at", "first_delivered_at")}
         delivery.update(fields)
         # **`date` 是開跑時刻,不是寄出時刻**(2026-08-31 使用者定 09:00 SLA
         # 之後才發現):08/31 那班 `date=08:30`、`total_seconds=2088` ——
@@ -22907,8 +22907,8 @@ def _record_delivery_failure(exc: BaseException) -> None:
     每一步失敗都只印訊息,**原始例外照拋** —— 這裡是留痕,不是救援。
     """
     try:
-        _mark_delivery_in_manifest(attempted=True, success=False, error=type(exc).__name__,
-                                   uncertain=bool(getattr(exc, "delivery_uncertain", False)))
+        _mark_delivery_in_manifest(attempted=True, success=False,
+                                   error=type(exc).__name__)
         _git_commit_and_push_state(
             _with_quarantine([str(RUN_MANIFEST_FILE)]),
             f"chore: delivery attempt failed {_run_stamp()[:10]} [skip ci]")

@@ -130,25 +130,26 @@ function staleScheduledRun(run, day) {
     finished < Date.parse(`${day}T${EARLIEST_SCHEDULE}:00+08:00`);
 }
 
-// The two steps of the report workflow that tell whether this run produced a
-// delivery receipt. The first always runs; the second uploads a receipt and is
-// skipped only when there is none. worker.test.mjs keeps the names in step.
-export const RECEIPT_STEPS = ["確認寄送收據屬於本班", "交棒寄送收據(不等契約,寄出當下就交出去)"];
+// The step of the report workflow that runs only when the message was never handed
+// to the mail server: the report leaves a mark before it does, and the step also
+// runs after a cancellation or time-out. worker.test.mjs keeps the name in step.
+export const UNSENT_STEP = "確定本班沒有寄信";
 
 // A finished run that provably sent nothing. Anything unclear (another attempt,
-// a missing step, a time-out that skipped the check) counts as possibly sent.
+// a missing step, a lost runner) counts as possibly sent.
 async function sentNothing(api, run) {
   if (run?.status !== "completed" || !["failure", "cancelled"].includes(run.conclusion) ||
       run.run_attempt !== 1 || !Number.isSafeInteger(run.id)) return false;
   const data = await api(`/actions/runs/${run.id}/jobs?per_page=100`);
   if (!Array.isArray(data?.jobs)) throw new Error("invalid_runs_response");
+  // Pushed out of the shared queue before any job existed (2026-12-04, 12-14, 12-16).
+  if (data.total_count === 0 && data.jobs.length === 0) return run.conclusion === "cancelled";
   const jobs = data.jobs.filter(job => job?.name === "send-report");
-  if (jobs.length !== 1 || !Array.isArray(jobs[0].steps)) return false;
-  const outcome = name => {
-    const found = jobs[0].steps.filter(step => step?.name === name);
-    return found.length === 1 ? found[0].conclusion : undefined;
-  };
-  return outcome(RECEIPT_STEPS[0]) === "success" && outcome(RECEIPT_STEPS[1]) === "skipped";
+  if (jobs.length !== 1 || jobs[0].status !== "completed" || !Array.isArray(jobs[0].steps)) return false;
+  // Cancelled while waiting for a machine: it never ran a step.
+  if (jobs[0].conclusion === "cancelled" && jobs[0].runner_id === null && jobs[0].steps.length === 0) return true;
+  const proof = jobs[0].steps.filter(step => step?.name === UNSENT_STEP);
+  return proof.length === 1 && proof[0].conclusion === "success";
 }
 
 // "" when no report was sent by a run started today, else the reason to stop.
@@ -213,11 +214,11 @@ export async function preflight(api, day) {
       throw new Error("invalid_state_date");
     }
     // A future/ambiguous state also blocks dispatch instead of spending again.
-    // The one exception: today's report tried to send, failed, and knows that the
-    // mail server never took the message (2026-11-26: Gmail login dropped).
-    const { attempted, success, uncertain } = data.delivery;
-    const refused = name === "run_manifest" && date === day &&
-      attempted === true && success === false && uncertain === false;
+    // The one exception: today's report failed to send, and startedToday has just
+    // proven for every run that the mail server never got it (2026-11-26: login dropped).
+    const { attempted, success } = data.delivery;
+    const refused = name === "run_manifest" && date === day && today.total_count > 0 &&
+      attempted === true && success === false;
     if (date >= day && !refused) return "state_already_today";
     for (const key of ["delivered_at", "first_delivered_at"]) {
       if (data.delivery[key]) {

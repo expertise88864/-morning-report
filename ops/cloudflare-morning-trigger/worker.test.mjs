@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker, { MorningTrigger } from "./worker.mjs";
 import * as entry from "./worker.mjs";
-import { CRONS, EARLIEST_SCHEDULE, failureCode, MAX_ATTEMPTS, RECEIPT_STEPS, taipeiDay, trigger } from "./trigger.mjs";
+import { CRONS, EARLIEST_SCHEDULE, failureCode, MAX_ATTEMPTS, taipeiDay, trigger, UNSENT_STEP } from "./trigger.mjs";
 
 const TIME = Date.parse("2026-10-13T22:05:00Z");
 const TICK = { cron: CRONS[0], scheduledTime: TIME };
@@ -417,14 +417,13 @@ test("the stale cutoff matches the report's own earliest schedule", async () => 
 // The mornings of 2026-10-29 to 12-27 that had no mail, replayed offline.
 const RUN = { id: 7, run_attempt: 1, event: "workflow_dispatch", status: "completed", conclusion: "failure",
   created_at: "2026-10-13T22:05:10Z", updated_at: "2026-10-13T22:16:00Z" };
-const steps = (check = "success", upload = "skipped") => [{ name: "send-report", steps: [
-  { name: "Run morning report", conclusion: "failure" },
-  { name: RECEIPT_STEPS[0], conclusion: check }, { name: RECEIPT_STEPS[1], conclusion: upload }] }];
-const FAILED = { attempted: true, success: false, error: "SMTPServerDisconnected", uncertain: false };
+const steps = (proof = "success", job = {}) => [{ name: "send-report", status: "completed", conclusion: "failure",
+  runner_id: 9, steps: [{ name: "Run morning report", conclusion: "failure" }, { name: UNSENT_STEP, conclusion: proof }], ...job }];
+const FAILED = { attempted: true, success: false, error: "SMTPServerDisconnected" };
 function morning({ runs = [], jobs = steps(), manifest, receipt } = {}) {
   return fixture(url => {
     if (url.includes("created=")) return Response.json({ total_count: runs.length, workflow_runs: runs });
-    if (url.includes("/jobs?")) return Response.json({ jobs });
+    if (url.includes("/jobs?")) return Response.json({ total_count: jobs.length, jobs });
     if (manifest && url.includes("run_manifest")) return manifest;
     if (receipt && url.includes("delivery_receipt")) return receipt;
   });
@@ -446,23 +445,31 @@ test("11-12 cancelled and 12-22 crashed before sending: started again", async ()
   }
 });
 
+test("12-04, 12-14 and 12-16: pushed out of the queue before any job existed", async () => {
+  const evicted = { ...RUN, conclusion: "cancelled" };
+  assert.equal(await check(20, morning({ runs: [evicted], jobs: [] })), "dispatch_accepted");
+  const waiting = [{ name: "send-report", status: "completed", conclusion: "cancelled", runner_id: null, steps: [] }];
+  assert.equal(await check(20, morning({ runs: [evicted], jobs: waiting })), "dispatch_accepted");
+});
+
 test("11-26: Gmail refused the login, the message never left, so it is started again", async () => {
   const io = morning({ runs: [RUN], manifest: stateResponse("2026-10-14 06:06", FAILED) });
   assert.equal(await check(20, io), "dispatch_accepted");
 });
 
 for (const [name, options] of [
-  ["the run uploaded a receipt", { runs: [RUN], jobs: steps("success", "success") }],
-  ["the receipt upload failed", { runs: [RUN], jobs: steps("success", "failure") }],
-  ["the receipt check never ran", { runs: [RUN], jobs: steps("cancelled") }],
-  ["the job has no steps", { runs: [RUN], jobs: [{ name: "send-report" }] }],
-  ["the job is missing", { runs: [RUN], jobs: [] }],
+  ["the message may have reached the mail server", { runs: [RUN], jobs: steps("skipped") }],
+  ["it may have, and the cancelled run could not say", { runs: [{ ...RUN, conclusion: "cancelled" }], jobs: steps("skipped") }],
+  ["it may have, whatever main says", { runs: [RUN], jobs: steps("skipped"), manifest: stateResponse("2026-10-14 06:06", FAILED) }],
+  ["the proof was cut short", { runs: [RUN], jobs: steps("cancelled") }],
+  ["the job has no steps", { runs: [RUN], jobs: [{ name: "send-report", status: "completed" }] }],
+  ["a machine was lost", { runs: [{ ...RUN, conclusion: "cancelled" }], jobs: steps("", { conclusion: "cancelled", steps: [] }) }],
+  ["a failed run lists no job", { runs: [RUN], jobs: [] }],
   ["the run succeeded", { runs: [{ ...RUN, conclusion: "success" }] }],
   ["the run timed out", { runs: [{ ...RUN, conclusion: "timed_out" }] }],
   ["the run was re-run by hand", { runs: [{ ...RUN, run_attempt: 2 }] }],
   ["one of two runs is unclear", { runs: [RUN, { ...RUN, conclusion: "success" }] }],
-  ["Gmail may have taken the message", { runs: [RUN], manifest: stateResponse("2026-10-14 06:06", { ...FAILED, uncertain: true }) }],
-  ["an older report did not say", { runs: [RUN], manifest: stateResponse("2026-10-14 06:06", { ...FAILED, uncertain: undefined }) }],
+  ["a failed manifest has no run behind it", { manifest: stateResponse("2026-10-14 06:06", FAILED) }],
   ["the mail was skipped on purpose", { manifest: stateResponse("2026-10-14 06:06", { attempted: false, success: false }) }],
   ["a receipt exists beside a failed manifest", { runs: [RUN], manifest: stateResponse("2026-10-14 06:06", FAILED),
     receipt: stateResponse("2026-10-14 05:20") }],
@@ -498,9 +505,11 @@ test(`at most ${MAX_ATTEMPTS} reports are started in one morning`, async () => {
   assert.equal(await check(20, morning({ runs: Array(3).fill(RUN) })), "attempts_exhausted");
 });
 
-test("the receipt step names match the report workflow", async () => {
-  const yml = await readFile(new URL("../../.github/workflows/morning-report-b.yml", import.meta.url), "utf8");
-  for (const name of RECEIPT_STEPS) assert.equal(yml.split(`- name: ${name}\n`).length + yml.split(`- name: ${name}\r\n`).length, 3, name);
-  assert.match(yml, /\n  send-report:\r?\n/);
-  assert.match(yml, /steps\.fresh_receipt\.outputs\.current == 'true'/);
+test("the proof step runs only when the report left no mark", async () => {
+  const yml = (await readFile(new URL("../../.github/workflows/morning-report-b.yml", import.meta.url), "utf8")).replaceAll("\r", "");
+  assert.equal(yml.split(`- name: ${UNSENT_STEP}\n`).length, 2);
+  assert.ok(yml.includes(`- name: ${UNSENT_STEP}\n        if: \${{ always() && steps.mail.outputs.untouched == 'true'`));
+  assert.ok(yml.includes('MAIL_STARTED_MARK=$RUNNER_TEMP/mail_started"') && yml.includes('[ ! -e "$RUNNER_TEMP/mail_started" ]'));
+  assert.ok(yml.indexOf("MAIL_STARTED_MARK=") < yml.indexOf("- name: Run morning report"));
+  assert.match(yml, /\n  send-report:\n/);
 });

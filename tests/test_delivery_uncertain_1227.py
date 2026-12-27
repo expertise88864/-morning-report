@@ -1,27 +1,23 @@
-"""早上補寄(ops/cloudflare-morning-trigger)只在確定對方沒收下信時重跑:寄送失敗要記下「有沒有可能已收下」。"""
-import json
+"""早上補寄(ops/cloudflare-morning-trigger)只在確定信沒交出去時重跑:交給郵件伺服器之前要先留記號。"""
 import smtplib
 
 import pytest
 
 import morning_report as mr
+import receipt_handoff
 
 
 @pytest.fixture
-def manifest(tmp_path, monkeypatch):
-    path = tmp_path / "run_manifest.json"
-    path.write_text(json.dumps({"date": "2026-12-27 06:06"}), encoding="utf-8")
-    monkeypatch.setattr(mr, "RUN_MANIFEST_FILE", path)
-    monkeypatch.setattr(mr, "_git_commit_and_push_state", lambda *a, **k: None)
-    monkeypatch.setattr(mr, "_publish_terminal_outcome", lambda *a, **k: None)
+def mark(tmp_path, monkeypatch):
+    monkeypatch.setenv("MAIL_STARTED_MARK", str(tmp_path / "mail_started"))
     monkeypatch.setattr(mr.time, "sleep", lambda _: None)
     monkeypatch.setattr(mr, "GMAIL_USER", "sender@example.com")
     monkeypatch.setattr(mr, "GMAIL_APP_PASSWORD", "x")
     monkeypatch.setattr(mr, "RECIPIENTS", ["reader@example.com"])
-    return path
+    return tmp_path / "mail_started"
 
 
-def _server(fail_at):
+def _server(fail_at, mark):
     class Server:
         def __init__(self, *a, **k): pass
         def __enter__(self): return self
@@ -30,17 +26,22 @@ def _server(fail_at):
             if fail_at == "login":
                 raise smtplib.SMTPServerDisconnected("closed")
         def send_message(self, *a, **k):
+            assert mark.exists(), "記號要在交出去之前就寫好"
             raise smtplib.SMTPServerDisconnected("closed after DATA")
     return Server
 
 
-@pytest.mark.parametrize("fail_at, uncertain", [("login", False), ("data", True)])
-def test_a_failed_send_says_whether_gmail_may_have_taken_it(manifest, monkeypatch, fail_at, uncertain):
-    monkeypatch.setattr(mr.smtplib, "SMTP_SSL", _server(fail_at))
-    with pytest.raises(smtplib.SMTPServerDisconnected) as caught:
+@pytest.mark.parametrize("fail_at", ["login", "data"])
+def test_the_mark_appears_only_when_the_message_may_have_left(mark, monkeypatch, fail_at):
+    monkeypatch.setattr(mr.smtplib, "SMTP_SSL", _server(fail_at, mark))
+    with pytest.raises(smtplib.SMTPServerDisconnected):
         mr.send_email("<p>晨報</p>", "晨報")
-    mr._record_delivery_failure(caught.value)
-    delivery = json.loads(manifest.read_text(encoding="utf-8"))["delivery"]
-    assert (delivery["attempted"], delivery["success"], delivery["uncertain"]) == (True, False, uncertain)
-    mr._mark_delivery_in_manifest(attempted=True, success=False, error="X")
-    assert "uncertain" not in json.loads(manifest.read_text(encoding="utf-8"))["delivery"]   # 不沿用上一次的
+    assert mark.exists() == (fail_at == "data")
+
+
+def test_a_mark_that_cannot_be_written_does_not_stop_the_mail(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("MAIL_STARTED_MARK", str(tmp_path / "missing" / "mark"))
+    receipt_handoff.mark_mail_started()
+    assert "::error::寄信記號寫入失敗" in capsys.readouterr().out
+    monkeypatch.delenv("MAIL_STARTED_MARK")
+    receipt_handoff.mark_mail_started()

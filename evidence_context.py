@@ -69,6 +69,7 @@ def lots(block: str, quotes) -> str:
 
 def house(block: str, quotes) -> str:
     """本報給模型的統計裡,這一條用得到的數字(個股張數、全市場金額與美債利率)。"""
+    import big_day
     import market_facts
     facts = (quotes or {}).get("MARKET_FACTS") if isinstance(quotes, dict) else None
-    return "；".join(x for x in (lots(block, quotes), market_facts.backing(block, facts)) if x)
+    return "；".join(x for x in (lots(block, quotes), market_facts.backing(block, facts), big_day.backing(block, quotes)) if x)

@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, period_card as _period, revenue_table as _revenue, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -11266,7 +11266,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # 2026-12-27:加 Google「世界」主題英文版與法廣中文,依嚴重度排、同一件事最多兩則(見 `extra_news`)
     given = [*crit_news, *high_news, *norm_news, *(n for *_, n in (lines[:42] if company_news else [])), *(n for rows in sector_news.values() for n in rows[:6])]
     news_block += _extra.blocks(extra, news, given, _world_cat_of, told,
-                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
+                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt) + _big.material(quotes.get("BIG_DAY"), _external_text)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)
@@ -11311,7 +11311,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
-                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) +
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY")) +
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
@@ -21496,7 +21496,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render = _strip_selection_rationale(analysis_for_render)
     # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
     # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
-    analysis_for_render, _dated = ahead.take(analysis_for_render)   # 「日子」各行排進行事曆
+    analysis_for_render, _dated, _big_lines = _big.split(analysis_for_render)   # 「日子」排進行事曆、「法說」排進專版
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     analysis_for_render, _reasons = _judged.take_reasons(analysis_for_render)   # 上次判斷的檢討,印在信的前段
@@ -22138,7 +22138,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
-        deep_read.render(_top, lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+        deep_read.render(_big.attach(_top, quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留
@@ -22180,7 +22180,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _safe_block("今天要知道的事", deep_read.one_minute, _top)
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
-                              + _data_watch.render(quotes.get("DATA_RESULTS")))
+                              + _data_watch.render(_big.others(quotes)))
                   + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
                   + deep_html)
 
@@ -24812,6 +24812,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date())
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
+    quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
     try:

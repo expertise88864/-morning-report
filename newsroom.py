@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import copy
 import re
 import threading
 import time
@@ -46,6 +47,11 @@ POLISHED = ("七", "七之二", "七之四", "八", "九", "十")
 CLOSED = threading.Event()
 #: 五段同時寫,用量紀錄要一筆一筆合併。
 RECORDING = threading.Lock()
+
+
+def late(role: str) -> bool:
+    """這是結束之後才回來的分工請求:不記帳、不重試、不列入降級。"""
+    return role == "newsroom" and CLOSED.is_set()
 
 
 class Failed(RuntimeError):
@@ -150,11 +156,17 @@ def source_text(evidence_id: str, clean) -> str:
                f"摘要:{summary}" if len(summary) >= 60 else "(只有標題,沒有內文)"))
 
 
+def _original(item: dict) -> str:
+    """原文網址;Google News 的轉址要已經查到原文才算(多數新聞是這一種)。"""
+    link = str(item.get("link") or item.get("url") or "")
+    link = str(item.get("resolved_url") or "") if "news.google.com" in link else link
+    return link if link.startswith("http") and "news.google.com" not in link else ""
+
+
 def fetch_bodies(ids, limit: int, fetch_one, seconds: float = 60.0) -> int:
     """替入選而還沒有內文的事件補抓內文(現有來源的原文連結),回成功篇數。"""
     items = [i for i in (_lev._REGISTRY.get(x) for x in dict.fromkeys(ids)) if isinstance(i, dict)
-             and not i.get("fulltext") and "news.google.com" not in str(i.get("link") or "")
-             and str(i.get("link") or i.get("url") or "").startswith("http")][:limit]
+             and not i.get("fulltext") and _original(i)][:limit]
     if not items:
         return 0
     until = time.monotonic() + seconds
@@ -354,7 +366,9 @@ class Desk:
         self._prompt, self._ask, self._describe, self._fetch = prompt, send, describe, fetch
         self._make_check, self._complete, self._clock = check, complete, clock
         self._until = clock() + seconds
-        self.report: dict = {"status": "running", "steps": {}}
+        # 背景執行緒只寫 `_live`;`report` 是決定用哪一份時複製出來的,之後遲到的結果改不到它
+        self._live, self._lock = {"status": "running", "steps": {}}, threading.Lock()
+        self.report: dict = {}
         self.text = ""
         self._thread: threading.Thread | None = None
 
@@ -364,12 +378,16 @@ class Desk:
         self._thread.start()
         return self
 
+    def _note(self, **facts) -> None:
+        with self._lock:
+            self._live.update(facts)
+
     def _guarded(self) -> None:
         try:
             self.text = self._run()
-            self.report["status"] = "written"
+            self._note(status="written")
         except Exception as exc:   # noqa: BLE001 - 失敗就寄現行版
-            self.report.update(status="failed", reason=str(exc)[:120] if isinstance(exc, Failed) else type(exc).__name__)
+            self._note(status="failed", reason=str(exc)[:120] if isinstance(exc, Failed) else type(exc).__name__)
 
     def _send(self, prompt: str) -> str:
         if CLOSED.is_set() or self._clock() > self._until:
@@ -381,7 +399,8 @@ class Desk:
         try:
             return work()
         finally:
-            self.report["steps"][name] = round(self._clock() - began, 1)
+            with self._lock:
+                self._live["steps"][name] = round(self._clock() - began, 1)
 
     def _together(self, jobs: list) -> list:
         """同時跑;任何一個失敗就整步失敗。用常駐執行緒,逾時的請求不會擋住程式結束。"""
@@ -406,9 +425,9 @@ class Desk:
     def _run(self) -> str:
         parts = split_prompt(self._prompt)
         plan = parse_plan(self._step("plan", lambda: self._send(self._prompt + PLAN)), _lev.known)
-        self.report.update(line=plan["line"], topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
+        self._note(line=plan["line"], topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
         wanted = [i for t in plan["topics"] for i in t["ids"][:2]]
-        self.report["fetched"] = self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH))
+        self._note(fetched=self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH)))
 
         drafts = self._step("write", lambda: self._together(
             [lambda s=s: self._send(writer_prompt(parts, plan, s, self._describe)) for s in DESKS]))
@@ -439,7 +458,7 @@ class Desk:
         sources = _materials(cited, self._describe)
         base = parts["background"] + "\n\n" + parts["facts"] + "\n\n# 草稿引用的素材\n" + sources
         issues = parse_issues(self._step("check", lambda: self._send(base + "\n\n# 草稿\n" + draft + CHECK)), len(units))
-        self.report["model_issues"] = sum(map(len, issues.values()))
+        self._note(model_issues=sum(map(len, issues.values())))
         for number, (name, unit) in enumerate(units, 1):   # 程式核對的數字問題,和模型列的一起交給潤稿
             if name in NEED and (wrong := check(unit)):
                 issues.setdefault(number, []).extend(wrong[:3])
@@ -467,7 +486,7 @@ class Desk:
                 units[n], used = (name, new), used + 1
             else:
                 refused += new != old
-        self.report.update(issues=len(issues), rewritten=used, refused=refused)
+        self._note(issues=len(issues), rewritten=used, refused=refused)
         out = dict(sections)
         for name, (head, _) in split.items():
             rows = [u for s, u in units if s == name]
@@ -478,10 +497,12 @@ class Desk:
         """等流程跑完,驗收後回要寄的那一份;`usable` 是現行版有沒有寫成。"""
         if self._thread is not None:
             self._thread.join(max(0.0, self._until - self._clock()))
-            if self._thread.is_alive():
-                self.report.update(status="failed", reason="time")
+        slow = self._thread is not None and self._thread.is_alive()
         CLOSED.set()
-        report = self.report = dict(self.report)     # 逾時的執行緒之後寫的東西不進紀錄
+        with self._lock:
+            report = self.report = copy.deepcopy(self._live)
+        if slow:
+            report.update(status="failed", reason="time")
         if report["status"] != "written":
             return current
         try:

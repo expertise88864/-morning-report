@@ -12535,7 +12535,7 @@ def _call_deepseek(prompt: str, role: str = "primary") -> str:
         attempt = 0
         while attempt < 3:
             attempt += 1
-            if role == "newsroom" and _newsroom.CLOSED.is_set():
+            if _newsroom.late(role):
                 raise RuntimeError("分工寫稿已結束,不再重試")
             _t0 = time.monotonic()
             try:
@@ -12599,7 +12599,8 @@ def _call_deepseek(prompt: str, role: str = "primary") -> str:
                 # 知道它少了後半段。政策在 `completion_contract`,這裡只對照。
                 _out = _cc.classify("deepseek", _finish)
                 if _out not in (_cc.NORMAL, _cc.TRUNCATED):
-                    _DEGRADED_STEPS.append(f"llm:{_out}:{role}")
+                    if not _newsroom.late(role):
+                        _DEGRADED_STEPS.append(f"llm:{_out}:{role}")
                     _record_llm_call(
                         role, "deepseek", model, finish_reason=_finish,
                         requested_effort=DEEPSEEK_REASONING_EFFORT,
@@ -12633,7 +12634,8 @@ def _call_deepseek(prompt: str, role: str = "primary") -> str:
                     #
                     # 拋出之後:主分析走跨 provider 備援(完整的次佳報告勝過
                     # 半截的最佳報告);週日政策段整段省略(誠實缺席勝過半截)。
-                    _DEGRADED_STEPS.append(f"llm:truncated:{role}")
+                    if not _newsroom.late(role):
+                        _DEGRADED_STEPS.append(f"llm:truncated:{role}")
                     _record_llm_call(
                         role, "deepseek", model, finish_reason=_finish,
                         requested_effort=DEEPSEEK_REASONING_EFFORT,
@@ -12700,7 +12702,8 @@ def _call_deepseek(prompt: str, role: str = "primary") -> str:
                     # **這是「沒有思考」而不只是「強度沒套上」。** 不進白名單,
                     # 所以品質守門會把它當成沒見過的降級報出來 —— 那正是
                     # 我們想要的:它每出現一次,那一班的信就少了推理。
-                    _DEGRADED_STEPS.append(f"llm:slim_retry:{role}")
+                    if not _newsroom.late(role):
+                        _DEGRADED_STEPS.append(f"llm:slim_retry:{role}")
                     # 這一筆記的是**還沒精簡**的那次(slim=False),
                     # 而理由已經寫進去了 —— 之後就算精簡也失敗,
                     # manifest 仍然說得出「一開始是為什麼」。
@@ -12874,7 +12877,7 @@ def _record_llm_call(role: str, provider: str, model: str, *,
     這裡只留同名入口,五個既有呼叫端與測試因此不必改。
     """
     with _newsroom.RECORDING:
-        if role == "newsroom" and _newsroom.CLOSED.is_set():
+        if _newsroom.late(role):
             return
         _RECORDER.record_llm_call(
             role, provider, model, requested_effort=requested_effort,

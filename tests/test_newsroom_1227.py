@@ -163,7 +163,72 @@ def test_a_slow_desk_does_not_hold_the_letter(run, monkeypatch):
     assert is_current(text) and report == {"status": "failed", "steps": {}, "reason": "time"}
     mr._record_llm_call("newsroom", "deepseek", "m", accepted=True)     # 遲到的回覆不再記帳
     assert "newsroom" not in mr._RUN_MANIFEST["llm"]
+    late = [t for t in threading.enumerate() if t.name == "newsroom"]
     release.set()
+    for t in late:
+        t.join(5)
+    # 遲到的執行緒結束時改不到已經存檔的紀錄(外審 PR #123)
+    assert late and mr._RUN_MANIFEST["llm"]["editorial"] == {"status": "failed", "steps": {}, "reason": "time"}
+
+
+def test_the_report_is_detached_from_a_thread_that_finishes_late():
+    release = threading.Event()
+    desk = nr.Desk("", send=None, describe=None, fetch=None, check=None, complete=None, seconds=0.2)
+    desk._note(topics={"七": 3})
+
+    def slow():
+        desk._step("close", lambda: release.wait(5))
+        return "寫完了"
+    desk._run = slow
+    assert desk.start().choose("現行版") == "現行版"
+    release.set()
+    desk._thread.join(5)
+    assert desk._live["status"] == "written" and "close" in desk._live["steps"]
+    assert desk.report == {"status": "failed", "steps": {}, "topics": {"七": 3}, "reason": "time"}
+    nr.CLOSED.clear()
+
+
+class _Cut:
+    """被長度上限截斷的 DeepSeek 回覆。"""
+    status_code, text, headers = 200, "", {}
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return {"choices": [{"message": {"content": "半截"}, "finish_reason": "length"}], "usage": {}}
+
+
+@pytest.mark.parametrize("closed, steps", [(False, ["llm:truncated:newsroom"]), (True, [])])
+def test_a_late_reply_is_not_a_degradation_of_the_letter(monkeypatch, closed, steps):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test")
+    monkeypatch.setattr(mr, "DEEPSEEK_API_KEY", "test", raising=False)
+    monkeypatch.setattr(mr, "_DEGRADED_STEPS", [])
+    monkeypatch.setitem(mr._RUN_MANIFEST, "llm", {})
+
+    def post(*_, **__):
+        (nr.CLOSED.set if closed else nr.CLOSED.clear)()      # 請求還在路上時,主程式已經決定寄現行版
+        return _Cut()
+    nr.CLOSED.clear()
+    monkeypatch.setattr(mr.requests, "post", post)
+    try:
+        with pytest.raises(RuntimeError):
+            mr._call_deepseek("提示", role="newsroom")
+        assert [s for s in mr._DEGRADED_STEPS if "truncated" in s] == steps
+    finally:
+        nr.CLOSED.clear()
+
+
+def test_the_manifest_names_the_real_writer():
+    """分工稿寄出時,紀錄不可寫成單次寫法或 unknown(外審 PR #123)。"""
+    from run_manifest import ManifestRecorder
+    import degradation_registry
+    for status, slots, source in (("used", ("newsroom",), "newsroom"), ("used", ("primary", "newsroom"), "newsroom"),
+                                  ("rejected", ("primary", "newsroom"), "primary")):
+        data = {"llm": {"editorial": {"status": status}, **{k: {"provider": "deepseek", "model": k} for k in slots}}}
+        ManifestRecorder(data, [], print).record_report_writer(True)
+        assert data["llm"]["writer"] == {"source": source, "provider": "deepseek", "model": source}
+    assert "llm:effort_not_applied:newsroom" in degradation_registry.KNOWN_DEGRADED
 
 
 def test_the_desk_can_stand_in_when_the_single_call_fails(run):
@@ -237,7 +302,8 @@ def test_plan_keeps_one_place_per_event_and_reads_only_bracketed_numbers():
 
 def test_only_chosen_stories_without_a_body_are_fetched():
     lev.reset()
-    items = [dict(NEWS[0], fulltext="已經有內文"), dict(NEWS[1]), dict(NEWS[2], link="https://news.google.com/x"), dict(NEWS[3])]
+    items = [dict(NEWS[0], fulltext="已經有內文"), dict(NEWS[1]), dict(NEWS[2], link="https://news.google.com/x"), dict(NEWS[3]),
+             dict(NEWS[4], link="https://news.google.com/y", resolved_url="https://news.example/5")]
     ids = [re.search(r"N\d+", lev.tag(i))[0] for i in items]
     got = []
 
@@ -247,7 +313,9 @@ def test_only_chosen_stories_without_a_body_are_fetched():
             raise OSError("x")
         item["fulltext"] = "新內文"
         return True
-    assert nr.fetch_bodies(ids, 5, fetch) == 1 and sorted(got) == ["https://news.example/2", "https://news.example/4"]
+    # Google News 的新聞占多數;已經查到原文網址的要抓,沒查到的才略過(外審 PR #123)
+    assert nr.fetch_bodies(ids, 5, fetch) == 2 and sorted(got) == [
+        "https://news.example/2", "https://news.example/4", "https://news.google.com/y"]
     assert "內文:新內文" in nr.source_text(ids[1], lambda t, limit=0: str(t))
 
 

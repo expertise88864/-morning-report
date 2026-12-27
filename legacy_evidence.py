@@ -327,7 +327,7 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
 def checker(quotes):
     """回「這一則有哪些問題」的函式(空清單 = 對得上);給寄出前的查核用,只讀不記。"""
     market, src = _market_values(quotes or {}), _sources()
-    return lambda block: _check(block, market, src=src, house=evidence_context.lots(block, quotes))
+    return lambda block: _check(block, market, src=src, house=evidence_context.house(block, quotes))
 
 
 def audit(text: str, quotes=None, manifest=None) -> str:
@@ -361,7 +361,7 @@ def _audit(text: str, quotes, manifest) -> str:
             report["checked"] += 1
             missing: list = []
             others: list = []
-            house = evidence_context.lots(block, quotes)
+            house = evidence_context.house(block, quotes)
             problems = _check(block, market, missing, others, src, house=house)
             if others:   # 數字只在別則新聞:那則講同一家公司就補成來源,再核對一次(12-19 實信)
                 block, added = evidence_autocite.add(block, others, src, lambda i: _item_text(_REGISTRY[i]), _supported, _ID,

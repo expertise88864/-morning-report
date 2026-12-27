@@ -65,3 +65,10 @@ def lots(block: str, quotes) -> str:
                         and re.search(period, block)):
                     out.append(f"{name}{side} {abs(value):,.0f} 張")
     return "；".join(out)
+
+
+def house(block: str, quotes) -> str:
+    """本報給模型的統計裡,這一條用得到的數字(個股張數、全市場金額與美債利率)。"""
+    import market_facts
+    facts = (quotes or {}).get("MARKET_FACTS") if isinstance(quotes, dict) else None
+    return "；".join(x for x in (lots(block, quotes), market_facts.backing(block, facts)) if x)

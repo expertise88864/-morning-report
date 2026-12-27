@@ -76,10 +76,10 @@ class _Reply:
         return self.body
 
 
-def _bfi(total="22,379,070,604", date="20261224"):
+def _bfi(total="22,379,070,604", date="20261224", foreign_dealer="0"):
     return {"stat": "OK", "date": date, "data": [
         ["自營商(自行買賣)", "0", "0", "1,450,511,336"], ["自營商(避險)", "0", "0", "618,372,445"], ["投信", "0", "0", "-4,989,672,547"],
-        ["外資及陸資(不含外資自營商)", "0", "0", "25,299,859,370"], ["外資自營商", "0", "0", "0"], ["合計", "0", "0", total]]}
+        ["外資及陸資(不含外資自營商)", "0", "0", "25,299,859,370"], ["外資自營商", "0", "0", foreign_dealer], ["合計", "0", "0", total]]}
 
 
 CSV = "observation_date,DGS2,DGS10,DFII10\n" + "\n".join(
@@ -115,3 +115,24 @@ def test_reader_and_model_see_the_same_sentences():
     quotes = {"MARKET_FACTS": mf.fetch(_get(), "2026-12-24", TODAY), "MACRO": {"VIX": {"close": 14.8, "prev_close": 15.0}}}
     page = market_table.render(quotes, reading="先看利率。", facts=mf.sentences(quotes["MARKET_FACTS"]))
     assert page.index("先看利率") < page.index("外資買超 253 億元") < page.index("<table") and "外資買超 253 億元" in mf.prompt_note(quotes)
+
+
+def test_foreign_dealers_are_already_counted_as_dealers():
+    """證交所附註:外資自營商已計入自營商,不納入合計;那一列不是 0 時,合計仍等於另外四列。"""
+    first = mf.sentences(mf.fetch(_get(_bfi(foreign_dealer="800,000,000")), "2026-12-24", TODAY))[0]
+    assert first == "12/24 全市場法人：外資買超 253 億元、投信賣超 50 億元、自營商買超 21 億元。"
+
+
+@pytest.mark.parametrize("said, missing", [
+    ("外資單日買超 253 億元，投信賣超 50 億元。", False), ("美債 2 年期殖利率 4.85%，近 5 日升 18bp，比 10 年期低 17bp。", False),
+    ("外資單日賣超 253 億元。", True), ("外資單日買超 420 億元。", True), ("美債 2 年期殖利率近 5 日升 45bp。", True),
+])
+def test_official_numbers_given_to_the_model_are_not_flagged(said, missing):
+    """照提示詞引用官方數字,不可被寄出前的核對標成未核實;寫錯的照樣要抓(外審 PR #125)。"""
+    import legacy_evidence as lev
+    lev.reset()
+    tag = lev.tag({"title": "台股收盤上漲", "summary": "電子股領漲。", "link": "https://news.example/1"}).strip()
+    quotes = {"MARKET_FACTS": mf.fetch(_get(), "2026-12-24", TODAY)}
+    block = f"**台股資金**：{said}[中央社]{tag}"
+    assert bool(lev.checker(quotes)(block)) is missing
+    assert (lev.MARK in lev.audit("## 八、科技板塊脈動\n" + block + "\n", quotes)) is missing

@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import io
+import re
 import sys
 
 from econ_dates import FRED
@@ -32,7 +33,8 @@ def flows(get, session: str) -> dict:
     net = {str(row[0]): _amount(row[-1]) / 1e8 for row in data["data"]}
     out = {"外資": next(v for k, v in net.items() if k.startswith("外資及陸資")), "投信": net["投信"],
            "自營商": sum(v for k, v in net.items() if k.startswith("自營商"))}
-    # 各項加起來要等於官方合計:欄位改版時寧可不寫
+    # 各項加起來要等於官方合計:欄位改版時寧可不寫。「外資自營商」不可加進來 —— 證交所附註:
+    # 「因外資自營商買賣金額已計入自營商買賣金額,故不納入三大法人買賣金額之合計數計算」
     return {"date": day, **out} if abs(sum(out.values()) - net["合計"]) < 0.5 else {}
 
 
@@ -81,6 +83,21 @@ def sentences(facts: dict | None) -> list[str]:
                    f"10 年期比 2 年期{'高' if gap >= 0 else '低'} {abs(gap)}bp。"
                    f"10 年期實質利率（扣掉通膨預期）{rate['real']:.2f}%，近 5 個交易日{_moved(rate['real_change'])}；這個數字越高，高本益比股票的壓力越大。")
     return out
+
+
+def backing(block: str, facts: dict | None) -> str:
+    """分析引用這些官方數字時,給寄出前的數字核對當來源;買賣方向寫反就不算有來源。"""
+    out, facts = [], facts or {}
+    for name in ("外資", "投信", "自營商") if facts.get("flows") else ():
+        value = facts["flows"][name]
+        side = "買超" if value > 0 else "賣超"
+        if re.search(rf"{name}[^。；]{{0,20}}{side}", block):
+            out.append(f"{name}{side} {abs(value):,.0f} 億元")
+    rate = facts.get("rates")
+    if rate and re.search(r"年期|殖利率|實質利率", block):
+        out += [f"{rate[k]:.2f}%" for k in ("two", "ten", "real")]
+        out += [f"{abs(v)}bp" for v in (rate["two_change"], rate["real_change"], round((rate["ten"] - rate["two"]) * 100))]
+    return "；".join(out)
 
 
 def prompt_note(quotes: dict) -> str:

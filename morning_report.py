@@ -4972,6 +4972,8 @@ def calc_00662_fair_value(qqq_close: float, qqq_prev_close: float,
                     if implied_nav > 0:
                         premium_pct = (last_00662_price / implied_nav - 1) * 100
                         print(f"[00662] 折溢價 = {premium_pct:+.2f}% (n={len(df_pp)}, median_ratio={median_ratio:.6f})")
+            if not _fair662.healthy(tw_s, last_00662_price, since_trade):   # 歷史卡價或對不上官方收盤:溢價不能用
+                premium_pct = None
         except Exception as e:
             print(f"[00662] 折溢價計算失敗: {e}", file=sys.stderr)
     except Exception as e:
@@ -4992,6 +4994,7 @@ def calc_00662_fair_value(qqq_close: float, qqq_prev_close: float,
     newer = _fair662.implied(qqq_pct, fx_pct, premium_pct, since_trade, target_day)
     if newer:
         fair_price, method, version = last_00662_price * (1 + newer[0]), newer[1], _fair662.VERSION
+        premium_pct = premium_pct if "溢價" in method else None   # 美股休市:基準日差一天,溢價沒用到也不顯示
     if ex_div_amt:
         fair_price -= ex_div_amt
 

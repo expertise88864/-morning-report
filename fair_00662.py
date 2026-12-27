@@ -24,6 +24,19 @@ def us_sessions(last: dt.date | None, target: dt.date | None) -> list | None:
     return [d for d in days if d.weekday() < 5 and not us_market_session._holiday(d)]
 
 
+def healthy(closes, last_price: float, last=None) -> bool:
+    """00662 歷史收盤能不能拿來算溢價:沒有卡價(重複的收盤不到一成五),而且同一天的收盤和官方昨收差不到 1%。
+
+    舊算法用「對 QQQ 的倍數落在 0.85~1.15」判斷資料壞掉,但那條在正常資料上也有 81% 的日子不過(2022-09~2026-12,
+    近兩年是全部),不能沿用:那些日子新算法的平均誤差是 0.31%,舊算法是 0.51%。
+    """
+    moves = closes.pct_change().dropna().abs()
+    if len(moves) < 20 or float((moves < 1e-6).mean()) > 0.15:
+        return False
+    same = [float(v) for day, v in closes.items() if last and day.date() == last]
+    return not same or abs(same[-1] / last_price - 1) <= 0.01
+
+
 def implied(qqq: float, fx: float, premium_pct: float | None, last=None, target=None) -> tuple | None:
     """(漲跌比例, 白話算法);缺溢價或溢價離譜時回 None,由呼叫端用舊算法。`qqq`、`fx` 是比例,溢價是 %。"""
     if us_sessions(last, target) == []:
@@ -36,6 +49,8 @@ def implied(qqq: float, fx: float, premium_pct: float | None, last=None, target=
 
 def reason(fair: dict | None) -> str:
     """預估表裡 00662 那一列的小字:昨收貴或便宜多少。"""
+    if "美股休市" in str((fair or {}).get("method") or ""):
+        return "美股休市，只算匯率"
     premium = (fair or {}).get("premium_pct")
     if (fair or {}).get("model_version") != VERSION or not isinstance(premium, (int, float)) or abs(premium) < 0.3:
         return "公允價"

@@ -44,6 +44,7 @@ def _yahoo(monkeypatch, last_ratio=1.0):
     days = pd.bdate_range("2026-08-03", "2026-12-23")
     qqq = [600.0 + (i % 7) * 6 for i in range(len(days))]
     etf = [q / 25.0 for q in [qqq[0], *qqq[:-1]]]
+    etf[-1] = round(etf[-1] * last_ratio, 4)      # 歷史最後一筆就是官方昨收
     frames = {"QQQ": qqq, "00662.TW": etf, "TWD=X": [32.0] * len(days)}
     monkeypatch.setattr(mr.yf, "Ticker", lambda s: _Hist(pd.DataFrame({"Close": frames[s]}, index=days)))
     return qqq[-1], qqq[-2], round(qqq[-2] / 25.0 * last_ratio, 4)
@@ -57,6 +58,36 @@ def test_the_mail_uses_the_new_formula_and_keeps_the_old_one_for_comparison(monk
     assert out["model_version"] == 3 and out["fair_price"] == pytest.approx(want, abs=0.011) and out["fair_price_v2"]
     assert word in f6.reason(out)
     assert word in fr.render([], [("00662", last, out["fair_price"], "")], "2026-12-24", etf_note=f6.reason(out))
+
+
+def test_a_us_holiday_mail_does_not_claim_a_premium_adjustment(monkeypatch):
+    """外審 PR #128:休市日只算匯率,小字卻寫「昨收比合理價貴,所以少算一點」。"""
+    close, prev, last = _yahoo(monkeypatch, 1.02)
+    out = mr.calc_00662_fair_value(close, prev, 32.0, last, usdtwd_prev=32.0, since_trade=D(2026, 11, 26), target_day=D(2026, 11, 27))
+    assert out["model_version"] == 3 and out["fair_price"] == round(last, 2) and out["premium_pct"] is None
+    assert f6.reason(out) == "美股休市，只算匯率"
+
+
+def _closes(values, start="2026-09-01"):
+    return pd.Series(values, index=pd.bdate_range(start, periods=len(values)))
+
+
+def test_broken_price_history_is_not_used_for_the_premium():
+    """外審 PR #128:卡價或對不上官方收盤的歷史,溢價不能拿來估。"""
+    good = _closes([20 + (i % 5) * 0.1 for i in range(60)])
+    last = good.index[-1].date()
+    assert f6.healthy(good, float(good.iloc[-1]), last) and f6.healthy(good, 99.0, None)
+    assert not f6.healthy(good, float(good.iloc[-1]) * 1.03, last), "同一天的收盤和官方差 3%"
+    assert not f6.healthy(_closes([20.0 if i > 45 else 20 + (i % 5) * 0.1 for i in range(60)]), 20.0, None), "最後 14 天卡在同一價"
+    assert not f6.healthy(_closes([20.0, 20.1, 20.2]), 20.2, None)
+
+
+def test_a_frozen_history_falls_back_to_the_old_formula(monkeypatch):
+    close, prev, last = _yahoo(monkeypatch, 1.02)
+    real = mr._splits.history
+    monkeypatch.setattr(mr._splits, "history", lambda *a, **k: real(*a, **k).assign(Close=last))
+    out = mr.calc_00662_fair_value(close, prev, 32.0, last, usdtwd_prev=32.0, since_trade=D(2026, 12, 23), target_day=D(2026, 12, 24))
+    assert out["model_version"] == 2 and out["premium_pct"] is None and out["fair_price"] == out["fair_price_v2"]
 
 
 def test_the_old_formula_is_labelled_as_such(monkeypatch):

@@ -22,8 +22,9 @@ RULE = ("- 標〔M/D 已寫〕的新聞,本報那天寫過同一件事(後面附
 
 
 #: 同一件事、寫法完全不同(「以租代售」「只租不賣」):同一個主角加同一種少見的動作才算。
-_ACTOR = re.compile(r"輝達|NVIDIA|台積電|TSMC|聯發科|鴻海|廣達|緯創|OpenAI|Anthropic|Google|谷歌|微軟|Microsoft|蘋果|Apple|Meta|亞馬遜|Amazon|"
-                    r"特斯拉|Tesla|SpaceX|三星|Samsung|海力士|hynix|美光|Micron|英特爾|Intel|美超微|軟銀|博通|Broadcom|ASML|艾司摩爾", re.I)
+_ACTOR = re.compile(r"輝達|台積電|聯發科|鴻海|廣達|緯創|谷歌|微軟|蘋果|亞馬遜|特斯拉|三星|海力士|美光|英特爾|美超微|軟銀|博通|艾司摩爾|"
+                    r"(?<![A-Za-z])(?:NVIDIA|TSMC|OpenAI|Anthropic|Google|Microsoft|Apple(?! Intelligence)|Meta|Amazon|Tesla|SpaceX|Samsung|hynix|"
+                    r"Micron|Intel|Broadcom|ASML)(?![A-Za-z])", re.I)      # Intelligence、metal 不是公司
 _ALIAS = {"nvidia": "輝達", "tsmc": "台積電", "谷歌": "google", "微軟": "microsoft", "蘋果": "apple", "亞馬遜": "amazon", "特斯拉": "tesla",
           "三星": "samsung", "海力士": "hynix", "美光": "micron", "英特爾": "intel", "博通": "broadcom", "艾司摩爾": "asml"}
 _DEEDS = tuple(re.compile(p, re.I) for p in (r"以租代售|只租不賣|租賃|改租|出租|\bleas", r"走私|smuggl", r"分拆|拆分|spin-?off", r"裁員|layoff", r"召回|recall",

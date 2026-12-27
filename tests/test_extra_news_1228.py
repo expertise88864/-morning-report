@@ -127,7 +127,7 @@ def _rss(*titles, when=NOW):
 
 def _main(get, **more):
     main = SimpleNamespace(
-        _http_get=lambda url, **_: SimpleNamespace(content=get(url), raise_for_status=lambda: None), _http_get_relaxed_strict=get,
+        requests=SimpleNamespace(get=lambda url, **_: SimpleNamespace(content=get(url), raise_for_status=lambda: None)), _http_get_relaxed_strict=get,
         feedparser=feedparser, _entry_published_dt=mr._entry_published_dt, _gnews_rss=lambda q: f"q:{q}", _core_tail_seconds=lambda: 0,
         _run_seconds_left=lambda: 999, _fetch_one_fulltext=lambda n, t, limit: False, _legacy_actor_guard=SimpleNamespace(resolve=lambda *a: a[0]))
     vars(main).update(more)
@@ -215,3 +215,45 @@ def test_variants_of_one_model_do_not_fill_the_price_list(monkeypatch):
               for i in ("a/m1:batch", "a/m1:tee", "a/m1:free", "~a/latest", "a/m1", "b/m2")]
     monkeypatch.setattr(mr, "_http_get", lambda *a, **k: SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"data": models}))
     assert [r.split()[2].split(":")[0] for r in mr.fetch_openrouter_new_models()] == ["a/m1", "b/m2"]
+
+
+# ---- 外審 PR #129 ----
+def test_chinese_lookups_stop_at_the_first_refusal_and_never_touch_the_shared_breaker():
+    asked = []
+
+    def get(url):
+        if "topic/WORLD" in url:
+            return _rss("Peru flood kills 40", "Iran missile attack on Israel", "Earthquake hits Japan coast", "Ukraine ceasefire talks collapse", "Sudan famine spreads")
+        if str(url).startswith("q:") and "環境部" not in url:
+            asked.append(url)
+            raise RuntimeError("429")
+        raise OSError("blocked")
+    main = _main(get, _http_get=lambda *a, **k: pytest.fail("共用熔斷的抓取函式不可用在這裡"))
+    quotes = {}
+    ex.run(main, quotes)
+    assert len(quotes["EXTRA_NEWS"]["world"]) >= 4 and len(asked) == 1
+
+
+def test_a_story_told_through_its_chinese_report_is_old_news():
+    zh = _n("秘魯洪災 40 死", link="https://a.tw/1")
+    item = _n("Flood in Peru kills dozens", link="https://en/1", zh=zh)
+    assert polish.fresh_news([item], {"links": ["https://a.tw/1"], "paragraphs": []}) == []
+    assert polish.fresh_news([item], {"links": ["https://a.tw/2"], "paragraphs": []}) == [item]
+    text = ex.blocks({"world": [{**item, "extra": True, "world_cat": "國際要聞"}]}, [], [], lambda n: n.get("world_cat", ""),
+                     lambda n: "〔12/14 已寫〕" if "秘魯" in n["title"] else "", lambda n: "", lambda t, limit=None: str(t or ""), lambda n, clean: "")
+    assert "Flood in Peru kills dozens〔12/14 已寫〕" in text
+
+
+def test_company_and_sector_news_are_not_given_twice(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(mr._extra, "blocks", lambda extra, news, shown, *a: seen.update(titles=[n["title"] for n in shown]) or "")
+    filler = [_n(f"第 {i} 則一般新聞談的是完全不同的題目{chr(0x4e00 + i * 7)}", importance="normal") for i in range(40)]
+    company = _n("Nvidia export rule tightened for AI chips", company_label="NVDA", importance="normal")
+    sector = _n("航運運價連三週上漲", source="類股-航運", importance="normal")
+    mr._build_prompt({}, {}, {}, [*filler, company, sector], [])
+    assert company["title"] in seen["titles"] and sector["title"] in seen["titles"]
+
+
+def test_words_that_contain_a_company_name_are_not_that_company():
+    assert told._deeds("Artificial Intelligence firm announces layoffs") == set() == told._deeds("Metals smuggling ring broken up")
+    assert told._deeds("Intel layoffs hit 5,000") == {("intel", 3)} and told._deeds("英特爾Intel宣布裁員") == {("intel", 3)}

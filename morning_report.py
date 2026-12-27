@@ -11264,7 +11264,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # (國際/災難/科學/AI),同時控 prompt 長度(Codex 第二意見)。
     # 11-02 使用者:「足夠嚴重的世界大事」—— 依嚴重性穩定排序(不刪),地方小事不再先佔名額
     # 2026-12-27:加 Google「世界」主題英文版與法廣中文,依嚴重度排、同一件事最多兩則(見 `extra_news`)
-    news_block += _extra.blocks(extra, news, [*crit_news, *high_news, *norm_news], _world_cat_of, told,
+    given = [*crit_news, *high_news, *norm_news, *(n for *_, n in (lines[:42] if company_news else [])), *(n for rows in sector_news.values() for n in rows[:6])]
+    news_block += _extra.blocks(extra, news, given, _world_cat_of, told,
                                 _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」

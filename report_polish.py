@@ -261,8 +261,8 @@ def fresh_news(news: list, previous: dict | None, today=None) -> list:
     links = set(previous.get("links") or [])
     before = news_slots.Told(previous.get("paragraphs") or [])
 
-    def told(item: dict) -> bool:
-        if str(item.get("link") or item.get("url") or "") in links:
+    def told(item: dict) -> bool:      # 英文事件附的中文報導寫過,也算寫過(外審 PR #129)
+        if str(item.get("link") or item.get("url") or "") in links or (item.get("zh") and told(item["zh"])):
             return True
         return before.told(str(item.get("title") or ""), str(item.get("summary") or ""))
 

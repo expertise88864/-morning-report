@@ -11,6 +11,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+import net_retry
 import news_slots
 import tech_desk
 import world_desk
@@ -44,12 +45,15 @@ def _head(content: bytes, items: int = 80) -> bytes:
     return content if len(parts) <= items + 1 else b"</item>".join(parts[:items]) + b"</item></channel></rss>"
 
 
-def _feed(tools, source: str, url: str, hours: int = 30, fetch=None) -> list:
+def _rows(tools, source: str, content: bytes, hours: int = 30) -> list:
+    entries = tools.parse(_head(content)).entries
+    now = dt.datetime.now(dt.timezone.utc)
+    return [_item(source, e, tools.published(e)) for e in world_desk.recent(entries, tools.published, now, hours) if e.get("title")]
+
+
+def _feed(tools, source: str, url: str, fetch=None) -> list:
     try:
-        content = fetch(url) if fetch else tools.get(url)
-        entries = tools.parse(_head(content)).entries
-        now = dt.datetime.now(dt.timezone.utc)
-        return [_item(source, e, tools.published(e)) for e in world_desk.recent(entries, tools.published, now, hours) if e.get("title")]
+        return _rows(tools, source, (fetch or tools.get)(url))
     except Exception as exc:   # noqa: BLE001 - 少一個來源,不中斷晨報
         print(f"[extra] {source} 抓取失敗: {type(exc).__name__}", flush=True)
         return []
@@ -70,14 +74,15 @@ def outbreaks(items: list) -> list:
 
 def run(main, quotes: dict) -> None:
     """抓補充素材放進 `quotes`;`main` 是主程式模組(這裡不匯入它)。任何錯誤都只是少這幾段。"""
-    def get(url: str) -> bytes:
-        response = main._http_get(url, timeout=12, headers={"User-Agent": "Mozilla/5.0"})
+    # 自己送請求,不走 `_http_get`:它的同站熔斷會讓後面公司與類股的 Google 新聞一起停(外審 PR #129)
+    def once(url: str, seconds: float = 12) -> bytes:
+        response = main.requests.get(url, timeout=seconds, headers={"User-Agent": "Mozilla/5.0"})
         response.raise_for_status()
         return response.content
     try:
         floor = main._core_tail_seconds() + 120
         got = collect(SimpleNamespace(
-            get=get, relaxed=main._http_get_relaxed_strict, parse=main.feedparser.parse, published=main._entry_published_dt, query=main._gnews_rss,
+            get=lambda url: net_retry.retry_timeout(lambda seconds: once(url, seconds), (12, 12)), once=once, relaxed=main._http_get_relaxed_strict, parse=main.feedparser.parse, published=main._entry_published_dt, query=main._gnews_rss,
             resolve=lambda items: main._legacy_actor_guard.resolve(items, main._run_seconds_left, floor, 24),
             body=lambda n: main._fetch_one_fulltext(n, 8, 2000), seconds_left=main._run_seconds_left, floor=floor))
         quotes["EXTRA_NEWS"] = got
@@ -102,7 +107,7 @@ def collect(tools: SimpleNamespace) -> dict:
     out["tech"] = tech_desk.pick(out["tech"], [], [], 24)
     out["env"], out["cdc"] = environment(out["env"]), outbreaks(out["cdc"])[:3]
     if tools.seconds_left() > tools.floor:
-        world_desk.add_chinese(out["world"], lambda q: _feed(tools, "中文報導", tools.query(q)), tools.seconds_left, tools.floor)
+        world_desk.add_chinese(out["world"], lambda q: _rows(tools, "中文報導", tools.once(tools.query(q))), tools.seconds_left, tools.floor)
         _bodies(out, tools)
     print("[extra] " + "、".join(f"{k} {len(v)}" for k, v in out.items()), flush=True)
     return out
@@ -127,7 +132,7 @@ def blocks(extra: dict, news: list, shown: list, category, told, tag, clean, exc
     """國際、科技、環境三段。編號(`tag`)、消毒(`clean`)、摘錄(`excerpt`)與已寫過的標記(`told`)由主程式給。"""
     def line(n: dict, label: str = "") -> str:
         summary = clean(n.get("summary"), 240) if n.get("extra") and not n.get("fulltext") and len(str(n.get("summary") or "")) > 60 else ""
-        text = (f"- {tag(n)}[{str(n.get('published_dt') or n.get('published') or '')[:16]}]{label} {clean(n['title'])}{told(n)}"
+        text = (f"- {tag(n)}[{str(n.get('published_dt') or n.get('published') or '')[:16]}]{label} {clean(n['title'])}{told(n) or (told(n['zh']) if n.get('zh') else '')}"
                 + (f"（{summary}）" if summary else "") + excerpt(n, clean))
         zh = n.get("zh")
         return text + (f"\n  中文報導:{tag(zh)}{clean(zh['title'])}{excerpt(zh, clean)}" if zh else "")

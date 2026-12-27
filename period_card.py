@@ -25,6 +25,8 @@ TWSE = "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json"
 WEEK = (("TAIEX", "加權指數", 2, False), ("2330", "台積電", 0, False), ("0050", "0050", 2, False), ("GSPC", "標普 500", 0, False),
         ("NDX", "那斯達克 100", 0, False), ("SOX", "費半", 0, False), ("10Y", "美債 10 年期", 2, True), ("USDTWD", "美元兌台幣", 2, False),
         ("WTI", "西德州原油", 2, False), ("GOLD", "黃金", 0, False))
+#: 週日成績單抓到的收盤,同一班寫回顧時核對判斷用,不重抓。
+_SEEN: dict = {}
 #: 今年漲跌最大的幾天當時的原因。只收已對過兩個來源的;沒有的只印數字。
 CAUSES = {
     "2026-07-17": "美股科技股重挫、美伊衝突升溫，市場擔心 AI 股估值過高；點數創史上最大跌點。",
@@ -133,7 +135,7 @@ def _accuracy(history: list | None, start: str, end: str, least: int, title: str
             + table(("", "我們的預估", "直接用昨收"), [(name, f"{ours:.2f}%", f"{naive:.2f}%") for name, _, ours, naive in parts], "34%"))
 
 
-def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
+def _judged(history: list | None, closes: dict, monday: str, sunday: str) -> list:
     """這週信上寫下的判斷各自的結果;同一條只算寫下的那天。"""
     seen, judged = set(), []
     for r in history or []:
@@ -142,6 +144,17 @@ def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
             if key and c.get("t") and monday <= str(c.get("on")) < sunday and key not in seen:
                 seen.add(key)
                 judged.append({**c, **call_ledger._judge(c, {"MARKET_HISTORY": closes}, sunday)})
+    return judged
+
+
+def spoken(history: list | None, day: dt.date) -> list[str]:
+    """給週日撰稿看:這週寫下的判斷與程式核對的結果(收盤價用成績單那一份)。"""
+    monday = day - dt.timedelta(days=day.weekday())
+    return [f"{_short(c['on'])}說「{c['t']}」→ {call_ledger._outcome(c)}" for c in _judged(history, _SEEN, str(monday), str(day))]
+
+
+def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
+    judged = _judged(history, closes, monday, sunday)
     if not judged:
         return ""
     count = {s: sum(c["status"] == s for c in judged) for s in ("wrong", "held", "open")}
@@ -187,7 +200,9 @@ def week(closes: dict, flow: dict, history: list | None, sunday: dt.date) -> str
 
 def sunday(yf, get, history: list | None, day: dt.date) -> str:
     """週日信用:現抓行情與週法人合計。"""
-    return week(fetch(yf), week_flow(get, day - dt.timedelta(days=day.weekday())), history, day)
+    _SEEN.clear()
+    _SEEN.update(fetch(yf))
+    return week(_SEEN, week_flow(get, day - dt.timedelta(days=day.weekday())), history, day)
 
 
 def new_year(quotes: dict, day: str) -> str:

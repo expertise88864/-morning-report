@@ -77,8 +77,8 @@ def test_sunday_week_review_carries_the_forecast_review(monkeypatch, tmp_path):
     monkeypatch.setattr(mr, "NEWS_MEMORY_DIR", tmp_path)            # 不讀 repo 的真實 state
     monkeypatch.setattr(mr, "EVENT_TIMELINE_FILE", tmp_path / "none.json")
     p = mr._build_week_review_prompt(dtm.datetime(2026, 11, 1, 6, tzinfo=mr.TPE))
-    assert "### 近期預測檢討與下週假設" in p and "平均絕對誤差 0.27%" in p
-    assert p.index("### 近期預測檢討與下週假設") < p.index("### 本週大事回顧")
+    assert "### 我們這週說了什麼" in p and "平均絕對誤差 0.27%" in p
+    assert p.index("### 我們這週說了什麼") < p.index("### 改變看法的三件事") < p.index("### 主題進度")
     monkeypatch.setattr(mr, "_compute_weekly_review_stats", lambda *a, **k: {})
     assert mr._build_week_review_prompt(dtm.datetime(2026, 11, 1, 6, tzinfo=mr.TPE)) == ""
 

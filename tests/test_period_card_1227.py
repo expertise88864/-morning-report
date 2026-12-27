@@ -153,3 +153,25 @@ def test_both_mails_carry_the_cards():
     import inspect
     assert "_period.sunday" in inspect.getsource(mr.run_weekend_digest)
     assert "_period.new_year" in inspect.getsource(mr.render_html)
+
+
+# ---- 週日回顧的寫稿素材 ----
+def test_the_sunday_writer_gets_the_scored_calls_and_two_weeks_of_dates(monkeypatch, tmp_path):
+    call = {"on": "2026-12-22", "t": "加權守得住", "m": "TAIEX", "op": "below", "lv": 200.0, "due": "2026-12-28", "px": 205.0}
+    monkeypatch.setattr(pc, "_SEEN", {"TAIEX": [("2026-12-21", 210.0), ("2026-12-22", 205.0), ("2026-12-23", 190.0), ("2026-12-24", 220.0)]})
+    monkeypatch.setattr(mr, "load_history_state", lambda: [{"date": "2026-12-22", "critical_news": ["眾院通過晶片管制"], "calls": [call]}])
+    monkeypatch.setattr(mr, "NEWS_MEMORY_DIR", tmp_path)
+    monkeypatch.setattr(mr, "EVENT_TIMELINE_FILE", tmp_path / "none.json")
+    soon = [{"date": dt.date(2026, 12, 31), "title": "Fed 會議紀要"}, {"date": dt.date(2027, 1, 8), "title": "美國非農"},
+            {"date": dt.date(2027, 1, 14), "title": "台積電法說"}]
+    prompt = mr._build_week_review_prompt(dt.datetime(2026, 12, 27, 6, tzinfo=mr.TPE), soon)
+    fenced, rules = prompt.split("</UNTRUSTED_SOURCE_DATA>")
+    assert "12/22說「加權守得住」→ 12/23" in fenced and "看錯了" in fenced and "### 我們這週說了什麼" in rules
+    assert fenced.index("Fed 會議紀要") < fenced.index("■ 再下一週") < fenced.index("美國非農") and "台積電法說" not in fenced
+
+
+def test_sunday_prices_are_kept_for_the_writer(monkeypatch):
+    monkeypatch.setattr(pc, "_SEEN", {"舊": []})
+    monkeypatch.setattr(pc, "fetch", lambda yf: {"GSPC": [("2025-12-31", 100.0), ("2026-12-18", 110.0), ("2026-12-24", 121.0)]})
+    page = pc.sunday(None, lambda *a, **k: 1 / 0, [], SUNDAY)
+    assert "+10.0%" in _text(page) and set(pc._SEEN) == {"GSPC"}

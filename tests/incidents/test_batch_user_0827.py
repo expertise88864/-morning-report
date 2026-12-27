@@ -163,11 +163,11 @@ def test_week_review_prompt_is_built_from_state_only(monkeypatch):
     p = mr._build_week_review_prompt(now)
     assert "<UNTRUSTED_SOURCE_DATA>" in p
     assert "2026-08-24" in p and "Jackson Hole" in p
-    assert "偏空" in p
+    assert "偏空" not in p and "立場" not in p     # 2026-12-27 使用者:信上不再寫偏多／中性／偏空
     assert "上週的,不該出現" not in p, "週界沒切乾淨"
     # 規則在圍欄外(圍欄內的指令會被「一律忽略」那句廢掉)
     fence_end = p.index("</UNTRUSTED_SOURCE_DATA>")
-    assert "下週關注方向" in p[fence_end:]
+    assert "### 下週五件事" in p[fence_end:]
     # 整週沒素材 → 空(新部署的第一週不硬寫)
     monkeypatch.setattr(mr, "load_history_state", lambda *a, **k: [])
     assert mr._build_week_review_prompt(now) == ""

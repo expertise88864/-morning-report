@@ -174,6 +174,14 @@ def test_the_redundant_half_is_cut_and_process_names_survive():
     assert prose_lint.trim("三奈米（N3）量產，另有報導（N41）。") == "三奈米（N3）量產，另有報導。"
 
 
+@pytest.mark.parametrize("text", ["公告未揭露單價，目前無法判斷 1 月 14 日法說會是否上修資本支出。",
+                                  "無人機訂單放量，今年出貨看增 30%，市場暫無法估算 2027 年毛利率能否守住 50%。",
+                                  "公司未公布單價，目前無法判斷是否影響毛利。", "記憶體缺貨延續到明年，市場無法估算影響多大。"])
+def test_a_half_that_says_something_else_is_never_cut(text):
+    """外審 PR #136:刪贅句不可以連日期、數字或另一件事一起刪。"""
+    assert prose_lint.trim(text) == text
+
+
 def test_an_unfinished_process_written_as_done_is_caught():
     waiting = "眾院 331 比 0 通過法案,送交川普簽署。"
     assert prose_lint.unfinished("晶片法案", "這項法案確定落地。", waiting) and prose_lint.unfinished("晶片法案", "把禁令正式寫入法律。", waiting)
@@ -201,6 +209,37 @@ def test_two_real_errors_in_the_closing_are_corrected():
     out, used, refused = nr.correct_closing(REAL, reply, SOURCE)
     assert (used, refused) == (2, 0) and "投信主導" not in out and "費半 -0.90%" in out
     assert out.count("｜") == REAL.count("｜") and out.count("\n") == REAL.count("\n") and "> **立場：資料不足**" in out
+
+
+def _one(old, quote, new):
+    return nr.correct_closing(old, f"更正｜1｜{quote}｜{new}", quote)
+
+
+def test_a_source_sentence_with_bars_is_not_pasted_into_the_closing():
+    """外審 PR #136:深度解讀的每一行都有「｜」,原句的後半曾被當成改好的句子。"""
+    assert _one("台積電法說在 1/14，已公布今年資本支出。", "台積電法說 1/14｜尚未公布資本支出", "台積電法說在 1/14，尚未公布今年資本支出") == (
+        "台積電法說在 1/14，尚未公布今年資本支出。", 1, 0)
+    assert _one("但費半持平，美股訊號沒有更新。", "市場反映了多少｜費半收跌 0.90%，並非持平", "但費半收跌 0.90%，美股訊號沒有更新")[1:] == (1, 0)
+
+
+@pytest.mark.parametrize("old, new, out", [
+    ("台股呈現「投信主導買盤」。", "台股呈現「外資主導買盤」", "台股呈現「外資主導買盤」。"),
+    ("（台股呈現投信主導買盤）。", "（台股呈現外資主導買盤）", "（台股呈現外資主導買盤）。"),
+    ("- 台股呈現投信主導買盤。", "「台股呈現外資主導買盤」", "- 台股呈現外資主導買盤。"),
+    ("（台股呈現投信主導買盤）。", "台股呈現外資主導買盤）", "（台股呈現投信主導買盤）。"),
+    ("## 十二、一句話總結與展望\n", "十二、一句話總結與未來展望", "## 十二、一句話總結與展望\n")])
+def test_brackets_and_headings_survive_a_correction(old, new, out):
+    assert _one(old, "台股週四外資買超主導盤勢", new)[0] == out
+
+
+def test_each_view_stays_on_its_own_topic():
+    """外審 PR #136:「要回答」留空或相同時,看法曾全部貼到第一則。"""
+    topics = [{"section": "七", "title": f"事件{i}", "ids": [f"N{i}"], "ask": ask, "view": f"V{i}", "but_ids": [f"N{i + 5}"]}
+              for i, ask in ((1, ""), (2, ""), (3, ""))]
+    parts = {"data": "", "background": "", "rules": "", "layout": "", "specs": {}}
+    prompt = nr.writer_prompt(parts, {"line": "主軸", "against": "", "topics": topics}, ("七",), lambda i: "")
+    for i in (1, 2, 3):
+        assert f"- 七｜事件{i}｜[N{i}]｜要回答:｜看法:V{i} [N{i + 5}]\n" in prompt + "\n"
 
 
 @pytest.mark.parametrize("line", ["更正｜{n}｜投信買超 9,999 張居冠最多的買盤｜本地買盤由投信主導，延續性弱於外資回頭，30 日外資仍賣超",

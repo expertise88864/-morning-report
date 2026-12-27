@@ -124,6 +124,11 @@ def _flat(text: str) -> str:
     return re.sub(r"[\W_]+", "", str(text or ""))
 
 
+def _open_marks(text: str) -> tuple:
+    """括號與粗體沒收尾的數量;換句前後要一樣,信上才不會剩半個括號。"""
+    return tuple(text.count(a) - text.count(b) for a, b in ("（）", "「」", "()")) + (text.count("**") % 2,)
+
+
 def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]:
     """照核對結果改結論:原句真的在資料裡、沒有帶進新數字才換。回 (結論, 改了幾句, 擋下幾句)。"""
     parts, base, used, refused = _pieces(text), _flat(sources), 0, 0
@@ -133,10 +138,14 @@ def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]
         at = (int(number[0]) - 1) * 2 if number else -1
         if not 0 <= at < len(parts):
             continue
-        old, quote, new = parts[at], _flat(cells[2]), "".join(cells[3:]).strip("。「」 ")
-        body = re.sub(r"^\W+", "", old).strip()
-        fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and new != body and not _LEAK.search(new)
-                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(cells[2])
+        # 結論已在「｜」切開,改好的句子不會有「｜」;素材的原句常有,所以最後一格才是改好的句子(外審 PR #136)
+        old, said, new = parts[at], "｜".join(cells[2:-1]), re.sub(r"^\s*[-•]\s+", "", cells[-1]).strip("。 ")
+        quote, body = _flat(said), re.sub(r"^\s*[-*•]\s+", "", old).strip()
+        if new[:1] + new[-1:] == "「」" and new.count("「") == 1 and body[:1] != "「":
+            new = new[1:-1]
+        fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and not body.startswith(("#", ">"))
+                and new != body and _open_marks(new) == _open_marks(body) and not _LEAK.search(new)
+                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said)
                 and 0.4 * len(body) <= len(new) <= 1.6 * len(body) + 10)
         if fine:
             parts[at] = old.replace(body, new)

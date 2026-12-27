@@ -219,12 +219,12 @@ def _proof(plan: dict, describe) -> str:
 
 def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
     topics = [t for t in plan["topics"] if t["section"] in sections]
-    listed = "\n".join(f"- {t['section']}｜{t['title']}｜{' '.join(f'[{i}]' for i in t['ids'])}｜要回答:{t['ask']}"
-                       for t in topics)
-    for t in topics:
+
+    def row(t: dict) -> str:
         extra = [f"{label}:{t[key]}" for key, label in (("view", "看法"), ("but", "反證"), ("turn", "什麼會改變看法"), ("bridge", "連結")) if t.get(key)]
-        if extra:
-            listed = listed.replace(f"要回答:{t['ask']}", f"要回答:{t['ask']}｜" + "｜".join(extra) + "".join(f" [{i}]" for i in t.get("but_ids", [])), 1)
+        return "｜".join([f"- {t['section']}", t["title"], " ".join(f"[{i}]" for i in t["ids"]), f"要回答:{t['ask']}", *extra]) + (
+            "".join(f" [{i}]" for i in t.get("but_ids", [])) if extra else "")
+    listed = "\n".join(row(t) for t in topics)
     ids = [i for t in topics for i in [*t["ids"], *t.get("but_ids", [])]]
     names = "、".join(s if s.startswith(("昨日", "觀察")) else f"「{s}」段" for s in sections)
     free = ("" if sections[0] != "十" else

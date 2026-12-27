@@ -120,22 +120,52 @@ def numbered(text: str) -> str:
                      if i % 2 == 0 and len(p.strip()) >= 8 and not p.lstrip().startswith(("#", ">")))
 
 
+#: 一個數字(連正負號與千分位)或一個字;日期裡的「-」與數字後面的逗號都不算進數字
+_TOKEN = re.compile(r"(?<!\d)[+-]?\d+(?:,\d{3}(?!\d))*(?:\.\d+)?|[^\W\d_]")
+_DATED = re.compile(r"\d{4}-\d{1,2}-\d{1,2}|\d+(?:\s*[年月日時分](?!增|減)|[/:]\d+)+")
+_DOWN, _UP = re.compile(r"跌|減|降|低|少|負|賣|空|縮|衰"), re.compile(r"漲|增|升|高|多|正|買|擴")
+
+
+def _tokens(text: str) -> list:
+    """比對用的字與數字:標點不算;正負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
+    plain = re.sub("[−－](?=\\d)", "-", re.sub("＋(?=\\d)", "+", str(text or "")))
+    return [p.replace(",", "") for p in _TOKEN.findall(plain)]
+
+
 def _flat(text: str) -> str:
-    """去掉標點與空白再比對;數字的負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
-    parts = re.findall(r"-?\d[\d,]*(?:\.\d+)?|[^\W\d_]", re.sub("[−－](?=\\d)", "-", str(text or "")))
-    return "".join(f" {p.replace(',', '')} " if p[-1].isdigit() else p for p in parts)
+    """原句漏寫「+」仍算照抄;少了「-」就不是同一個數字。"""
+    return "".join(f" {p.lstrip('+')} " if p[-1].isdigit() else p for p in _tokens(text))
 
 
-_DOWN = re.compile(r"跌|減|降|低|少|負|賣|空|縮|衰")
+def _signs(text: str) -> dict:
+    """數字 → 方向:有正負號就照寫;沒有就看同一個分句的漲跌字眼(小寫 u、d 代表推論);看不出來是空字串。"""
+    out: dict = {}
+    for clause in re.split(r"[，。；、｜|\n]|,(?!\d{3}(?!\d))", _DATED.sub(" ", text)):
+        down, up = bool(_DOWN.search(clause)), bool(_UP.search(clause))
+        for token in _tokens(clause):
+            if token[-1].isdigit():
+                out.setdefault(token.lstrip("+-"), set()).add(token[0] if token[0] in "+-" else "du"[up] if down != up else "")
+    return out
 
 
-def _same_direction(new: str, said: str) -> bool:
-    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。"""
-    signed = {(n.lstrip("+-"), n[0]) for n in re.findall(r"(?<!\d)[+-]\d[\d,]*(?:\.\d+)?", re.sub("[−－](?=\\d)", "-", said))}
-    for clause in re.split(r"[，。；、]", re.sub("[−－](?=\\d)", "-", new)):
-        for sign, number in re.findall(r"((?<!\d)[+-]|)(?<![\d.,])(\d[\d,]*(?:\.\d+)?)", clause):
-            known = {s for n, s in signed if n == number}
-            if len(known) == 1 and known != {sign or ("-" if _DOWN.search(clause) else "+")}:
+def _spans(quote: str, sources: str) -> str:
+    """資料裡和原句相同的每一段,正負號照資料;原句漏抄的「+」從這裡找回來(外審 PR #137)。"""
+    want, have = [t.lstrip("+") for t in _tokens(quote)], _tokens(sources)
+    bare = [t.lstrip("+") for t in have]
+    return "，".join(" ".join(have[i:i + len(want)]) for i in range(len(bare) - len(want) + 1)
+                    if bare[i] == want[0] and bare[i:i + len(want)] == want)
+
+
+def _same_direction(new: str, said: str, sources: str, old: str) -> bool:
+    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。原句沒提到的數字,方向要和舊句相同。"""
+    quoted, exact, before = _signs(said), _signs(_spans(said, sources)), _signs(old)
+    for number, wrote in _signs(new).items():
+        known = {s for s in exact.get(number, set()) if s in ("+", "-")} or (quoted if number in quoted else before).get(number, set()) - {""}
+        if len(known) != 1:
+            continue
+        sign = next(iter(known))
+        for mine in wrote:
+            if sign == "-" and mine not in ("-", "d") or sign == "+" and mine in ("-", "d") or sign == "d" and mine in ("+", "u") or sign == "u" and mine in ("-", "d"):
                 return False
     return True
 
@@ -161,7 +191,7 @@ def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]
             new = new[1:-1]
         fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and not body.startswith(("#", ">"))
                 and new != body and _open_marks(new) == _open_marks(body) and not _LEAK.search(new)
-                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said) and _same_direction(new, said)
+                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said) and _same_direction(new, said, sources, body)
                 and 0.4 * len(body) <= len(new) <= 1.6 * len(body) + 10)
         if fine:
             parts[at] = old.replace(body, new)

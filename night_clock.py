@@ -56,7 +56,8 @@ def prompt_note(quotes: dict | None, today: str | None = None) -> str:
     text = f"  交易時間: {_md(night['start'])} 15:00～{_md(night['end'])} 05:00(台北)\n"
     if not night["old"]:
         return text
-    us = _day(((quotes or {}).get("QQQ") or {}).get("date"))
+    qqq = (quotes or {}).get("QQQ") or {}      # 行情沒更新時日期仍是舊的,等於不知道;真的休市 stale 是 False(外審 PR #137)
+    us = None if qqq.get("stale") or qqq.get("error") else _day(qqq.get("date"))
     closes = f"台股 {_md(night['start'])} 13:30、夜盤 {_md(night['end'])} 清晨 5 點" + (f"、美股 {_md(us)} 收盤(台北隔天清晨)" if us else "")
     seen = max(night["end"], us + dt.timedelta(days=1)) if us else night["end"]
     # 美股收盤日讀不到就不替美股下結論:台股放長假時美股可能已經開過好幾天(外審 PR #136)

@@ -109,6 +109,7 @@
 | [`sector_rotation`](../sector_rotation.py) | 把既有的五日類股輪動資料彙整成摘要,純計算 |
 | [`market_facts`](../market_facts.py) | 兩句官方數字:三大法人現貨買賣超、美債 2 年期與實質利率 |
 | [`co_move`](../co_move.py) | 利率、美元與股市今天是不是同方向、近 60 日的關係有多強 |
+| [`open_mood`](../open_mood.py) | 開盤氣氛與今天波動:取代信上的「立場:偏多／中性／偏空」 |
 
 ## 5. 預測、計分與回測
 

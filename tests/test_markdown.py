@@ -250,9 +250,9 @@ def test_render_html_has_preheader_with_key_numbers():
     preheader = m.group(1)
     # preheader 在正文(hero)之前
     assert html.find("mso-hide:all") < html.find("台股晨報</h1>")
-    # 含當日關鍵數字與立場
+    # 含當日關鍵數字與開盤氣氛
     assert "45,210" in preheader and "2,192" in preheader
-    assert "95.40" in preheader and "116.99" in preheader and "偏多" in preheader
+    assert "95.40" in preheader and "116.99" in preheader and "開盤偏強" in preheader and "偏多" not in preheader
     # 隱藏、不佔版面
     assert "display:none" in html[:html.find("台股晨報</h1>")]
     # 冪等:同輸入兩次 render,preheader 一致
@@ -266,7 +266,7 @@ def test_render_html_preheader_falls_back_without_data():
     html = mr.render_html(_full_quotes(), {"error": "x"}, {"error": "x"},
                           "沒有立場", "2026-06-16", "每日報")
     ph = re.search(r'mso-hide:all[^>]*>([^<]*)</div>', html).group(1)
-    assert ph.strip() and "立場資料不足" in ph
+    assert ph.strip() and "開盤方向資料不足" in ph and "立場" not in ph
 
 
 def test_archive_report_html_redacts_and_prunes(tmp_path, monkeypatch):
@@ -1208,7 +1208,7 @@ def test_batch26_summary_strips_net_score(monkeypatch):
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, analysis,
                           "2026-06-02", "每日報")
     assert "淨分" not in html
-    assert "偏空" in html                     # 立場標籤必須保留(Codex r2)
+    assert "偏空" not in html                 # 2026-12-27 使用者:立場詞不再顯示
     assert "減碼 00662 待戰事明朗" in html    # 結論主體保留
     # 無分隔情況:「偏空（淨分 -6）減碼」→ 立場+動作都在
     from llm_postprocess import _strip_score_phrases

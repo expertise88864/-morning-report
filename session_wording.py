@@ -58,6 +58,12 @@ def _label(day: dt.date, session: dt.date) -> str:
     return f"週{_WEEKDAY[session.weekday()]}" if (session - day).days < 7 else f"{session.month}/{session.day}"
 
 
+def session_label(quotes, today: str | None = None) -> str:
+    """休市日的信:「週一」「1/4」;當天就是交易日時回空字串。"""
+    days = _days(quotes, today)
+    return _label(*days) if days else ""
+
+
 def prompt_note(quotes, today: str | None = None) -> str:
     days = _days(quotes, today)
     (tw, tw_day), (us, us_day) = _since(quotes, "LAST_TRADING_SESSION", today), _since(quotes, "QQQ", today)

@@ -146,9 +146,9 @@ def headline(summary: str, instead: str = "") -> str:
 
 
 def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:
-    """一分鐘版的開頭:開盤預估表、標題一句(今天的論點)、立場小標籤、導言兩三句(2026-12-27 使用者:預估表往前)。"""
+    """一分鐘版的開頭:開盤預估表、標題一句(今天的論點)、開盤氣氛與波動、導言兩三句(2026-12-27 使用者:預估表往前)。"""
     head = f'<div style="font-size:22px;font-weight:700;line-height:1.5;margin:0 0 6px;">{_inline(summary)}</div>' if summary else ""
-    head += f'<div style="font-size:13px;line-height:1.5;color:{SUB};margin:0 0 12px;">立場：{htmllib.escape(label)}</div>' if label else ""
+    head += f'<div style="font-size:15px;line-height:1.6;color:{SUB};margin:0 0 14px;">{htmllib.escape(label)}</div>' if label else ""
     lines, sources = [], []
     for line in str(rest or "").split("\n"):
         line, names = _cut_sources(re.sub(r"^[\s>]*(?:[-*•]\s+)?", "", line))

@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -12077,7 +12077,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 {story_block}{research_block}
 
 對照上方昨日紀錄與今日的新聞/數據,用 **≤5 行**說明:昨日的哪些判斷/事件今日被**強化**
-(有新證據支持)、哪些被**推翻/降溫**(出現反向證據);若今日立場與昨日不同,補一句「為何轉變」。**標籤要和內容一致**:標「強化」的條目,寫的必須是昨日判斷被今日證據加強;昨日判斷被削弱或反轉就標「降溫」,不可標強化卻寫降溫(2026-11-04 實信)。
+(有新證據支持)、哪些被**推翻/降溫**(出現反向證據);判斷方向和昨日相反時,補一句「為何轉變」,寫新的事件與證據,不寫「立場」「計分」。**標籤要和內容一致**:標「強化」的條目,寫的必須是昨日判斷被今日證據加強;昨日判斷被削弱或反轉就標「降溫」,不可標強化卻寫降溫(2026-11-04 實信)。
 **只寫今日真的有新證據的項目**:沒有新證據的項目**整條不要出現**;
 全部都沒有新證據時**整段省略**。
 **鐵則**:昨日部分只能引用上方【昨日本報敘事回顧】確有的內容,**不可**替昨日補記它沒說過的話;今日部分必須引用今日新聞/數據。
@@ -22176,7 +22176,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"),
                              tw_holidays.closure_note(report_date, quotes.get("TARGET_SESSION")))
                   + weather_html
-                  + _bb.lead(summary_text, _stance_parts["rest"], stance["label"] if _py_authority else "", forecast_html)
+                  + _bb.lead(summary_text, _stance_parts["rest"], _mood.sentence(quotes, str(report_date)[:10]), forecast_html)
                   + _safe_block("上次看錯了", _judged.front, quotes.get("CALL_REVIEW"), _reasons)
                   + _safe_block("今天要知道的事", deep_read.one_minute, _top)
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
@@ -22210,7 +22210,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         (f"2330 {_ph_num(_p_mid)}" if _ph_num(_p_mid) else None),
         (f"0050 {_ph_num(_t_pred, 2)}" if _ph_num(_t_pred, 2) else None),
         (f"00662公允 {_ph_num(_f_price, 2)}" if _ph_num(_f_price, 2) else None),
-        (f"立場{stance.get('label')}" if stance.get("label") else None),
+        _mood.short(quotes),
     ) if b]
     preheader = _htmllib.escape("　".join(_ph_bits) or f"美股晨報 {report_date}")
 
@@ -24810,6 +24810,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
     quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date())
+    quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
@@ -25213,7 +25214,7 @@ def _phase_render(ctx) -> Optional[int]:
             "pred_0050": tw0050_pred.get("pred_open") if isinstance(tw0050_pred, dict) else None,
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
-            "night_txf_pct": night_txf.get("night_pct"),
+            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"),
             **_shadow.record(quotes, {"2330": predictions.get("last_2330"), "0050": (tw0050_pred or {}).get("last"),
                                       "TAIEX": taiex_pred.get("last_close")}, night_txf, target_session_date, ex_div),   # 並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),

@@ -206,18 +206,20 @@ def dedup_news(news: list[dict], similarity: float = 0.85) -> list[dict]:
             kept_pubs.append(_pub_set(n))
             continue
         dup_index = None
+        matcher = difflib.SequenceMatcher(None)
+        matcher.set_seq1(nt)
         for index, kn in enumerate(kept_norms):
             if not kn:
                 continue
-            if not merge_compatible(str(n.get('title') or ''),
-                                    str(kept[index].get('title') or '')):
-                continue
-            if nt == kn:
-                dup_index = index
-                break
-            # 近似比對：兩者較短長度 >= 8 才比，避免短標題誤殺
-            if (min(len(nt), len(kn)) >= 8
-                    and difflib.SequenceMatcher(None, nt, kn).ratio() > similarity):
+            if nt != kn:
+                # 近似比對：兩者較短長度 >= 8 才比，避免短標題誤殺。先用兩個只會高估的
+                # 快速上限排除,結果與直接算 ratio 相同(2026-12-27:每個來源收更多則)。
+                if min(len(nt), len(kn)) < 8 or 2 * min(len(nt), len(kn)) / (len(nt) + len(kn)) <= similarity:
+                    continue
+                matcher.set_seq2(kn)
+                if matcher.quick_ratio() <= similarity or matcher.ratio() <= similarity:
+                    continue
+            if merge_compatible(str(n.get('title') or ''), str(kept[index].get('title') or '')):
                 dup_index = index
                 break
         if dup_index is not None:
@@ -292,6 +294,9 @@ ECON_DATA = [
     "ADP", "JOLTS",
     "GDP", "ISM", "PMI", "零售銷售", "Retail Sales", "Consumer Confidence",
     "Durable Goods", "Industrial Production",
+    # 2026-12-27:CNBC 把 PPI 寫成 Wholesale prices,排到一般新聞第 147 名,信裡沒寫到結果
+    "Wholesale prices", "Consumer prices", "Producer prices", "Jobless claims", "Consumer spending",
+    "初領失業金", "耐久財", "消費者信心", "經濟成長率",
 ]
 
 
@@ -307,13 +312,14 @@ GEOPOLITICAL = [
     "禁止出口", "ban", "黑名單", "blacklist",
     "晶片補貼", "CHIPS Act",
     "央行降準", "RRR", "China stimulus", "人民幣",
+    "政府停擺", "政府關門", "臨時撥款", "government shutdown", "停火", "ceasefire",
 ]
 
 
 GEOPOLITICAL_CRITICAL = [
     "川習會", "川習", "Trump Xi", "拜習", "習拜",
     "台海", "Taiwan Strait", "對台", "台灣問題", "一個中國", "侵台", "封島",
-    "軍演", "對台軍售", "解放軍", "PLA", "封鎖", "blockade",
+    "軍演", "對台軍售", "解放軍", "PLA", "封鎖", "blockade", "海域執法", "海警船", "公務船",
     "出口管制", "晶片禁令", "Entity List", "對中制裁", "EAR",
     "戰爭", "war",
 ]

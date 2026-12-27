@@ -160,7 +160,10 @@ def correct(text: str, known: dict) -> tuple[str, list]:
 def safe(text: str, quotes: dict, predictions: dict | None = None) -> str:
     """呼叫端用這個;每一處更正都寫進執行紀錄。"""
     try:
+        import record_words
         fixed, log = correct(str(text or ""), facts(quotes, predictions))
+        fixed, records = record_words.correct(fixed, quotes.get("MACRO"))   # 「一年新高」要是真的(12-27)
+        log += records
         for item in log[:10]:
             print(f"::warning::figure_guard_corrected:{item}", flush=True)
         return fixed

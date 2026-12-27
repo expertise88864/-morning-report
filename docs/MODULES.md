@@ -69,6 +69,7 @@
 | [`release_series`](../release_series.py) | 定期公布的數據附上前幾期 |
 | [`week_review`](../week_review.py) | 每週回顧:彙整有來源的事件發展;不連網、不呼叫模型 |
 | [`week_themes`](../week_themes.py) | 星期日回顧用的本週主題與事件日期 |
+| [`news_slots`](../news_slots.py) | 新聞名額:哪些算昨天寫過、同一件大事最多占幾格、每個來源收幾則 |
 
 ## 4. 市場資料與交易日
 
@@ -202,6 +203,7 @@
 | [`reader_price_causality_guard`](../reader_price_causality_guard.py) | 替 9/23 確認過的股價因果句型加上限定語;引述原文不動 |
 | [`conclusion_guard`](../conclusion_guard.py) | 核對結論文字與系統立場是否一致,保守比對、不參與計分 |
 | [`figure_guard`](../figure_guard.py) | 寄出前核對分析文字與本報自己的數字,不一致就改正 |
+| [`record_words`](../record_words.py) | 「一年新高／新低」要和行情表一致 |
 | [`stance_authority`](../stance_authority.py) | 核對模型寫的立場是否與 Python 算出的權威立場一致 |
 | [`stance_score_alignment`](../stance_score_alignment.py) | 模型抄錯立場分數時直接以 Python 的分數更正,不必付費重問 |
 | [`stance_score_claims`](../stance_score_claims.py) | 檢查模型文字裡提到的分數是否與系統分數相符 |

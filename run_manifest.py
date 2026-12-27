@@ -321,9 +321,11 @@ class ManifestRecorder:
             slot["writer"] = {"source": "deterministic_fallback",
                               "reason": "報告驗收未通過(缺立場或總結)"}
             return
-        rec = slot.get("primary")
+        # 分工稿驗收過才會標 used;那封信就不是單次寫法寫的
+        source = "newsroom" if (slot.get("editorial") or {}).get("status") == "used" else "primary"
+        rec = slot.get(source)
         if isinstance(rec, dict) and rec.get("provider"):
-            slot["writer"] = {"source": "primary", "provider": rec["provider"],
+            slot["writer"] = {"source": source, "provider": rec["provider"],
                               "model": rec.get("model")}
         else:
             slot["writer"] = {"source": "unknown"}

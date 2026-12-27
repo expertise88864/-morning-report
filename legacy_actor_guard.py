@@ -107,7 +107,6 @@ def correct_reader_claims(text: str, news: list[dict], *,
         text, news, origin=origin, manifest=manifest)
     import prose_lint
     import report_polish   # 用語統一與段落順序(2026-11-04 使用者)
-    import market_rules, session_wording   # noqa: E401 - 週六、連假的「今日開盤」改成下一交易日(2026-11-07 實信)
-    plain = market_rules.scrub(report_polish.normalize_terms(prose_lint.trim(corrected)), (quotes or {}).get("MARKET_RULES"))   # 限空期間融券減少不是空方回補
-    ordered = report_polish.order_sections(session_wording.rewrite(plain, quotes))
+    import session_wording   # 週六、連假的「今日開盤」改成下一交易日(2026-11-07 實信)
+    ordered = report_polish.order_sections(session_wording.rewrite(report_polish.normalize_terms(prose_lint.trim(corrected)), quotes))
     return neutralize(one_event.apply(ordered, manifest) if origin in _LEGACY else ordered, manifest)

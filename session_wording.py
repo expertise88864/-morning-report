@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 
+import market_rules
 import night_clock
 
 _TPE = dt.timezone(dt.timedelta(hours=8))
@@ -86,6 +87,7 @@ def rewrite(text: str, quotes, today: str | None = None) -> str:
     days = _days(quotes, today)
     if not isinstance(text, str):
         return text
+    text = market_rules.scrub(text, (quotes or {}).get("MARKET_RULES"))      # 限空期間融券減少不是空方回補
     text = night_clock.rewrite(text, quotes, today)      # 夜盤記在下一個交易日,不是「12/28 夜盤」(2026-12-28 實信)
     if days:
         text = _TODAY_MARKET.sub(_label(*days), text)

@@ -7,9 +7,9 @@ import pytest
 import cpi_day
 import data_watch
 import index_drivers
-import legacy_actor_guard
 import market_rules
 import nowcast
+import session_wording
 
 TPE = dt.timezone(dt.timedelta(hours=8))
 
@@ -110,7 +110,7 @@ def test_short_covering_claims_are_dropped_only_during_a_ban():
     assert market_rules.scrub(text, {"state": "banned"}) == "外資買超 253 億。外資期貨空單回補 3,000 口。"
     assert market_rules.scrub(text, {}) == text == market_rules.scrub(text, None)
     assert "不得把融券" in market_rules.prompt_note({"state": "banned"}) and market_rules.prompt_note({}) == ""
-    assert "MARKET_RULES" in Path(legacy_actor_guard.__file__).read_text(encoding="utf-8")
+    assert "空方回補" not in session_wording.rewrite(text, {"MARKET_RULES": {"state": "banned"}})
 
 
 # ---------- 通膨即時估計 ----------

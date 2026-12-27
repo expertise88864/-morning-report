@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, period_card as _period, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -23718,7 +23718,8 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         # 2026-12-27 使用者:回顧段前放本週成績單;抓不到行情才退回原本的預測回顧表(11-02)
         week_review_html = ((_safe_block("本週成績單", _period.sunday, yf, _http_get, load_history_state() or [], now_tpe.date())
                              or _safe_block("週回顧", _render_weekly_recap_html, load_history_state() or [], now_tpe.date()))
-                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib))
+                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib)
+                            + _safe_block("2027 展望", _outlook.render, now_tpe.date()))
     except Exception as e:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_week_review")

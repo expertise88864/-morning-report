@@ -1,0 +1,88 @@
+"""兩句官方數字:三大法人現貨買賣超、美債 2 年期與實質利率(2026-12-27 使用者核可的第五階段)。
+
+信裡原本只看得到外資買哪幾檔,沒有整個市場是誰在買(12/26 寫「本地買盤由投信主導」,但 12/24 全市場
+是外資買超 253 億、投信賣超 50 億);利率也只有 10 年與 30 年。這裡只取數與寫成句子,不進計分與預測。
+網路存取由呼叫端注入,任何失敗就少一句。
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import io
+import sys
+
+from econ_dates import FRED
+
+TWSE = "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&type=day"
+_SERIES = ("DGS2", "DGS10", "DFII10")
+_STALE_DAYS = 7
+
+
+def _amount(text) -> float:
+    return float(str(text).replace(",", ""))
+
+
+def flows(get, session: str) -> dict:
+    """上一個交易日全市場三大法人買賣超(億元);日期對不上 `session` 就不用。"""
+    data = get(TWSE, timeout=15, headers={"User-Agent": "Mozilla/5.0"}).json()
+    day = str(data.get("date") or "")
+    day = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
+    if data.get("stat") != "OK" or not session or day != session[:10]:
+        return {}
+    net = {str(row[0]): _amount(row[-1]) / 1e8 for row in data["data"]}
+    out = {"外資": next(v for k, v in net.items() if k.startswith("外資及陸資")), "投信": net["投信"],
+           "自營商": sum(v for k, v in net.items() if k.startswith("自營商"))}
+    # 各項加起來要等於官方合計:欄位改版時寧可不寫
+    return {"date": day, **out} if abs(sum(out.values()) - net["合計"]) < 0.5 else {}
+
+
+def rates(get, today: dt.date) -> dict:
+    """美國財政部公布的 2 年期、10 年期與 10 年期實質殖利率(FRED);三個都有的最近一天,與 5 個交易日前比較。"""
+    url = f"{FRED}?id={','.join(_SERIES)}&cosd={today - dt.timedelta(days=30)}"
+    rows = [r for r in csv.reader(io.StringIO(get(url, timeout=15).text))][1:]
+    full = [(r[0], *map(float, r[1:4])) for r in rows if len(r) >= 4 and all(c not in ("", ".") for c in r[1:4])]
+    if len(full) < 6 or (today - dt.date.fromisoformat(full[-1][0])).days > _STALE_DAYS:
+        return {}
+    (day, two, ten, real), before = full[-1], full[-6]
+    if not all(-5 < v < 20 for v in (two, ten, real)):
+        return {}
+    return {"date": day, "two": two, "ten": ten, "real": real, "real_change": round((real - before[3]) * 100),
+            "two_change": round((two - before[1]) * 100)}
+
+
+def fetch(get, session: str, today: dt.date) -> dict:
+    out = {}
+    for name, work in (("flows", lambda: flows(get, session)), ("rates", lambda: rates(get, today))):
+        try:
+            out[name] = work()
+        except Exception as exc:  # noqa: BLE001 - 少一句不可讓晨報斷
+            print(f"[market-facts] {name} 抓取失敗: {type(exc).__name__}", file=sys.stderr)
+    return {k: v for k, v in out.items() if v}
+
+
+def _day(text: str) -> str:
+    return f"{int(text[5:7])}/{int(text[8:10])}"
+
+
+def _moved(bp: int) -> str:
+    return f"升 {bp}bp" if bp > 0 else f"降 {-bp}bp" if bp < 0 else "持平"
+
+
+def sentences(facts: dict | None) -> list[str]:
+    """給讀者看的一到兩句;給模型的也是同一份。"""
+    out, facts = [], facts or {}
+    money, rate = facts.get("flows"), facts.get("rates")
+    if money:
+        parts = [f"{k}{'買' if money[k] > 0 else '賣'}超 {abs(money[k]):,.0f} 億元" for k in ("外資", "投信", "自營商")]
+        out.append(f"{_day(money['date'])} 全市場法人：{'、'.join(parts)}。")
+    if rate:
+        gap = round((rate["ten"] - rate["two"]) * 100)
+        out.append(f"{_day(rate['date'])} 美債 2 年期 {rate['two']:.2f}%，近 5 個交易日{_moved(rate['two_change'])}；"
+                   f"10 年期比 2 年期{'高' if gap >= 0 else '低'} {abs(gap)}bp。"
+                   f"10 年期實質利率（扣掉通膨預期）{rate['real']:.2f}%，近 5 個交易日{_moved(rate['real_change'])}；這個數字越高，高本益比股票的壓力越大。")
+    return out
+
+
+def prompt_note(quotes: dict) -> str:
+    lines = sentences(quotes.get("MARKET_FACTS"))
+    return "官方數字（照抄，不可自算；談「誰在買」以這裡的全市場金額為準）：" + "".join(lines) + "\n" if lines else ""

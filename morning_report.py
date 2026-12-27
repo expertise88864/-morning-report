@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import newsroom as _newsroom
+import forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -11920,7 +11920,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【跨市場表現（期間漲跌由程式計算，照抄不可自算）】
 {_mt.prompt_block(quotes) or "（今日未取得）"}
-{base_rates.prompt_note(quotes)}{_judged.prompt_block(quotes, _external_text)}
+{base_rates.prompt_note(quotes)}{_facts.prompt_note(quotes)}{_judged.prompt_block(quotes, _external_text)}
 判讀規則：
 - VIX < 15 樂觀、15-20 中性、20-25 警戒、>25 恐慌
 - 百分位 < 30% 為低檔（偏多訊號）、> 70% 為高檔（偏空訊號）
@@ -21674,7 +21674,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                     if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else
                     "夜盤台指期今天查不到，加權預估只用美股訊號" if taiex_pred.get("pred_open") else "",
                     f"加權訊號共識：{taiex_pred['consensus']}"
-                    if taiex_pred.get("pred_open") and taiex_pred.get("consensus") else ""]
+                    if taiex_pred.get("pred_open") and taiex_pred.get("consensus") else "",
+                    _shadow.sentence(quotes.get("HISTORY"), str(report_date)[:10])]
 
     # === 0050 ETF 開盤預測卡 ===
     tw0050p_data = quotes.get("TW0050_PRED", {}) or {}
@@ -21893,7 +21894,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                               (*(f"{name} {_us_session.stale_quote_label(quotes[k])}" for k, name in (
                                   ("TSM", "台積電 ADR"), ("QQQ", "QQQ"), ("SPY", "SPY"))
                                  if isinstance(quotes.get(k), dict) and quotes[k].get("stale")),
-                               _yield_curve_read(macro).get("detail", "")))   # 美債白話判讀與資料日
+                               _yield_curve_read(macro).get("detail", "")),   # 美債白話判讀與資料日
+                              _facts.sentences(quotes.get("MARKET_FACTS")))
     # 預測市場快照(Polymarket;2026-07-16 使用者要求「預測層面資訊」。顯示用不入模型)
     macro_table_html = (market_html + _polish.daily_chart(quotes, report_date)   # 一句「值得留意」(長條圖 2026-12-26 拿掉)
                         + _render_poly_pulse_html(quotes.get("POLY_PULSE") or [], stance=stance))
@@ -24797,6 +24799,7 @@ def _phase_events_and_models(ctx) -> None:
     # 把 universe snapshot 也塞進 quotes,讓 render_html 可以畫「籌碼悄悄站隊 Top 10」
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
+    quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
@@ -25200,6 +25203,8 @@ def _phase_render(ctx) -> Optional[int]:
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
             "night_txf_pct": night_txf.get("night_pct"),
+            **_shadow.predict(predictions.get("last_2330"), (tw0050_pred or {}).get("last"), night_txf.get("night_pct"),
+                              _us_session.usable_value(quotes.get("TSM"), "change_pct"), ex_div),   # 新公式並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),
             # 批#45:期權部位訊號**只餵 LLM、從未存進歷史** → 沒有時序就算不出 IC,
             # MCS/事件研究永遠評估不了它們,也就永遠無法拿證據決定要不要納入計分。

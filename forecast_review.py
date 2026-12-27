@@ -80,6 +80,22 @@ def review(history: list | None, today: str) -> dict:
     return out
 
 
+#: 這天以前的夜盤漲跌有 27 天記錯(舊程式),不拿來比。
+_NIGHT_FROM = "2026-06-24"
+
+
+def against_night(history: list | None, today: str) -> dict:
+    """加權預估與「直接看夜盤台指期漲跌」的平均誤差,同一批交易日。"""
+    days: dict = {}
+    for record in history or []:
+        day = str((record or {}).get("target_session_date") or "")
+        pred, actual = _number(record.get("pred_taiex")), index_open.actual(record)
+        prev, night = _number(record.get("actual_taiex_prev_close")), record.get("night_txf_pct")
+        if _NIGHT_FROM <= day < today and pred and actual and prev and isinstance(night, (int, float)) and _near(prev, actual):
+            days[day] = (abs(pred / actual - 1), abs(prev * (1 + night / 100) / actual - 1))
+    return {"n": len(days), "mae": _mean(d[0] for d in days.values()), "night": _mean(d[1] for d in days.values())} if len(days) >= MIN_DAYS else {}
+
+
 def _mean(values) -> float:
     values = list(values)
     return sum(values) / len(values) * 100
@@ -90,7 +106,7 @@ def _span(values: list, unit: str, digits: int) -> str:
     return f"{low}{unit}" if low == high else f"{low}{unit} 到 {high}{unit}"
 
 
-def _note(stats: dict, shown: list) -> str:
+def _note(stats: dict, shown: list, night: dict | None = None) -> str:
     """誤差、命中率與上一次的結果合成一段;比不過「直接用昨收」也照實寫。"""
     if not stats:
         return ""
@@ -106,6 +122,8 @@ def _note(stats: dict, shown: list) -> str:
         text += f"{'、'.join(worse)}的平均誤差高於直接用昨收，點位只供參考。"
     elif compared:
         text += f"直接拿昨收當預測，平均誤差是 {_span([s['naive'] for s in compared.values()], '%', 2)}。"
+    if night:       # 夜盤是更強的對手:輸給它也照實寫(2026-12-27)
+        text += f"加權近 {night['n']} 個有夜盤的交易日，本報平均差 {night['mae']:.2f}%，直接看夜盤台指期差 {night['night']:.2f}%。"
     return text
 
 
@@ -134,7 +152,7 @@ def render(history: list | None, current: list, report_day: str, last_session: s
         s = stats.get(name) or {}
         shown += [name] if s and (not last_session or s["last_day"] == last_session) else []
         span = (ranges or {}).get(name) or ()
-        under = ("公允價" if name == "00662" else f"區間 {_price(span[0])}–{_price(span[1])}"
+        under = ("公允價" if name == "00662" else f"{'四種算法' if name == '台積電' else '區間'} {_price(span[0])}–{_price(span[1])}"
                  if len(span) == 2 and all(isinstance(v, (int, float)) for v in span) else "")
         ready = bool(prev and pred)
         body.append((f"<b>{htmllib.escape(name)}</b>" + _small(under if ready else htmllib.escape(reason)),
@@ -142,4 +160,4 @@ def render(history: list | None, current: list, report_day: str, last_session: s
                      _cell((pred / prev - 1) * 100, False) + _small(f"昨收 {_price(prev)}") if ready else _small(f"昨收 {_price(prev)}") if prev else "–"))
     return (table((_title(report_day), "預估", "較昨收"), body, "46%")
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:8px;">{t}</div>'
-                      for t in (htmllib.escape(_note(stats, shown)), extra) if t))
+                      for t in (htmllib.escape(_note(stats, shown, against_night(history, report_day))), extra) if t))

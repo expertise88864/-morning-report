@@ -202,7 +202,7 @@ def _name(text: str) -> str:
     return htmllib.escape(main.strip()) + small
 
 
-def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes: tuple = ()) -> str:
+def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes: tuple = (), facts: list | None = None) -> str:
     groups = rows(quotes, label)
     if not groups and not any(notes):
         return ""
@@ -213,7 +213,7 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
             body.append((_name(r["name"]), _close(r), *(_cell(r[p], r["rate"]) for p in ("d1", "d5", "ytd"))))
     from brief_blocks import paragraphs   # brief_blocks 用到這裡的 table,放函式內避免循環
     note = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 16px;">{p}</div>'
-                   for p in paragraphs(htmllib.escape(reading, quote=False))) if reading else ""
+                   for text in (reading, *(facts or [])) if text for p in paragraphs(htmllib.escape(text, quote=False)))
     return ("<h2>市場數字</h2>" + note
             + table(("", "收盤", "1 日", "5 日", "今年"), body, "30%", even=True)
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'

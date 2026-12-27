@@ -18,7 +18,9 @@ from zoneinfo import ZoneInfo
 BEA = "https://apps.bea.gov/API/signup/release_dates.json"
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 TAIWAN = "https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717&Dept=all&IsControl=1&PageSize=200"
-_ET, _TPE = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei")
+_ET, _TPE, _CET = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei"), ZoneInfo("Europe/Berlin")
+#: 公布時刻:預設美東 08:30。
+_CLOCK = {"JOLTS": (10, 0, _ET), "ECB": (14, 15, _CET)}
 
 
 def _year(year: int, text: str) -> tuple:
@@ -32,6 +34,7 @@ TABLE = {
     "JOBS": _year(2027, "1/8 2/5 3/5 4/2 5/7 6/4 7/2 8/6 9/3 10/8 11/5 12/3"),
     "PPI": _year(2027, "1/14 2/12 3/12 4/14 5/13 6/11 7/15 8/10 9/10 10/15 11/12 12/15"),
     "JOLTS": _year(2027, "1/5 2/2 3/9 3/30 5/4 6/2 6/29 8/3 8/31 10/5 11/2 12/1"),
+    "ECB": _year(2027, "2/4 3/18 4/29 6/10 7/22 9/9 10/28 12/16"),      # ecb.europa.eu 官方日曆,2026-12-27 抄錄
     "RETAIL": _year(2027, "1/15 2/17 3/16 4/16 5/14 6/16 7/16 8/16 9/16 10/15 11/16 12/15"),
 }
 COVERED_UNTIL = max(day for days in TABLE.values() for day in days)
@@ -49,6 +52,7 @@ RELEASES = {
     "GDP": ("美國GDP", "medium", r"\bGDP\b", (("A191RL1Q225SBEA", "lin", "季增年率 {:.1f}%"),)),
     "PCE": ("美國PCE", "high", r"\bPCE\b", (("PCEPILFE", "pch", "核心月增 {:.1f}%"), ("PCEPILFE", "pc1", "核心年增 {:.1f}%"))),
 }
+RELEASES["ECB"] = ("歐洲央行利率決策", "high", r"Refinancing|Deposit Facility|Monetary Policy Statement", (("ECBDFR", "lin", "存款利率 {:.2f}%"),))
 #: 時間表裡的資料項目 → (代號, 標題, 影響)。央行理監事會議不在這張表裡。
 _TAIWAN_NAMES = {
     "景氣指標－景氣對策信號": ("TW_SIGNAL", "台灣景氣燈號", "medium"),
@@ -110,8 +114,11 @@ def _taiwan(get, now: dt.datetime, end: dt.date) -> list[dict]:
 
 
 def _table() -> list[tuple[str, dt.datetime]]:
-    return [(code, dt.datetime.combine(day, dt.time(10 if code == "JOLTS" else 8, 0 if code == "JOLTS" else 30), _ET).astimezone(_TPE))
-            for code, days in TABLE.items() for day in days]
+    out = []
+    for code, days in TABLE.items():
+        hour, minute, zone = _CLOCK.get(code, (8, 30, _ET))
+        out += [(code, dt.datetime.combine(day, dt.time(hour, minute), zone).astimezone(_TPE)) for day in days]
+    return out
 
 
 def _previous(code: str, get, today: dt.date) -> str:
@@ -161,7 +168,7 @@ def missing(rows: list | None, calendar: list | None) -> list[dict]:
     out = []
     for row in rows or []:
         pattern = RELEASES[row["code"]][2] if row["code"] in RELEASES else None     # 台灣數據不在當週日曆裡
-        if not pattern or not any(str(e.get("date"))[:10] == str(row["date"])[:10] and "[USD]" in str(e.get("title"))
+        if not pattern or not any(str(e.get("date"))[:10] == str(row["date"])[:10] and ("[EUR]" if row["code"] == "ECB" else "[USD]") in str(e.get("title"))
                    and re.search(pattern, str(e.get("title")), re.I) for e in calendar or []):
             out.append(row)
     return out

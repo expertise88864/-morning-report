@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -174,7 +174,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read, econ_dates   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, econ_dates, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
@@ -11266,7 +11266,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # 2026-12-27:加 Google「世界」主題英文版與法廣中文,依嚴重度排、同一件事最多兩則(見 `extra_news`)
     given = [*crit_news, *high_news, *norm_news, *(n for *_, n in (lines[:42] if company_news else [])), *(n for rows in sector_news.values() for n in rows[:6])]
     news_block += _extra.blocks(extra, news, given, _world_cat_of, told,
-                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
+                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt) + _big.material(quotes.get("BIG_DAY"), _external_text)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)
@@ -11311,7 +11311,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
-                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) +
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY")) +
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
@@ -15621,8 +15621,7 @@ def fetch_event_calendar(now_tpe: Optional[dt.datetime] = None,
                                "note": "、".join(extra), "impact": "high"})
         except Exception as ex:
             print(f"[calendar] FF 日曆抓取失敗: {ex}", file=sys.stderr)
-    import us_earnings   # 重點美股財報換算台北時間(11-17:calendar 晚一天);先加進來,再一起濾掉已發生的(PR #55)
-    events.extend(us_earnings.events(yf, today, end, TPE))
+    events.extend(us_earnings.events(yf, today, end, TPE))   # 換算台北時間(11-17:calendar 晚一天);再一起濾掉已發生的(PR #55)
     from event_clock import future_rows
     events = _dedupe_calendar_events(future_rows(events, now_tpe))
     events.sort(key=lambda e: (e["date"], e.get("time", "")))
@@ -21497,7 +21496,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render = _strip_selection_rationale(analysis_for_render)
     # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
     # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
-    analysis_for_render, _dated = ahead.take(analysis_for_render)   # 「日子」各行排進行事曆
+    analysis_for_render, _dated, _big_lines = _big.split(analysis_for_render)   # 「日子」排進行事曆、「法說」排進專版
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     analysis_for_render, _reasons = _judged.take_reasons(analysis_for_render)   # 上次判斷的檢討,印在信的前段
@@ -22139,7 +22138,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
-        deep_read.render(_top, lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+        deep_read.render(_big.attach(_top, quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留
@@ -22148,7 +22147,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 比不出來就維持原樣的淡化文字。索引缺席(舊測試/降級運行)= no-op。
     analysis_html = _link_source_citations(
         analysis_html, quotes.get("NEWS_LINK_INDEX") or [])
-    analysis_html = _bb.reading(_wrap_stance(analysis_html))
+    analysis_html = _revenue.place(_bb.reading(_wrap_stance(analysis_html)), quotes.get("REVENUE_TABLE"))
     # (llm_label 已隨信尾三行移除而不再需要,2026-07-14)
 
     _p_mid = predictions.get("mid") if isinstance(predictions, dict) else None
@@ -22181,7 +22180,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _safe_block("今天要知道的事", deep_read.one_minute, _top)
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
-                              + _data_watch.render(quotes.get("DATA_RESULTS")))
+                              + _data_watch.render(_big.others(quotes)))
                   + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
                   + deep_html)
 
@@ -23612,7 +23611,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     # 「接下來的日子」與平日同一張表;休市日也給回顧與信頭用(12-27 實信:只查七天內,年底那週整段是空的)
     tw_holidays.target_session(now_tpe.strftime("%Y-%m-%d"), _http_get)
     try:
-        econ_rows = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
+        econ_rows = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get) + us_earnings.later(yf, now_tpe.date(), ahead.DAYS, TPE)
     except Exception as e:
         print(f"[weekend] 經濟數據日程失敗: {type(e).__name__}", file=sys.stderr)
         econ_rows = []
@@ -24073,7 +24072,7 @@ def _phase_news_policy_sports(ctx) -> None:
         print(f"[main] 風險事件日曆失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["EVENT_CALENDAR"] = []
     try:   # 下週以後的官方數據日程;只供「接下來的日子」顯示,不進提示詞(2026-12-25 使用者)
-        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
+        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get) + us_earnings.later(yf, now_tpe.date(), ahead.DAYS, TPE)
     except Exception as e:
         print(f"[main] 經濟數據日程失敗(不影響晨報): {type(e).__name__}", file=sys.stderr)
     try:
@@ -24706,7 +24705,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["MODEL_MONITORING"] = build_model_monitoring_report(
         quotes["MODEL_WALK_FORWARD"])
     quotes["US_HOLIDAY"] = detect_us_holiday(quotes, now_tpe.date())
-    _official.load(_http_get)   # 官方營收/財報:備援分析核對數字用(2026-11-10)
+    quotes["REVENUE_TABLE"] = _revenue.load(_http_get, history, now_tpe.date())   # 官方營收/財報:核對數字用(2026-11-10),並排月營收總表
     ctx.recorder.data["us_market_session"] = dict(quotes["US_HOLIDAY"])
     try:
         # Absorption Ratio 系統性風險早警(借鏡 Kritzman-Li);失敗不影響晨報
@@ -24814,6 +24813,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date())
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
+    quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
     try:
@@ -25217,7 +25217,7 @@ def _phase_render(ctx) -> Optional[int]:
             "pred_0050": tw0050_pred.get("pred_open") if isinstance(tw0050_pred, dict) else None,
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
-            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"),
+            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"), "revenue_table": (quotes.get("REVENUE_TABLE") or {}).get("ym"),
             **_shadow.record(quotes, {"2330": predictions.get("last_2330"), "0050": (tw0050_pred or {}).get("last"),
                                       "TAIEX": taiex_pred.get("last_close")}, night_txf, target_session_date, ex_div),   # 並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),

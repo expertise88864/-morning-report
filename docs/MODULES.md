@@ -263,6 +263,11 @@
 | [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
 | [`period_card`](../period_card.py) | 週日的「本週成績單」與 1/1 的「年終檢討」 |
 | [`outlook_2027`](../outlook_2027.py) | 2027 展望:只在 2027/1/3(日)的信出現一次 |
+| [`tsmc_day`](../tsmc_day.py) | 台積電法說專版:前一天與當天早上寫「先看哪幾格」,隔天早上寫「公司上次說的、這次的實際」 |
+| [`cpi_day`](../cpi_day.py) | CPI 公布隔天早上的專版:這次、預期、上次,以及是哪一項在推 |
+| [`fed_day`](../fed_day.py) | Fed 決議隔天早上的專版:利率、票數、官員的利率預測,以及聲明改了哪幾句 |
+| [`big_day`](../big_day.py) | 大日子專版:Fed 決議、CPI、台積電法說當天,把同主題那則深度解讀換成有對照表的版本 |
+| [`revenue_table`](../revenue_table.py) | 月營收總表:每月官方資料到齊後的第一封平日信出現一次 |
 | [`forecast_review`](../forecast_review.py) | 開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較 |
 | [`report_polish`](../report_polish.py) | 信件內容的確定性整理 |
 | [`report_tidy`](../report_tidy.py) | 模型照不照規則不一定,這幾件事由 Python 收尾 |

@@ -309,8 +309,10 @@ def _item(body: str) -> str:
         body = body[:tail.start()] if tail else body
     sources = number_repeats(sources)
     lead, out = _LEAD.match(body), ""
+    # 先拿走「接下來看」:只剩它時不算還有內文,標題不可把唯一的內文搬走
+    body, watch = _split_watch(body[lead.end():] if lead else body)
     if lead:
-        title, body = lead[1].strip().rstrip("：:"), body[lead.end():]
+        title = lead[1].strip().rstrip("：:")
         about = _ABOUT.search(title)
         if about:
             title = f"{title[:about.start()]}（{about[1]}）{title[about.end():]}"
@@ -324,7 +326,6 @@ def _item(body: str) -> str:
         out += f'<div style="font-weight:700;line-height:1.5;color:{INK};">{title}</div>'
         if about:
             out += f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{about[2]}</div>'
-    body, watch = _split_watch(body)
     out += "".join(f'<div style="margin-top:{14 if i else 4}px;">{p}</div>' for i, p in enumerate(paragraphs(body)))
     if watch:
         out += f'<div style="margin-top:14px;"><b style="color:{NAVY};">接下來看</b>　{watch}</div>'

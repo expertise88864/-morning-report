@@ -22490,6 +22490,7 @@ def send_email(html: str, subject: str) -> None:
             if _submitted:
                 print(f"[mail] ⚠ 訊息已送出但回應異常({type(e).__name__}),"
                       f"投遞狀態未知——不重送以免重複寄信", file=sys.stderr)
+                e.delivery_uncertain = True   # 06:05 觸發器據此不補寄(12-27)
                 raise
             if _attempt >= len(_delays):
                 raise
@@ -22612,7 +22613,7 @@ def _mark_delivery_in_manifest(**fields) -> None:
         # 而下一班又從收據把它讀回來當 prior,一路傳染。
         delivery = {k: v for k, v in (base.get("delivery") or {}).items()
                     if k not in ("attempted", "success", "skipped_reason",
-                                 "error", "delivered_at", "first_delivered_at")}
+                                 "error", "uncertain", "delivered_at", "first_delivered_at")}
         delivery.update(fields)
         # **`date` 是開跑時刻,不是寄出時刻**(2026-08-31 使用者定 09:00 SLA
         # 之後才發現):08/31 那班 `date=08:30`、`total_seconds=2088` ——
@@ -22906,8 +22907,8 @@ def _record_delivery_failure(exc: BaseException) -> None:
     每一步失敗都只印訊息,**原始例外照拋** —— 這裡是留痕,不是救援。
     """
     try:
-        _mark_delivery_in_manifest(attempted=True, success=False,
-                                   error=type(exc).__name__)
+        _mark_delivery_in_manifest(attempted=True, success=False, error=type(exc).__name__,
+                                   uncertain=bool(getattr(exc, "delivery_uncertain", False)))
         _git_commit_and_push_state(
             _with_quarantine([str(RUN_MANIFEST_FILE)]),
             f"chore: delivery attempt failed {_run_stamp()[:10]} [skip ci]")

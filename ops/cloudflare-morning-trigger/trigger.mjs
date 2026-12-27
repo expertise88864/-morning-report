@@ -1,4 +1,10 @@
-export const CRON = "5 22 * * *";
+// 06:05 Taipei starts the report; 06:25, 06:45, 07:05 and 07:25 check whether it
+// was delivered and start it again when it provably was not (2026-12-27: on six of
+// sixty mornings nothing recovered a missing report before 09:00).
+export const CRONS = ["5,25,45 22 * * *", "5,25 23 * * *"];
+const SLOTS = new Map([["22:5", 0], ["22:25", 0], ["22:45", 0], ["23:5", 1], ["23:25", 1]]);
+const LATEST_MS = 15 * 60000;
+export const MAX_ATTEMPTS = 3;
 const ROOT = "https://api.github.com/repos/expertise88864/-morning-report";
 const WORKFLOW = "/actions/workflows/morning-report-b.yml";
 const ACTIVE = ["queued", "in_progress", "waiting", "requested", "pending"];
@@ -35,12 +41,13 @@ export function taipeiDay(ms) {
 }
 
 export function validateTick(tick, now) {
-  if (tick?.cron !== CRON || !Number.isFinite(tick.scheduledTime)) {
+  if (!CRONS.includes(tick?.cron) || !Number.isFinite(tick.scheduledTime)) {
     throw new Error("invalid_tick");
   }
   const scheduled = new Date(tick.scheduledTime);
-  if (scheduled.getUTCHours() !== 22 || scheduled.getUTCMinutes() !== 5 ||
-      now < tick.scheduledTime || now - tick.scheduledTime > 30 * 60000) {
+  const slot = `${scheduled.getUTCHours()}:${scheduled.getUTCMinutes()}`;
+  if (CRONS[SLOTS.get(slot)] !== tick.cron ||
+      now < tick.scheduledTime || now - tick.scheduledTime > LATEST_MS) {
     throw new Error("outside_dispatch_window");
   }
   return taipeiDay(tick.scheduledTime);
@@ -123,13 +130,41 @@ function staleScheduledRun(run, day) {
     finished < Date.parse(`${day}T${EARLIEST_SCHEDULE}:00+08:00`);
 }
 
-function startedToday(data, day) {
+// The two steps of the report workflow that tell whether this run produced a
+// delivery receipt. The first always runs; the second uploads a receipt and is
+// skipped only when there is none. worker.test.mjs keeps the names in step.
+export const RECEIPT_STEPS = ["確認寄送收據屬於本班", "交棒寄送收據(不等契約,寄出當下就交出去)"];
+
+// A finished run that provably sent nothing. Anything unclear (another attempt,
+// a missing step, a time-out that skipped the check) counts as possibly sent.
+async function sentNothing(api, run) {
+  if (run?.status !== "completed" || !["failure", "cancelled"].includes(run.conclusion) ||
+      run.run_attempt !== 1 || !Number.isSafeInteger(run.id)) return false;
+  const data = await api(`/actions/runs/${run.id}/jobs?per_page=100`);
+  if (!Array.isArray(data?.jobs)) throw new Error("invalid_runs_response");
+  const jobs = data.jobs.filter(job => job?.name === "send-report");
+  if (jobs.length !== 1 || !Array.isArray(jobs[0].steps)) return false;
+  const outcome = name => {
+    const found = jobs[0].steps.filter(step => step?.name === name);
+    return found.length === 1 ? found[0].conclusion : undefined;
+  };
+  return outcome(RECEIPT_STEPS[0]) === "success" && outcome(RECEIPT_STEPS[1]) === "skipped";
+}
+
+// "" when no report was sent by a run started today, else the reason to stop.
+async function startedToday(api, data, day) {
   if (!Number.isSafeInteger(data?.total_count) || !Array.isArray(data.workflow_runs) ||
       data.workflow_runs.length !== Math.min(data.total_count, 100)) {
     throw new Error("invalid_runs_response");
   }
   // More than one page cannot be judged completely: treat it as started.
-  return data.total_count > 100 || data.workflow_runs.some(run => !staleScheduledRun(run, day));
+  if (data.total_count > 100) return "already_started_today";
+  const runs = data.workflow_runs.filter(run => !staleScheduledRun(run, day));
+  if (runs.length >= MAX_ATTEMPTS) return "attempts_exhausted";
+  for (const run of runs) {
+    if (!(await sentNothing(api, run))) return "already_started_today";
+  }
+  return "";
 }
 
 function validDay(date) {
@@ -150,11 +185,11 @@ function deliveryTime(value) {
 }
 
 export async function preflight(api, day) {
-  // An already-started report may have spent tokens even if delivery failed.
-  // Do not retry it automatically. This trigger recovers missing starts only.
+  // A report that ran today is started again only when it provably sent nothing.
   const midnight = new Date(`${day}T00:00:00+08:00`).toISOString();
   const today = await api(`${WORKFLOW}/runs?per_page=100&created=${encodeURIComponent(">=" + midnight)}`);
-  if (startedToday(today, day)) return "already_started_today";
+  const started = await startedToday(api, today, day);
+  if (started) return started;
   // Include prior-day runs: a queued job can cross the Taipei date boundary.
   for (const status of ACTIVE) {
     if (runCount(await api(`${WORKFLOW}/runs?per_page=1&status=${status}`)) > 0) {
@@ -178,7 +213,12 @@ export async function preflight(api, day) {
       throw new Error("invalid_state_date");
     }
     // A future/ambiguous state also blocks dispatch instead of spending again.
-    if (date >= day) return "state_already_today";
+    // The one exception: today's report tried to send, failed, and knows that the
+    // mail server never took the message (2026-11-26: Gmail login dropped).
+    const { attempted, success, uncertain } = data.delivery;
+    const refused = name === "run_manifest" && date === day &&
+      attempted === true && success === false && uncertain === false;
+    if (date >= day && !refused) return "state_already_today";
     for (const key of ["delivered_at", "first_delivered_at"]) {
       if (data.delivery[key]) {
         const time = deliveryTime(data.delivery[key]);
@@ -195,20 +235,24 @@ export async function trigger(tick, env, storage, { fetcher = fetch, now = Date.
   if (env.ENABLED !== "true") return "disabled";
   const day = validateTick(tick, now());
   const api = apiClient(env.GITHUB_TOKEN, fetcher, sleep);
-  if (await storage.get(`dispatch:${day}`)) return "already_reserved";
+  const key = `attempts:${day}`;
+  const spent = list => !list ? "" : list.some(a => a.tick === tick.scheduledTime) ? "already_reserved"
+    : list.length >= MAX_ATTEMPTS ? "attempts_exhausted" : "";
+  const used = spent(await storage.get(key));
+  if (used) return used;
   const decision = await preflight(api, day);
   if (decision !== "ready") return decision;
   validateTick(tick, now());
   // Atomic durable reservation precedes the side effect. Never release it on
   // timeout/error: GitHub might have accepted a request whose response was lost.
-  const claimed = await storage.transaction(async txn => {
-    const key = `dispatch:${day}`;
-    if (await txn.get(key)) return false;
-    await txn.put(key, { status: "reserved", at: new Date(now()).toISOString() });
-    return true;
+  // The next slot, twenty minutes later, reads from GitHub whether a run exists.
+  const refused = await storage.transaction(async txn => {
+    const list = (await txn.get(key)) ?? [];
+    const reason = spent(list);
+    if (!reason) await txn.put(key, [...list, { tick: tick.scheduledTime, at: new Date(now()).toISOString() }]);
+    return reason;
   });
-  if (!claimed) return "already_reserved";
+  if (refused) return refused;
   await api(`${WORKFLOW}/dispatches`, { ref: "main", inputs: { rescue: "true" } });
-  await storage.put(`dispatch:${day}`, { status: "accepted", at: new Date(now()).toISOString() });
   return "dispatch_accepted";
 }

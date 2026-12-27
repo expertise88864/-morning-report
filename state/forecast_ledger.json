@@ -14350,9 +14350,9 @@
  },
  {
   "type": "top5",
-  "created": "2026-12-26",
+  "created": "2026-12-28",
   "ledger_schema_version": 2,
-  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "created_at": "2026-12-28T06:06:29.594470+08:00",
   "target_session": "2026-12-28",
   "base_session": "2026-12-24",
   "codes": [
@@ -14376,8 +14376,8 @@
  {
   "question": "2330_open_up",
   "label": "2330 開盤高於昨收",
-  "created": "2026-12-26",
-  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "created": "2026-12-28",
+  "created_at": "2026-12-28T06:06:29.594470+08:00",
   "target": "2026-12-28",
   "threshold": 2120.0,
   "pred_pct": 0.0,
@@ -14394,19 +14394,19 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "efc8596e3d25"
+   "git_sha": "967f05b8e280"
   },
-  "git_sha": "efc8596e3d25"
+  "git_sha": "967f05b8e280"
  },
  {
   "question": "taiex_open_up",
   "label": "加權指數開盤高於昨收",
-  "created": "2026-12-26",
-  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "created": "2026-12-28",
+  "created_at": "2026-12-28T06:06:29.594470+08:00",
   "target": "2026-12-28",
   "threshold": 38040.02,
-  "pred_pct": -0.066,
-  "prob": 0.483,
+  "pred_pct": -0.398,
+  "prob": 0.4,
   "sigma": 1.474,
   "sigma_n": 60,
   "base_rate": 0.578,
@@ -14419,20 +14419,20 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "efc8596e3d25"
+   "git_sha": "967f05b8e280"
   },
-  "git_sha": "efc8596e3d25"
+  "git_sha": "967f05b8e280"
  },
  {
   "type": "mz_shadow",
-  "created": "2026-12-26",
-  "created_at": "2026-12-26T06:06:19.420658+08:00",
+  "created": "2026-12-28",
+  "created_at": "2026-12-28T06:06:29.594470+08:00",
   "target": "2026-12-28",
   "raw": 2120.0,
-  "shadow": 2120.8,
+  "shadow": 2120.96,
   "base": 2120.0,
-  "a": 0.795,
-  "b": 0.7983,
+  "a": 0.961,
+  "b": 0.815,
   "n_train": 148,
   "forecast_version": "prob-v2",
   "mz_rule": "delta-mz-hac-v1",
@@ -14444,8 +14444,8 @@
    "mz_rule": "delta-mz-hac-v1",
    "event_schema": 6,
    "ledger_schema": 2,
-   "git_sha": "efc8596e3d25"
+   "git_sha": "967f05b8e280"
   },
-  "git_sha": "efc8596e3d25"
+  "git_sha": "967f05b8e280"
  }
 ]

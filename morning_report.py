@@ -9814,7 +9814,7 @@ def detect_market_alerts(quotes: dict, fair: dict, predictions: dict, taifex_oi:
         alerts.append({
             "level": "red",
             "title": "費半急跌",
-            "detail": f"SOX 單日跌 {sox_pct:.2f}%（< -3%）。台積電與半導體類股今日開低機率 > 80%。",
+            "detail": f"SOX 單日跌 {sox_pct:.2f}%（< -3%）。留意台積電與半導體類股開盤受拖累。",
         })
     elif sox_pct is not None and sox_pct > 3.5:
         alerts.append({

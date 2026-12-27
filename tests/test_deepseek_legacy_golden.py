@@ -80,8 +80,9 @@ _FIXTURE = _ROOT / "tests" / "fixtures" / "legacy_prompt_input.json"
 # 2026-12-25 使用者(刻意變更,選定閱讀樣張):七段改成帶標籤的三則、判斷改成兩個並附反面證據、其他新聞各兩三句、同一件事只寫一次、行事曆「日子」、歷史對照。
 # 2026-12-27 使用者(刻意變更,第二階段):一句話總結改成論點式標題、不寫立場詞與動作;看錯條件限定可核對的價位句型;判斷不寫買賣與降槓桿。
 # 2026-12-27(刻意變更,第三階段):同一主題只留一條規則,舊的長格式與範例換成現行短版;類股標題只給一次。
+# 2026-12-27 使用者(刻意變更):拿掉兩條沒有回測依據的開盤機率規則(≥70%、≥80%),其餘三條重新編號。
 LEGACY_PROMPT_SHA256 = (
-    "797b0543c81516972f0d53b2e78d98a0c27d22d967d69fed913eaf29f5a72a1a")  # 12/27 清掉互相衝突的規則;前值 12/27 有記憶的晨報;前值 12/25 閱讀樣張;前值 12/25 事件日期照原文、整段不重寫、廣度用文字說明;前值 12/23 判斷標籤照抄;前值 12/22 新版版面;前值 12/22 僅標題與內文摘錄規則、NQ 說明;前值 11/26 00662 說明改為不做偏差修正。
+    "488cebde444f9aeb8a47fa11cdd4f5080d9daaad14dd205184d239f7bebb8b24")  # 12/27 拿掉開盤機率規則;前值 12/27 清掉互相衝突的規則;前值 12/27 有記憶的晨報;前值 12/25 閱讀樣張;前值 12/25 事件日期照原文、整段不重寫、廣度用文字說明;前值 12/23 判斷標籤照抄;前值 12/22 新版版面;前值 12/22 僅標題與內文摘錄規則、NQ 說明;前值 11/26 00662 說明改為不做偏差修正。
 #: 2026-08-27 使用者七項:七之二「非經濟不硬扯市場」+0050 操作建議行+行事曆解說。
 #: 2026-08-25 使用者:七之二每條要加「後續可能影響」(`writing_rules`
 #: 的組成規則從兩段變三段;legacy 是目前每天實際走的那條路)。
@@ -227,3 +228,12 @@ def test_the_legacy_prompt_keeps_the_number_density_rule_too():
     prompt = mr._build_prompt(*legacy_prompt_inputs())
     assert "一句話裡最多一個數字" in prompt
     assert "中文句子的標點一律用全形" in prompt
+
+
+def test_no_untested_opening_probability_reaches_the_model():
+    """「開高機率 ≥ 70%」「開低機率 ≥ 80%」沒有回測依據,2026-12-27 使用者同意拿掉;警示文字也不可再寫。"""
+    import writing_rules
+    alerts = mr.detect_market_alerts({"MACRO": {"SOX": {"change_pct": -5.7}}}, {}, {}, {})
+    assert any(a["title"] == "費半急跌" for a in alerts)
+    text = Path(writing_rules.__file__).read_text(encoding="utf-8") + "".join(a["title"] + a["detail"] for a in alerts)
+    assert not re.search(r"開[高低]機率\s*[≥>]", text) and "不自己寫機率" in text

@@ -11266,7 +11266,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # 2026-12-27:加 Google「世界」主題英文版與法廣中文,依嚴重度排、同一件事最多兩則(見 `extra_news`)
     given = [*crit_news, *high_news, *norm_news, *(n for *_, n in (lines[:42] if company_news else [])), *(n for rows in sector_news.values() for n in rows[:6])]
     news_block += _extra.blocks(extra, news, given, _world_cat_of, told,
-                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt) + _big.material(quotes.get("BIG_DAY"), _external_text)
+                                _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)
@@ -11311,7 +11311,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
-                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY")) +
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY"), _external_text) +
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 

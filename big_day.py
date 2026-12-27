@@ -15,7 +15,7 @@ import fed_day
 import fomc_calendar
 import tsmc_day
 
-_TOPIC = {"fed": r"\bFed\b|FOMC|聯準會|聯邦準備", "cpi": r"CPI|消費者物價|通膨", "tsmc_preview": r"(?=.*(?:台積電|2330))(?=.*(?:法說|財報|財測|資本支出|毛利率))"}
+_TOPIC = {"fed": r"(?<![A-Za-z])Fed(?![A-Za-z])|FOMC|聯準會|聯邦準備", "cpi": r"CPI|消費者物價|通膨", "tsmc_preview": r"(?=.*(?:台積電|2330))(?=.*(?:法說|財報|財測|資本支出|毛利率))"}
 _TOPIC["tsmc_review"] = _TOPIC["tsmc_preview"]
 _NAME = {"fed": "Fed 決議", "cpi": "美國 CPI", "tsmc_preview": "台積電法說前瞻", "tsmc_review": "台積電法說回顧"}
 _LINE = re.compile(r"^\s*(?:[-*•]\s+)?\**法說\**\s*[｜|]\s*([^｜|\n]{2,16}?)\s*[｜|]\s*([^｜|\n]+?)\s*(?:[｜|]\s*(.*))?$")
@@ -39,8 +39,11 @@ def load(get, quotes: dict, now: dt.datetime, meetings: list, confirmed: set, fo
     return {}
 
 
-def rule(card: dict | None) -> str:
-    """提示詞:今天的重點第一則寫這件事,數字已經排好。平日回空字串,提示詞不變。"""
+def rule(card: dict | None, clean=None) -> str:
+    """提示詞:今天的重點第一則寫這件事,數字已經排好。平日回空字串,提示詞不變。
+
+    Fed 聲明改動的原文(經 `clean` 消毒)自成一段外部素材圍欄,放在新聞清單外面:分工寫稿時各組只拿得到
+    自己的新聞,放在清單裡的話寫深度解讀的那一組就看不到(外審 PR #132)。"""
     if not card:
         return ""
     extra = ("另外在「七之三」寫最多 3 行公司在法說會上說的其他重點(全年資本支出、全年美元營收成長、產能或海外擴廠優先),每行一件:"
@@ -49,12 +52,7 @@ def rule(card: dict | None) -> str:
              "素材裡有「Fed 決議聲明和上次不同的句子」時,用白話講最重要的一處改動代表什麼。" if card["kind"] == "fed" else "")
     return (f"- 今天是大日子:「七、昨夜三大重點」第一則請寫{_NAME[card['kind']]},標題要寫出主體。對照表由程式排在那一則裡,"
             f"數字照下列程式讀出的官方值,不必逐項重寫;「發生什麼」只寫最重要的一個變化和原因,「為什麼重要」寫到台股與 2330。{extra}\n"
-            f"  官方數字:{card['facts']}\n")
-
-
-def material(card: dict | None, clean) -> str:
-    """要放進外部素材圍欄的原文(Fed 聲明改動的句子)。"""
-    return fed_day.material(card, clean)
+            f"  官方數字:{card['facts']}\n" + (fed_day.material(card, clean) if clean else ""))
 
 
 def verify(text: str, lookup) -> str:
@@ -65,7 +63,7 @@ def verify(text: str, lookup) -> str:
         if row:
             sources = [lookup(i) or {} for i in _ID.findall(line)]
             corpus = " ".join(str(n.get(k) or "") for n in sources if isinstance(n, dict) for k in ("title", "summary", "excerpt", "fulltext")).replace(",", "")
-            numbers = re.findall(r"\d+(?:\.\d+)?", row[2].replace(",", ""))
+            numbers = re.findall(r"\d+(?:\.\d+)?", re.sub(r"\[[^\]]*\]", "", row[2]).replace(",", ""))
             if not numbers or any(not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d.]*\d)", corpus) for n in numbers):
                 print("[big-day] 引用的新聞裡找不到這個數字,略過 1 行", flush=True)
                 continue

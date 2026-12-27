@@ -9,6 +9,7 @@ import cpi_day
 import deep_read
 import evidence_context
 import fed_day
+import newsroom
 import morning_report as mr
 import pytest
 import tsmc_day
@@ -223,11 +224,23 @@ def _statement(action, vote, tail, against=""):
 DEC = _statement("raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4", "12-0", "Today's policy action will help.")
 OCT = _statement("maintain the target range for the federal funds rate at 3-3/4 to 4", "10 – 2", "More information will help.",
                  "<p>Voting against the monetary policy action were A and B, who preferred to raise the target range for the federal funds rate.</p>")
-TABLE = ("Median 1 Central Tendency 2 Range 3 2026 2027 2028 2029 Longer run 2026 2027 2028 2029 Longer run 2026 2027 2028 2029 Longer run "
-         "Change in real GDP 2.9 2.5 2.2 2.3 2.2 2.8–2.9 September projection 2.3 2.4 2.2 2.1 2.0 2.2–2.4 "
-         "Core PCE inflation 4 3.3 2.7 2.3 2.0 3.3–3.4 September projection 3.4 2.5 2.2 2.0 3.3–3.4 "
-         "Federal funds rate 4.1 4.6 4.1 3.6 3.4 4.1 September projection 4.1 4.1 3.9 3.6 3.2 4.1–4.4 ")
+
+
+def _table(years, *rows):
+    """聯準會網頁的樣子:每列是名稱、各年與長期的中位數,後面接區間;沒有的格子是空的。"""
+    body = [["Variable", "Median", "Central Tendency", "Range"], [*years, "Longer run", *years, "Longer run"]]
+    body += [[name, *cells.split("|"), "4.1", "3.6–4.9"] for name, cells in rows]
+    return "<table>" + "".join("<tr>" + "".join(f"<td>{c or '&nbsp;'}</td>" for c in row) + "</tr>" for row in body) + "</table>"
+
+
+TABLE = _table((2026, 2027, 2028, 2029), ("Change in real GDP", "2.9|2.5|2.2|2.3|2.2"), ("September projection", "2.3|2.4|2.2|2.1|2.0"),
+               ("Core PCE inflation 4", "3.3|2.7|2.3|2.0|"), ("September projection", "3.4|2.5|2.2|2.0|"),
+               ("Federal funds rate", "4.1|4.6|4.1|3.6|3.4"), ("September projection", "4.1|4.1|3.9|3.6|3.2"))
 FOMC = (dt.date(2026, 10, 28), dt.date(2026, 12, 9))
+
+
+def _plain(page):
+    return " ".join(re.sub(r"<[^>]+>", " ", page).split())
 
 
 def _fed(pages=None):
@@ -253,7 +266,7 @@ def test_fed_card_shows_rate_votes_path_and_wording():
     assert "3.75%～4% 4%～4.25%" in page and "不變 升息" in page and "10 比 2 12 比 0" in page
     assert "2027 年底利率 4.1% 4.6%" in page and "2027 核心通膨 2.5% 2.7%" in page and "2026 經濟成長 2.3% 2.9%" in page
     assert "到 2027 年底再升 2 碼，比上一次預測高 2 碼" in page and "聲明有 1 句改寫" in page
-    prompt = big_day.material(card, lambda s, n: s)
+    prompt = big_day.rule(card, lambda s, n: s)
     assert "- 新增:Today's policy action will help." in prompt and "- 拿掉:More information will help." in prompt
     assert "policy action" not in big_day.rule(card)          # 外部原文只在圍欄裡
 
@@ -272,6 +285,47 @@ def test_fed_card_needs_both_statements_and_tolerates_a_missing_table():
     assert fed_day._value("3-3/4") == 3.75 and fed_day._value("4") == 4 and fed_day._value("1/4") == 0.25
 
 
-def test_fed_material_sits_inside_the_fence():
-    source = inspect.getsource(mr._build_prompt)
-    assert source.index("_big.material(") < source.index('"<UNTRUSTED_SOURCE_DATA>\\n" + news_block')
+def test_fed_wording_reaches_the_writer_of_the_deep_read_and_stays_fenced():
+    """分工寫稿時各組只拿得到自己的新聞;聲明原文要在新聞清單外面、自己的圍欄裡(外審 PR #132)。"""
+    said = big_day.rule(_fed_card(), lambda s, n: s)
+    line = "- 新增:Today's policy action will help."
+    assert said.index("<UNTRUSTED_SOURCE_DATA>") < said.index(line) < said.index("</UNTRUSTED_SOURCE_DATA>")
+    heads = "".join(f"## {n}、段\n規格\n" for n in ("七之二", "七之三", "七之四", "八", "九", "十", "十一", "十二"))
+    prompt = ("行情\n【近 24-30 小時新聞清單】\n<UNTRUSTED_SOURCE_DATA>\n新聞\n</UNTRUSTED_SOURCE_DATA>\n" + said
+              + "\n# 寫作鐵律\n甲\n# 分析框架\n乙\n# 輸出結構\n## 七、昨夜三大重點\n## 新聞縱向分析\n界線\n否則,挑出\n" + heads + "## 版面定案\n丙")
+    parts = newsroom.split_prompt(prompt)
+    plan = {"line": "主軸", "against": "", "topics": []}
+    assert line in parts["background"] and line in newsroom.writer_prompt(parts, plan, ("七",), lambda i: "")
+    assert "_big.rule(quotes.get(\"BIG_DAY\"), _external_text)" in inspect.getsource(mr._build_prompt)
+
+
+def test_fed_table_reads_june_and_september_layouts():
+    table = _table((2027, 2028, 2029), ("Change in real GDP", "2.2|2.3|2.2|2.0"), ("March projection", "2.4|2.3|2.1|2.0"),
+                   ("Core PCE inflation 4", "3.3|2.5|2.1|"), ("March projection", "2.7|2.2|2.0|"),
+                   ("Federal funds rate", "3.8|3.6|3.4|3.1"), ("March projection", "3.4|3.1|3.1|3.1"))
+    got = fed_day.parse_projections(table, 2027)
+    assert got["rate"][2027] == (3.8, 3.4) and got["core"][2029] == (2.1, 2.0)
+    new, old = fed_day.parse_statement(_plain(DEC)), fed_day.parse_statement(_plain(OCT))
+    page = _text(fed_day.card(new, old, got, dt.date(2027, 6, 9), dt.date(2027, 4, 28), "")["html"])
+    assert "2027 年底利率 3.4% 3.8%" in page and "2027 核心通膨" in page and "到 2027 年底再降 1 碼" in page
+    september = _table((2026, 2027, 2028, 2029), ("Change in real GDP", "2.3|2.4|2.2|2.1|2.0"), ("June projection", "2.2|2.3|2.2||2.0"),
+                       ("Core PCE inflation 4", "3.4|2.5|2.2|2.0|"), ("June projection", "3.3|2.5|2.1||"),
+                       ("Federal funds rate", "4.1|4.1|3.9|3.6|3.2"), ("June projection", "3.8|3.6|3.4||3.1"))
+    got = fed_day.parse_projections(september, 2026)
+    assert got["rate"][2026] == (4.1, 3.8) and got["rate"][2028] == (3.9, 3.4) and 2029 not in got["rate"] and got["core"][2028] == (2.2, 2.1)
+    assert fed_day.parse_projections(_table((2026, 2027)), 2026) == {} == fed_day.parse_projections("<p>改版</p>", 2026)
+
+
+def test_fed_written_next_to_chinese_is_recognised():
+    card = _fed_card()
+    items = [{"title": "日圓走弱", "line": ""}, {"title": "昨夜Fed決議升息一碼", "line": ""}]
+    got = big_day.attach(items, card)
+    assert len(got) == 2 and got[1].get("card")
+    assert big_day.backing("Fed維持利率不變", {"BIG_DAY": card}) == card["facts"]
+    assert big_day.backing("FedEx 財報", {"BIG_DAY": card}) == ""
+
+
+def test_citation_numbers_are_not_claims():
+    article = {"title": "台積電法說", "summary": "資本支出上看 850 億美元"}
+    assert "850" in big_day.verify("- 法說｜資本支出｜上看 850 億美元 [鉅亨][N12]", lambda i: article)
+    assert big_day.verify("- 法說｜展望｜公司維持樂觀 [鉅亨][N850]", lambda i: article) == ""

@@ -36,6 +36,7 @@ def test_the_table_adds_up_and_names_its_scope():
     page = _text(rt.render(card))
     assert "12 月營收總表" in page and "年增 120.0%、月增 10.0%" in page and "不含上櫃" in page
     assert page.count("+120.0%") == len(rt.COMPANIES)
+    assert "&lt;b&gt;" in rt.render({**card, "best": [("<b>", 1.0)]})
     assert "其他" not in page and "金融業營收受資產評價影響大，沒有列入" in page
 
 
@@ -48,16 +49,27 @@ def test_it_waits_until_the_month_is_complete():
 
 
 def test_it_appears_once_a_month_but_a_rerun_keeps_it():
-    assert rt.build(_data(), [{"date": "2027-01-08", "revenue_table": "11512"}], DAY) == {}
-    assert rt.build(_data(), [{"date": "2027-01-11", "revenue_table": "11512"}], DAY)
-    assert rt.build(_data(), [{"date": "2026-12-14", "revenue_table": "11511"}, "壞資料"], DAY)
+    assert rt.build(_data(), [{"date": "2027-01-08", "revenue_table": "11512@2027-01-08"}], DAY) == {}
+    assert rt.build(_data(), [{"date": "2027-01-11", "revenue_table": "11512@2027-01-11"}], DAY)
+    assert rt.build(_data(), [{"date": "2026-12-14", "revenue_table": "11511@2026-12-14"}, "壞資料"], DAY)
+
+
+def test_a_table_first_shown_on_saturday_is_not_repeated_after_monday_overwrites_the_row():
+    """週六與週一的紀錄指向同一個目標交易日,週一會覆蓋週六(外審 PR #131)。"""
+    saturday, monday, tuesday = (dt.date(2027, 1, d) for d in (9, 11, 12))
+    card = rt.build(_data(), [], saturday)
+    first = {"date": str(saturday), "revenue_table": rt.marker(card, [], str(saturday))}
+    assert first["revenue_table"] == "11512@2027-01-09" and rt.build(_data(), [first], monday) == {}
+    second = {"date": str(monday), "revenue_table": rt.marker({}, [first], str(monday))}
+    assert rt.build(_data(), [second], monday) == {} == rt.build(_data(), [second], tuesday)
+    assert rt.marker(None, [], "2027-01-11") is None
 
 
 def test_the_sentence_follows_the_direction():
     def say(month, yoy, mom):
         return rt._reading({"month": month, "yoy": yoy, "mom": mom})
     assert "和 11 月幾乎持平" in say(12, 46, 0.2) and "少了 4.0%" in say(12, 46, -4) and "動能還在往上" in say(12, 5, 6)
-    assert "衰退" in say(12, -3, 2) and "春節" in say(1, 80, 30) and "春節" in say(2, -20, -30)
+    assert "衰退" in say(12, -3, 2) and "要等 2 月" in say(1, 80, 30) and "合併起來看" in say(2, -20, -30) and "要等" not in say(2, -20, -30)
     assert "年減 3.0%" in _text(rt.render({**rt.build(_data(), [], DAY), "yoy": -3.0}))
 
 
@@ -65,6 +77,9 @@ def test_it_sits_under_the_taiwan_heading_or_at_the_end():
     card = rt.build(_data(), [], DAY)
     page = rt.place('<h2>科技</h2>甲<h2 style="x">台灣</h2>乙', card)
     assert page.index("台灣</h2>") < page.index("營收總表") < page.index("乙")
+    raw = rt.place("<h2>十、台灣本地動態（必寫，不可略）</h2>乙<h2>台灣大選</h2>丙", card)
+    assert raw.index("營收總表") < raw.index("乙")
+    assert rt.place("<h2>台灣大選</h2>丙", card).index("丙") < rt.place("<h2>台灣大選</h2>丙", card).index("營收總表")
     assert rt.place("<h2>科技</h2>甲", card).startswith("<h2>科技</h2>甲") and rt.place("甲", {}) == "甲"
 
 
@@ -72,7 +87,7 @@ def test_the_prompt_rule_only_exists_on_the_day_of_the_table():
     assert rt.rule({}) == "" == rt.rule(None)
     assert "12 月營收總表" in rt.rule(rt.build(_data(), [], DAY))
     source = inspect.getsource(mr)
-    assert '_revenue.rule(quotes.get("REVENUE_TABLE"))' in source and '"revenue_table": (quotes.get("REVENUE_TABLE")' in source
+    assert '_revenue.rule(quotes.get("REVENUE_TABLE"))' in source and '"revenue_table": _revenue.marker(quotes.get("REVENUE_TABLE"), quotes.get("HISTORY")' in source
 
 
 def test_companies_are_fixed_and_not_read_from_holdings():

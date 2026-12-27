@@ -360,41 +360,40 @@
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電（2330，全球最大晶圓代工廠）**：1 月 14 日法說會前，公司第四季財測為營收 523 至 543 億美元、毛利率 65% 至 67%，法人估單季 EPS 首度挑戰 30 元。這是法說前的市場預估，不是新指引。傳導在資本支出：法人推估 2027 年資本支出落在 800 至 850 億美元，若能兌現，設備與先進封裝供應鏈的能見度再往後延一年。前三季官方累計毛利率為 66.79%，第四季財測中值比它低，海外廠稀釋 3 至 4 個百分點的說明會是最大爭點。**[A 級・信心:中]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE05Mkt6YjFXSHVkblc3Z0NYekF5ZHhVLS1ENTg3XzI1MjNnZndYU1VaeE5VRGZxUzVTMWpibTRUNzVLWUo0OTNYTFZOOU9vb2JRM3BQTG1aRDk4LTJSVXhN?oc=5)",
+    "statement": "**台積電 CoPoS 面板級封裝設備投資 2027 年啟動**：台積電（2330，全球晶圓代工龍頭）已就面板級封裝 CoPoS 與材料、零組件及設備廠展開製程測試，業內預計 2028 年前後量產、相關設備投資 2027 年大規模啟動。方形面板能容納更多封裝單元，面積利用率優於圓形晶圓，並帶動曝光、鍵合、電鍍與檢測設備需求。英特爾同樣規劃 2027 年擴大面板級封裝產能，兩家量產時間只差約一年；台積電能否拉開與英特爾、中芯的差距，要看良率與設備到位速度。接下來看：2027 年上半年的設備訂單與供應商測試進度。 [B 級・信心:中低]　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTFB2UG82N1dlSTA1WGFjRk5ybE1aYXEyamFGeEFfSGtyVEVBQTFWa3Zua083a0pVakRMMTVpWHg3c3hkODBmRFdJOHVQSjg1bm8?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05Mkt6YjFXSHVkblc3Z0NYekF5ZHhVLS1ENTg3XzI1MjNnZndYU1VaeE5VRGZxUzVTMWpibTRUNzVLWUo0OTNYTFZOOU9vb2JRM3BQTG1aRDk4LTJSVXhN?oc=5"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB2UG82N1dlSTA1WGFjRk5ybE1aYXEyamFGeEFfSGtyVEVBQTFWa3Zua083a0pVakRMMTVpWHg3c3hkODBmRFdJOHVQSjg1bm8?oc=5"
     ]
    },
    {
-    "statement": "**台積電（2330）**：2026 年客戶結構出爐，輝達以 22% 營收占比超越蘋果的 16%，美國客戶合計約 70%。集中度讓先進製程與 CoWoS 的議價力更穩，但單一市場的政策風險也直接接到營收上。這與上一條的海外擴產互為因果：越靠近客戶，毛利稀釋越重；缺各客戶合約期限與區域分布，稀釋幅度只能沿用公司說的 3 至 4 個百分點。**[A 級・信心:中]**　[科技新報](https://news.google.com/rss/articles/CBMikgFBVV95cUxQRWVpck5pcG5NeHlpSTIwUVVoRjJtaXhscDhXTFVlNGZnQmtMUEd3MFVGN3pyZ0Z1dnFtRHI1X05YQmJKdHpQcURlZkVMUWVmQkJWWHdxMTdmdkZrVDBzdHA2VWF2RnVmY0dRTEprcTU3b0NFVzY3REpTVjlXc1BCWEM5MG1YVnJCLUhfdzJXR2VuZw?oc=5)",
+    "statement": "**記憶體漲價推升消費電子售價，HBM 排擠效應擴散**：Circana 數據顯示美國平板價格四年上漲 28%、筆電漲 14%，Xbox Series X 數位版已上調 300 美元至 750 美元；學者估算記憶體漲價約占電子產品成本漲幅的八成。生產同容量 HBM（高頻寬記憶體，堆疊在 AI 晶片上提供頻寬）所需矽晶圓約是消費級記憶體的 3 倍，廠商把產能轉往資料中心產品，排擠效應至少延續到資料中心拉貨減速。這與上一條 HBM4E 提前量產同向，都把產能往伺服器端推。反向訊號是歐美 PC 通路庫存已比正常水準高出 40% 至 70%。接下來看：美光資料中心營收占比與通路庫存去化速度。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6705950)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMikgFBVV95cUxQRWVpck5pcG5NeHlpSTIwUVVoRjJtaXhscDhXTFVlNGZnQmtMUEd3MFVGN3pyZ0Z1dnFtRHI1X05YQmJKdHpQcURlZkVMUWVmQkJWWHdxMTdmdkZrVDBzdHA2VWF2RnVmY0dRTEprcTU3b0NFVzY3REpTVjlXc1BCWEM5MG1YVnJCLUhfdzJXR2VuZw?oc=5"
+     "https://news.cnyes.com/news/id/6705950"
     ]
    },
    {
-    "statement": "**台積電稀土備援**：公司傳出評估設備導入無稀土馬達，以降低供應鏈中斷風險。台灣的永久磁鐵及相關製品自中國進口比重達 95.3%，直接受影響的是設備與材料的上游。傳導要走到 2 奈米擴產排程，得先看設備交期是否拉長；目前沒有許可進度或交期數字，量級看不出來。**[B 級・信心:低-中，資訊有限]**　[UDN](https://news.google.com/rss/articles/CBMidEFVX3lxTE5jV1NrMUU4bmp4SEIzOW8zbmVMbTJfUFdOeXBzNmFCbWE3eUdxLVJRczJ5bHZIQW5Ya3Vnb0tvaWFBcG5WQVIzNWx0a1ZoamhUUXFmcmpsb1VJMVZPOHRJd0tPSk9ZSnhLQlp0Y0hwQmtHZEhB0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5)",
+    "statement": "**小摩估 ASIC 占 AI 算力部署逾五成，散熱廠先受惠**：摩根大通統計尖端 AI 實驗室已宣布、2026 年之後規劃部署的算力協議約 43.86GW，客製晶片（ASIC）陣營合計占 52.4%，約為輝達 GPU 的 1.9 倍。要注意這是規劃部署容量，不是輝達的實際出貨市占；小摩估輝達 2026 年出貨市占仍達 65% 至 75%。訂單分割效果先反映在散熱端：奇鋐第四季營收預估季增雙位數，雙鴻本月 ASIC 單月營收比重將升至 20% 至 30%，兩家廠商明年 ASIC 貢獻都將超過 GPU。這與上一條 HBM 產能吃緊一樣，反映雲端業者採購重心分散到客製方案，但晶圓代工與先進封裝的訂單仍會留在台灣。接下來看：雙鴻明年 ASIC 營收是否如預期過半。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6705441) [原文](https://news.cnyes.com/news/id/6705010)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMidEFVX3lxTE5jV1NrMUU4bmp4SEIzOW8zbmVMbTJfUFdOeXBzNmFCbWE3eUdxLVJRczJ5bHZIQW5Ya3Vnb0tvaWFBcG5WQVIzNWx0a1ZoamhUUXFmcmpsb1VJMVZPOHRJd0tPSk9ZSnhLQlp0Y0hwQmtHZEhB0gFWQVVfeXFMTUJveHJIUTFrQl82WXdNd1JuQXRmSWQtVkZTSlRiM0ZXTnVNd2REcnctTkJhTXprNGNHeW93N2l5cF9BOTE0UDRaOGlraWdJRzZjTkZ5N2c?oc=5"
+     "https://news.cnyes.com/news/id/6705441",
+     "https://news.cnyes.com/news/id/6705010"
     ]
    },
    {
-    "statement": "**中國半導體設備進口創新高、ASML 爭取維修權**：中國前 11 個月晶圓製造設備進口 315 億美元、創歷史新高，微影設備卻年減 9% 至 76 億美元。ASML 正遊說修改 MATCH 法案執行機制，爭取既有設備的維修權。禁令落地前，採購先轉向蝕刻與薄膜沉積，盟國設備商的中國營收會先被維修限制擠壓。這與稀土備援是同一類風險：材料與設備拿得到，比產能開得多更早決定擴產排程。**[B 級・信心:中]**　[鉅亨美股](https://news.cnyes.com/news/id/6704638) [中央社](https://news.google.com/rss/articles/CBMiXkFVX3lxTE4zd1pYZjhkNnl0NHlnSHpJdnhEWlN2dXdpTjVYa0NpQmlURmlNTUxEWnoxQUU1MEFya3Q0ajRLeE44Q0c3dTM2QU9GUVVRQmJFTy13X1BBTnlwakd1UkE?oc=5)",
+    "statement": "**OCS 全光交換器接棒，智邦、啟碁卡位**：花旗預估 2030 年全球商用全光交換器（OCS，用反射鏡或液晶直接切換光路，不經電訊號轉換）市場達 110 億美元，Lumentum 揭露在手訂單突破 4 億美元。OCS 功耗可壓到傳統封包交換器的 10% 以下，台灣由智邦透過併購韓國 InLC 取得液晶切換技術，啟碁則在 OCP 峰會展示自家全光交換器。但目前全球約 95% 出貨集中在 Google，對網通廠營收的實質貢獻要等微軟、Meta 等公開大規模導入，或輝達在 2027 年 GTC 確認 2028 年 Feynman 平台採用。接下來看：輝達明年 GTC 對 OCS 的態度。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6704499)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6704638",
-     "https://news.google.com/rss/articles/CBMiXkFVX3lxTE4zd1pYZjhkNnl0NHlnSHpJdnhEWlN2dXdpTjVYa0NpQmlURmlNTUxEWnoxQUU1MEFya3Q0ajRLeE44Q0c3dTM2QU9GUVVRQmJFTy13X1BBTnlwakd1UkE?oc=5"
+     "https://news.cnyes.com/news/id/6704499"
     ]
    },
    {
-    "statement": "**【傳產｜台灣】台泥（1101，水泥龍頭、跨足儲能）**：第八次庫藏股自 12/24 起執行到明年 2 月 23 日，擬買回 4.3 萬張、占已發行股份 0.56%，價格區間 16.42 至 37.07 元。最高投入 15.94 億元，直接減少流通股數，對每股淨值形成下檔支撐。前三次庫藏股都全數執行完畢，執行率是最該追的指標。**[A 級・信心:中]**　[鉅亨台股](https://news.cnyes.com/news/id/6704838)",
+    "statement": "**墨西哥提議改變伺服器報關，把對美順差轉到台灣**：墨西哥官員已與台灣政府代表及鴻海、緯創、緯穎等業者會談，提議台灣零組件價值仍計入美國自台灣進口，僅小部分整機價值算在墨西哥帳上。美國前 10 個月對墨商品逆差突破 2,000 億美元，電腦與伺服器一類就占 10 月逆差約四分之三，墨方因此想把部分逆差記到別國。台灣 10 月對美順差已創下 276 億美元紀錄，一旦報關方式改變，鴻海、廣達等墨西哥組裝廠未必直接多繳稅，但台灣整體對美關稅曝險會上升；目前仍是提案。接下來看：台美墨三方是否進入正式談判。 [B 級・信心:中低]　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE9jTldOMVdlYjVPMk9OcS1mcUhQLTFnSlpELW1tSnBZVXo4RVN6Y2piZXYwOGlicUhleUFIV010emJuTktBM0JaS1BlLXNPSDFvQUh0Q3g4RTBHZ9IBX0FVX3lxTE44Skd2d1lxdkVGRUQwZDFxM1NNalBJZnprWC1YZHd4dWRXbTMweDB1WlVyanNNTVpIMkZ1VFJZektqcFpvNWFsY24xcWxySHFKNU9mbXZuMTkwNVFvQU1F?oc=5)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6704838"
+     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9jTldOMVdlYjVPMk9OcS1mcUhQLTFnSlpELW1tSnBZVXo4RVN6Y2piZXYwOGlicUhleUFIV010emJuTktBM0JaS1BlLXNPSDFvQUh0Q3g4RTBHZ9IBX0FVX3lxTE44Skd2d1lxdkVGRUQwZDFxM1NNalBJZnprWC1YZHd4dWRXbTMweDB1WlVyanNNTVpIMkZ1VFJZektqcFpvNWFsY24xcWxySHFKNU9mbXZuMTkwNVFvQU1F?oc=5"
     ]
    },
    {
-    "statement": "**【航運｜全球】貨櫃三雄（長榮、陽明、萬海）**：SCFI 12/25 上漲 68.29 點至 3,881.2 點、週漲 1.79%，連五週收紅，歐洲線漲 6.92%、美西線僅漲 1.23%。中美休兵延長讓搶運壓力下降、漲勢收斂，但艙位吃緊與明年 1 月 1 日每大箱喊漲 1,000 美元仍撐住現貨，美國線傳出實漲約 500 美元。對長榮、陽明的 1 月合約價談判偏有利，幅度看實漲能不能站住。**[A 級・信心:中]**　[工商時報](https://news.google.com/rss/articles/CBMiX0FVX3lxTE5XbDdfRWZ0RTdvWEJRdmU0UHFZX3Zma0tzTWhET3Z0el9ycUI3SEhYOEtKdERPbk9lSmRQQXUySUJKazkzbnpYTmhvVEw2UGVIWWhXTUdLZ201cENXSldZ?oc=5) [ETtoday財經](https://finance.ettoday.net/news/3294791)",
+    "statement": "【航運｜全球】**SCFI 連 5 紅，貨櫃三雄年底順風**：上海出口集裝箱運價指數連 5 紅，報導把這波定調為耶誕行情，長榮（2603，全球大型貨櫃航商）、陽明（2609，官股背景貨櫃航商）與萬海（2615，亞洲區間航商）年底營運看旺。耶誕前季節性拉貨是主要解釋，供給面收縮目前沒有資料支撐，年後運價能否守住才是關鍵。接下來看：1 月初 SCFI。 **[B 級・信心:低]**　[CTWANT](https://news.google.com/rss/articles/CBMiT0FVX3lxTFBTc3FNOXZRVE1Hd19xN09CQ25rdXBWRjVIVFN2NGtGcHowMFpfVFR3QjJtcmZZdWxmUmhDOWEtZXZxb0hHOUx4SUxzLUlXb1HSAVRBVV95cUxPRF85dC1tdHFFQVNQSlI4NHpvTGdON3VQTDg4Z0JJaHBvSXo5bFVkUnBjNDhqXy1NUGhuRFp1T0JobXVURlN6cFc5VHJzZGF6WGw4Vlo?oc=5)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5XbDdfRWZ0RTdvWEJRdmU0UHFZX3Zma0tzTWhET3Z0el9ycUI3SEhYOEtKdERPbk9lSmRQQXUySUJKazkzbnpYTmhvVEw2UGVIWWhXTUdLZ201cENXSldZ?oc=5",
-     "https://finance.ettoday.net/news/3294791"
+     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBTc3FNOXZRVE1Hd19xN09CQ25rdXBWRjVIVFN2NGtGcHowMFpfVFR3QjJtcmZZdWxmUmhDOWEtZXZxb0hHOUx4SUxzLUlXb1HSAVRBVV95cUxPRF85dC1tdHFFQVNQSlI4NHpvTGdON3VQTDg4Z0JJaHBvSXo5bFVkUnBjNDhqXy1NUGhuRFp1T0JobXVURlN6cFc5VHJzZGF6WGw4Vlo?oc=5"
     ]
    }
   ]

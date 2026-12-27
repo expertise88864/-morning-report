@@ -227,11 +227,6 @@ def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
     return {}
 
 
-def _marks(text) -> set:
-    found = {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", str(text or ""))}
-    return {n for n in found if not re.fullmatch(r"20\d\d", n)}
-
-
 _DOME = re.compile(r"超巨蛋|台中大巨蛋|台中巨蛋")
 _DOME_BIG = re.compile(r"動工|開工|完工|啟用|開幕|停工|解約|流標|追加|變更|延宕|延期|延後|提前|上修|下修|超支|縮減|暫停|取消")
 
@@ -243,20 +238,20 @@ def _minor_dome_news(item: dict) -> bool:
 
 
 def fresh_news(news: list, previous: dict | None, today=None) -> list:
-    """實信:創意 EPS 上修、BDI 2,648 點連兩天都寫。同一則連結,或同一段裡有兩個相同數字
-    (至少一個帶小數,排除股票代號)就算昨天寫過;後續有新數字的報導不受影響。"""
+    """實信:創意 EPS 上修、BDI 2,648 點連兩天都寫。同一則連結,或 `news_slots.Told` 認得是同一件事
+    就算昨天寫過;後續有新數字的報導不受影響。"""
+    import news_slots
     import news_staleness   # 11-10:標題的資料月份太舊(11 月還在講 8 月銷量)不當新消息
     news = news_staleness.fresh([n for n in news or [] if not _minor_dome_news(n)], today)
     if not previous:
         return news
     links = set(previous.get("links") or [])
-    paragraphs = [_marks(p) for p in previous.get("paragraphs") or []]
+    before = news_slots.Told(previous.get("paragraphs") or [])
 
     def told(item: dict) -> bool:
         if str(item.get("link") or item.get("url") or "") in links:
             return True
-        marks = _marks(str(item.get("title") or "") + " " + str(item.get("summary") or "")[:300])
-        return any(len(c) >= 2 and any("." in n for n in c) for c in (marks & p for p in paragraphs))
+        return before.told(str(item.get("title") or ""), str(item.get("summary") or ""))
 
     kept = [n for n in news or [] if not told(n)]
     print(f"[report-polish] 昨日已寫過的新聞略過 {len(news or []) - len(kept)} 則", flush=True)

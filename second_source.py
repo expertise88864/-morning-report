@@ -4,6 +4,8 @@
   * QQQ、SPY、台積電 ADR、費半、VIX:CNBC 報價的收盤與前收(一次請求)。收盤相同而漲跌不同 → 前收用
     CNBC;收盤就不同 → 無法判斷誰對,不改,信裡註明。
   * 加權指數:證交所每月歷史表。證交所是發布單位,涵蓋期間直接以它為準(含已存進歷史的前收)。
+  * 本報自己前一次存下的收盤(2026-12-27):兩個來源的漲跌不同時的第三個證人。12/24 是 Yahoo 錯、12/26 是
+    CNBC 的前收錯,前一天信裡的收盤兩次都是對的。
 查不到就標「未核對」並沿用原值 —— 晨報不可斷。網路存取由呼叫端注入。
 """
 from __future__ import annotations
@@ -101,6 +103,49 @@ def _compare(name: str, row: dict | None, other: tuple[str, float, float]) -> st
     print(f"::warning::second_source_fixed {name}: {row.get('change_pct')}% -> {pct:.2f}%", flush=True)
     row.update(prev_close=round(prev, 4), change_pct=round(pct, 2), prev_source="cnbc")
     return "fixed"
+
+
+def _rows(quotes: dict) -> dict:
+    return {key: ((quotes.get("MACRO") or {}).get(key) if key in MACRO else quotes.get(key)) or {} for key in SYMBOLS}
+
+
+def closes(quotes: dict) -> dict:
+    """今天這封信的 {代號: [交易日, 收盤]},存進歷史給下一班當證人;有錯、過期或兩來源對不上的不存。"""
+    doubt = (quotes.get("SECOND_SOURCE") or {}).get("disagree") or []
+    return {key: [str(row.get("session") or row.get("date")), row["close"]] for key, row in _rows(quotes).items()
+            if row.get("close") and (row.get("session") or row.get("date"))
+            and not row.get("error") and not row.get("stale") and key not in doubt}
+
+
+def recall(quotes: dict, history: list | None) -> list:
+    """單日漲跌要等於「今天的收盤 ÷ 本報存過的前一個交易日收盤 − 1」;不符就以存過的為準。回傳改了哪些。"""
+    fixed = []
+    try:
+        from pandas import bdate_range
+
+        import bar_gaps
+        for key, row in _rows(quotes).items():
+            day, close = str(row.get("session") or row.get("date") or ""), row.get("close")
+            if not close or not day or row.get("error") or row.get("stale"):
+                continue
+            last = dt.date.fromisoformat(day)
+            shut = {d.date() for d in bar_gaps._NYSE.holidays(last - dt.timedelta(days=10), last)}
+            days = [d.date() for d in bdate_range(last - dt.timedelta(days=10), last - dt.timedelta(days=1))]
+            before = [d for d in days if d not in shut][-1].isoformat()
+            known = [c[1] for c in ((r.get("us_closes") or {}).get(key) for r in history or [])
+                     if isinstance(c, list) and len(c) == 2 and c[0] == before and c[1]]
+            if not known:
+                continue
+            pct = (close / known[-1] - 1) * 100
+            if row.get("change_pct") is not None and abs(pct - row["change_pct"]) <= PCT_GAP:
+                continue
+            print(f"::warning::price_memory_fixed {NAMES[key]}: {row.get('change_pct')}% -> {pct:.2f}%"
+                  f"(本報 {before} 收盤 {known[-1]})", flush=True)
+            row.update(prev_close=round(known[-1], 4), change_pct=round(pct, 2), prev_source="own")
+            fixed.append(key)
+    except Exception as exc:  # noqa: BLE001 - 晨報不可斷
+        print(f"::warning::price_memory_failed:{type(exc).__name__}", flush=True)
+    return fixed
 
 
 def check(quotes: dict, get, today: str) -> None:

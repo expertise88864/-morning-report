@@ -70,7 +70,7 @@ import official_numbers as _official
 import report_polish as _polish
 import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
-import session_wording as _session_wording
+import news_slots as _slots, session_wording as _session_wording   # noqa: E401 - 行數上限
 import fallback_watch_gap as _fwg
 import run_quality as _rq
 import analysis_validate as _av
@@ -6241,7 +6241,7 @@ def _process_feed_item(w: dict, cutoff: dt.datetime) -> list[dict]:
             data = items_obj.get("data") if isinstance(items_obj, dict) else None
             if not isinstance(data, list):
                 data = []
-            for d in data[:10]:
+            for d in data[:_slots.PER_FEED]:
                 if not isinstance(d, dict):
                     continue
                 # publishAt 是 Unix 秒:轉 ISO 供 _parse_news_time_required 解析,
@@ -6366,7 +6366,7 @@ def _process_feed_item(w: dict, cutoff: dt.datetime) -> list[dict]:
         world_cat = (_src_s[3:] if _src_s.startswith("世界-")
                      else (_src_s if _src_s == "中央社國際" else ""))
         requires_date = (bool(_other_sector_label_from_source(_src_s)) or bool(world_cat))
-        for entry in feed.entries[:10]:
+        for entry in _slots.entries(feed.entries, _entry_published_dt, "news.google." in url):
             source_name, source_url = _tw_entry_source(entry)
             pub_dt = _entry_published_dt(entry)
             if pub_dt and pub_dt < cutoff:
@@ -11150,7 +11150,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     # 等於讓不可信資料與規則同處一區,規則本身也變成可被後續內容覆寫的素材。
     news_block = "★★★ 重大事件（必讀，含全文摘錄）★★★\n"
     if crit_news:
-        news_block += "\n".join(fmt_news(n, with_full=True) for n in crit_news[:10]) + "\n\n"
+        news_block += "\n".join(fmt_news(n, with_full=True) for n in _slots.spread(crit_news, 10)) + "\n\n"   # 同一件事最多兩格(12-27)
     else:
         news_block += "（昨日無自動辨識的 Fed/數據/政策重大事件）\n\n"
     # high 也帶全文(fetch_news_fulltext 對 high 也抓了,個股新聞多半在這層,
@@ -11159,11 +11159,11 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     if high_news:
         # 地緣/政策新聞在 news 串接順序較前(各 RSS 來源),個股催化(company_label)由公司查詢
         # 最後 append → 排在後面;取 20 則確保兩者都進得來,不會被個股催化擠掉地緣/政策。
-        news_block += "\n".join(fmt_news(n, with_full=True) for n in high_news[:20]) + "\n\n"
+        news_block += "\n".join(fmt_news(n, with_full=True) for n in _slots.spread(high_news, 20)) + "\n\n"
     else:
         news_block += "（無）\n\n"
     news_block += "★ 一般新聞（參考）★\n"
-    news_block += "\n".join(fmt_news(n) for n in norm_news[:30])
+    news_block += "\n".join(fmt_news(n) for n in _slots.spread(norm_news, 30))
 
     # 重點公司新聞(Google News 查詢)獨立成段,確保「科技板塊脈動 / 關注三檔」一定取得到個股素材。
     # (這些多半被分類為 normal,易被 norm[:30] 截掉;故額外保證露出。)
@@ -23866,6 +23866,7 @@ def _phase_market_and_macro(ctx) -> None:
     quotes["MACRO"] = macro
     quotes["MARKET_HISTORY"] = _mt.fetch(yf)
     _second.check(quotes, _http_get, str(now_tpe.date()))   # 預測鏈之前:美股對 Nasdaq、加權對證交所
+    _second.recall(quotes, load_history_state())   # 再對本報存過的前一日收盤(12-27)
     # 分析師評等動能(借鏡 yfinance upgrades_downgrades;ADR/美股,前瞻共識轉向)。fail-safe 回 {}
     quotes["ANALYST_MOMENTUM"] = fetch_analyst_rating_momentum()
 
@@ -25155,6 +25156,7 @@ def _phase_render(ctx) -> Optional[int]:
             "spy_pct": _us_session.usable_value(quotes.get("SPY"), "change_pct"),
             "vix": (quotes.get("MACRO", {}) or {}).get("VIX", {}).get("close"),
             "sox_pct": (quotes.get("MACRO", {}) or {}).get("SOX", {}).get("change_pct"),
+            "us_closes": _second.closes(quotes),   # 下一班核對前收用(12-27)
             "usdtwd": quotes.get("USDTWD"),
             # 標記今日 usdtwd 是否為 stale 昨值降級——供 _last_known_usdtwd 讀取時跳過,
             # 避免「昨值被當成新的真觀測」讓 max_age_days 護欄失效而無限延用(Codex review)。

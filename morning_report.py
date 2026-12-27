@@ -25216,7 +25216,7 @@ def _phase_render(ctx) -> Optional[int]:
             "pred_0050": tw0050_pred.get("pred_open") if isinstance(tw0050_pred, dict) else None,
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
-            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"), "revenue_table": (quotes.get("REVENUE_TABLE") or {}).get("ym"),
+            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"), "revenue_table": _revenue.marker(quotes.get("REVENUE_TABLE"), quotes.get("HISTORY"), str(now_tpe.date())),
             **_shadow.record(quotes, {"2330": predictions.get("last_2330"), "0050": (tw0050_pred or {}).get("last"),
                                       "TAIEX": taiex_pred.get("last_close")}, night_txf, target_session_date, ex_div),   # 並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),

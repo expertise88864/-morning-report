@@ -216,7 +216,7 @@ def test_an_unproven_correction_changes_nothing(line):
 def test_the_reaction_table_adds_up_and_needs_enough_history():
     days = [f"2026-{9 + i // 28:02d}-{i % 28 + 1:02d}" for i in range(80)]
     closes = [100 * (1.01 if i % 2 else 1.0) for i in range(75)] + [101, 99, 98, 97, 96]
-    rows = reaction_table.rows({"SOX": dict(zip(days, closes)), "TAIEX": dict(zip(days[:30], closes[:30])), "GSPC": []})
+    rows = reaction_table.rows({"SOX": list(zip(days, closes)), "TAIEX": list(zip(days[:30], closes[:30])), "GSPC": []})
     assert [r["name"] for r in rows] == ["費半"] and abs(rows[0]["total"] - (96 / closes[-6] - 1) * 100) < 1e-9 and len(rows[0]["days"]) == 5
-    note = reaction_table.prompt_note({"MARKET_HISTORY": {"SOX": dict(zip(days, closes))}})
+    note = reaction_table.prompt_note({"MARKET_HISTORY": {"SOX": list(zip(days, closes))}})
     assert "五日累計 -4.0%" in note and "不寫「因為」" in note and reaction_table.prompt_note({}) == ""

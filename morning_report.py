@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -11642,7 +11642,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     night = quotes.get("NIGHT_TXF", {}) or {}
     if night.get("night_pct") is not None:
         night_block = (
-            f"  日期: {night.get('date','—')}\n"
+            f"{_night_clock.prompt_note(quotes)}"
             f"  夜盤收盤: {night.get('night_close')}"
             + (f"（日盤收 {night.get('day_close')} 僅診斷,除息/正價差日勿直接相減）\n"
                if night.get('day_close') is not None else "\n")
@@ -11696,7 +11696,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"⚠ {_us_session.status_text(us_hol)}:US 最新收盤 = {us_hol.get('actual_date')}"
             f"({us_hol.get('actual_weekday')}),距今日預期 US 交易日"
             f" {us_hol.get('expected_session_date') or us_hol.get('expected_date')}。\n"
-            f"→ 美股訊號新鮮度未通過；資料延遲不可寫成休市。\n"
+            f"→ 資料延遲不可寫成休市。信上只寫「美股某日休市，最近一次收盤是某日」，不可寫「新鮮度」「stale」「只信台股本地訊號」這類內部用語。\n"
             f"→ 立場評分中所有美股維度**必須給 0 分並標 [stale]**(見 R13 鐵律),信心等級強制改「低」。"
         )
     else:
@@ -11968,7 +11968,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【夜盤台指期（Task B，最直接領先指標）】
 {night_block}
-※ 夜盤交易 14:45 - 翌日 05:00。早上跑報時夜盤剛收，是大盤開盤方向的最強訊號。
+※ 夜盤交易 14:45 - 翌日 05:00。上面的交易時間是今天清晨剛收時，才是大盤開盤方向的最強訊號；隔了週末或休市，之後的消息它沒有反映。
 
 【加權指數預測（Task A，美股訊號重縮放 + 夜盤台指期）】
 {taiex_pred_block}
@@ -21655,7 +21655,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     taiex_pred = quotes.get("TAIEX_PRED", {}) or {}
     # 預測檢討表下方的一行:夜盤台指期與訊號共識(原本的大字卡與方格在新版併進表格)。
     _night = quotes.get("NIGHT_TXF", {}) or {}
-    _taiex_facts = [f"夜盤台指期 {_polish.price(_night.get('night_close'))}（{_night['night_pct']:+g}%）"
+    _taiex_facts = [f"夜盤台指期 {_polish.price(_night.get('night_close'))}（{_night['night_pct']:+g}%{_night_clock.label(quotes, str(report_date)[:10])}）"
                     if _night.get("night_pct") is not None and taiex_pred.get("pred_open") else
                     "夜盤台指期今天查不到，加權預估只用美股訊號" if taiex_pred.get("pred_open") else "",
                     f"加權訊號共識：{taiex_pred['consensus']}"

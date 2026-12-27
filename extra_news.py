@@ -32,11 +32,12 @@ BODY = {"world": 12, "tech": 8, "env": 4}      # 每一段先替前幾則還原�
 def _item(source: str, entry, when: dt.datetime) -> dict:
     origin = entry.get("source") or {}
     summary = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", str(entry.get("summary") or ""))).split())
-    if "news.google." in str(entry.get("link") or ""):
+    google = "news.google." in str(entry.get("link") or "")      # 其他來源的 source 欄放的是照片出處(法廣「REUTERS - 攝影者」)
+    if google:
         summary = ""      # Google 的摘要只是同一件事的其他標題,不是內容
     return {"source": source, "title": " ".join(html.unescape(str(entry.get("title") or "")).split())[:240], "summary": summary[:600],
             "link": str(entry.get("link") or ""), "published": when.isoformat(), "published_dt": when.isoformat(),
-            "source_name": str(origin.get("title") or "") if hasattr(origin, "get") else "", "date_missing": False, "extra": True}
+            "source_name": str(origin.get("title") or "") if google and hasattr(origin, "get") else "", "date_missing": False, "extra": True}
 
 
 def _head(content: bytes, items: int = 80) -> bytes:

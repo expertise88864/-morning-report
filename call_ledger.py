@@ -111,6 +111,14 @@ def _amount(key: str, value: float) -> str:
     return f"{value:.2f}%" if unit == "%" else f"{number(value)} {unit}".strip()
 
 
+def _expected(quotes: dict, key: str) -> float | None:
+    """本報今天預估的開盤價;沒有預估的市場回 None。"""
+    try:
+        return float((quotes.get({"TAIEX": "TAIEX_PRED", "0050": "TW0050_PRED"}[key]) or {}).get("pred_open") or 0) or None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _sentence(check: dict) -> str:
     """「加權指數收盤跌破 37,250 點（12/31 收盤前）」。"""
     due = _date(check["due"])
@@ -167,9 +175,13 @@ def _settle(calls: list, quotes: dict, today: str) -> tuple[list, list]:
         if check and closes and 0.5 < check["lv"] / closes[-1][1] < 2:
             days, below = _span(day, _date(check["due"]), check["m"]), check["op"] == "below"
             chance, last = _chance(closes, max(days, 1), below, check["lv"]), closes[-1][1]
-            done = check["lv"] >= last if below else check["lv"] <= last
+            ahead = _expected(quotes, check["m"]) or last        # 12/28 寫「跌破 37,900」,自己預估的開盤就是 37,889
+            done = check["lv"] >= min(last, ahead) if below else check["lv"] <= max(last, ahead)
             if done or chance is not None and not RARE <= chance <= OFTEN:
                 level = _level(closes, max(days, 1), below, _MID, MARKETS[check["m"]][3])
+                if level and (level >= ahead if below else level <= ahead):     # 預估的開盤比一般波動還遠:再往外一點
+                    level = _level(closes, max(days, 1), below, _LOW, MARKETS[check["m"]][3])
+                    level = None if level and (level >= ahead if below else level <= ahead) else level
                 print(f"[calls] 看錯條件改用可用的價位:{check['m']} {check['lv']:g}(發生率 {chance}) -> {level}", flush=True)
                 check = dict(check, lv=level) if level else None
                 wrong = _sentence(check) if check else wrong
@@ -346,7 +358,9 @@ def _menu(quotes: dict, today: str) -> str:
         closes = _closes(quotes, key, today) if today else []
         ends = [_level(closes, WINDOW, below, share, step) for below in (True, False) for share in (_HIGH, _LOW)] if closes else []
         if ends and all(ends):
-            lines.append(f"- {name}:現在 {_amount(key, closes[-1][1])}；跌破 {number(ends[0])}～{number(ends[1])}；"
+            opening = _expected(quotes, key)
+            said = f"、今天開盤預估 {number(opening)}(跌破的價位要比它低,站上的要比它高)" if opening else ""
+            lines.append(f"- {name}:現在 {_amount(key, closes[-1][1])}{said}；跌破 {number(ends[0])}～{number(ends[1])}；"
                          f"站上 {number(ends[2])}～{number(ends[3])}")
     return "\n".join(lines)
 

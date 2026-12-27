@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import math
 
+from sector_rotation import sector_rotation
+
 NAMES = {"TAIEX": "加權", "SOX": "費半", "GSPC": "標普 500", "TSM": "台積電 ADR", "N225": "日經"}
 DAYS, BASE = 5, 60
 
@@ -14,8 +16,7 @@ DAYS, BASE = 5, 60
 def rows(history: dict | None) -> list[dict]:
     out = []
     for key, name in NAMES.items():
-        series = (history or {}).get(key)
-        closes = [(str(d)[:10], float(v)) for d, v in series.items() if v is not None and float(v) > 0] if hasattr(series, "items") else []
+        closes = [(str(d)[:10], float(v)) for d, v in (history or {}).get(key) or [] if v is not None and float(v) > 0]      # `market_table.fetch` 的 [(日期, 收盤)]
         moves = [(day, (now / before - 1) * 100) for (_, before), (day, now) in zip(closes, closes[1:])]
         if len(moves) < 40:
             continue
@@ -26,9 +27,17 @@ def rows(history: dict | None) -> list[dict]:
     return out
 
 
+def sectors(snapshot) -> str:
+    """類股近五日:12/28 的信只看一天,寫「錢換手到伺服器零組件」,同一封的五日表卻是電子零組件跌最多。"""
+    table = sector_rotation([e for e in snapshot or [] if isinstance(e, dict)]).get("table") or []
+    return "- 台股類股近五日中位漲跌:" + "、".join(f"{r['industry']} {r['median_5d']:+.1f}%({r['up_5d']}/{r['members']} 檔漲)" for r in table) if table else ""
+
+
 def prompt_note(quotes: dict) -> str:
     lines = [f"- {r['name']}:" + "、".join(f"{int(d[5:7])}/{int(d[8:10])} {m:+.1f}%" for d, m in r["days"])
              + f";五日累計 {r['total']:+.1f}%;平常一天約 ±{r['usual']:.1f}%" for r in rows(quotes.get("MARKET_HISTORY"))]
+    lines += [text for text in [sectors(quotes.get("TW_UNIVERSE_SNAPSHOT"))] if text]
     return ("\n【反應表:近五個交易日(程式計算;美股是美東日期,比台股晚一晚)】\n" + "\n".join(lines)
             + "\n寫「市場反映了多少」時,先找消息出現在哪一天,再看那天之後的累計與相對表現;那天之後已經動了,就不可以寫「還沒反映」。"
-              "同一段時間可能有別的消息,寫「同一段時間」,不寫「因為」。\n") if lines else ""
+              "同一段時間可能有別的消息,寫「同一段時間」,不寫「因為」。"
+              "寫資金從哪一類股換到哪一類股,單日與五日都要同方向;只有單日成立就寫「上一個交易日」,並寫出五日是漲是跌。\n") if lines else ""

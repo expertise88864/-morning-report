@@ -10,12 +10,14 @@ import datetime as _datetime
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 #: 型別標記。JSON 會把 tuple 變 list、把非字串鍵變字串,重播就不是同一份輸入。
 _TAG = "~"
 #: 重播與測試會把 `datetime.datetime` 換成固定時鐘,型別判斷要用原本的類別。
 _REAL = _datetime.datetime
+_LOCK = threading.Lock()      # 分工寫稿會同時存好幾份,序號不可重複
 
 
 def pack(value):
@@ -90,8 +92,10 @@ def save(name: str, **parts) -> None:
         target.mkdir(parents=True, exist_ok=True)
         body = {"at": _REAL.now(_datetime.timezone.utc).isoformat(),
                 "commit": os.environ.get("GITHUB_SHA", ""), "parts": pack(parts)}
-        path = target / f"{len(list(target.glob('*.json'))):02d}_{name}.json"
-        path.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+        text = json.dumps(body, ensure_ascii=False)
+        with _LOCK:
+            path = target / f"{len(list(target.glob('*.json'))):02d}_{name}.json"
+            path.write_text(text, encoding="utf-8")
     except Exception as e:      # noqa: BLE001 - 錄存失敗不影響晨報
         print(f"[recording] 略過 {name}: {type(e).__name__}", file=sys.stderr)
 

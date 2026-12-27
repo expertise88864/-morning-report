@@ -28,9 +28,9 @@ def test_both_prompts_ask_for_five_world_events():
     assert "（約三條）" not in src
     rules = open(wr.__file__, encoding="utf-8").read()
     assert "## 七之二、世界大事速覽（6～8 條;" in rules and "（3-5 條;" not in rules
-    # legacy 過長重試:先前壓成「最多 3 條」,現在仍要 5 條
+    # legacy 過長重試:先前壓成「最多 3 條」;2026-12-27 起與正文下限一致(6 條)
     msrc = open(mr.__file__, encoding="utf-8").read()
-    assert "世界大事速覽仍要 5 條" in msrc and "世界大事速覽最多 3 條" not in msrc
+    assert "世界大事速覽 6 條" in msrc and "世界大事速覽最多 3 條" not in msrc
     assert ad.WORLD_EVENTS_TARGET == 6
 
 

@@ -127,7 +127,7 @@ def test_prompt_carries_the_assignment_and_the_two_new_rules():
          "quality_score": 0.9}])
     prompt = mr._build_prompt(q, {"error": "x"}, {"error": "x"}, [], [], "")
     assert "本日重大事件的段落歸屬" in prompt
-    assert "只在指定段落深寫一次" in prompt
+    assert "同一件事全信只寫一次" in prompt
     assert "鐵則 3" in prompt and "鐵則 4" in prompt
     # 縱向規則:無新進展的線索整條不要出現
     assert "整條不要出現" in prompt
@@ -202,7 +202,7 @@ def test_all_tech_industries_go_to_the_tech_section():
 
 def test_assignment_covers_every_event_injected_into_the_prompt():
     """r1(Codex,P2):歸屬原本只做前 12 個,而 prompt 注入 25 個 ——
-    第 13–25 個沒有主段落,不受「只在指定段落深寫一次」約束,
+    第 13–25 個沒有主段落,不受「同一件事全信只寫一次」約束,
     跨段重複在那些事件上原封不動。"""
     events = [{"entity": f"2{i:03d}", "event_type": "orders",
                "title": f"事件{i}", "quality_score": 1.0 - i * 0.01}
@@ -244,7 +244,7 @@ def test_prompt_never_quotes_the_thing_it_forbids():
         assert banned not in prompt, f"prompt 重述了被禁的寫法:{banned}"
     # 但規則本身必須在
     assert "鐵則 3" in prompt and "鐵則 4" in prompt
-    assert "只在指定段落深寫一次" in prompt
+    assert "同一件事全信只寫一次" in prompt
 
 
 def test_market_index_moves_are_wraps_regardless_of_position():
@@ -775,6 +775,6 @@ def test_section_nine_example_uses_the_bracket_source_format():
     prompt = mr._build_prompt({}, {}, {}, [], [], "")
     nine = prompt[prompt.index("## 九、其他類股資訊"):
                   prompt.index("## 十、台灣本地動態")]
-    assert "[中央社]" in nine, "範例沒有用方括號來源"
-    for bad in ("(中央社)", "（中央社）"):
+    assert "[媒體名][N12]" in nine, "範例沒有用方括號來源"
+    for bad in ("(媒體名)", "（媒體名）"):
         assert bad not in nine, f"範例仍有圓括號來源:{bad}"

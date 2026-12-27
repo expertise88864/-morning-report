@@ -598,7 +598,7 @@ def test_lm7_the_legacy_fence_carries_no_instructions():
     assert "do not invent details" not in src
     assert src.index("請在分析點出對 2330 的傳導") > fence
     assert src.index("【圍欄內各段的取材對應與規則") > fence
-    assert src.index("[Other sector coverage (dated headlines)]") < fence
+    assert src.index("【其他類股最新新聞（Google News") < fence
 
 
 def test_lm8_never_sent_and_refused_requests_are_not_billable():

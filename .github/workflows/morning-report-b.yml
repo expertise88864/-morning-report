@@ -228,6 +228,8 @@ jobs:
           # 不增加輸出額度；實際分析品質等正常晨報驗收，保留顯式覆寫入口。
           DEEPSEEK_REASONING_EFFORT: ${{ vars.DEEPSEEK_REASONING_EFFORT || 'high' }}
           LLM_EVENT_EXTRACTION: "1"
+          # 分工寫稿(newsroom.py):和現行版同時寫,驗收不過就寄現行版。設成 off 就只跑現行版
+          NEWSROOM: ${{ vars.NEWSROOM || 'on' }}
 
           # DeepSeek（推薦）— 走 OpenAI 相容 API
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
@@ -281,7 +283,8 @@ jobs:
             DEEPSEEK_REASONING_EFFORT=${{ vars.DEEPSEEK_REASONING_EFFORT }};
             LLM_TOTAL_TIMEOUT_SECONDS=${{ vars.LLM_TOTAL_TIMEOUT_SECONDS }};
             LLM_REQUEST_TIMEOUT_SECONDS=${{ vars.LLM_REQUEST_TIMEOUT_SECONDS }};
-            LLM_PRIMARY_PROMPT_PROFILE=${{ vars.LLM_PRIMARY_PROMPT_PROFILE }}
+            LLM_PRIMARY_PROMPT_PROFILE=${{ vars.LLM_PRIMARY_PROMPT_PROFILE }};
+            NEWSROOM=${{ vars.NEWSROOM }}
 
           # Gemini（免費備援，可留空）
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

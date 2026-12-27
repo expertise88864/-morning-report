@@ -60,7 +60,8 @@ def test_the_length_retry_does_not_flatten_it_away():
     sent = "".join(ln for ln in seg.splitlines()
                    if ln.strip().startswith('"') or ln.strip().startswith("'"))
     assert "每條一行" not in sent, sent[:400]
-    assert "後續可能影響" in sent, sent[:400]
+    # 2026-12-27 提示詞統一用版面的標籤「接下來看」;要求不變:重試也要寫後續
+    assert "所以會怎樣" in sent and "接下來看" in sent, sent[:400]
 
 
 def test_the_renderer_shows_it_on_its_own_line():

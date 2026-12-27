@@ -335,7 +335,7 @@ def merge_same_role(previous: Optional[dict], record: dict) -> dict:
     return out
 
 
-_ROLE_SLOTS = ("primary", "extractor", "shadow")
+_ROLE_SLOTS = ("primary", "newsroom", "extractor", "shadow")
 
 
 def run_cost_summary(slot: Optional[dict]) -> dict:

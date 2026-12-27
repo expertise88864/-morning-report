@@ -376,6 +376,8 @@ CONFIG_SOURCE_SPEC = {
     "DEEPSEEK_EXTRACTOR_MODEL":   ("fixed", "deepseek-v4-flash"),
     "DEEPSEEK_BASE_URL":          ("fixed", "https://api.deepseek.com"),
     "LLM_EVENT_EXTRACTION":       ("fixed", "1"),
+    #: 分工寫稿(newsroom.py);設 off 就只寄現行的單次寫法。
+    "NEWSROOM":                   ("variable", "on"),
     "GEMINI_MODEL":               ("fixed", "gemini-3.8-flash"),
     "CLAUDE_MODEL":               ("fixed", "claude-sonnet-4-6"),
 }

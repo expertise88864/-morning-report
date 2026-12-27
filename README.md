@@ -170,6 +170,7 @@ flowchart LR
 | `LLM_TOTAL_TIMEOUT_SECONDS` | 空 | 空 = 由程式依 provider 與推理強度算(見 `llm_config.timeout_base`);設了會**壓過**自動放大 |
 | `LLM_REQUEST_TIMEOUT_SECONDS` | 空 | 同上;另受「不得超過總預算 70%」上限 |
 | `LLM_PRIMARY_PROMPT_PROFILE` | 空 | 分析路徑。空 = 依 provider 自動選(deepseek→`luna56_xhigh_v1` 結構化路徑、其餘→`deepseek_legacy_v1` 單一提示詞路徑)。**本專案正式信目前走單一提示詞路徑**,差別見 [系統架構](docs/ARCHITECTURE.md) 第 6 節 |
+| `NEWSROOM` | `on` | 分工寫稿:總編定稿單 → 分段撰稿 → 逐句查核 → 潤稿,與單次寫法同時進行,驗收不過就寄單次寫法的版本。設 `off` 只跑單次寫法 |
 
 上表的名稱與預設值由測試和 workflow 雙向比對,兩邊不一致時測試會失敗。
 

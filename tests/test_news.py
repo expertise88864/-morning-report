@@ -1229,7 +1229,7 @@ def test_batch27_prompt_source_format_and_rules_consistent():
     }
     p = mr._build_prompt(quotes, {"error": "x"}, {"error": "x"}, [], [], "")
     # (1)九段範例來源改方括號;舊全形括號來源不再出現
-    assert "[經濟日報]" in p and "[工商時報]" in p and "[MoneyDJ]" in p
+    assert "接下來看：下週五公布的運價指數。[媒體名][N12]" in p   # 範例 2026-12-27 起示範現行短版
     for old in ("（經濟日報）", "（鉅亨）", "（工商時報）", "（UDN）", "（MoneyDJ）"):
         assert old not in p, old
     # (2)(3)(4)關鍵規則在位

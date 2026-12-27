@@ -66,6 +66,7 @@ flowchart LR
 | 沒收到信 | GitHub Actions 的 Morning Report → `state/delivery_receipt.json` → [Cloudflare 觸發程式](../ops/cloudflare-morning-trigger/README.md) 的紀錄 |
 | 信少了一塊 | `run_manifest.json` 的 `degraded_steps`，對照 `degradation_registry.py` |
 | 數字被標「（未核實）」 | `run_manifest.json` 的 `llm.legacy_evidence`，會列出句子與引用的新聞 |
+| 想知道今天寄的是分工稿還是單次寫法 | `run_manifest.json` 的 `llm.editorial`：`status` 是 `used` 才是分工稿，其他狀態看 `reason`；各步驟耗時在 `steps` |
 | 某來源長期沒資料 | `state/source_health_history.json`，或每月報告的零命中清單 |
 | 程式異常結束，代碼 139 | 原生函式庫當機；重試邏輯在 `tools/native_crash_retry.py` |
 | 模型設定好像沒生效 | `run_manifest.json` 的 `llm.config.sources`，會寫明每個值的來源 |

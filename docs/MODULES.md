@@ -169,6 +169,7 @@
 | [`json_stray_brace`](../json_stray_brace.py) | 修正多一個右大括號、導致 JSON 提早結束的單一情況;不處理其他錯誤 |
 | [`schema_budget`](../schema_budget.py) | 檢查輸出格式的定義是否小到模型供應商能接受 |
 | [`repair_contract_context`](../repair_contract_context.py) | 請模型修復輸出時,把欄位之間的關聯規則一起帶上 |
+| [`newsroom`](../newsroom.py) | 分工寫稿:總編定稿單 → 分段撰稿 → 逐句查核 → 潤稿 → 結論 |
 
 ## 8. 分析結果的驗證
 

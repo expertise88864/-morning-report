@@ -324,6 +324,12 @@ def _check(block: str, market: list[float], missing: list | None = None, others:
     return problems
 
 
+def checker(quotes):
+    """回「這一則有哪些問題」的函式(空清單 = 對得上);給寄出前的查核用,只讀不記。"""
+    market, src = _market_values(quotes or {}), _sources()
+    return lambda block: _check(block, market, src=src, house=evidence_context.lots(block, quotes))
+
+
 def audit(text: str, quotes=None, manifest=None) -> str:
     """核對、記錄、把編號換成連結。失敗就回傳拿掉編號的原文(編號不得漏進信)。"""
     try:

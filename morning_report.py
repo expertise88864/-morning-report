@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import co_move as _co_move, open_mood as _mood, period_card as _period, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
+import co_move as _co_move, open_mood as _mood, period_card as _period, revenue_table as _revenue, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -174,7 +174,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read, econ_dates   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, econ_dates, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
@@ -11311,7 +11311,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
-                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) +
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) +
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
@@ -15621,8 +15621,7 @@ def fetch_event_calendar(now_tpe: Optional[dt.datetime] = None,
                                "note": "、".join(extra), "impact": "high"})
         except Exception as ex:
             print(f"[calendar] FF 日曆抓取失敗: {ex}", file=sys.stderr)
-    import us_earnings   # 重點美股財報換算台北時間(11-17:calendar 晚一天);先加進來,再一起濾掉已發生的(PR #55)
-    events.extend(us_earnings.events(yf, today, end, TPE))
+    events.extend(us_earnings.events(yf, today, end, TPE))   # 換算台北時間(11-17:calendar 晚一天);再一起濾掉已發生的(PR #55)
     from event_clock import future_rows
     events = _dedupe_calendar_events(future_rows(events, now_tpe))
     events.sort(key=lambda e: (e["date"], e.get("time", "")))
@@ -22148,7 +22147,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 比不出來就維持原樣的淡化文字。索引缺席(舊測試/降級運行)= no-op。
     analysis_html = _link_source_citations(
         analysis_html, quotes.get("NEWS_LINK_INDEX") or [])
-    analysis_html = _bb.reading(_wrap_stance(analysis_html))
+    analysis_html = _revenue.place(_bb.reading(_wrap_stance(analysis_html)), quotes.get("REVENUE_TABLE"))
     # (llm_label 已隨信尾三行移除而不再需要,2026-07-14)
 
     _p_mid = predictions.get("mid") if isinstance(predictions, dict) else None
@@ -23612,7 +23611,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     # 「接下來的日子」與平日同一張表;休市日也給回顧與信頭用(12-27 實信:只查七天內,年底那週整段是空的)
     tw_holidays.target_session(now_tpe.strftime("%Y-%m-%d"), _http_get)
     try:
-        econ_rows = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
+        econ_rows = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get) + us_earnings.later(yf, now_tpe.date(), ahead.DAYS, TPE)
     except Exception as e:
         print(f"[weekend] 經濟數據日程失敗: {type(e).__name__}", file=sys.stderr)
         econ_rows = []
@@ -24072,7 +24071,7 @@ def _phase_news_policy_sports(ctx) -> None:
         print(f"[main] 風險事件日曆失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["EVENT_CALENDAR"] = []
     try:   # 下週以後的官方數據日程;只供「接下來的日子」顯示,不進提示詞(2026-12-25 使用者)
-        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get)
+        quotes["ECON_DATES"] = econ_dates.fetch(now_tpe, ahead.DAYS, _http_get) + us_earnings.later(yf, now_tpe.date(), ahead.DAYS, TPE)
     except Exception as e:
         print(f"[main] 經濟數據日程失敗(不影響晨報): {type(e).__name__}", file=sys.stderr)
     try:
@@ -24705,7 +24704,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["MODEL_MONITORING"] = build_model_monitoring_report(
         quotes["MODEL_WALK_FORWARD"])
     quotes["US_HOLIDAY"] = detect_us_holiday(quotes, now_tpe.date())
-    _official.load(_http_get)   # 官方營收/財報:備援分析核對數字用(2026-11-10)
+    quotes["REVENUE_TABLE"] = _revenue.load(_http_get, history, now_tpe.date())   # 官方營收/財報:核對數字用(2026-11-10),並排月營收總表
     ctx.recorder.data["us_market_session"] = dict(quotes["US_HOLIDAY"])
     try:
         # Absorption Ratio 系統性風險早警(借鏡 Kritzman-Li);失敗不影響晨報
@@ -25216,7 +25215,7 @@ def _phase_render(ctx) -> Optional[int]:
             "pred_0050": tw0050_pred.get("pred_open") if isinstance(tw0050_pred, dict) else None,
             "last_0050": tw0050_pred.get("last") if isinstance(tw0050_pred, dict) else None,
             "model_0050_version": tw0050_pred.get("model_version") if isinstance(tw0050_pred, dict) else None,
-            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"),
+            "night_txf_pct": night_txf.get("night_pct"), "range_0050": quotes.get("RANGE_0050"), "revenue_table": (quotes.get("REVENUE_TABLE") or {}).get("ym"),
             **_shadow.record(quotes, {"2330": predictions.get("last_2330"), "0050": (tw0050_pred or {}).get("last"),
                                       "TAIEX": taiex_pred.get("last_close")}, night_txf, target_session_date, ex_div),   # 並行測試(12-27)
             "taifex_foreign_oi": taifex_oi.get("foreign_oi_net"),

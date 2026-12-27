@@ -15,6 +15,8 @@ def events(meetings, start: dt.date, end: dt.date) -> list[dict]:
                                   (21, 'FOMC 會議紀要（台北時間）', '看委員對下次利率的分歧')):
             local = dt.datetime.combine(meeting + dt.timedelta(days=days), dt.time(14), ZoneInfo('America/New_York'))
             taipei = local.astimezone(ZoneInfo('Asia/Taipei'))
+            if not days and meeting.month % 3 == 0:      # 3、6、9、12 月那次會更新官員的利率預測
+                note += '；這次會公布官員的利率預測（點陣圖）'
             if start <= taipei.date() <= end:
                 result.append({'date': taipei.date(), 'time': taipei.strftime('%H:%M'),
                                'title': title, 'note': note, 'impact': 'high'})

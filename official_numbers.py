@@ -51,7 +51,8 @@ def _revenue(row: dict) -> dict:
     month = str(_field(row, "資料年月") or "").strip()
     return {"month": int(month[-2:]) if month[-2:].isdigit() else None,
             "rev": _yi(_field(row, "當月營收")), "yoy": _num(_field(row, "去年同月增減")),
-            "mom": _num(_field(row, "上月比較增減")), "cum": _yi(_field(row, "當月累計營收")),
+            "ym": month, "last": _yi(_field(row, "上月營收")), "ago": _yi(_field(row, "去年當月營收")),
+            "sector": str(_field(row, "產業別") or "").strip(), "mom": _num(_field(row, "上月比較增減")), "cum": _yi(_field(row, "當月累計營收")),
             "cum_yoy": _num(_field(row, "前期比較增減"))}
 
 
@@ -87,6 +88,7 @@ def load(get, log=print) -> int:
                 code = str(_field(row, "公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
                 if len(code) == 4 and code.isdigit():
                     _DATA.setdefault(code, {}).update(_PARSE[kind](row))
+                    _DATA[code]["listed"] = _DATA[code].get("listed") or url.startswith(_TWSE)
         except Exception as exc:   # noqa: BLE001 - 少一份佐證不可讓晨報斷
             log(f"[official] {url.rsplit('/', 1)[-1]} 抓取失敗(該份不用於核對): {type(exc).__name__}")
     log(f"[official] 官方營收/財報 {len(_DATA)} 家")

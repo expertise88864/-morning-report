@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-TICKERS = ("NVDA", "AAPL", "MSFT", "AVGO", "TSLA", "AMD", "GOOGL", "META", "MU", "QCOM")
+TICKERS = ("NVDA", "AAPL", "MSFT", "AMZN", "AVGO", "TSLA", "AMD", "GOOGL", "META", "MU", "QCOM")
 _WEEKDAY = "一二三四五六日"
 
 
@@ -56,3 +56,9 @@ def events(yf, today: dt.date, end: dt.date, tz) -> list[dict]:
         except Exception:   # noqa: BLE001 - 一檔失敗只略過那一檔
             continue
     return out
+
+
+def later(yf, today: dt.date, days: int, tz) -> list[dict]:
+    """第 8 天到第 `days` 天的財報,只排進「接下來的日子」。這麼早的日期多半是推估,一律註明。"""
+    rows = events(yf, today + dt.timedelta(days=8), today + dt.timedelta(days=days), tz)
+    return [{**row, "code": "EARNINGS", "note": "日期以公司公告為準"} for row in rows]

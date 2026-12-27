@@ -99,7 +99,7 @@ def test_failures_keep_the_dates_and_print_only_the_error_type(capsys):
 
 def test_the_yearly_table_is_plausible_and_warns_before_it_runs_out(capsys):
     for code, days in ed.TABLE.items():
-        assert len(days) == 12 and list(days) == sorted(set(days)) and all(d.weekday() < 5 for d in days), code
+        assert len(days) == (8 if code == "ECB" else 12) and list(days) == sorted(set(days)) and all(d.weekday() < 5 for d in days), code
     assert all(d.weekday() == 4 for d in ed.TABLE["JOBS"])
     ed.fetch(NOW, 21, _get)
     assert "expiring" not in capsys.readouterr().out

@@ -117,8 +117,7 @@ def test_already_released_earnings_drop_out_of_the_calendar(monkeypatch):
     monkeypatch.setattr(mr, "_http_get", lambda *a, **k: _Resp())
     rows = [{"date": dt.date(2026, 11, 18), "time": "05:00", "title": "NVDA 財報", "note": "", "impact": "high"},
             {"date": dt.date(2026, 11, 19), "time": "05:00", "title": "AMD 財報", "note": "", "impact": "high"}]
-    monkeypatch.setitem(__import__("sys").modules, "us_earnings",
-                        types.SimpleNamespace(events=lambda *a, **k: list(rows)))
+    monkeypatch.setattr(mr, "us_earnings", types.SimpleNamespace(events=lambda *a, **k: list(rows)))
     got = mr.fetch_event_calendar(dt.datetime(2026, 11, 18, 6, 0, tzinfo=TPE))
     titles = [e["title"] for e in got]
     assert "NVDA 財報" not in titles and "AMD 財報" in titles

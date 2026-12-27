@@ -1,0 +1,142 @@
+"""分工寫稿的查核、潤稿、結論核對:交給模型的工作說明,和讀回結果的程式(由 `newsroom` 拆出,2026-12-28)。
+
+原則:查核只列問題,要照抄草稿與素材的原句;程式核對得到原句、沒有帶進新數字,才改到信上。
+"""
+from __future__ import annotations
+
+import re
+
+import legacy_evidence as _lev
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_ID = _lev._ID          # 只認方括號裡的 [N12]:製程名稱也叫 N2、N3
+#: 稿單欄位、則數編號這類內部記號,出現在成稿裡就是流程出錯。
+_LEAK = re.compile(r"(?m)^\W*(?:選題|主軸證據|主軸|反面|看法|橋|問題|更正)[｜|]|【\d{1,3}】")
+
+
+class Failed(RuntimeError):
+    """這一步沒做成;整套流程作廢,寄現行版。"""
+
+
+def _cells(raw: str) -> list[str]:
+    """「1. **選題**｜七｜…」→ 各欄;行首編號、項目符號與粗體都不影響內容。"""
+    return [c.strip().strip("*").strip() for c in re.split(r"[｜|]", re.sub(r"^[\s\-*•]*(?:\d+[.、)]\s*)?", "", raw))]
+
+
+def _numbers(text: str) -> set:
+    return {n.replace(",", "").rstrip(".") for n in _NUMBER.findall(_ID.sub(" ", str(text or "")))}
+
+
+# ---------- 查核 ----------
+
+CHECK = """
+═══ 你的工作:查核 ═══
+你是查核編輯。逐則比對上面的草稿與它引用的素材、行情資料、事實界線,只列出錯誤,不改稿。
+要抓的是:素材沒有寫的事實或因果、數字或單位不對、日期寫錯(把預告寫成已發生)、主體寫反、
+把可能寫成確定、和行情資料方向相反、兩則互相矛盾、同一件事寫了兩次。寫法與語氣不用管,沒有把握的不要列。
+另外逐則核對這幾件最常寫錯的事:
+(1) 素材說是傳聞、知情人士或公司不回應,草稿有沒有寫成已經確定?素材有「若、預計、上限、待核准」這類條件,草稿有沒有漏掉?
+(2) 草稿寫「首次、史上、最大、連續幾個月」,素材有沒有同樣的話?標題說的事,同一則內文撐不撐得住?
+(3) 草稿寫「還沒反映」「還沒進到價格」,逐一比對夜盤台指期、美股當日漲跌與反應表;已經動了就列。
+(4) 「接下來看」提到的報告、數字或會議,素材有沒有寫不會公布、已經公布或已經開過?
+(5) 目標價有沒有寫出哪家機構、哪家公司、從多少調到多少?缺機構或公司就列。
+每個問題一行:
+問題｜則號｜草稿裡出錯的那句(照抄 30 字內)｜素材原句(照抄;素材沒寫就填「素材沒寫」)｜錯在哪裡
+全部沒有問題就只輸出:沒有問題
+"""
+
+
+def parse_issues(text: str, count: int, sources: str = "") -> dict:
+    """查核結果 → `{則號: [問題]}`;看不出結論就算這一步失敗。查核抄的素材原句找不到時,提醒潤稿先自己核對。"""
+    base = _flat(sources)
+    found: dict = {}
+    for raw in str(text or "").splitlines():
+        cells = _cells(raw)
+        number = re.search(r"\d+", cells[1]) if cells[0] == "問題" and len(cells) >= 4 else None
+        if number and 1 <= int(number[0]) <= count:
+            quote = _flat(cells[3]) if len(cells) >= 5 else ""
+            doubt = "(查核抄的素材原句找不到,先自己核對再改)" if base and len(quote) >= 8 and "素材沒寫" not in quote and quote not in base else ""
+            found.setdefault(int(number[0]), []).append(f"「{cells[2][:40]}」{'｜'.join(cells[3:])[:200]}{doubt}")
+    # 列了問題卻讀不出來時,不可因為結尾寫「其餘沒有發現問題」就當成沒事
+    if not found and (re.search(r"問題\**\s*[｜|]", str(text or ""))
+                      or not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or ""))):
+        raise Failed("check:unreadable")
+    return found
+
+
+# ---------- 潤稿 ----------
+
+POLISH = """
+═══ 你的工作:潤稿 ═══
+你是總編。看完整份草稿,只改需要改的那幾則:
+1. 「查核問題」列出的每一則都要改對;素材沒有依據的部分刪掉那半句,不要換個說法留著。
+2. 兩則說法互相矛盾時,改掉證據較弱的那一則。
+3. 文字只改這幾種,其餘不要動:
+   - 句子太長、一句塞好幾件事 → 斷成幾句。第一句不是今天的新事實 → 把新事實移到最前面。
+   - 句子換一天、換一家公司也成立 → 刪掉,或補上素材裡今天才有的數字。
+   - 用一個指數的漲跌解釋市場心情 → 只寫漲跌,不寫原因。
+   - 「A 而非 B」:沒有人會誤以為是 B,就只留 A。
+   - 專有名詞第一次出現沒有白話 → 補半句,不超過 12 字。
+   - 同一個數字前面寫過 → 這裡只寫它的新意義。
+4. 「七」缺了標籤時,照原本的順序補上那一格,內容只能用素材裡的事實。
+不可加入草稿與素材裡沒有的事實或數字;每一則保留原本的格式、標籤、標題寫法、[媒體名][N編號] 與分級標示。
+輸出方式:每一則要改的,先寫一行【則號】,下一行起是改好的整則。不用改的不要輸出。全部不用改就輸出:不用改
+"""
+
+
+# ---------- 結論 ----------
+
+CLOSE = """
+═══ 你的工作:寫結論 ═══
+正文已經定稿(見上)。只寫「十一、我的明確立場」與「十二、一句話總結」兩段,照各自規格,標題行照抄段名。
+導言與兩個判斷只能用正文已經出現的事件與行情資料的數字;標題寫主軸,不可比正文更肯定,也要含今天才有的人、事或日期:把日期換掉還成立的標題不合格。
+導言第一句寫發生什麼,第二句寫它和下一件會發生的事有什麼關係。
+從 `## 十一、我的明確立場` 開始輸出,不要其他說明。
+"""
+
+
+CLOSE_CHECK = """
+═══ 你的工作:核對結論 ═══
+上面的結論已逐句編號。只查事實,不查文筆,也不評論看法對不對。每一句先到正文、行情資料或素材找出原句,再比對四件事:
+1. 誰:買超賣超、主導、領漲、宣布的主體,和資料是同一個嗎?
+2. 何時:已經發生、還是計畫或預告?先後對嗎?台股收盤在前、美股在後,隔夜美股不能解釋前一天的台股。
+3. 多少:方向、數字、單位、期間(單日、5 日、20 日)一樣嗎?
+4. 多肯定:資料寫計畫、可能、將,結論不可以寫成已經、確定、必須。
+找得到原句能證明結論寫錯才列,一個錯一行:
+更正｜句號｜資料原句(照抄 10～60 字)｜改好的整句(只改錯的地方,不加新事實)
+全部正確就只輸出:沒有問題
+"""
+
+
+def _pieces(text: str) -> list:
+    """結論拆成片段(偶數格是文字、奇數格是標點或換行),接回去一字不差。"""
+    return re.split(r"([。｜\n]+)", text)
+
+
+def numbered(text: str) -> str:
+    return "\n".join(f"【{i // 2 + 1}】{p.strip()}" for i, p in enumerate(_pieces(text))
+                     if i % 2 == 0 and len(p.strip()) >= 8 and not p.lstrip().startswith(("#", ">")))
+
+
+def _flat(text: str) -> str:
+    return re.sub(r"[\W_]+", "", str(text or ""))
+
+
+def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]:
+    """照核對結果改結論:原句真的在資料裡、沒有帶進新數字才換。回 (結論, 改了幾句, 擋下幾句)。"""
+    parts, base, used, refused = _pieces(text), _flat(sources), 0, 0
+    for raw in str(reply or "").splitlines():
+        cells = _cells(raw)
+        number = re.search(r"\d+", cells[1]) if cells[0] == "更正" and len(cells) >= 4 else None
+        at = (int(number[0]) - 1) * 2 if number else -1
+        if not 0 <= at < len(parts):
+            continue
+        old, quote, new = parts[at], _flat(cells[2]), "".join(cells[3:]).strip("。「」 ")
+        body = re.sub(r"^\W+", "", old).strip()
+        fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and new != body and not _LEAK.search(new)
+                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(cells[2])
+                and 0.4 * len(body) <= len(new) <= 1.6 * len(body) + 10)
+        if fine:
+            parts[at] = old.replace(body, new)
+        used, refused = used + fine, refused + (not fine)
+    return "".join(parts), used, refused

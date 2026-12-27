@@ -19,22 +19,26 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import brief_blocks
+import deep_read
 import legacy_evidence as _lev
 import one_event
+import prose_lint
+import told_before
+from newsroom_checks import (CHECK, CLOSE, CLOSE_CHECK, POLISH, _ID, _LEAK, Failed, _cells, _numbers,
+                             correct_closing, numbered, parse_issues)
 
 SECONDS = 660.0          # 整套流程的上限(併行的現行版約 140 秒)
 RESERVE = 900.0          # 這一班至少留這麼多秒給排版、寄信與存檔
 FLOOR = 240.0            # 剩不到這麼多就不開始
 MAX_FETCH = 14           # 只替入選的事件補抓內文
 BODY_CHARS = 2400
+CLOSE_NEEDS = 130.0      # 結論一定要寫:查核、潤稿最多用到剩這麼多秒為止(慢的日子一次呼叫約 100 秒)
+SPARE = 30.0             # 可省的步驟剩不到這麼多秒就不開始
+RETRY_NEEDS = 300.0      # 撰稿失敗時,剩這麼多秒以上才重試那一組
 
 _CN = r"[一二三四五六七八九十]+(?:之[一二三四五六七八九十]+)?"
 _HEAD = re.compile(rf"(?m)^#{{1,3}}\s*(?=({_CN})、|昨日觀察點回顧|觀察觸發點)")
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
-_ID = _lev._ID          # 只認方括號裡的 [N12]:製程名稱也叫 N2、N3
 _UNIT = re.compile(r"^\s*【(\d{1,3})】\s*", re.M)
-#: 稿單欄位、則數編號這類內部記號,出現在成稿裡就是流程出錯。
-_LEAK = re.compile(r"(?m)^\W*(?:選題|主軸證據|主軸|反面|問題)[｜|]|【\d{1,3}】")
 
 ORDER = ("七", "七之二", "七之三", "七之四", "八", "九", "十", "昨日觀察點回顧", "觀察觸發點", "十一", "十二")
 NEED = {"七": 3, "七之二": 3, "八": 3, "九": 3}   # 少於這個則數就不是一封完整的信
@@ -52,10 +56,6 @@ RECORDING = threading.Lock()
 def late(role: str) -> bool:
     """這是結束之後才回來的分工請求:不記帳、不重試、不列入降級。"""
     return role == "newsroom" and CLOSED.is_set()
-
-
-class Failed(RuntimeError):
-    """這一步沒做成;整套流程作廢,寄現行版。"""
 
 
 # ---------- 現行提示詞的切法 ----------
@@ -106,32 +106,38 @@ PLAN = """
 主軸｜一句話,40 字內,寫出「什麼變了、對台股代表什麼」;今天真的沒有單一主軸就寫「今天沒有單一主軸」
 主軸證據｜[N3][N8]
 反面｜最能反駁主軸的一個事實,40 字內｜[N9]
+橋｜連起其中兩則的共同點,必須是同一家公司、同一個日期、同一個數字或同一項政策,20 字內｜[N3][N21];找不到就寫「沒有」
 選題｜七｜事件,25 字內,寫主體與變化｜[N12][N15]｜這一則要替讀者回答的問題,30 字內
+看法｜[N12]｜你的判斷,45 字內,寫結果與多久內看得到｜最能反駁它的一個事實,40 字內｜[N9]｜出現什麼就改變看法,30 字內,要有日期、數字或事件
 選題｜七之二｜…｜[N21]｜…
 選題｜八｜…｜[N30]｜…
 選題｜九｜航運｜全球：…｜[N41]｜…
 選題｜十｜…｜[N52]｜…
 
 則數:七恰好 3 則(最重要的在前)、七之二 6～8 則、八 5～6 則、九 8～10 則且至少 6 個產業、十 0～2 則。
+「七」的每一則後面都接一行「看法」,第一欄照抄那一則的第一個編號。反駁的事實要在新聞清單裡找,可以是別家報導;整份清單都沒有,那兩欄就寫「無」。
 素材不夠就少選,不要湊數。編號照抄新聞前面的 [N編號],同一件事有多家報導就都列出來,最多 4 個。
 """
 
 
-def _cells(raw: str) -> list[str]:
-    """「1. **選題**｜七｜…」→ 各欄;行首編號、項目符號與粗體都不影響內容。"""
-    return [c.strip().strip("*").strip() for c in re.split(r"[｜|]", re.sub(r"^[\s\-*•]*(?:\d+[.、)]\s*)?", "", raw))]
-
-
 def parse_plan(text: str, known) -> dict:
     """稿單 → `{"line", "against", "topics": [{"section", "title", "ids", "ask"}]}`。"""
-    plan, used = {"line": "", "against": "", "topics": []}, set()
-    rows = []
+    plan, used = {"line": "", "against": "", "proof": [], "counter": [], "bridge": "", "topics": []}, set()
+    rows, views = [], {}
     for raw in str(text or "").splitlines():
         cells = _cells(raw)
         if cells[0] == "主軸" and len(cells) > 1 and not plan["line"]:
             plan["line"] = cells[1][:80]
         elif cells[0] == "反面" and len(cells) > 1:
             plan["against"] = cells[1][:80]
+            plan["counter"] = [i for i in dict.fromkeys(_ID.findall(raw)) if known(i)][:2]
+        elif cells[0] == "橋" and len(cells) > 2:
+            plan["bridge"], plan["bridge_ids"] = cells[1][:40], [i for i in dict.fromkeys(_ID.findall(raw)) if known(i)][:2]
+        elif cells[0] == "看法" and len(cells) >= 6 and (first := _ID.findall(cells[1])):
+            views.setdefault(first[0], {"view": cells[2][:80], "but": "" if cells[3] == "無" else cells[3][:80],
+                                        "but_ids": [i for i in _ID.findall(cells[4]) if known(i)][:2], "turn": cells[5][:60]})
+        elif cells[0] == "主軸證據":
+            plan["proof"] = [i for i in dict.fromkeys(_ID.findall(raw)) if known(i)][:4]
         elif cells[0] == "選題" and len(cells) >= 4 and cells[1] in MOST:
             where = next((i for i in range(len(cells) - 1, 1, -1) if _ID.search(cells[i])), 0)
             if where > 2:   # 九段的標題自己帶「類股｜地區」
@@ -144,7 +150,12 @@ def parse_plan(text: str, known) -> dict:
             if sum(t["section"] == name for t in plan["topics"]) >= MOST[name]:
                 continue
             used.update(ids)
-            plan["topics"].append({"section": name, "title": title[:60], "ids": ids, "ask": ask[:60]})
+            plan["topics"].append({"section": name, "title": title[:60], "ids": ids, "ask": ask[:60],
+                                   **(next((views[i] for i in ids if i in views), {}) if name == "七" else {})})
+    # 兩則真的共用一家公司、一個日期或一項政策時,只有後面那一則寫出來(各組同時寫,都寫會重複)
+    ends = [next((t for t in plan["topics"] if i in t["ids"]), None) for i in plan.pop("bridge_ids", [])]
+    if len(ends) == 2 and None not in ends and ends[0] is not ends[1]:
+        ends[1]["bridge"] = f"和「{ends[0]['title']}」的共同點是{plan['bridge']},用一句話直接寫出來"
     short = [s for s, n in NEED.items() if sum(t["section"] == s for t in plan["topics"]) < n]
     if short or not plan["line"]:
         raise Failed("plan:" + ("、".join(short) or "主軸"))
@@ -158,7 +169,8 @@ def source_text(evidence_id: str, clean) -> str:
     item = _lev._REGISTRY.get(evidence_id) or {}
     body = clean(item.get("fulltext") or "", BODY_CHARS)
     summary = clean(item.get("summary") or item.get("excerpt") or "", 600)
-    return (f"{clean(item.get('source') or item.get('source_name') or '', 40)}｜"
+    said = clean(told_before.SAID.get(id(item)) or "", 130)
+    return ((said + "\n" if said else "") + f"{clean(item.get('source') or item.get('source_name') or '', 40)}｜"
             f"{str(item.get('published_dt') or item.get('published') or '日期未提供')[:25]}｜{clean(item.get('title') or '', 200)}\n"
             + (f"內文:{' '.join(body.split())}" if body else
                f"摘要:{summary}" if len(summary) >= 60 else "(只有標題,沒有內文)"))
@@ -196,14 +208,24 @@ def _materials(ids, describe) -> str:
 
 def _brief(plan: dict) -> str:
     return (f"今天的主軸:{plan['line']}\n" + (f"最強的反面證據:{plan['against']}\n" if plan["against"] else "")
-            + "和主軸有關的那幾則,用半句點出關係;沒有關係就不要硬接。")
+            + "新聞之間有共同的公司、日期、數字或政策才連起來,而且直接寫出那個共同點;沒有就各寫各的,不要提主軸。")
+
+
+def _proof(plan: dict, describe) -> str:
+    """主軸與反面引用的素材,給寫結論與核對結論的人看。"""
+    ids = [*(plan.get("proof") or []), *(plan.get("counter") or [])]
+    return "\n\n# 主軸與反面的素材\n" + _materials(ids, describe) if ids else ""
 
 
 def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
     topics = [t for t in plan["topics"] if t["section"] in sections]
     listed = "\n".join(f"- {t['section']}｜{t['title']}｜{' '.join(f'[{i}]' for i in t['ids'])}｜要回答:{t['ask']}"
                        for t in topics)
-    ids = [i for t in topics for i in t["ids"]]
+    for t in topics:
+        extra = [f"{label}:{t[key]}" for key, label in (("view", "看法"), ("but", "反證"), ("turn", "什麼會改變看法"), ("bridge", "連結")) if t.get(key)]
+        if extra:
+            listed = listed.replace(f"要回答:{t['ask']}", f"要回答:{t['ask']}｜" + "｜".join(extra) + "".join(f" [{i}]" for i in t.get("but_ids", [])), 1)
+    ids = [i for t in topics for i in [*t["ids"], *t.get("but_ids", [])]]
     names = "、".join(s if s.startswith(("昨日", "觀察")) else f"「{s}」段" for s in sections)
     free = ("" if sections[0] != "十" else
             "\n「十」照稿單寫,稿單沒有就寫「昨日無重大本地新聞」;其他幾段依各自規格取材,沒有內容就整段不要出現。")
@@ -214,7 +236,7 @@ def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
             + "\n\n# 總編的稿單\n" + _brief(plan) + "\n" + (listed or "(這幾段沒有指定選題)")
             + ("\n\n# 這幾則的素材\n" + _materials(ids, describe) if ids else "")
             + f"\n\n═══ 你的工作 ═══\n只寫{names}。每一則照稿單的順序寫,不加稿單以外的事件;"
-            "「要回答」的問題要在內文裡答完。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
+            "「要回答」的問題要在內文裡答完;有「看法」的,寫進「為什麼重要」第一句,反證寫進「另一種可能」,改變看法的條件寫進「接下來看」,素材不支持就照素材改。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
             "素材只有標題的,只寫標題寫明的事實。" + free
             + "\n從 `## ` 標題開始輸出,標題照規格的段名(拿掉後面的說明),不要其他說明文字。")
 
@@ -248,32 +270,6 @@ def _join(sections: dict) -> str:
 
 # ---------- 第三步:查核 ----------
 
-CHECK = """
-═══ 你的工作:查核 ═══
-你是查核編輯。逐則比對上面的草稿與它引用的素材、行情資料、事實界線,只列出錯誤,不改稿。
-要抓的是:素材沒有寫的事實或因果、數字或單位不對、日期寫錯(把預告寫成已發生)、主體寫反、
-把可能寫成確定、和行情資料方向相反、兩則互相矛盾、同一件事寫了兩次。寫法與語氣不用管,沒有把握的不要列。
-每個問題一行:
-問題｜則號｜草稿裡出錯的那句(照抄 30 字內)｜錯在哪裡、素材怎麼寫
-全部沒有問題就只輸出:沒有問題
-"""
-
-
-def parse_issues(text: str, count: int) -> dict:
-    """查核結果 → `{則號: [問題]}`;看不出結論就算這一步失敗。"""
-    found: dict = {}
-    for raw in str(text or "").splitlines():
-        cells = _cells(raw)
-        number = re.search(r"\d+", cells[1]) if cells[0] == "問題" and len(cells) >= 4 else None
-        if number and 1 <= int(number[0]) <= count:
-            found.setdefault(int(number[0]), []).append(f"「{cells[2][:40]}」{'｜'.join(cells[3:])[:160]}")
-    # 列了問題卻讀不出來時,不可因為結尾寫「其餘沒有發現問題」就當成沒事
-    if not found and (re.search(r"問題\**\s*[｜|]", str(text or ""))
-                      or not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or ""))):
-        raise Failed("check:unreadable")
-    return found
-
-
 def _repeats(units: list) -> dict:
     """引用同一則新聞、文字又大量重疊的兩則(門檻同 `one_event`)。"""
     seen, out = [], {}
@@ -288,21 +284,6 @@ def _repeats(units: list) -> dict:
 
 # ---------- 第四步:潤稿 ----------
 
-POLISH = """
-═══ 你的工作:潤稿 ═══
-你是總編。看完整份草稿,只改需要改的那幾則:
-1. 「查核問題」列出的每一則都要改對;素材沒有依據的部分刪掉那半句,不要換個說法留著。
-2. 兩則說法互相矛盾時,改掉證據較弱的那一則。
-3. 句子太長、一句塞好幾件事、空話、術語沒有白話解釋、看不出對誰有影響的,改清楚。
-不可加入草稿與素材裡沒有的事實或數字;每一則保留原本的格式、標籤、標題寫法、[媒體名][N編號] 與分級標示。
-輸出方式:每一則要改的,先寫一行【則號】,下一行起是改好的整則。不用改的不要輸出。全部不用改就輸出:不用改
-"""
-
-
-def _numbers(text: str) -> set:
-    return {n.replace(",", "").rstrip(".") for n in _NUMBER.findall(_ID.sub(" ", str(text or "")))}
-
-
 def _labels(unit: str) -> list:
     return [re.sub(r"\W", "", line.split("｜")[0]) for line in unit.splitlines() if "｜" in line]
 
@@ -316,24 +297,24 @@ def acceptable(name: str, old: str, new: str, sources: str, check) -> bool:
         return False
     if not _numbers(new) <= _numbers(old) | _numbers(sources):
         return False
+    room = 0
     if name == "七":
-        if _labels(new) != _labels(old):
+        had, has = _labels(old), _labels(new)
+        added = [x for x in has if x not in had]          # 只准照順序補上缺的格,不准少、不准改名
+        if [x for x in has if x in had] != had or len(set(has)) != len(has) or not set(added) <= set(deep_read.LABELS):
             return False
+        order = [x for x in has if x in deep_read.LABELS]
+        if order != [x for x in deep_read.LABELS if x in order]:
+            return False
+        room = 110 * len(added)
     elif re.search(r"\n\s*\n", new) or old.startswith("【") != new.startswith("【") or ("**" in old) != ("**" in new):
         return False
     size, before = len(one_event._plain(new)), len(one_event._plain(old))
-    return 0.35 * before <= size <= max(1.5 * before, 160) and len(check(new)) <= len(check(old))
+    return (0.35 * before <= size <= max(1.5 * before, 160) + room and len(check(new)) <= len(check(old))
+            and len(prose_lint.notes(new)) <= len(prose_lint.notes(old)))
 
 
 # ---------- 第五步:結論與驗收 ----------
-
-CLOSE = """
-═══ 你的工作:寫結論 ═══
-正文已經定稿(見上)。只寫「十一、我的明確立場」與「十二、一句話總結」兩段,照各自規格,標題行照抄段名。
-導言與兩個判斷只能用正文已經出現的事件與行情資料的數字;標題寫主軸,不可比正文更肯定。
-從 `## 十一、我的明確立場` 開始輸出,不要其他說明。
-"""
-
 
 def _failing(text: str, check) -> tuple[int, int]:
     """(有問題的則數, 核對的則數)—— 和 `legacy_evidence` 核同樣的段落。"""
@@ -382,6 +363,7 @@ class Desk:
         self.report: dict = {}
         self.text = ""
         self._thread: threading.Thread | None = None
+        self._current, self._arrived = "", threading.Event()
 
     def start(self) -> "Desk":
         CLOSED.clear()
@@ -413,52 +395,123 @@ class Desk:
             with self._lock:
                 self._live["steps"][name] = round(self._clock() - began, 1)
 
-    def _together(self, jobs: list) -> list:
-        """同時跑;任何一個失敗就整步失敗。用常駐執行緒,逾時的請求不會擋住程式結束。"""
-        out, errors = [None] * len(jobs), []
+    def _left(self) -> float:
+        return self._until - self._clock()
+
+    def _together(self, jobs: list, keep: float = 0.0) -> list:
+        """同時跑;失敗或逾時的那一格是例外物件,由呼叫端決定怎麼退。用常駐執行緒,逾時的請求不會擋住程式結束。
+        `keep`:替後面一定要做的步驟留的秒數。"""
+        out: list = [Failed("time")] * len(jobs)
 
         def one(i, job):
             try:
                 out[i] = job()
             except Exception as exc:   # noqa: BLE001
-                errors.append(exc)
+                out[i] = exc
         threads = [threading.Thread(target=one, args=(i, j), daemon=True) for i, j in enumerate(jobs)]
         for t in threads:
             t.start()
         for t in threads:
-            t.join(max(0.0, self._until - self._clock()))
-        if errors:
-            raise errors[0]
-        if any(t.is_alive() for t in threads):
-            raise Failed("time")
-        return out
+            t.join(max(0.0, self._left() - keep))
+        return list(out)
+
+    def _must(self, name: str, work, keep: float = 0.0):
+        """一定要成功的步驟:失敗時還有時間就再做一次,仍失敗才作廢。"""
+        def twice():
+            for again in (True, False):
+                got = self._together([work], keep)[0]
+                if not isinstance(got, Exception):
+                    return got
+                if not again or self._left() - keep < CLOSE_NEEDS or CLOSED.is_set():
+                    raise got
+                self._skip(name + ":retry", got)
+        return self._step(name, twice)
+
+    def _skip(self, name: str, exc) -> None:
+        """這一步沒做成但信照寫;記下來讓紀錄看得到。"""
+        with self._lock:
+            self._live.setdefault("skipped", {})[name] = str(exc)[:80] if isinstance(exc, Failed) else type(exc).__name__
+
+    def _optional(self, name: str, work, default, keep: float):
+        """做不成就用 `default` 往下走。"""
+        if self._left() - keep < SPARE:
+            self._skip(name, Failed("time"))
+            return default
+        got = self._step(name, lambda: self._together([work], keep)[0])
+        if isinstance(got, Exception):
+            self._skip(name, got)
+            return default
+        return got
+
+    def _short(self, sections: dict) -> list:
+        return [s for s, n in NEED.items() if s not in sections or _count(sections[s], s) < n]
+
+    def _write(self, parts: dict, plan: dict) -> dict:
+        def desk(names):
+            got = split_sections(self._send(writer_prompt(parts, plan, names, self._describe)))
+            got = {s: got[s] for s in names if s in got}
+            lacking = [s for s in names if s in self._short(got)] or (["十"] if "十" in names and "十" not in got else [])
+            if lacking:
+                raise Failed("write:" + "、".join(lacking))
+            return got
+        todo, sections = list(DESKS), {}
+        for again in (True, False):
+            results = self._step("write" if again else "rewrite", lambda: self._together(
+                [lambda s=s: desk(s) for s in todo], CLOSE_NEEDS))
+            sections.update({s: b for r in results if isinstance(r, dict) for s, b in r.items()})
+            failed = [(s, r) for s, r in zip(todo, results) if not isinstance(r, dict)]
+            for names, exc in failed:
+                self._skip("write:" + names[0], exc)
+            todo = [s for s, _ in failed]
+            if not todo or self._left() < RETRY_NEEDS:
+                break
+        return self._borrow(plan, sections, todo) if todo else sections
+
+    def _borrow(self, plan: dict, sections: dict, todo: list) -> dict:
+        """寫不出來的那一組改用現行版的同一段;已經寫在別段的事件拿掉。三大重點不借:它決定整封信在講什麼。"""
+        if any("七" in names for names in todo):
+            raise Failed("write:七")
+        self._arrived.wait(max(0.0, min(90.0, self._left() - CLOSE_NEEDS)))
+        theirs = split_sections(self._current)
+        used = {i for s in sections.values() for i in _ID.findall(s)}
+        for name in (n for names in todo for n in names if n in theirs):
+            head, rows = _units(theirs[name], name)
+            rows = [u for u in rows if not set(_ID.findall(u)) & used]
+            if rows:
+                sections[name] = head + "\n" + "\n\n".join(rows)
+        lacking = self._short(sections)
+        if lacking:
+            raise Failed("borrow:" + "、".join(lacking))
+        self._note(borrowed=[n for names in todo for n in names if n in sections])
+        return sections
 
     def _run(self) -> str:
         parts = split_prompt(self._prompt)
-        plan = parse_plan(self._step("plan", lambda: self._send(self._prompt + PLAN)), _lev.known)
-        self._note(line=plan["line"], topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
-        wanted = [i for t in plan["topics"] for i in t["ids"][:2]]
+        plan = self._must("plan", lambda: parse_plan(self._send(self._prompt + PLAN), _lev.known), min(RETRY_NEEDS, self._left() / 2))
+        self._note(line=plan["line"], proof=len(plan["proof"]), topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
+        wanted = [*plan["proof"], *plan["counter"], *(i for t in plan["topics"] for i in [*t["ids"][:2], *t.get("but_ids", [])[:1]])]
         self._note(fetched=self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH)))
-
-        drafts = self._step("write", lambda: self._together(
-            [lambda s=s: self._send(writer_prompt(parts, plan, s, self._describe)) for s in DESKS]))
-        sections: dict = {}
-        for names, draft in zip(DESKS, drafts):
-            got = split_sections(draft)
-            sections.update({s: got[s] for s in names if s in got})
-        missing = [s for s, n in NEED.items() if s not in sections or _count(sections[s], s) < n]
-        if missing or "十" not in sections:
-            raise Failed("write:" + "、".join(missing or ["十"]))
-
+        sections = self._write(parts, plan)
         check = self._make_check()      # 補抓內文之後才建,新內文也算來源
         sections = self._revise(parts, plan, sections, check)
-        closing = split_sections(self._step("close", lambda: self._send(
-            parts["background"] + "\n\n" + parts["rules"] + "\n\n" + parts["frame"] + "\n\n" + parts["specs"]["十一"]
-            + "\n\n" + parts["specs"]["十二"] + "\n\n# 今天的主軸\n" + _brief(plan)
-            + "\n\n# 已定稿的正文\n" + _join(sections) + CLOSE)))
-        if not {"十一", "十二"} <= set(closing):
-            raise Failed("close")
-        sections.update({s: closing[s] for s in ("十一", "十二")})
+
+        proof, body = _proof(plan, self._describe), _join(sections)
+
+        def close():
+            got = split_sections(self._send(
+                parts["background"] + "\n\n" + parts["rules"] + "\n\n" + parts["frame"] + "\n\n" + parts["specs"]["十一"]
+                + "\n\n" + parts["specs"]["十二"] + "\n\n# 今天的主軸\n" + _brief(plan) + proof
+                + "\n\n# 已定稿的正文\n" + body + CLOSE))
+            if not {"十一", "十二"} <= set(got):
+                raise Failed("close")
+            return got["十一"] + "\n\n" + got["十二"]
+        closing = self._must("close", close)
+        sources = parts["background"] + proof + "\n\n# 已定稿的正文\n" + body
+        reply = self._optional("close_check", lambda: self._send(
+            sources + "\n\n# 結論\n" + numbered(closing) + CLOSE_CHECK), "", 5.0)
+        closing, fixed, refused = correct_closing(closing, reply, sources)
+        self._note(closing_fixed=fixed, closing_refused=refused)
+        sections.update({s: b for s, b in split_sections(closing).items() if s in ("十一", "十二")})
         return _join(sections)
 
     def _revise(self, parts: dict, plan: dict, sections: dict, check) -> dict:
@@ -468,7 +521,8 @@ class Desk:
         cited = [i for _, u in units for i in dict.fromkeys(_ID.findall(u)) if _lev.known(i)]
         sources = _materials(cited, self._describe)
         base = parts["background"] + "\n\n" + parts["facts"] + "\n\n# 草稿引用的素材\n" + sources
-        issues = parse_issues(self._step("check", lambda: self._send(base + "\n\n# 草稿\n" + draft + CHECK)), len(units))
+        issues = self._optional("check", lambda: parse_issues(self._send(base + "\n\n# 草稿\n" + draft + CHECK), len(units), base),
+                                {}, CLOSE_NEEDS)
         self._note(model_issues=sum(map(len, issues.values())))
         for number, (name, unit) in enumerate(units, 1):   # 程式核對的數字問題,和模型列的一起交給潤稿
             if name in NEED and (wrong := check(unit)):
@@ -476,14 +530,19 @@ class Desk:
             title = re.match(r"\s*(?:[-*]\s+)?(?:【[^】]*】\s*)?\*\*(.+?)\*\*", unit)
             if name in ("七之二", "八", "九", "十") and title and brief_blocks.name_only(title[1]):
                 issues.setdefault(number, []).append("標題只寫了名稱,改成寫出發生什麼變化(25 字內)")
+            for wrong in self._style(name, unit, number):
+                issues.setdefault(number, []).append(wrong)
         for number, notes in _repeats(units).items():
             issues.setdefault(number, []).extend(notes)
         listed = "\n".join(f"【{n}】{'；'.join(v)}" for n, v in sorted(issues.items())) or "(沒有)"
-        reply = self._step("polish", lambda: self._send(
-            base + "\n\n" + parts["rules"] + "\n\n" + parts["layout"] + "\n\n# 今天的主軸\n" + _brief(plan)
-            + "\n\n# 草稿\n" + draft + "\n\n# 查核問題\n" + listed + POLISH))
-        if not _UNIT.search(reply) and not re.search(r"(?:不用|無需|不需要?|不必)再?修?改", reply):
-            raise Failed("polish:unreadable")
+
+        def polish():
+            got = self._send(base + "\n\n" + parts["rules"] + "\n\n" + parts["layout"] + "\n\n# 今天的主軸\n" + _brief(plan)
+                             + "\n\n# 草稿\n" + draft + "\n\n# 查核問題\n" + listed + POLISH)
+            if not _UNIT.search(got) and not re.search(r"(?:不用|無需|不需要?|不必)再?修?改", got):
+                raise Failed("polish:unreadable")
+            return got
+        reply = self._optional("polish", polish, "", CLOSE_NEEDS)
         pieces = _UNIT.split(reply)[1:]
         used = refused = 0
         for number, new in zip(pieces[::2], pieces[1::2]):
@@ -504,8 +563,19 @@ class Desk:
             out[name] = head + "\n" + ("\n" if name in ("七", "七之四") else "\n\n").join(rows)
         return out
 
+    def _style(self, name: str, unit: str, number: int) -> list:
+        """程式看得出來的寫法問題;每則最多三句,才不會蓋過事實問題。"""
+        top = name == "七"
+        title = re.search(r"重點[^｜|]{0,3}[｜|]([^｜|\n]+)" if top else r"\*\*(.+?)\*\*", unit)
+        body = _ID.sub("", unit[title.end():] if title else unit)
+        gaps = [f"缺「{x}」這一格" for x in deep_read.LABELS if x not in _labels(unit)] if top and number <= 2 else []
+        told = " ".join(self._describe(i) for i in dict.fromkeys(_ID.findall(unit)) if _lev.known(i))
+        return [*prose_lint.unfinished(title[1].strip() if title else "", body, told), *gaps, *prose_lint.notes(unit)][:3]
+
     def choose(self, current: str, usable: bool = True) -> str:
         """等流程跑完,驗收後回要寄的那一份;`usable` 是現行版有沒有寫成。"""
+        self._current = current if usable else ""
+        self._arrived.set()
         if self._thread is not None:
             self._thread.join(max(0.0, self._until - self._clock()))
         slow = self._thread is not None and self._thread.is_alive()

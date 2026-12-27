@@ -33,7 +33,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("4. 市場資料與交易日", "行情、總經、交易日曆,以及資料過期或缺漏時的補救。",
      "us_market_session us_quote_backup us_quote_recovery us_earnings session_calendar tw_holidays official_quotes bar_gaps second_source index_open trading_halts "
      "corporate_splits futures_roll taiex_close market_fresh macro_observation_time fomc_calendar event_clock "
-     "calendar_uncertainty scenario_window data_quality net_retry taifex_open taifex_night official_numbers sector_rotation market_facts futures_desk co_move open_mood"),
+     "calendar_uncertainty scenario_window data_quality net_retry taifex_open taifex_night official_numbers sector_rotation market_facts futures_desk reaction_table co_move open_mood"),
     ("5. 預測、計分與回測", "數值預測與選股研究;係數凍結,改動須有回測證據。",
      "model_confidence model_history_store history_quality valuation forecast_shadow fair_00662 fz_score factor_ic alpha_factors overfit_check "
      "backtest_runner portfolio_risk calibration_table"),
@@ -44,7 +44,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("7. 呼叫大型語言模型", "供應商轉接、重試、備援、費用與輸出格式的還原。",
      "llm_config llm_http llm_telemetry llm_pricing deepseek_responses deepseek_calendar gemini_adapter "
      "extractor_failover completion_contract json_contract json_parse_diagnostic json_segments json_stray_brace "
-     "schema_budget repair_contract_context newsroom"),
+     "schema_budget repair_contract_context newsroom newsroom_checks"),
     ("8. 分析結果的驗證", "模型寫完之後,由程式檢查證據、數字、立場與因果說法。",
      "analysis_schema analysis_contracts analysis_validate analysis_grounding analysis_depth analysis_stages "
      "analysis_crosscheck analysis_metrics analysis_origin analysis_recap claim_map legacy_evidence evidence_autocite evidence_context "
@@ -57,7 +57,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "fallback_watch_gap"),
     ("10. 給讀者的文字整理", "標題、排序、用語與來源連結;不改證據、不改分數。",
      "analysis_render analysis_render_depth card_curation editorial_priority reader_editorial reader_fact_labels "
-     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read one_event ahead econ_dates base_rates podcast_card weather_card market_table period_card outlook_2027 tsmc_day cpi_day fed_day big_day revenue_table forecast_review report_polish report_tidy news_heading industry_class "
+     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read prose_lint one_event ahead econ_dates base_rates podcast_card weather_card market_table period_card outlook_2027 tsmc_day cpi_day fed_day big_day revenue_table forecast_review report_polish report_tidy news_heading industry_class "
      "company_profiles econ_terms sector_readout top5_readout content_overlap source_link_policy source_placement "
      "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe weather_cwa"),
     ("11. Email 版面", "HTML 元件、手機閱讀與信件大小。",

@@ -32,7 +32,7 @@ def _para(i, extra=""):
 def _top(i):
     k = _k(i)
     return (f"- 重點｜甲{k}公司擴大投資｜投資 {k * 10} 億元，明年完成。\n  發生什麼｜甲{k}公司宣布投資 {k * 10} 億元。[中央社][N{i}]\n"
-            "  為什麼重要｜供應商的訂單會先增加。\n  接下來看｜董事會通過的日期。")
+            "  為什麼重要｜供應商的訂單會先增加。\n  市場反映了多少｜資料不足。\n  另一種可能｜目前沒有找到相反的證據。\n  接下來看｜董事會通過的日期。")
 
 
 CLOSE = ("## 十一、我的明確立場\n> **立場：資料不足**\n投資案增加，但完工時間還早。\n"
@@ -58,6 +58,7 @@ class Model:
 
     def __call__(self, prompt, role="primary"):
         step = ("current" if role == "primary" else "plan" if prompt.endswith(nr.PLAN) else "check" if prompt.endswith(nr.CHECK)
+                else "close_check" if prompt.endswith(nr.CLOSE_CHECK)
                 else "polish" if prompt.endswith(nr.POLISH) else "close" if prompt.endswith(nr.CLOSE) else "write")
         with self.lock:
             self.asked.append((step, prompt))
@@ -86,6 +87,9 @@ class Model:
 
     def _close(self, prompt):
         return CLOSE
+
+    def _close_check(self, prompt):
+        return "沒有問題"
 
 
 @pytest.fixture
@@ -130,7 +134,7 @@ def test_the_letter_comes_from_the_desk_when_every_step_works(run):
     assert report["status"] == "used", report
     assert "企業擴大投資，供應商的訂單會先反映" in text and "現行版的標題" not in text
     assert [m[1] for m in re.finditer(r"(?m)^## ([^、]+)、", text)] == ["七", "七之二", "八", "九", "十", "十一", "十二"]
-    assert sorted(s for s, _ in model.asked) == sorted(["current", "plan", "check", "polish", "close"] + ["write"] * 5)
+    assert sorted(s for s, _ in model.asked) == sorted(["current", "plan", "check", "polish", "close", "close_check"] + ["write"] * 5)
     assert report["line"].startswith("企業擴大投資") and report["topics"]["七"] == 3
     assert mr._DEGRADED_STEPS == [] and mr._analysis_origin() == "legacy_primary"
 
@@ -145,10 +149,10 @@ def test_each_writer_gets_only_its_own_stories(run):
 
 
 @pytest.mark.parametrize("replies,why", [
-    ({"plan": "今天很平靜"}, "plan"), ({"write": RuntimeError("503")}, "RuntimeError"), ({"write": "## 七、昨夜三大重點\n- 重點｜只有一則"}, "write"),
-    ({"check": "我覺得還不錯"}, "check"), ({"polish": "整體寫得很好"}, "polish"), ({"close": "## 十一、我的明確立場\n立場"}, "close"),
+    ({"plan": "今天很平靜"}, "plan"), ({"write": RuntimeError("503")}, "write"), ({"write": "## 七、昨夜三大重點\n- 重點｜只有一則"}, "write"),
+    ({"close": "## 十一、我的明確立場\n立場"}, "close"),
 ])
-def test_any_failed_step_sends_the_current_version(run, replies, why):
+def test_a_required_step_that_keeps_failing_sends_the_current_version(run, replies, why):
     text, report, _ = run(Model(**replies))
     assert is_current(text)
     assert report["status"] == "failed" and report["reason"].startswith(why)
@@ -160,7 +164,7 @@ def test_a_slow_desk_does_not_hold_the_letter(run, monkeypatch):
     monkeypatch.setattr(nr, "SECONDS", 0.3)
     monkeypatch.setattr(nr, "FLOOR", 0.1)
     text, report, _ = run(Model(plan=lambda p: release.wait(5) and ""))
-    assert is_current(text) and report == {"status": "failed", "steps": {}, "reason": "time"}
+    assert is_current(text) and (report["status"], report["reason"], set(report["steps"])) == ("failed", "time", {"plan"})
     mr._record_llm_call("newsroom", "deepseek", "m", accepted=True)     # 遲到的回覆不再記帳
     assert "newsroom" not in mr._RUN_MANIFEST["llm"]
     late = [t for t in threading.enumerate() if t.name == "newsroom"]
@@ -168,7 +172,7 @@ def test_a_slow_desk_does_not_hold_the_letter(run, monkeypatch):
     for t in late:
         t.join(5)
     # 遲到的執行緒結束時改不到已經存檔的紀錄(外審 PR #123)
-    assert late and mr._RUN_MANIFEST["llm"]["editorial"] == {"status": "failed", "steps": {}, "reason": "time"}
+    assert mr._RUN_MANIFEST["llm"]["editorial"] == report and "write" not in report["steps"]
 
 
 def test_the_report_is_detached_from_a_thread_that_finishes_late():

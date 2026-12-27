@@ -712,13 +712,13 @@ def test_other_sectors_section_carries_the_tech_section_discipline():
     prompt = mr._build_prompt({}, {}, {}, [], [], "")
     nine = prompt[prompt.index("## 九、其他類股資訊"):
                   prompt.index("## 十、台灣本地動態")]
-    for must in ("三段式因果鏈", "傳導機制", "半句承接",
+    for must in ("每條要回答三件事", "對誰有利或不利", "有前情時放第二句",
                  "資訊強度", "信心"):
         assert must in nine, f"九段缺少「{must}」的要求"
-    # 八段的三段式紀律是來源,兩段要一致
+    # 八段的三件事是來源,兩段要一致
     eight = prompt[prompt.index("## 八、科技板塊脈動"):
                    prompt.index("## 九、其他類股資訊")]
-    assert "三段式因果鏈" in eight
+    assert "每條要回答三件事" in eight and "橫向連結" not in eight
 
 
 def test_sections_do_not_re_expand_what_belongs_elsewhere(monkeypatch):

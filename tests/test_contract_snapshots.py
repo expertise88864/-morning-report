@@ -809,11 +809,11 @@ _FROZEN = {
     # v28(縱深第四批):多日軌跡的線索寫成發展;狀態不得改判、脈絡不是證據
     # v38(2026-08-19):條數目標六到十則、非科技至少一到兩則、
     #     `taiwan_policy` 欄位說明。
-    "primary_profile_version":  (86, "f9abf8d4c7126742"),  # Nov19: biotech leaders derm/ophth; internal-medicine filings skipped.
+    "primary_profile_version":  (87, "3a11e4c183cf53f5"),  # Nov19: biotech leaders derm/ophth; internal-medicine filings skipped.
     # v7:同一批(legacy 與 Luna 共用 `writing_rules`)。
     # v8(2026-08-20):其他類股新增「金融-金控」標籤,固定輸入下 prompt
     # 多一節空素材;指示文字沒動(diff 只有三行,見 legacy golden 的說明)。
-    "fallback_profile_version":  (67, "491da2f57cadce0e"),  # Dec28 futures direction by code, untested margin rules removed; v66 Dec27 opening mood; v65 Dec27 more sources, macro causes removed; v64 Dec27 opening-probability rules removed; v63 Dec27 one rule per topic; v62 Dec27 memory of the last calls, headline as an argument; v61 Dec25 reading layout; v60 Dec25: event dates follow the source, breadth in words; v59 Dec23: literal call label, full stops in the lead; v58 Dec22: three calls, narrative news in short sentences, cross-market figures.
+    "fallback_profile_version":  (68, "69a351dbf7aaddc9"),  # Dec28 futures direction by code, untested margin rules removed; v66 Dec27 opening mood; v65 Dec27 more sources, macro causes removed; v64 Dec27 opening-probability rules removed; v63 Dec27 one rule per topic; v62 Dec27 memory of the last calls, headline as an argument; v61 Dec25 reading layout; v60 Dec25: event dates follow the source, breadth in words; v59 Dec23: literal call label, full stops in the lead; v58 Dec22: three calls, narrative news in short sentences, cross-market figures.
     # v2(第二十四輪 P1-10):加深選優的身分補上四段可見欄位;
     # 探針同時補上 `_identity`(先前完全量不到選優規則)。
     # v8(2026-08-19):taiwan_policy 的引用檢查。

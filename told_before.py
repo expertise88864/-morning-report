@@ -16,6 +16,8 @@ import report_polish
 import week_themes
 
 DAYS, SHARE, WORDS = 14, 0.42, 5
+#: 這一班標過的新聞(物件識別碼 → 標記);分工寫稿的撰稿與查核也要看得到當時那句話。
+SAID: dict = {}
 RULE = ("- 標〔M/D 已寫〕的新聞,本報那天寫過同一件事(後面附當時那句話)。要有**當時沒有的新事實**(新數字、新決定、新的當事人說法)才能放進「七、昨夜三大重點」;"
         "只有新的評論或整理稿,就改放「七之四、敘事變化」,並寫明哪一天寫過、當時怎麼說。\n"
         "- 這次的結論和當時相反時,要寫出「M/D 說…,現在改為…,因為…」,不可以當成新消息直接換一個說法。\n")
@@ -88,4 +90,5 @@ def mark(item: dict, archive: Archive | None) -> str:
     if not found:
         return ""
     first, last, said = found
-    return f"〔{first.month}/{first.day} 已寫" + (f"；{last.month}/{last.day} 又寫" if last != first else "") + f"：{said}〕"
+    SAID[id(item)] = text = f"〔{first.month}/{first.day} 已寫" + (f"；{last.month}/{last.day} 又寫" if last != first else "") + f"：{said}〕"
+    return text

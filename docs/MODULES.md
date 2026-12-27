@@ -333,6 +333,7 @@ HTML 元件、手機閱讀與信件大小。
 | 模組 | 負責什麼 |
 |---|---|
 | [`run_manifest`](../run_manifest.py) | 記錄每次執行的耗時、來源狀態與結果 |
+| [`run_recording`](../run_recording.py) | 錄下一班晨報寫稿前後的輸入,供之後離線重播:改了提示詞、查核或版面,可以拿真實的早晨重跑,不必付費 |
 | [`run_quality`](../run_quality.py) | 判斷今天這封信的品質是否合格 |
 | [`quality_metrics`](../quality_metrics.py) | 衡量分析是否真的做到要求,而不只是填滿欄位 |
 | [`finding_domains`](../finding_domains.py) | 把每一種品質問題歸類到所屬領域 |

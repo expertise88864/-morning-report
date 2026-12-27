@@ -70,7 +70,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "sports_season sports_quality sports_news_selection nba_scoreboard apbc tennis_market_context tennis_news_context "
      "polymarket_binary polymarket_outcomes polymarket_rates polymarket_pulse_history polymarket_local_elections"),
     ("14. 執行紀錄、寄送與狀態", "確保信寄得出去、只寄一次,且出錯看得見。",
-     "run_manifest run_quality quality_metrics finding_domains degradation_registry health_trends delivery_contract "
+     "run_manifest run_recording run_quality quality_metrics finding_domains degradation_registry health_trends delivery_contract "
      "delivery_sla schedule_window receipt_handoff receipt_freshness state_store state_publish state_migrations"),
     ("15. 發佈門檻", "程式上線前的檢查;`_delivery*.py` 由多個專案共用。",
      "_delivery _delivery_review delivery_destination _test_delivery _test_delivery_review"),

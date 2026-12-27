@@ -342,6 +342,33 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+      # 內容含新聞全文而 repo 是公開的:只上傳加密檔,私鑰只在使用者的電腦。
+      # 失敗不影響晨報(信已寄出、收據已交棒)。
+      - name: 加密本班錄存(供離線重播)
+        id: recording
+        if: ${{ always() && !cancelled() && hashFiles('ops/recording/recording-cert.pem') != '' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          if [ ! -d "$RUNNER_TEMP/recording" ]; then echo '[recording] 本班沒有錄存'; exit 0; fi
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/recording.tgz" recording
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER \
+            -in "$RUNNER_TEMP/recording.tgz" -out "$RUNNER_TEMP/recording.cms" \
+            ops/recording/recording-cert.pem
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: 上傳加密錄存
+        if: ${{ always() && !cancelled() && steps.recording.outputs.ready == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: recording-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recording.cms
+          if-no-files-found: ignore
+          retention-days: 90
+
       # 批#77 r1(Codex,P1):**已落地 state 的 schema 契約需要每日觸發點。**
       # 那組契約原本只由 pytest 跑,而 pytest 只在 push/PR 觸發;
       # 每日的 state commit 帶 `[skip ci]`,所以今天寫壞的 state 要等到下一次

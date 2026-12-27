@@ -70,7 +70,7 @@ import official_numbers as _official
 import report_polish as _polish
 import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
-import news_slots as _slots, session_wording as _session_wording   # noqa: E401 - 行數上限
+import news_slots as _slots, run_recording as _recording, session_wording as _session_wording   # noqa: E401 - 行數上限
 import fallback_watch_gap as _fwg
 import run_quality as _rq
 import analysis_validate as _av
@@ -13085,7 +13085,9 @@ def _call_llm_text(prompt: str) -> str:
         raise InvalidLLMConfig(
             f"LLM_PROVIDER={LLM_PROVIDER!r} 不是合法 provider"
             f"(可用 {'/'.join(sorted(_PROVIDERS))})—— 不代打")
-    return _PROVIDERS[LLM_PROVIDER][0](prompt)
+    text = _PROVIDERS[LLM_PROVIDER][0](prompt)
+    _recording.save("llm", prompt=prompt, text=text)
+    return text
 
 
 def _primary_model() -> str:
@@ -25049,6 +25051,7 @@ def _phase_llm_analysis(ctx) -> None:
     except Exception as e:
         print(f"[stance-attrib] 歸因失敗(保留 Python 立場): {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("stance:attribution_failed")
+    _recording.save("inputs", quotes=quotes, fair=fair, predictions=predictions, news=news, tw0050=tw0050, calibration=calibration)
     analysis = call_llm_analysis(quotes, fair, predictions, news, tw0050, calibration)
     ctx.analysis = analysis
 
@@ -25079,6 +25082,7 @@ def _phase_render(ctx) -> Optional[int]:
         quotes["NEWS_LINK_INDEX"] = []
     import weather_dedupe
     weather_dedupe.refetch(quotes, fetch_weather, [n for n, _, _ in WEATHER_LOCATIONS])   # 開場被限流時,組信前再抓一次(12-23 實信)
+    _recording.save("render", quotes=quotes, fair=fair, predictions=predictions, analysis=analysis, report_date=report_date, mode=mode)
     try:
         html = render_html(quotes, fair, predictions, analysis, report_date, mode)
     except Exception as e:      # noqa: BLE001 — 晨報不可斷

@@ -155,7 +155,7 @@ def test_pass_is_idempotent_and_unhelpful_inputs_are_untouched():
 def test_style_pass_failure_is_reported_without_dropping_the_mail(monkeypatch, capsys):
     monkeypatch.setattr(email_content_audit.email_mobile, "enhance", lambda html: html)
 
-    def fail(_html):
+    def fail(_html, _keep=None):
         raise RuntimeError("offline failure")
 
     monkeypatch.setattr(email_style_dictionary, "compact", fail)

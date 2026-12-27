@@ -50,12 +50,13 @@ _CLASS = re.compile(r'\bclass\s*=\s*([\'"])(.*?)\1', re.I | re.S)
 
 _HALF = str.maketrans(",:;!?", "，：；！？")
 _HALF_MARK = re.compile(r"(?<=[\u4e00-\u9fff」）])[,:;!?](?=[\u4e00-\u9fff「（])")
+_SIGN = re.compile(r"(?<=[\u4e00-\u9fff]) (?=[+-]\d)")     # 「近 5 日 -4.43%」:負號不可掉到下一行行首
 _TEXT = re.compile(r"(<(style|script|title)\b.*?</\2>|<[^>]*>)|[^<]+", re.S | re.I)
 
 
 def full_width(html: str) -> str:
     """中文字之間的半形標點改成全形,不然會和前後的字黏在一起;標籤、網址與數字不動。"""
-    return _TEXT.sub(lambda m: m[0] if m[1] else _HALF_MARK.sub(lambda x: x[0].translate(_HALF), m[0]), html)
+    return _TEXT.sub(lambda m: m[0] if m[1] else _SIGN.sub("\u00a0", _HALF_MARK.sub(lambda x: x[0].translate(_HALF), m[0])), html)
 
 
 def _add_class(tag: str, names: str) -> str:

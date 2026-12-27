@@ -11,6 +11,7 @@ import re
 import ahead
 import deep_read
 import email_mobile
+import reading_guide
 from brief_theme import INK, LINE, NAVY, SUB
 from market_table import table
 
@@ -143,9 +144,9 @@ def headline(summary: str, instead: str = "") -> str:
     return str(instead) if instead and _visible(left) < 8 else left or text
 
 
-def lead(summary: str, rest: str, label: str = "") -> str:
-    """一分鐘版的開頭:標題一句(今天的論點)、立場小標籤、導言兩三句。"""
-    head = f'<div style="font-size:21px;font-weight:700;line-height:1.5;margin:0 0 6px;">{_inline(summary)}</div>' if summary else ""
+def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:
+    """一分鐘版的開頭:開盤預估表、標題一句(今天的論點)、立場小標籤、導言兩三句(2026-12-27 使用者:預估表往前)。"""
+    head = f'<div style="font-size:22px;font-weight:700;line-height:1.5;margin:0 0 6px;">{_inline(summary)}</div>' if summary else ""
     head += f'<div style="font-size:13px;line-height:1.5;color:{SUB};margin:0 0 12px;">立場：{htmllib.escape(label)}</div>' if label else ""
     lines, sources = [], []
     for line in str(rest or "").split("\n"):
@@ -153,7 +154,9 @@ def lead(summary: str, rest: str, label: str = "") -> str:
         lines, sources = lines + [line.strip()], sources + names
     body = "".join(f'<div style="font-size:17px;line-height:1.7;margin-bottom:16px;">{ln}</div>'
                    for line in lines if line for ln in paragraphs(_inline(line))) + _source_line(sources)
-    return f'<h2>一分鐘版</h2><div data-block="conclusion">{head}{body}</div>' if head or body else ""
+    if forecast and (head or body):
+        forecast = f'<div style="margin:0 0 24px;">{forecast}</div>'
+    return f'<h2>一分鐘版</h2>{forecast}<div data-block="conclusion">{head}{body}</div>' if head or body else forecast
 
 
 def calls(items: list, history: str = "", before: str = "") -> str:
@@ -271,6 +274,25 @@ def number_repeats(sources: str) -> str:
     return re.sub(r"(<a\b[^>]*>)([^<]+)</a>", label, sources)
 
 
+#: 出現這些字就算寫出了變化;只有名稱的標題(「台積電（2330）」)一個都沒有。
+_HAPPENS = re.compile(r"[0-9０-９]|[漲跌升降增減擬將獲遭被破創開關併購賣買簽審查罰延停撤退轉擴縮衝墜穩持續首重啟推出取消宣布公布通過批准否決上下稱責鬆綁擊落調整誓]")
+_NAME_ONLY_MAX, _MOVED_MAX = 24, 46
+
+
+def name_only(title: str) -> bool:
+    """標題只寫了公司或族群名稱,沒說發生什麼事(12/23～12/26 的科技與類股標題多半如此)。"""
+    bare = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", "", re.sub(r"<[^>]+>|\*\*", "", str(title or ""))).strip(" ：:")
+    return bool(bare) and not bare.startswith("AI 模型競賽") and len(bare) <= _NAME_ONLY_MAX and not _HAPPENS.search(bare)
+
+
+def _event_title(title: str, body: str) -> tuple[str, str]:
+    """標題只有名稱時,把內文第一句移上來當標題;第一句太長或只有這一句就不動,一個字都不刪。"""
+    first, *others = _cut(body, "。！？") or [""]
+    if name_only(title) and others and "<" not in first and 8 <= _visible(first) <= _MOVED_MAX:
+        return first.strip().rstrip("。"), "".join(others)
+    return "", body
+
+
 def _item(body: str) -> str:
     """一則新聞:標題獨立一行、公司簡介小字、短段落、最後一行放把握程度與來源。"""
     body = re.sub(r"^(\s*)(【[^】<]{2,20}】)\s*(<strong\b[^>]*>)", r"\1\3\2", body)   # 類股標籤寫在粗體外面也認得
@@ -295,6 +317,10 @@ def _item(body: str) -> str:
         tag = re.match(r"\s*【([^】<]{2,20})】\s*(?=\S)", title)
         if tag:
             out, title = f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{tag[1]}</div>', title[tag.end():]
+        event, body = _event_title(title, body)
+        if event:                        # 名稱與簡介放在標題上方的小字
+            out += f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{title}{f"　{about[2]}" if about else ""}</div>'
+            title, about = event, None
         out += f'<div style="font-weight:700;line-height:1.5;color:{INK};">{title}</div>'
         if about:
             out += f'<div style="font-size:13px;line-height:1.5;color:{SUB};">{about[2]}</div>'
@@ -362,4 +388,6 @@ def plain_headings(html: str) -> str:
     for name, shown in _SHOWN.items():
         html = re.sub(rf"(<h2\b[^>]*>\s*){name}", rf"\1{shown}", html)
     html = email_mobile.full_width(html)
+    if "data-brief" in html:
+        html = reading_guide.add(html)
     return _ASIDE.sub(rf'\1<span style="display:block;font-size:13px;font-weight:400;color:{SUB};">\2</span>\3', html) if "data-brief" in html else html

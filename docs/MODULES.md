@@ -288,6 +288,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`email_content_audit`](../email_content_audit.py) | 直接檢查最後寄出的 HTML 內容是否齊全,不只看模型或 Markdown 階段的計數 |
 | [`email_quality_findings`](../email_quality_findings.py) | 針對最後寄出的 HTML,列出讀者看得到的品質問題 |
 | [`legacy_layout`](../legacy_layout.py) | 讓特化路徑的分析沿用備援信件的版面 |
+| [`reading_guide`](../reading_guide.py) | 信頭寫要讀多久;核心段落之後放分界,列出後面有什麼 |
 
 ## 12. Podcast
 

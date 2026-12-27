@@ -1554,16 +1554,16 @@ def _render_sports_html(sports: dict, htmllib) -> str:
                 title += f"（發布 {published}）" if published else "（發布時間未提供）"
                 link = htmllib.escape(safe_href(t.get("link"), max_chars=2048), quote=True)
                 if link:
-                    return (f"<li style='margin:3px 0;'><a href='{link}' "
+                    return (f"<li style='margin:8px 0;'><a href='{link}' "
                             f"style='color:#0f172a;text-decoration:none;'>{title}</a></li>")
-                return f"<li style='margin:3px 0;'>{title}</li>"
-            return f"<li style='margin:3px 0;'>{htmllib.escape(str(t))}</li>"
+                return f"<li style='margin:8px 0;'>{title}</li>"
+            return f"<li style='margin:8px 0;'>{htmllib.escape(str(t))}</li>"
 
         items = "".join(_sports_item(t) for t in titles)
         _mark(_NEWS_LABEL_TO_SECTION.get(label, label))
         news_groups.setdefault(_current[0], []).append(
             f"<div style='margin:8px 0;'><b style='color:#0f172a;'>{label} 消息</b>"
-            f"<ul style='margin:4px 0;padding-left:20px;font-size:12px;color:#475569;"
+            f"<ul style='margin:4px 0;padding-left:20px;font-size:15px;color:#475569;"
             f"line-height:1.6;'>{items}</ul></div>")
     # 標題由**實際有內容的項目**推出,不再寫死。
     # 2026-07-27 實信:世足賽期已於 7/19 結束、整個區塊不出現,標題卻仍寫著
@@ -1662,7 +1662,7 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _STYLE_ATTR_RE = re.compile(r"""\sstyle=(['"])(.*?)\1""", re.S)
 
 
-def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES) -> str:
+def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES, keep=None) -> str:
     """把重複的 inline style 收斂成 `<style>` 裡的 class(批#103)。
 
     2026-08-01 實測:一封信 106.8 KB,其中 **55.3 KB(52%)是 inline style
@@ -1676,6 +1676,7 @@ def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES) -> s
     它是純字串重寫、可以逐元素驗證等價,而散在各處的改動沒辦法。
 
     只重寫標籤內的 `style=` 屬性;可見文字裡剛好出現同樣字元的地方不會被碰到。
+    `keep(名稱, 值)` 回 True 的宣告也留在行內(結構用的樣式,見 `email_style_dictionary.structural`)。
     """
     if not html or "<head>" not in html:
         return html
@@ -1692,7 +1693,8 @@ def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES) -> s
     def retained(value):
         return "".join(p.strip() + ";" for p in value.split(";")
                        if p.partition(":")[0].strip().lower() in
-                       {"font-size", "text-align", "line-height"})
+                       {"font-size", "text-align", "line-height"}
+                       or keep and keep(p.partition(":")[0].strip().lower(), p.partition(":")[2].strip().lower()))
 
     worth = sorted((v for v, n in counts.items() if n >= min_uses),
                    key=lambda v: (-len(v) * counts[v], v))

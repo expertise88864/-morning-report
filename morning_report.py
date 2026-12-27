@@ -79,7 +79,7 @@ import top5_readout as _t5r
 import newsroom as _newsroom
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
-from email_content_audit import finalize as _finalize_email, _estimated_email_kb
+from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
 from zoneinfo import ZoneInfo
 from urllib.parse import parse_qs, urlparse
 
@@ -15924,7 +15924,7 @@ def _render_journals_html(articles: list[dict], htmllib, compact: bool = False) 
         if not arts:
             continue
         items = "".join(
-            f"<li style='margin:5px 0;'>"
+            f"<li style='margin:9px 0;'>"
             f"<a href='https://pubmed.ncbi.nlm.nih.gov/{a['pmid']}/' "
             f"style='color:#0f172a;text-decoration:none;'>"
             f"{htmllib.escape(a.get('zh') or a['title'])}</a>"
@@ -15932,8 +15932,8 @@ def _render_journals_html(articles: list[dict], htmllib, compact: bool = False) 
                if a.get("zh") and not compact else "")   # 平日精簡:只留中文標題,英文點連結看
             + "</li>"
             for a in arts)
-        blocks.append(f"<div style='margin:8px 0;'><b style='color:#7c2d12;'>{short}</b>"
-                      f"<ul style='margin:4px 0;padding-left:20px;font-size:13px;"
+        blocks.append(f"<div style='margin:8px 0;'><b style='color:#12305a;'>{short}</b>"
+                      f"<ul style='margin:4px 0;padding-left:20px;font-size:16px;"
                       f"color:#334155;line-height:1.6;'>{items}</ul></div>")
     return (
         '<h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;'
@@ -22169,9 +22169,9 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     front_html = (_bb.header(str(report_date), "" if mode == "每日報" else str(mode), dt.datetime.now(TPE).strftime("%H:%M"),
                              tw_holidays.closure_note(report_date, quotes.get("TARGET_SESSION")))
                   + weather_html
-                  + _bb.lead(summary_text, _stance_parts["rest"], stance["label"] if _py_authority else "")
+                  + _bb.lead(summary_text, _stance_parts["rest"], stance["label"] if _py_authority else "", forecast_html)
                   + _safe_block("上次看錯了", _judged.front, quotes.get("CALL_REVIEW"), _reasons)
-                  + forecast_html + _safe_block("今天要知道的事", deep_read.one_minute, _top)
+                  + _safe_block("今天要知道的事", deep_read.one_minute, _top)
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
                               + _data_watch.render(quotes.get("DATA_RESULTS")))
@@ -22214,7 +22214,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         看到的都是**實際會寄出的大小** —— 否則溢位邏輯會照著虛胖的數字去砍
         區塊,而那些區塊其實塞得下。
         """
-        return _finalize_email(analysis, compact_inline_styles(_theme.apply(_assemble_raw())), _RUN_MANIFEST)
+        return _build_email(analysis, _theme.apply(_assemble_raw()), _RUN_MANIFEST, compact_inline_styles)
 
     def _assemble_raw() -> str:
         return f"""<!DOCTYPE html>

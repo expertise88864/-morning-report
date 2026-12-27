@@ -15,7 +15,7 @@ def test_journal_heading_does_not_claim_incomplete_source_list():
         assert html.escape(article['title']) in rendered
         assert f"https://pubmed.ncbi.nlm.nih.gov/{article['pmid']}/" in rendered
     assert 'font-size:20px' in rendered
-    assert 'font-size:13px' in rendered
+    assert 'font-size:16px' in rendered      # 2026-12-27 醫學標題不再是全信最小的字
 
 
 def test_long_podcast_title_remains_complete_and_escaped():

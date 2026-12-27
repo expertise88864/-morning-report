@@ -58,8 +58,8 @@ def test_golden_section_order_stable():
     html = mr.render_html(_golden_quotes(), fair, preds, analysis,
                           "2026-07-14 (Tue)", "每日報")
     markers = [
-        'data-block="conclusion"',  # 2026-12-22 新版順序:結論 → 預測檢討 → 跨市場 → 其餘
-        "開盤預估",
+        "開盤預估",                 # 2026-12-27 使用者:預估表往前,在結論之前
+        'data-block="conclusion"',
         "市場數字",
         # G1 曝險卡已依使用者要求刪除(2026-07-15),不再是 golden 合約的一部分
         "長線趨勢參考",           # 200 日均線

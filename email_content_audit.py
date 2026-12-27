@@ -62,7 +62,25 @@ def _card_count(text: str, *, html: bool) -> int:
     return text.count(CARD_MARK) if html else text.count(CARD_LABEL)
 
 
-def finalize(analysis: str, html: str, manifest: dict) -> str:
+#: 結構樣式留在行內會讓信變大(約 8 KB;只留標題與紅綠字約 3 KB):放得下才留,不讓 Gmail 剪信。
+INLINE_LIMITS = (("structural", 97_000), ("headings_only", 100_000))
+
+
+def build(analysis: str, html: str, manifest: dict, first_pass) -> str:
+    """依信的大小決定多少結構樣式留在行內;都放不下就全部收進樣式表。"""
+    import email_style_dictionary
+    for name, limit in INLINE_LIMITS:
+        try:
+            keep = getattr(email_style_dictionary, name)
+            out = finalize(analysis, first_pass(html, keep=keep), manifest, keep)
+            if len(out.encode("utf-8")) <= limit:
+                return out
+        except Exception as exc:  # noqa: BLE001 - 少了行內樣式仍要寄得出去
+            print(f"::warning::inline_structure_failed:{type(exc).__name__}", file=sys.stderr)
+    return finalize(analysis, first_pass(html), manifest)
+
+
+def finalize(analysis: str, html: str, manifest: dict, keep=None) -> str:
     """Caller-owned degradation: an optional transformation must not lose mail."""
     record = {}
     from email_markup import compact
@@ -81,7 +99,7 @@ def finalize(analysis: str, html: str, manifest: dict) -> str:
         try:
             from email_style_dictionary import compact as compact_styles
             before_styles = len(html.encode("utf-8"))
-            html = compact_styles(html)
+            html = compact_styles(html, keep)
             record["style_bytes_saved"] = before_styles - len(html.encode("utf-8"))
         except Exception as exc:  # noqa: BLE001 - optional pass must not block delivery
             record["style_error"] = type(exc).__name__
@@ -103,6 +121,7 @@ def finalize(analysis: str, html: str, manifest: dict) -> str:
     except Exception as exc:  # noqa: BLE001 - diagnostics never prevent delivery
         record["audit_error"] = type(exc).__name__
         print("::warning::Final email content audit unavailable", file=sys.stderr)
+    record["structure_inline"] = getattr(keep, "__name__", "")
     record["html_bytes"] = len(html.encode("utf-8"))
     record["gmail_safety_margin_bytes"] = 95 * 1024 - record["html_bytes"]
     record["gmail_clipping_headroom_bytes"] = 102 * 1024 - record["html_bytes"]

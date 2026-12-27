@@ -17,6 +17,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import brief_blocks
 import legacy_evidence as _lev
 import one_event
 
@@ -442,6 +443,9 @@ class Desk:
         for number, (name, unit) in enumerate(units, 1):   # 程式核對的數字問題,和模型列的一起交給潤稿
             if name in NEED and (wrong := check(unit)):
                 issues.setdefault(number, []).extend(wrong[:3])
+            title = re.match(r"\s*(?:[-*]\s+)?(?:【[^】]*】\s*)?\*\*(.+?)\*\*", unit)
+            if name in ("七之二", "八", "九", "十") and title and brief_blocks.name_only(title[1]):
+                issues.setdefault(number, []).append("標題只寫了名稱,改成寫出發生什麼變化(25 字內)")
         for number, notes in _repeats(units).items():
             issues.setdefault(number, []).extend(notes)
         listed = "\n".join(f"【{n}】{'；'.join(v)}" for n, v in sorted(issues.items())) or "(沒有)"

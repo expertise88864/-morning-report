@@ -9,11 +9,11 @@ from __future__ import annotations
 import colorsys
 import re
 
-INK, SUB, LINE, NAVY = "#16202e", "#5b6675", "#dfe4ea", "#12305a"
+INK, SUB, LINE, NAVY = "#16202e", "#5b6675", "#c5ced8", "#12305a"     # 分隔線在深色模式也要看得見(2026-12-27)
 UP, DOWN, PALE = "#b4232a", "#1c7a4a", "#f5f7fa"   # 台股慣例:紅漲綠跌
 PALETTE = frozenset({INK, SUB, LINE, NAVY, UP, DOWN, PALE, "#ffffff"})
 H2 = (f"margin:44px 0 16px;padding:14px 0 0;border-top:3px solid {NAVY};color:{NAVY};"
-      "font-size:21px;font-weight:700;line-height:1.35;")
+      "font-size:22px;font-weight:700;line-height:1.35;")
 H3 = f"margin:24px 0 8px;color:{INK};font-size:17px;font-weight:700;line-height:1.5;"
 #: 各裝置內建、為螢幕閱讀設計的黑體:iPhone 蘋方、Android 思源黑體、Windows 微軟正黑體。
 #: Gmail 不會下載網頁字型,也不保證留下 <body> 的樣式,所以寫在內容容器上。
@@ -72,7 +72,7 @@ _LEADING = re.compile(r"(?:^|;)\s*line-height\s*:\s*(\d(?:\.\d+)?)\s*(?=;|$)")
 
 
 def _size(size: float, prose: bool) -> str:
-    """字級只留 13(註記)、15(表格)、16(次要內文)、17(新聞內文)、21、26。
+    """字級只留 13(註記)、15(表格)、16(次要內文)、17(新聞內文)、19(各則標題)、22(區塊標題)、26。
 
     手機是主要閱讀環境:小於 13 的字一律放大;行高 1.65 以上代表整段文字,至少 16。
     """
@@ -82,7 +82,7 @@ def _size(size: float, prose: bool) -> str:
         return "13px"
     if size <= 15.5 and prose:
         return "16px"
-    for limit, target in ((13.5, 13), (15.5, 15), (16.5, 16), (18, 17), (22, 21)):
+    for limit, target in ((13.5, 13), (15.5, 15), (16.5, 16), (18, 17), (19.5, 19), (22, 22)):
         if size <= limit:
             return f"{target}px"
     return "26px"

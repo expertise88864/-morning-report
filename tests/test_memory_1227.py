@@ -43,7 +43,7 @@ def test_the_december_24_call_is_reported_as_wrong_near_the_top():
     text = re.sub(r"<[^>]+>", "", page)
     assert "12/24（四）說「2330 開高後震盪」。12/24（四）收 2,120 元，站上 2,076 元，看錯了。" in text
     assert "原因　美中休兵延長，外資當天回補。" in text and "檢討｜" not in text
-    order = [text.find(w) for w in ("休兵買到時間", "上次看錯了", "開盤預估", "今天的判斷")]
+    order = [text.find(w) for w in ("開盤預估", "休兵買到時間", "上次看錯了", "今天的判斷")]
     assert -1 not in order and order == sorted(order)
 
 
@@ -181,7 +181,7 @@ def test_the_title_is_an_argument_without_stance_or_trading_orders(summary, want
 def test_a_title_is_never_lost_and_the_stance_is_a_small_label():
     assert bb.headline("不追高") == "不追高" and bb.headline("") == ""
     page = bb.lead("休兵買到時間", "導言。", "偏空")
-    assert "font-size:21px" in page.split("休兵買到時間")[0] and 'font-size:13px' in page.split("立場：偏空")[0].rsplit("<div", 1)[1]
+    assert "font-size:22px" in page.split("休兵買到時間")[0] and 'font-size:13px' in page.split("立場：偏空")[0].rsplit("<div", 1)[1]
     assert "立場" not in bb.lead("休兵買到時間", "導言。")
     assert cl.cut_actions("先降槓桿，AI 伺服器籌碼轉弱") == "AI 伺服器籌碼轉弱" and cl.cut_actions("不追價") == "不追價"
 

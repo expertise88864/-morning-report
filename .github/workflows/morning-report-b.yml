@@ -194,7 +194,11 @@ jobs:
       # LLM 分析跑完(或失敗)之後 —— 兩個 workflow 重疊時,「先開始、後完成」
       # 與「後開始、先完成」的順序會相反,而重跑偏差正是靠先後判的。
       - name: 記下執行開始時間
-        run: echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
+        run: |
+          echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
+          echo "MAIL_STARTED_MARK=$RUNNER_TEMP/mail_started" >> "$GITHUB_ENV"
+          # 錄下本班寫稿前後的輸入供離線重播(run_recording.py);沒有加密用的憑證就不錄
+          if [ -f ops/recording/recording-cert.pem ]; then echo "RECORD_DIR=$RUNNER_TEMP/recording" >> "$GITHUB_ENV"; fi
 
       - name: Run morning report
         env:
@@ -341,6 +345,19 @@ jobs:
           path: state/delivery_receipt.json
           if-no-files-found: ignore
           retention-days: 3
+
+      # Cloudflare 觸發器(ops/cloudflare-morning-trigger)看下一步決定能不能補寄:晨報把信
+      # 交給郵件伺服器**之前**會先留記號,記號不在就代表信一定沒出去。取消與逾時也留得下
+      # 答案,而且不依賴收據或狀態檔有沒有發佈成功。
+      - name: 查看信有沒有交給郵件伺服器
+        id: mail
+        if: ${{ always() }}
+        run: |
+          if [ ! -e "$RUNNER_TEMP/mail_started" ]; then echo 'untouched=true' >> "$GITHUB_OUTPUT"; fi
+
+      - name: 確定本班沒有寄信
+        if: ${{ always() && steps.mail.outputs.untouched == 'true' && steps.fresh_receipt.outputs.current != 'true' }}
+        run: echo '[mail] 本班沒有把信交給郵件伺服器'
 
       # 內容含新聞全文而 repo 是公開的:只上傳加密檔,私鑰只在使用者的電腦。
       # 失敗不影響晨報(信已寄出、收據已交棒)。

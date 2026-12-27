@@ -68,7 +68,7 @@ import legacy_actor_guard as _legacy_actor_guard
 import content_risk as _content_risk, corporate_splits as _splits, email_size, trading_halts as _halts   # noqa: E401 - 行數上限
 import official_numbers as _official
 import report_polish as _polish
-import podcast_pick as _pick, podcast_reupload as _reup, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
+import podcast_pick as _pick, podcast_reupload as _reup, receipt_handoff as _handoff, schedule_window as _sw, taiex_close as _taiex_close, taifex_night as _taifex_night, taifex_open as _taifex_open   # noqa: E401 - 行數上限
 import bar_gaps as _gaps, figure_guard as _figures, index_open as _index_open, market_fresh as _fresh, second_source as _second   # noqa: E401 - 漏交易日補值、第二來源、寄出前核對(2026-12-24)
 import news_slots as _slots, run_recording as _recording, session_wording as _session_wording   # noqa: E401 - 行數上限
 import fallback_watch_gap as _fwg
@@ -22438,6 +22438,7 @@ def send_email(html: str, subject: str) -> None:
                 # at-least-once —— 同日備援班與看門狗看不到寄送證據時仍會
                 # 補寄(`deliver_report` docstring 明寫)。先前這裡寫「寧可漏寄
                 # 一次也不要寄多份」,讓維護者以為投遞狀態未知 = 不會再寄。
+                _handoff.mark_mail_started()   # 沒有這個記號,觸發器才能補寄(12-27)
                 _submitted = True
                 refused = s.send_message(msg)
             # 部分收件者被拒不會拋例外(全部被拒才 raise)。

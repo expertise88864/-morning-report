@@ -196,7 +196,7 @@ flowchart LR
 | `deps-canary.yml`、`lock-refresh.yml` | 每週一、每月 1 日 | 套件相容性檢查與鎖定版本更新 |
 | `gooaye-radar.yml` | 停用中 | 股癌新集的獨立分析信 |
 
-GitHub 排程可能延遲或漏跑,因此另有 [Cloudflare 觸發程式](ops/cloudflare-morning-trigger/README.md) 於 06:05 檢查並補啟動。
+GitHub 排程可能延遲或漏跑,因此另有 [Cloudflare 觸發程式](ops/cloudflare-morning-trigger/README.md) 於 06:05 啟動，07:25 前每 20 分鐘確認一次，確定沒寄出才再啟動。
 
 ---
 

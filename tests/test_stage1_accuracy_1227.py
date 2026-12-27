@@ -71,6 +71,11 @@ MACRO = {"DXY": {"close": 106.33, "year_high": 106.62, "year_low": 95.1}, "VIX":
     ("VIX9D 創一年新高", "VIX9D 創一年新高"),
     ("黃金跌至 3,880 美元，觸及一年低點", "黃金跌至 3,880 美元，觸及一年低點"),
     ("黃金跌至一年新低", "黃金跌至高於一年低點 3,500.00"),
+    ("昨日美元指數收 106.33（一年新高）", "昨日美元指數收 106.33（接近一年高點 106.62）"),
+    ("上週五 10 年期升到 4.9%、美元指數 106.33 創一年新高", "上週五 10 年期升到 4.9%、美元指數 106.33 接近一年高點 106.62"),
+    *[(same, same) for same in (                                                                  # 外審 PR #119
+        "若 VIX 創一年新高，避險賣壓將擴大", "12/16 美元指數收 106.62、創一年新高", "美元指數上週五一度衝到一年新高",
+        "[美元指數創一年新高](https://example.com)", "美元指數收 106.33（一年新高 106.62）", "VIX 盤中創一年新高")],
 ])
 def test_one_year_records_must_match_the_table(said, want):
     assert record_words.correct(said, MACRO)[0] == want
@@ -89,6 +94,20 @@ def test_our_own_last_close_settles_a_wrong_daily_change():
     assert ss.recall(quotes, memory) == ["SOX"] and quotes["MACRO"]["SOX"]["prev_close"] == 9662.64
     quotes = _quotes(1.75, 9662.64)
     assert ss.recall(quotes, memory) == [] and "prev_source" not in quotes["MACRO"]["SOX"]
+
+
+def test_memory_does_not_overrule_two_live_sources_or_a_split():
+    """外審 PR #119:分割日兩個來源都是 +1%,本報存的是分割前的收盤。"""
+    memory = [{"us_closes": {"SOX": ["2026-12-22", 9662.64], "QQQ": ["2026-12-22", 600.0]}}]
+    for status in ("agreed", "disagree"):
+        assert ss.recall(_quotes(-2.91, 10125.62) | {"SECOND_SOURCE": {status: ["SOX"]}}, memory) == []
+    split = {"QQQ": {"close": 303.0, "prev_close": 300.0, "change_pct": 1.0, "date": "2026-12-23"}}
+    assert ss.recall(split, memory) == [] and split["QQQ"]["change_pct"] == 1.0
+
+
+def test_years_and_codes_before_a_comma_are_not_shared_numbers():
+    assert slots.numbers("In 2026, sales; 2330, 2317,2454 與 1,234 點、2.43%") == {"1234", "2.43"}
+    assert not slots.Told(["In 2026, tariffs rose 2.43%"]).told("2026年美國零售銷售增 2.43%")
 
 
 def test_memory_only_speaks_about_the_session_right_before():

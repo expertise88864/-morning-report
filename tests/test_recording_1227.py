@@ -142,6 +142,7 @@ def test_the_workflow_encryption_opens_with_the_local_tool(tmp_path):
 
 def test_only_the_encrypted_file_leaves_the_runner():
     workflow = (_ROOT / ".github/workflows/morning-report-b.yml").read_text(encoding="utf-8")
+    assert 'if [ -f ops/recording/recording-cert.pem ]; then echo "RECORD_DIR=$RUNNER_TEMP/recording"' in workflow
     assert workflow.count("runner.temp }}/recording") == 1 and "path: ${{ runner.temp }}/recording.cms" in workflow
     upload = workflow.index("上傳加密錄存")
     assert workflow.index("交棒寄送收據(不等契約") < workflow.index("加密本班錄存") < upload

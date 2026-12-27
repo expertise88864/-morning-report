@@ -21,6 +21,9 @@ _ID = re.compile(r"\[(N\d{1,4})\]")
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 #: 台積電正式公告過的法說日期;其餘是依往例推估。
 _CONFIRMED = {"2027-01-14"}
+#: 官方公告寫明的到期日(查證過才加;過期自然不再出現)。中國商務部 2026 年第 58 號公告:2025 年 10 月的稀土管制暫停到 2027/1/10。
+_DEADLINES = ({"date": dt.date(2027, 1, 10), "title": "中國暫停稀土管制到期", "impact": "high",
+               "note": "11/9 的公告只暫停到這一天；有沒有延長，看之後的新公告"},)
 
 
 def _mentions(text: str, day: dt.date) -> bool:
@@ -86,6 +89,14 @@ def _closures(start: dt.date, end: dt.date, names: dict, us_closed) -> list[dict
     return rows
 
 
+def _rebalance(start: dt.date, end: dt.date) -> list[dict]:
+    """臺灣50 等指數的季度調整:3、6、9、12 月第三個週五收盤。2022 年起 19 次,當天成交值都高於前五日平均。"""
+    days = (dt.date(year, month, 15) for year in {start.year, end.year} for month in (3, 6, 9, 12))
+    fridays = (d + dt.timedelta(days=(4 - d.weekday()) % 7) for d in days)
+    return [{"date": d, "title": "臺灣50 等指數季度調整", "time": "13:30", "impact": "medium",
+             "note": "收盤前最後一盤成交量通常會暴增，不代表買賣特別熱絡"} for d in fridays if start <= d <= end]
+
+
 def _day(value) -> dt.date | None:
     if isinstance(value, dt.datetime):
         return value.date()
@@ -112,6 +123,7 @@ def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc
             pool.append({"date": day, "title": "台積電法說會", "impact": "high",
                          "note": "" if text in _CONFIRMED else "依往例推估，正式日期以公司公告為準"})
     pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)]
+    pool += [*_DEADLINES, *_rebalance(today, end)]
     pool += _closures(today + dt.timedelta(days=1), end, names, us_closed)
     out: list[dict] = []
     for row in sorted((r for r in pool if r["date"] and today <= r["date"] <= end),

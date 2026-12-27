@@ -23,21 +23,22 @@ _TPE, _ET = ZoneInfo("Asia/Taipei"), ZoneInfo("America/New_York")
 AHEAD = dt.timedelta(hours=48)
 MAX_SHOWN = 4
 #: 公布日與資料所屬月份第一天最多差幾天;更早的是上一期,還沒更新。
-_MONTHLY, _LATE, _WEEKLY, _QUARTERLY = 62, 80, 9, 150
+#: 月初到月中公布的(就業、物價、零售)新的一期在 48 天內,上一期最少 59 天;PCE 月底才公布,新的一期可到 61 天、上一期最少 80 天。
+_EARLY, _MONTHLY, _LATE, _WEEKLY, _QUARTERLY = 55, 62, 80, 9, 150
 #: 行事曆標題 → (中文, 序列, 換算, 單位, 倍率, 期別上限, 走勢類別)。GDP 只收初值:修正值的日期和初值相同,分不出更新了沒有。
 SERIES = (
     (r"^Core PCE Price Index m/m", "核心 PCE 月增率", "PCEPILFE", "pch", "%", 1, _MONTHLY, "prices"),
     (r"^PCE Price Index m/m", "PCE 月增率", "PCEPI", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^CPI m/m", "CPI 月增率", "CPIAUCSL", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^CPI y/y", "CPI 年增率", "CPIAUCNS", "pc1", "%", 1, _MONTHLY, "prices"),
-    (r"^Core PPI m/m", "核心 PPI 月增率", "PPIFES", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^PPI m/m", "PPI 月增率", "PPIFIS", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^Average Hourly Earnings m/m", "平均時薪月增率", "CES0500000003", "pch", "%", 1, _MONTHLY, "prices"),
-    (r"^Non-?Farm Employment Change", "非農新增就業", "PAYEMS", "chg", " 萬人", 0.1, _MONTHLY, "growth"),
-    (r"^Unemployment Rate", "失業率", "UNRATE", "lin", "%", 1, _MONTHLY, "slack"),
-    (r"^Core Retail Sales m/m", "核心零售銷售月增率", "RSFSXMV", "pch", "%", 1, _MONTHLY, "growth"),
-    (r"^Retail Sales m/m", "零售銷售月增率", "RSAFS", "pch", "%", 1, _MONTHLY, "growth"),
+    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _EARLY, "prices"),
+    (r"^CPI m/m", "CPI 月增率", "CPIAUCSL", "pch", "%", 1, _EARLY, "prices"),
+    (r"^CPI y/y", "CPI 年增率", "CPIAUCNS", "pc1", "%", 1, _EARLY, "prices"),
+    (r"^Core PPI m/m", "核心 PPI 月增率", "PPIFES", "pch", "%", 1, _EARLY, "prices"),
+    (r"^PPI m/m", "PPI 月增率", "PPIFIS", "pch", "%", 1, _EARLY, "prices"),
+    (r"^Average Hourly Earnings m/m", "平均時薪月增率", "CES0500000003", "pch", "%", 1, _EARLY, "prices"),
+    (r"^Non-?Farm Employment Change", "非農新增就業", "PAYEMS", "chg", " 萬人", 0.1, _EARLY, "growth"),
+    (r"^Unemployment Rate", "失業率", "UNRATE", "lin", "%", 1, _EARLY, "slack"),
+    (r"^Core Retail Sales m/m", "核心零售銷售月增率", "RSFSXMV", "pch", "%", 1, _EARLY, "growth"),
+    (r"^Retail Sales m/m", "零售銷售月增率", "RSAFS", "pch", "%", 1, _EARLY, "growth"),
     (r"^JOLTS Job Openings", "職缺數", "JTSJOL", "lin", " 萬個", 0.1, _LATE, "growth"),
     (r"^Unemployment Claims", "初領失業金人數", "ICSA", "lin", " 萬人", 0.0001, _WEEKLY, "slack"),
     (r"^Advance GDP q/q", "GDP 初值季增年率", "A191RL1Q225SBEA", "lin", "%", 1, _QUARTERLY, "growth"),

@@ -22,6 +22,7 @@ _WORD = re.compile("|".join(rf"(?<![A-Za-z0-9]){t}(?![A-Za-z0-9])" if t.isascii(
 #: 前後文已經說了:「客製化 ASIC」「SCFI 運價指數」「878 萬 TEU(20 呎標準櫃)」
 _TOLD_BEFORE = re.compile(r"(?:客製化|特殊應用|運價指數|貨櫃|曝光機|高頻寬記憶體|記憶體|設計軟體)\s*$")
 _TOLD_AFTER = re.compile(r"\s*(?:[（(]|運價|貨櫃|曝光|高頻寬|記憶體|晶片設計軟體|[，,]?\s*(?:也就是|就是|指的是|是一種))")
+_ADDED = re.compile("|".join(rf"(?<={re.escape(t)})（{re.escape(said)}）" for t, said in TERMS.items()))
 _TITLE = re.compile(r"^\s*#|^\s*>|^.{0,8}重點\s*[一二三1-3]?\s*\**\s*[｜|]|^\s*\|")
 _SAME = {"次順位金融債": "次順位債", "次順位債": "次順位金融債"}
 _BOLD = re.compile(r"\*\*[^*\n]+\*\*|[「『][^」』\n]+[」』]|\[[^\]\n]*\](?:\([^)\n]*\))?|[（(][^（）()\n]*[）)]")
@@ -64,6 +65,11 @@ def explain(text: str, known: set | None = None) -> tuple[str, list]:
             line = f"{line[:at]}（{said}）{line[at:].lstrip(' ')}"
         out.append(line)
     return "\n".join(out), done
+
+
+def strip(text: str) -> str:
+    """拿掉程式補的那幾句,回到模型原本寫的字。"""
+    return _ADDED.sub("", text)
 
 
 def apply(text: str, quotes: dict) -> str:

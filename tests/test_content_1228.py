@@ -110,3 +110,11 @@ def test_a_broken_file_only_loses_the_corrections(tmp_path, capsys):
     nc.attach(review, "bad-day", tmp_path, None)
     assert review == {"calls": []} and "corrections_failed" in capsys.readouterr().out
     assert isinstance(json.loads(nc.FILE.read_text(encoding="utf-8")), list)
+
+
+def test_added_explanations_can_be_taken_out_again():
+    """跨日回顧拿模型原文和信件比對;補的白話沒拿掉,隔天就少記一則(12-28 全套測試抓到)。"""
+    text = "稼動率先降，先進封裝的 TEU 需求下修。次順位債的利率較高。\n投片（作者自己寫的括號）不動。"
+    out, done = pt.explain(text)
+    assert len(done) == 2 and out != text
+    assert pt.strip(out).replace(" ", "") == text.replace(" ", "")

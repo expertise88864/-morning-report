@@ -143,10 +143,16 @@ def test_records_after_an_unsupported_heading_stay(fact):
 
 
 @pytest.mark.parametrize("guess", [
-    "週一可能反彈 2%。", "昨日之後可望再漲 3%。", "昨日收漲後看好續攻 5%。", "昨日買超 3 億，後市偏多。", "昨日反彈後會再漲 2%。", "昨日止跌，預期漲 3%。", "昨日收漲 2%，有機會再上攻。",
-    "反彈看 5%。", "加權反彈 2%。", "昨日收漲 2%，明天將續強。", "外資買超有利大盤漲 2%。", "昨日若守住，上看 39,000 點。", "昨日收漲，市場估計再漲 2%。", "0050 有利。", "後市偏多 [N3]。"])
+    "週一可能反彈 2%。", "昨日之後可望再漲 3%。", "反彈看 5%。", "加權反彈 2%。", "昨日若守住，上看 39,000 點。", "外資買超有利大盤漲 2%。", "0050 有利。", "後市偏多 [N3]。", "仍有上漲空間 5%。", "昨日空方認輸，收漲 2%。"])
 def test_views_after_an_unsupported_heading_go(guess):
     assert market_rules.scrub(_CLAIM + guess + "\n乙。", {"state": "banned"}) == "乙。"
+
+
+@pytest.mark.parametrize("tail", [
+    "仍有上漲空間", "後市偏多", "有機會再上攻", "可望續強", "漲勢還沒結束", "再攻 5% 不難", "多頭格局不變", "市場估計再漲 2%", "仍有上漲空間，外資昨日買超 3 億"])
+def test_a_record_does_not_carry_the_view_behind_it(tail):
+    """外審 PR #139 第八輪:前半句是紀錄時,後半句的看法不可跟著留下。逐個分句判斷,不靠列舉字眼。"""
+    assert market_rules.scrub(_CLAIM + "昨日收漲 2%，" + tail + "。", {"state": "banned"}) == "- 昨日收漲 2%。"
 
 
 # ---------- 通膨即時估計 ----------

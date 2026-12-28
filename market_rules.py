@@ -16,7 +16,7 @@ _WRONG = re.compile(r"回補|軋空|認輸|放空意願|看空的?(?:人|力道)
 #: 說「不能這樣解讀」的句子是對的,不刪
 _DENIED = re.compile(r"不能|不可|不得|不應|不宜|不要|不代表|不等於|不表示|不算|不是|並非|並不|無法|未必|難以|別[把將]")
 _HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+(?:[：:]\*\*\s*|\*\*(?:[：:]\s*|\s+)))?")      # 粗體後面有冒號或空白才是標題
-#: 錯誤標題後面的話,只有看得出是已經發生的紀錄(有數字、有過去的時間或買賣超)才留;有一個猜測或看法的字就不算。分不出來的一律不留
+#: 錯誤標題後面的話逐個分句看,只有看得出是已經發生的紀錄(有數字、有過去的時間或買賣超、沒有猜測)才留。分不出來的一律不留
 _FIGURE = re.compile(r"\d\s*(?:%|％|億|萬|張|點|元|檔|家|倍)")
 _RECORD = re.compile(r"昨|上[週周]|前一?[日天]|\d+/\d+|當天|收[盤在漲跌高低]|買超|賣超")
 _GUESS = re.compile(r"[偏看翻做轉利][多空]|有利|不利|樂觀|悲觀|後市|支撐|可[能望以再續期]|有望|或[許將有可會]|恐[怕將會慌]|預[期估計測料]|估計|推估|料[將會]|若|如果|"
@@ -77,6 +77,21 @@ def scrub(body: str, rules: dict | None) -> str:
     return "\n".join(out)
 
 
+def _records(rest: str) -> str:
+    """錯誤標題後面那句話裡,從頭算起連續是紀錄的分句;開頭可以先交代出處或時間。遇到第一個不是紀錄的分句就停。"""
+    kept, lead = [], []
+    for part in rest.rstrip("。；").split("，"):
+        if _GUESS.search(part) or _WRONG.search(part):
+            break
+        if _FIGURE.search(part) and _RECORD.search(part):
+            kept, lead = [*kept, *lead, part], []
+        elif not kept and not lead and (_RECORD.search(part) or re.search(r"^據|統計$|資料$|公布$|後$", part.strip())):
+            lead = [part]
+        else:
+            break
+    return "，".join(kept) + (rest[-1] if rest[-1:] and rest[-1] in "。；" else "") if kept else ""
+
+
 def _facts_only(m: re.Match) -> str:
     whole = m[0]
     if not _SHORT.search(whole) or not _WRONG.search(whole) or _FUTURES.search(whole):
@@ -84,7 +99,8 @@ def _facts_only(m: re.Match) -> str:
     head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
     if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):      # 標題本身就是那句解讀:標題也拿掉
         rest, mark = whole[len(head):], re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
-        if not _FIGURE.search(rest) or not _RECORD.search(rest) or _GUESS.search(rest):
+        rest = _records(rest)
+        if not rest:
             return mark
         whole, head = mark + rest, mark
         if not _SHORT.search(rest) or not _WRONG.search(rest):

@@ -132,6 +132,23 @@ def test_only_the_unsupported_reading_is_removed(text, kept):
     assert market_rules.scrub(text, {"state": "banned"}) == kept
 
 
+_CLAIM = "- **融券減少代表空方回補**："
+
+
+@pytest.mark.parametrize("fact", [
+    "據證交所資料，外資昨日買超 3 億。", "金管會統計，12/24 融資減少 5 億。", "聯準會決議後，費半上週五收漲 1.5%。", "記憶體原料類股昨日漲 2%。", "能源股昨日跌 1.2%。",
+    "昨日供應鏈成交 300 億。", "加權昨日走強 2%。", "昨日加權收 38,040 點。", "投信前一日賣超 1,200 張。", "昨日股東會後股價漲 3%。", "成交額昨日將近 5,000 億。"])
+def test_records_after_an_unsupported_heading_stay(fact):
+    assert market_rules.scrub(_CLAIM + fact, {"state": "banned"}) == "- " + fact
+
+
+@pytest.mark.parametrize("guess", [
+    "週一可能反彈 2%。", "昨日之後可望再漲 3%。", "昨日收漲後看好續攻 5%。", "昨日買超 3 億，後市偏多。", "昨日反彈後會再漲 2%。", "昨日止跌，預期漲 3%。", "昨日收漲 2%，有機會再上攻。",
+    "反彈看 5%。", "加權反彈 2%。", "昨日收漲 2%，明天將續強。", "外資買超有利大盤漲 2%。", "昨日若守住，上看 39,000 點。", "昨日收漲，市場估計再漲 2%。", "0050 有利。", "後市偏多 [N3]。"])
+def test_views_after_an_unsupported_heading_go(guess):
+    assert market_rules.scrub(_CLAIM + guess + "\n乙。", {"state": "banned"}) == "乙。"
+
+
 # ---------- 通膨即時估計 ----------
 
 def _file(gap=0.0, as_of="2027-01-12 00:00", waiting="2026-12", unreleased=()):

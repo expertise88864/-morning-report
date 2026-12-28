@@ -25,6 +25,8 @@ ASK = """
 """
 #: 會寫圖說的段落
 SECTIONS = ("七", "七之二", "八", "九")
+#: 使用者同意的試行期間:12/29 到 1/4 共七天,之後不再請模型寫
+LAST_DAY = dt.date(2027, 1, 4)
 _ROW = re.compile(r"[｜|]\s*\[?(N\d+)\]?\s*[｜|]")
 _START = re.compile(r"^\W*圖(?:說\W*$|\s*[｜|])")
 _STATES = ("完成", "現在", "還沒")
@@ -36,14 +38,19 @@ class Bad(ValueError):
     """這張圖不能用;訊息就是原因。"""
 
 
+def ask(section: str, day: dt.date) -> str:
+    return ASK if section in SECTIONS and day <= LAST_DAY else ""
+
+
 def take(reply: str) -> tuple[str, list]:
     """成稿 → (拿掉圖說的正文, [每張圖的各行])。沒照位置寫的也一起拿掉,不讓它進正文。"""
-    body, drafts, inside = [], [], False
+    body, drafts, inside, removed = [], [], False, False
     for line in str(reply or "").splitlines():
         if re.match(r"\s*#", line):
             inside = False
         starts = bool(_START.match(line))
         inside = inside or starts
+        removed = removed or inside or bool(_ROW.search(line))        # 漏寫「圖說」標頭的單獨一列也算
         if re.match(r"^\W*圖\s*[｜|]", line):
             drafts.append([line])
         elif _ROW.search(line):
@@ -51,7 +58,7 @@ def take(reply: str) -> tuple[str, list]:
                 drafts[-1].append(line)
         elif not inside:
             body.append(line)
-    return "\n".join(body).rstrip() + "\n" if drafts or inside else str(reply or ""), drafts
+    return "\n".join(body).rstrip() + "\n" if removed else str(reply or ""), drafts
 
 
 # ---------- 核對 ----------
@@ -97,12 +104,25 @@ def _quoted(number: str, quote: str, look) -> tuple[str, dict]:
     return flat, source
 
 
+def _said_days(quote: str, pub: dt.date) -> set:
+    """原句寫到的每一天 (年, 月, 日)。沒寫月、年的,沿用同一句前面寫過的;前面也沒有才由發布日推。"""
+    out, year, month = set(), 0, 0
+    for m in re.finditer(r"(?:(20\d\d)年)?(?:(\d{1,2})月)?(?:(\d{1,2})(?:日|(?=[至到、~-]\d{1,2}日)))?", quote):
+        year, month = int(m[1] or year), int(m[2] or month)
+        if m[3]:
+            at = month or pub.month
+            out.add((year or pub.year + (at < pub.month - 6) - (at > pub.month + 6), at, int(m[3])))
+    return out
+
+
 def _date(text: str, quote: str, source: dict) -> dt.date | None:
     """圖上的日期要能從原句讀出;月份可由發布日推得。「日期未定」與「簽署後 150 天」沒有日期。"""
     if text == "日期未定":
         return None
     pub = dt.date.fromisoformat(source["day"])
-    quote = quote.replace("今年", f"{pub.year}年").replace("明年", f"{pub.year + 1}年").replace("去年", f"{pub.year - 1}年")
+    for word, said in (("今年", f"{pub.year}年"), ("明年", f"{pub.year + 1}年"), ("去年", f"{pub.year - 1}年"),
+                       ("上個?月", f"{(pub.month - 2) % 12 + 1}月"), ("下個?月", f"{pub.month % 12 + 1}月")):
+        quote = re.sub(word, said, quote)
     if re.fullmatch(r"(?:簽署|生效)後\s*\d+\s*天", text):
         if text[:2] not in quote:
             raise Bad(f"原句沒有這個期限：{text}")
@@ -111,10 +131,10 @@ def _date(text: str, quote: str, source: dict) -> dt.date | None:
     if m := re.fullmatch(r"(?:(20\d\d)/)?(\d{1,2})/(\d{1,2})前?", text):
         month, day = int(m[2]), int(m[3])
         year = int(m[1] or pub.year + (month < pub.month - 6) - (month > pub.month + 6))
-        if not re.search(rf"(?<!\d){day}日", quote) or (f"{month}月" not in quote and month != pub.month) or (m[1] and year != pub.year and m[1] not in quote):
+        if (year, month, day) not in _said_days(quote, pub):
             raise Bad(f"原句沒有這個日期：{text}")
     elif m := re.fullmatch(r"(20\d\d)(?:/(\d{1,2}))?\s*(?:前|年度|年)?", text):
-        if m[1] not in quote or (m[2] and f"{int(m[2])}月" not in quote):
+        if not re.search(rf"{m[1]}年" + (rf"0?{int(m[2])}月" if m[2] else ""), quote):
             raise Bad(f"原句沒有這個日期：{text}")
         year, month, day = int(m[1]), int(m[2] or 12), 28
     else:
@@ -154,11 +174,16 @@ def _progress(rows: list, look, today: dt.date) -> list:
     return out
 
 
+def _words(name: str) -> list:
+    return re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]{2,}", _flat(name).replace("年", ""))
+
+
 def _compare(rows: list, look, rivals) -> list:
     if not 2 <= len(rows) <= 6:
         raise Bad(f"比大小要 2～6 列，寫了 {len(rows)} 列")
     out, spots, ids = [], [], set()
-    for row in rows:
+    names = [_words(_split(row, 3)[0][0]) for row in rows]
+    for mine, row in zip(names, rows):
         (name, value, unit), number, quote = _split(row, 3)
         quote, source = _quoted(number, quote, look)
         value, name = value.replace(",", ""), _flat(name)
@@ -166,10 +191,11 @@ def _compare(rows: list, look, rivals) -> list:
         at = re.search(rf"(?<![\d.-]){re.escape(value)}{re.escape(_flat(unit))}", plain) if re.fullmatch(r"\d+(?:\.\d+)?", value) and unit else None
         if not at:
             raise Bad(f"原句沒有「{value}{unit}」")
-        if missing := [w for w in re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]{2,}", name.replace("年", "")) if w not in quote]:
-            raise Bad(f"原句沒有提到：{'、'.join(missing)}")
-        before = re.split(rf"\d+(?:\.\d+)?{re.escape(_flat(unit))}", plain[:at.start()])[-1]
-        if any(n not in _numbers(before) for n in _numbers(name)):
+        # 名稱要緊接在這個數字前面:中間不可隔著另一個同單位的數字、句號,或別列的名稱
+        before = re.split(rf"\d+(?:\.\d+)?{re.escape(_flat(unit))}|[。;；]", plain[:at.start()])[-1]
+        nearest = max((before.rfind(w) for w in mine), default=-1)
+        if (any(w not in before for w in mine) or any(n not in _numbers(before) for n in _numbers(name))
+                or (mine and any(before.rfind(w) > nearest for theirs in names for w in theirs if w not in mine))):
             raise Bad(f"{value}{unit} 前面說的不是「{name}」")
         core = max(re.findall(r"[A-Za-z]{2,}|[\u4e00-\u9fff]{2,}", name) or [""], key=len)
         for other in rivals(number) if core else ():
@@ -177,12 +203,13 @@ def _compare(rows: list, look, rivals) -> list:
             if theirs and value not in theirs:
                 raise Bad(f"別家寫的不一樣：{core} {theirs[0]}{unit}")
         out.append((name, float(value), unit))
-        spots.append((_flat(source["text"]).find(quote), len(quote)))
+        spots.append({i: at for i, part in enumerate(re.split(r"\n+", source["text"])) if (at := _flat(part).find(quote)) >= 0})
         ids.add(number)
     values = [v for _, v, _ in out]
     if len({u for *_, u in out}) > 1 or len({n for n, *_ in out}) < len(out):
         raise Bad("單位不同或名稱重複")
-    if len(ids) > 1 or max(a + n for a, n in spots) - min(a for a, _ in spots) > 200:
+    together = set.intersection(*map(set, spots))                      # 每一列的原句都在的段落
+    if len(ids) > 1 or not any(max(s[i] for s in spots) - min(s[i] for s in spots) <= 200 for i in together):
         raise Bad("數字不在同一段話裡，算法可能不同")
     if min(values) <= 0 or not 1.3 <= max(values) / min(values) <= 20:
         raise Bad("差距太小或太大，畫了看不出來")

@@ -197,7 +197,7 @@ def _told(evidence_id: str) -> dict | None:
     item = _lev._REGISTRY.get(evidence_id)
     if not isinstance(item, dict):
         return None
-    return {"text": " ".join(str(item.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")),
+    return {"text": "\n".join(str(item.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")),
             "day": str(item.get("published_dt") or item.get("published") or "")[:10]}
 
 
@@ -242,7 +242,7 @@ def _proof(plan: dict, describe) -> str:
     return "\n\n# 主軸與反面的素材\n" + _materials(ids, describe) if ids else ""
 
 
-def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
+def writer_prompt(parts: dict, plan: dict, sections: tuple, describe, day: dt.date = dt.date.max) -> str:
     topics = [t for t in plan["topics"] if t["section"] in sections]
 
     def row(t: dict) -> str:
@@ -264,7 +264,7 @@ def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
             "「要回答」的問題要在內文裡答完;有「看法」的,寫進「為什麼重要」第一句,反證寫進「另一種可能」,改變看法的條件寫進「接下來看」,素材不支持就照素材改。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
             "素材只有標題的,只寫標題寫明的事實。" + free
             + "\n從 `## ` 標題開始輸出,標題照規格的段名(拿掉後面的說明),不要其他說明文字。"
-            + (news_graphic.ASK if sections[0] in news_graphic.SECTIONS else ""))
+            + news_graphic.ask(sections[0], day))
 
 
 def split_sections(text: str) -> dict:
@@ -476,7 +476,7 @@ class Desk:
 
     def _write(self, parts: dict, plan: dict) -> dict:
         def desk(names):
-            text, drafts = news_graphic.take(self._send(writer_prompt(parts, plan, names, self._describe)))
+            text, drafts = news_graphic.take(self._send(writer_prompt(parts, plan, names, self._describe, self._day)))
             got = split_sections(text)
             got = {s: got[s] for s in names if s in got}
             lacking = [s for s in names if s in self._short(got)] or (["十"] if "十" in names and "十" not in got else [])

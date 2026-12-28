@@ -73,6 +73,54 @@ def test_unsafe_charts_are_refused_with_a_reason(text, why):
     assert why in _why(text)
 
 
+def test_a_month_written_in_the_source_wins_over_the_publication_month():
+    """外審 PR #145。"""
+    pub = dt.date(2026, 12, 22)
+    assert ng._said_days("下議院11月21日通過", pub) == {(2026, 11, 21)}
+    assert ng._said_days("12月20至21日開會,明年的會在2027年1月8日", pub) == {(2026, 12, 20), (2026, 12, 21), (2027, 1, 8)}
+    assert ng._said_days("21日通過", pub) == {(2026, 12, 21)} and ng._said_days("1月3日開會", pub) == {(2027, 1, 3)}
+    told = {"text": "x", "day": "2026-12-22"}
+    assert ng._date("11/21", "下議院上個月21日通過", told) == dt.date(2026, 11, 21)
+    for shown, quote in (("12/21", "下議院11月21日通過"), ("12/21", "下議院去年12月21日通過"), ("2028/3", "2028年底前評估,2027年3月開會")):
+        with pytest.raises(ng.Bad):
+            ng._date(shown, quote, told)
+
+
+@pytest.mark.parametrize("quote, rows, ok", [
+    ("甲公司市占率為40%，乙公司市占率為20%", (("甲公司", 40), ("乙公司", 20)), True),
+    ("甲公司市占率為40%，乙公司市占率為20%", (("甲公司", 20), ("乙公司", 40)), False),
+    ("乙公司落後，甲公司市占率為40%，乙公司市占率為20%", (("甲公司", 20), ("乙公司", 40)), False),
+    ("甲公司和乙公司市占率分別為40%和20%", (("甲公司", 40), ("乙公司", 20)), False),      # 對應要靠讀者自己推,寧可不畫
+])
+def test_a_name_must_belong_to_its_number(quote, rows, ok):
+    """外審 PR #145:兩家的數字互換也會通過。"""
+    text = "圖｜比｜市占率\n" + "\n".join(f"{n}｜{v}｜%｜N1｜{quote}" for n, v in rows)
+    try:
+        ng.check(text.splitlines(), {"N1": {"text": quote, "day": "2026-12-27"}}.get, DAY)
+        passed = True
+    except ng.Bad:
+        passed = False
+    assert passed is ok
+
+
+def test_numbers_from_neighbouring_paragraphs_are_not_compared():
+    """外審 PR #145。"""
+    a, b = "甲公司今年營收年增40%", "乙公司去年獲利年增20%"
+    text = f"圖｜比｜年增率\n甲公司｜40｜%｜N1｜{a}\n乙公司｜20｜%｜N1｜{b}"
+    for gap, why in (("\n", "同一段話"), ("；", "")):
+        try:
+            ng.check(text.splitlines(), {"N1": {"text": a + gap + b, "day": "2026-12-27"}}.get, DAY)
+            got = ""
+        except ng.Bad as exc:
+            got = str(exc)
+        assert (why in got) if why else got == ""
+
+
+def test_the_trial_ends_by_itself():
+    """外審 PR #145:使用者只同意一週。"""
+    assert ng.ask("七", dt.date(2027, 1, 4)) == ng.ASK and ng.ask("七", dt.date(2027, 1, 5)) == "" and ng.ask("十", DAY) == ""
+
+
 def test_media_that_disagree_block_the_chart():
     assert "別家寫的不一樣：下行情境 9%" in _why(SIZES, lambda n: [SOURCES["N4"]["text"]])
 
@@ -84,6 +132,7 @@ def test_the_drawing_never_stays_in_the_text():
     body, drafts = ng.take(f"**圖說**\n{SIZES}\n## 八、科技\n**甲公司**：內文")            # 寫錯位置也拿得掉,後面的段落要留著
     assert body.strip() == "## 八、科技\n**甲公司**：內文" and len(drafts) == 1
     assert ng.take(letter) == (letter, [])
+    assert ng.take(letter + "\n" + STEPS.splitlines()[1]) == (letter + "\n", [])                 # 兩個標頭都漏寫(外審 PR #145)
     assert ng.take(letter + "\n圖說\n沒有合適的") == (letter + "\n", [])
 
 
@@ -94,7 +143,8 @@ def test_a_record_never_fails():
 
 
 @pytest.mark.usefixtures("run")
-def test_the_trial_only_reaches_the_run_record(run):   # noqa: F811
+def test_the_trial_only_reaches_the_run_record(run, monkeypatch):   # noqa: F811
+    monkeypatch.setattr(ng, "LAST_DAY", dt.date.max)
     drawing = "\n\n圖說\n圖｜進度｜甲公司擴廠：還沒動工\n完成｜12/24｜宣布投資｜N1｜宣布投資"
     plain, _, first = run()
     text, report, model = run(Model(write=lambda p: Model()._write(p) + drawing))

@@ -316,6 +316,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`email_size`](../email_size.py) | 信件超過約 100KB 那天才精簡體育快訊 |
 | [`email_inline`](../email_inline.py) | 信件樣式全部寫在行內,靠繼承省大小 |
 | [`mail_design`](../mail_design.py) | 寄出去的那一份套上手機閱讀版型 |
+| [`mail_tidy`](../mail_tidy.py) | 寄出前最後的整理:只省標籤與樣式,看得到的字、連結與畫面不變 |
 | [`mail_charts`](../mail_charts.py) | 信裡的兩張小圖:一年裡的位置、漲跌家數 |
 | [`link_shorten`](../link_shorten.py) | 寄信前把還留著的 Google 新聞轉址換成原文網址 |
 | [`email_style_dictionary`](../email_style_dictionary.py) | 把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積 |

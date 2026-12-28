@@ -138,9 +138,9 @@ def test_trim_budget_measures_the_finished_mail(monkeypatch):
     monkeypatch.setattr(mr, "_RUN_MANIFEST", {})
     monkeypatch.setattr(mr, "_DEGRADED_STEPS", [])
     monkeypatch.setattr(mr, "_render_journals_html",
-                        lambda *a, **k: "JOURNAL_SENTINEL" + table(5, 70))
+                        lambda *a, **k: "JOURNAL_SENTINEL" + table(5, 110))
     # The fixture must exceed 95 KB with the optional table and fit without it
-    # (96.8 KB vs 77.7 KB, 2026-12-28: styles are inline, no mobile cell labels).
+    # (2026-12-28: optional end tags are dropped above 97 KB, so the table grew from 70 to 110 rows).
     html = mr.render_html(_golden_quotes(), {"error": "fixture"}, {"error": "fixture"},
                           "## 八、科技板塊脈動\n" + "測" * 24000, "2026-09-06", "每日報")
     assert "JOURNAL_SENTINEL" not in html

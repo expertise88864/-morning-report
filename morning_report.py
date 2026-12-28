@@ -11665,7 +11665,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"  加權指數昨收: {pred['last_close']}\n"
             f"  訊號: {signals_str}\n"
             f"  加權預測漲跌（敘述請一律引用此值）: {_cal_pct:+.2f}%\n"
-            f"  ★ 預測開盤點位: {pred['pred_open']} （參考區間 {pred['ci_lower']} ~ {pred['ci_upper']}）\n"
+            f"  ★ 預測開盤點位: {pred['pred_open']:,.0f} （參考區間 {pred['ci_lower']:,.0f} ~ {pred['ci_upper']:,.0f}）\n"
             f"  區間方法: {pred.get('interval_method', '資料缺失')}\n"
             f"  訊號共識: {pred['consensus']}（標準差 {pred.get('signal_std','—')}）"
         )

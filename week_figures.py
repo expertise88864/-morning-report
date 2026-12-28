@@ -41,17 +41,17 @@ def _name(row: dict) -> str:
 
 
 def stocks(rows: list, year: str, span: str) -> str:
-    """`rows`:week_overview.measure 的列。缺一週漲跌的列不畫。"""
-    rows = [r for r in rows if r["week"] is not None]
-    if len(rows) < 3:
+    """`rows`:week_overview.measure 的列。缺一週漲跌的列照列,長條留白、印「—」。"""
+    known = [r for r in rows if r["week"] is not None]
+    if len(known) < 3:
         return ""
-    scale, zero = _ruler([r["week"] for r in rows])
+    scale, zero = _ruler([r["week"] for r in known])
     body = f"<tr align=left {HEAD}><th width=29%>收盤</th><th></th><th width=19% align=right>一週</th><th width=21% align=right>{year}</th></tr>"
     for r in rows:
-        body += (f'<tr valign=top {ROW}>{_name(r)}<td style="padding-top:9px">{_bar(r["week"], scale, zero)}</td>'
+        body += (f'<tr valign=top {ROW}>{_name(r)}<td style="padding-top:9px">{_bar(r["week"], scale, zero) if r in known else ""}</td>'
                  f'<td align=right>{move(r["week"])}</td><td align=right>{move(r["ytd"], bold=False)}</td></tr>')
-    up, flat = sum(round(r["week"], 1) > 0 for r in rows), sum(not round(r["week"], 1) for r in rows)
-    down = len(rows) - up - flat
+    up, flat = sum(round(r["week"], 1) > 0 for r in known), sum(not round(r["week"], 1) for r in known)
+    down = len(known) - up - flat
     said = "全部上漲" if up == len(rows) else "全部下跌" if down == len(rows) else f"{up} 漲 {down} 跌"
     long = [r["ytd"] for r in rows if r["ytd"] is not None]
     rises = sum(v > 0 for v in long)
@@ -61,14 +61,13 @@ def stocks(rows: list, year: str, span: str) -> str:
 
 def others(rows: list, year: str) -> str:
     """利率、匯率、油金:單位不同,不共用一把尺,每列只和自己這一年的最低與最高比。"""
-    rows = [r for r in rows if r["week"] is not None]
     if len(rows) < 2:
         return ""
     body = f"<tr align=left {HEAD}><th width=29%>收盤</th><th align=center>一年低→高</th><th width=19% align=right>一週</th><th width=20% align=right>{year}</th></tr>"
     for r in rows:
         digits, unit = 0 if r["high"] >= 50 else 1, "%" if r["rate"] else ""
         word = _WORDS.get(r["key"])
-        extra = f'<div style="{_NOTE}">{word[r["week"] < 0]}</div>' if word and round(r["week"], 1) else ""
+        extra = f'<div style="{_NOTE}">{word[r["week"] < 0]}</div>' if word and round(r["week"] or 0, 1) else ""
         body += (f'<tr valign=top {ROW}>{_name(r)}'
                  f'<td style="padding:8px 3px 3px"><div style=background:{LINE}><div style="margin-left:{min(.93, r["place"]) * 100:.0f}%;width:7%;height:14px;background:{NAVY}"></div></div>'
                  f'<table role=presentation cellpadding=0 cellspacing=0 style="width:100%;{_NOTE}"><tr><td>{r["low"]:,.{digits}f}{unit}</td><td align=right>{r["high"]:,.{digits}f}{unit}</td></tr></table></td>'
@@ -159,5 +158,6 @@ def sectors(found: dict, total: float) -> str:
 
 def usual_day(closes: list) -> float | None:
     """過去一年加權單日漲跌幅的中位數。"""
-    moves = [abs(b[1] / a[1] - 1) * 100 for a, b in zip(closes[-253:], closes[-252:])]
+    year = closes[-253:]
+    moves = [abs(b[1] / a[1] - 1) * 100 for a, b in zip(year, year[1:])]
     return statistics.median(moves) if len(moves) > 100 else None

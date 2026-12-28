@@ -88,6 +88,12 @@ def test_the_official_days_decide_the_week_and_broken_parts_are_left_out():
     assert naps.count(wd.WAIT) == wd.RETRIES and set(naps) == {wd.PAUSE, wd.WAIT}      # 每次之間都要停,證交所會擋;補抓有上限
 
 
+def test_half_a_week_of_official_days_is_not_used(monkeypatch):
+    """跨月的那一週,第二個月沒抓到就分不出是休市還是缺資料。"""
+    monkeypatch.setattr(wd.tw_holidays, "CLOSED", frozenset())
+    assert wd.load(_exchange(), dt.date(2027, 1, 3), lambda s: None) == {}
+
+
 def test_a_refused_request_is_asked_once_more(monkeypatch):
     monkeypatch.setattr(wd, "RETRIES", 20)
     get, failed = _exchange(), []
@@ -120,6 +126,10 @@ def test_a_typhoon_day_is_closed_even_when_the_calendar_says_open():
     stormy = {k: v for k, v in TAIEX.items() if k != "2026-12-22"} | {"2026-12-23": (37271.13, 7300e8, -2249.56)}
     got = wd.load(_exchange(stormy), SUNDAY, lambda s: None)
     assert wd.shut(got, dt.date(2026, 12, 22)) and not wd.shut(got, dt.date(2026, 12, 23))
+    friday = {k: v for k, v in TAIEX.items() if k != "2026-12-24"}             # 最後一天臨時停市
+    got = wd.load(_exchange(friday), SUNDAY, lambda s: None)
+    assert wd.shut(got, dt.date(2026, 12, 24)) and got["last"] == "2026-12-23"
+    assert wo.Overview(_closes(), got, [], SUNDAY, _closed).stocks[0]["last"] == "2026-12-23"
     assert not wd.shut({}, dt.date(2026, 12, 22)) and wd.shut({}, dt.date(2026, 12, 25))
 
 
@@ -187,6 +197,9 @@ def test_a_missing_base_day_prints_a_dash_instead_of_using_the_day_before():
     view = _view(closes=closes)
     assert next(r for r in view.stocks if r["key"] == "GSPC")["week"] is None
     assert "標普 500：12/24 收 104，一週漲跌沒有資料" in "\n".join(view.facts())
+    assert "104<" in dict(view.figures())["股市這一週"] and ">—<" in dict(view.figures())["股市這一週"]      # 換成圖之後那一列還在
+    closes["10Y"] = [r for r in closes["10Y"] if r[0] != "2026-12-18"]
+    assert "美債 10 年期" in dict(_view(closes=closes).figures())["利率、匯率、油金"]
     closes["GSPC"] = closes["GSPC"][:-1]                                    # 最後一天沒有收盤:整列不寫
     assert not [r for r in _view(closes=closes).stocks if r["key"] == "GSPC"]
 
@@ -249,7 +262,31 @@ FACTS = ["加權指數：12/24 收 38,040.02，一週 −1.0%，今年 +31.3%", 
     ("台股 12/22 跌 853 點，費半當晚跌 4.6%。", ""), ("費半一週跌 8.8%。", "8.8%"), ("台股 12/23 漲 3.6%。", "3.6%"), ("費半跌 12%。", "12%"),
     ("若費半跌破 5%，要小心。", ""), ("台股大跌，主計總處說今年成長率 13.54%。", ""), ("加權指數 5 日平均誤差 1.4%。", ""), ("費半跌 3.1%。", ""), ("加權一週跌 397.36 點。", "")])
 def test_market_numbers_must_match_the_program(sentence, bad):
-    assert wc.wrong_number(sentence, wc.known_numbers(FACTS), "費半盤中一度跌 3.1%") == bad
+    assert wc.wrong_number(sentence, wc.known_numbers(FACTS), "費半盤中一度跌 3.1%\n台股跌 3.6%\n加權漲 12%") == bad
+
+
+@pytest.mark.parametrize("said, bad", [("台股漲 9.9%。", "9.9%"), ("費半漲 9.9%。", ""), ("台股跌 8.8%。", ""), ("費半跌 8.8%。", "8.8%"), ("費半漲 7.7%。", "7.7%")])
+def test_each_number_in_a_headline_belongs_to_the_nearest_market(said, bad):
+    """外審第二輪:同一個標題寫兩個市場,漲跌不可以互相借用;標題看不出方向的也不放行。"""
+    assert wc.wrong_number(said, {}, "台股跌 8.8% 費半漲 9.9%\n費半震盪 7.7%") == bad
+
+
+def test_the_taiwan_dollar_moves_against_the_quote():
+    facts = wc.known_numbers(["美元兌台幣：12/25 收 32.94，一週 +0.3%，今年 +4.8%"])
+    said = {t: wc.wrong_number(t, facts, "") for t in ("台幣本週貶 0.3%。", "美元兌台幣本週升 0.3%。", "台幣本週升 0.3%。", "台幣收 32.94 元，今年貶 4.8%。")}
+    assert [k for k, v in said.items() if v] == ["台幣本週升 0.3%。"]
+
+
+def test_a_reversed_move_is_caught_even_though_the_prompt_holds_the_number(monkeypatch):
+    sp._NOW["view"] = _view()
+    prompt = "<UNTRUSTED_SOURCE_DATA>\n  ・費半跌 9.9%\n" + "\n".join(f"  ・{f}" for f in sp.facts()) + "\n</UNTRUSTED_SOURCE_DATA>"
+    said = sp.checked("### 改變看法的三件事\n- **甲**：加權 12/23 上漲 3.6%。台股漲 9.9%。加權 12/23 跌 3.6%。", prompt, SUNDAY)
+    assert "上漲 3.6%" not in said and "9.9%" not in said and "跌 3.6%" in said
+
+
+def test_the_usual_day_is_not_zero_when_history_is_short():
+    closes = [(str(i), 100.0 * (1.01 if i % 2 else 1)) for i in range(150)]
+    assert wf.usual_day(closes) == pytest.approx(1.0, abs=.02) and wf.usual_day(closes[:50]) is None
 
 
 def test_only_the_wrong_sentence_is_dropped(capsys):
@@ -261,6 +298,9 @@ def test_release_weekdays_come_from_the_official_calendar(monkeypatch):
     when = dt.datetime(2026, 12, 23, 21, 30, tzinfo=dt.timezone(dt.timedelta(hours=8)))
     monkeypatch.setattr(wc.econ_dates, "_table", lambda: [("CPI", when)])
     assert wc.releases("週五公布的 CPI 高於預期，週五台股休市。", SUNDAY) == "週三公布的 CPI 高於預期，週五台股休市。"
+    assert wc.releases("週五美國公布 CPI；週五美國勞工部發布 12 月 CPI。", SUNDAY) == "週三美國公布 CPI；週三美國勞工部發布 12 月 CPI。"
+    same = "週四台股消化昨晚公布的 CPI 後反彈，市場週一等待 CPI 公布。"
+    assert wc.releases(same, SUNDAY) == same                                  # 市場反應的日子不改
     assert wc.releases("上週五的 CPI；台灣 CPI 週五公布。", SUNDAY) == "上週五的 CPI；台灣 CPI 週五公布。"
 
 

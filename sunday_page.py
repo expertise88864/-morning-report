@@ -66,6 +66,8 @@ def checked(text: str, prompt: str, today: dt.date) -> str:
     """模型寫的回顧:數字與數據公布日先核對。下週的門檻是假設,不核對。"""
     parts, known = week_checks.split(week_review.readable(text)), facts()
     source = prompt.partition("<UNTRUSTED_SOURCE_DATA>")[2].partition("</UNTRUSTED_SOURCE_DATA>")[0]
+    for fact in known:                                  # 程式自己的行情不算報導:只看數字會讓寫反方向的句子過關
+        source = source.replace(fact, "")
     for name in parts:
         if name != week_checks.AHEAD:
             parts[name] = week_checks.releases(week_checks.numbers(parts[name], known, source) if known else parts[name], today)

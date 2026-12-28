@@ -83,6 +83,8 @@ def test_a_month_written_in_the_source_wins_over_the_publication_month():
         assert ng._said_days(length, pub) == set(), length
     for said in ("在12月21日的會議通過", "12月21日後生效", "12月20日至21日的會議", "12月20至21日的會議"):
         assert (2026, 12, 21) in ng._said_days(said, pub), said
+    for said in ("自12月10日起20日內完成審查", "12月10日起20日完成", "12月10日後20日生效", "12月10日，20日內完成"):
+        assert ng._said_days(said, pub) == {(2026, 12, 10)}, said
     told = {"text": "x", "day": "2026-12-22"}
     assert ng._date("11/21", "下議院上個月21日通過", told) == dt.date(2026, 11, 21)
     for shown, quote in (("12/21", "下議院11月21日通過"), ("12/21", "下議院去年12月21日通過"), ("2028/3", "2028年底前評估,2027年3月開會")):

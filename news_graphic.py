@@ -106,7 +106,7 @@ def _quoted(number: str, quote: str, look) -> tuple[str, dict]:
 
 _DAY = re.compile(r"(?:(?<!\d)(20\d\d)年)?(?:(?<!\d)(\d{1,2})月)?(?:(?<![\d.])(\d{1,2})(?:日|(?=[至到、~-]\d{1,2}日)))?")
 #: 沒寫月份時,「為期20日」「約20日」「20日內」「20日線」「20日的審查」是天數,不是日期
-_SPAN_BEFORE = re.compile(r"(?:為期|歷時|長達|連續|至少|超過|[共滿約近逾達])$")
+_SPAN_BEFORE = re.compile(r"(?:為期|歷時|長達|連續|至少|超過|[共滿約近逾達起後])$")
 _SPAN_AFTER = re.compile(r"內|後|以內|以上|以後|之內|之後|之久|均|線|移動|的")
 
 
@@ -117,7 +117,8 @@ def _said_days(quote: str, pub: dt.date) -> set:
         year, month = int(m[1] or year), int(m[2] or month)
         if not m[3]:
             continue
-        if m[2] or before[0] != m.start() - 1:        # 「10至20日」的後半跟著前半判斷
+        linked = before[0] == m.start() - 1 and quote[before[0]] in "至到、~-"
+        if m[2] or not linked:                        # 「10至20日」的後半跟著前半判斷
             before = (0, bool(m[2]) or not (_SPAN_BEFORE.search(quote[:m.start()]) or _SPAN_AFTER.match(quote, m.end())))
         before = (m.end(), before[1])
         if before[1]:

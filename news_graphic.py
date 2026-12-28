@@ -104,10 +104,15 @@ def _quoted(number: str, quote: str, look) -> tuple[str, dict]:
     return flat, source
 
 
+#: 「120日」「為期20日」「20日內」「20日線」是天數,不是日期
+_DAY = re.compile(r"(?:(?<!\d)(20\d\d)年)?(?:(?<!\d)(\d{1,2})月)?(?:(?<![\d.])(?<!為期)(?<!歷時)(?<!長達)(?<!連續)(?<!至少)(?<!超過)(?<![共滿約近逾達])"
+                  r"(\d{1,2})(?:日(?!內|後|以內|以上|以後|之內|之後|之久|均|線|移動|的)|(?=[至到、~-]\d{1,2}日)))?")
+
+
 def _said_days(quote: str, pub: dt.date) -> set:
     """原句寫到的每一天 (年, 月, 日)。沒寫月、年的,沿用同一句前面寫過的;前面也沒有才由發布日推。"""
     out, year, month = set(), 0, 0
-    for m in re.finditer(r"(?:(20\d\d)年)?(?:(\d{1,2})月)?(?:(\d{1,2})(?:日|(?=[至到、~-]\d{1,2}日)))?", quote):
+    for m in _DAY.finditer(quote):
         year, month = int(m[1] or year), int(m[2] or month)
         if m[3]:
             at = month or pub.month
@@ -174,8 +179,22 @@ def _progress(rows: list, look, today: dt.date) -> list:
     return out
 
 
-def _words(name: str) -> list:
-    return re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]{2,}", _flat(name).replace("年", ""))
+def _words(name: str) -> set:
+    """名稱裡認得出對象的字:英文、兩字以上的中文、數字;只有單字(美、日)時就用單字。"""
+    name = _flat(name).replace("年", "")
+    long = set(re.findall(r"[A-Za-z]+|[\u4e00-\u9fff]{2,}", name))
+    return (long or set(re.findall(r"[\u4e00-\u9fff]", name))) | set(_numbers(name))
+
+
+def _belongs(before: str, mine: set, others: set) -> bool:
+    """`before` 是數字前面那一小段:自己的字都要在,而且最靠近數字的是自己、不是別列的名稱。"""
+    def last(word: str) -> tuple:
+        found = [(m.end(), len(word)) for m in re.finditer(rf"(?<!\d){re.escape(word)}(?!\d)" if word[0].isdigit() else re.escape(word), before)]
+        return max(found, default=(-1, 0))
+    own = mine - others
+    if not own or any(last(w)[0] < 0 for w in mine):
+        return False
+    return max(map(last, own)) > max(map(last, others - mine), default=(-1, 0))
 
 
 def _compare(rows: list, look, rivals) -> list:
@@ -193,9 +212,7 @@ def _compare(rows: list, look, rivals) -> list:
             raise Bad(f"原句沒有「{value}{unit}」")
         # 名稱要緊接在這個數字前面:中間不可隔著另一個同單位的數字、句號,或別列的名稱
         before = re.split(rf"\d+(?:\.\d+)?{re.escape(_flat(unit))}|[。;；]", plain[:at.start()])[-1]
-        nearest = max((before.rfind(w) for w in mine), default=-1)
-        if (any(w not in before for w in mine) or any(n not in _numbers(before) for n in _numbers(name))
-                or (mine and any(before.rfind(w) > nearest for theirs in names for w in theirs if w not in mine))):
+        if not _belongs(before, mine, set().union(*(n for n in names if n is not mine))):
             raise Bad(f"{value}{unit} 前面說的不是「{name}」")
         core = max(re.findall(r"[A-Za-z]{2,}|[\u4e00-\u9fff]{2,}", name) or [""], key=len)
         for other in rivals(number) if core else ():

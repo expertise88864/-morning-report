@@ -289,7 +289,7 @@
    "watch_id": "w228",
    "status": "open",
    "created": "2026-12-24",
-   "last_reviewed": "2026-12-28",
+   "last_reviewed": "2026-12-29",
    "deadline": "2026-12-29"
   },
   {
@@ -301,7 +301,7 @@
    "watch_id": "w230",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "2026-12-28",
+   "last_reviewed": "2026-12-29",
    "deadline": "2026-12-30"
   },
   {
@@ -313,7 +313,7 @@
    "watch_id": "w231",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "2026-12-28",
+   "last_reviewed": "2026-12-29",
    "deadline": "2026-12-30"
   },
   {
@@ -325,19 +325,7 @@
    "watch_id": "w233",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "",
-   "deadline": "2027-01-02"
-  },
-  {
-   "trigger": "週一加權能否守住 38,000 點、成交能否維持 5,500 億元以上（觀察期：5 天內）",
-   "trigger_full": "週一加權能否守住 38,000 點、成交能否維持 5,500 億元以上（觀察期：5 天內）",
-   "trigger_key": "ta8799168d4484a10",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w234",
-   "status": "open",
-   "created": "2026-12-28",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-29",
    "deadline": "2027-01-02"
   },
   {
@@ -349,51 +337,75 @@
    "watch_id": "w235",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-29",
    "deadline": "2027-01-02"
+  },
+  {
+   "trigger": "加權指數今日開盤是否落在預估 38,104 點附近，並收盤站上 38,000 點（觀察期：今日）",
+   "trigger_full": "加權指數今日開盤是否落在預估 38,104 點附近，並收盤站上 38,000 點（觀察期：今日）",
+   "trigger_key": "t9a9f8045864ff084",
+   "why": "",
+   "horizon": "intraday",
+   "watch_id": "w236",
+   "status": "open",
+   "created": "2026-12-29",
+   "last_reviewed": "",
+   "deadline": "2026-12-30"
+  },
+  {
+   "trigger": "2330 能否在 5 日內站上 2,155 元，確認 ADR 偏多傳導（觀察期：5 天內）",
+   "trigger_full": "2330 能否在 5 日內站上 2,155 元，確認 ADR 偏多傳導（觀察期：5 天內）",
+   "trigger_key": "ta93dc81504f43e4c",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w237",
+   "status": "open",
+   "created": "2026-12-29",
+   "last_reviewed": "",
+   "deadline": "2027-01-03"
+  },
+  {
+   "trigger": "費城半導體指數能否站上 10,050 點，帶動半導體類股回穩（觀察期：5 天內）",
+   "trigger_full": "費城半導體指數能否站上 10,050 點，帶動半導體類股回穩（觀察期：5 天內）",
+   "trigger_key": "tdc3d4fa5280c8930",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w238",
+   "status": "open",
+   "created": "2026-12-29",
+   "last_reviewed": "",
+   "deadline": "2027-01-03"
   }
  ],
- "watch_seq": 235,
+ "watch_seq": 238,
  "legacy_report": {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電 CoPoS 面板級封裝設備投資 2027 年啟動**：台積電（2330，全球晶圓代工龍頭）已就面板級封裝 CoPoS 與材料、零組件及設備廠展開製程測試，業內預計 2028 年前後量產、相關設備投資 2027 年大規模啟動。方形面板能容納更多封裝單元，面積利用率優於圓形晶圓，並帶動曝光、鍵合、電鍍與檢測設備需求。英特爾同樣規劃 2027 年擴大面板級封裝產能，兩家量產時間只差約一年；台積電能否拉開與英特爾、中芯的差距，要看良率與設備到位速度。接下來看：2027 年上半年的設備訂單與供應商測試進度。 [B 級・信心:中低]　[鉅亨網](https://news.google.com/rss/articles/CBMiT0FVX3lxTFB2UG82N1dlSTA1WGFjRk5ybE1aYXEyamFGeEFfSGtyVEVBQTFWa3Zua083a0pVakRMMTVpWHg3c3hkODBmRFdJOHVQSjg1bm8?oc=5)",
+    "statement": "**高盛調高台積電目標價至 3,500 元，ADR 目標價 700 美元**：高盛維持台積電買進評等，將 2330 目標價由 3,300 元上修至 3,500 元，ADR 目標價從 660 美元調高至 700 美元。這與漲價傳聞同樣指向台積電 2027 年定價能力，但外資 30 日仍賣超 2330 達 16.4 萬張，昨日也賣超 806 張。目標價上修尚未扭轉外資籌碼流向。接下來看：1 月 14 日法說會前外資賣超是否收斂。 **[A 級・信心:中]**　[ETtoday 財經](https://finance.ettoday.net/news/3295712)",
     "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB2UG82N1dlSTA1WGFjRk5ybE1aYXEyamFGeEFfSGtyVEVBQTFWa3Zua083a0pVakRMMTVpWHg3c3hkODBmRFdJOHVQSjg1bm8?oc=5"
+     "https://finance.ettoday.net/news/3295712"
     ]
    },
    {
-    "statement": "**記憶體漲價推升消費電子售價，HBM 排擠效應擴散**：Circana 數據顯示美國平板價格四年上漲 28%、筆電漲 14%，Xbox Series X 數位版已上調 300 美元至 750 美元；學者估算記憶體漲價約占電子產品成本漲幅的八成。生產同容量 HBM（高頻寬記憶體，堆疊在 AI 晶片上提供頻寬）所需矽晶圓約是消費級記憶體的 3 倍，廠商把產能轉往資料中心產品，排擠效應至少延續到資料中心拉貨減速。這與上一條 HBM4E 提前量產同向，都把產能往伺服器端推。反向訊號是歐美 PC 通路庫存已比正常水準高出 40% 至 70%。接下來看：美光資料中心營收占比與通路庫存去化速度。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6705950)",
+    "statement": "**長鑫存儲遭美國防部除名，美光與 SK 海力士 ADR 盤中跌 3% 至 5%**：美國國防部在聯邦公報預先公開文件，決定將中國最大 DRAM（動態隨機存取記憶體）廠長鑫存儲移出中國軍事企業名單，29 日正式刊登，美光（MU，美國記憶體廠）與 SK 海力士（韓國記憶體廠）ADR 盤中跌 3% 至 5%。長鑫第三季全球 DRAM 營收市占 9%，高於去年同期 5%，南亞科（2408，台灣 DRAM 廠）僅 2%，對台廠偏競爭壓力而非轉單利多。接下來看：12 月 29 日聯邦公報正式刊登後，長鑫是否再依其他理由列入名單。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6707191)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6705950"
+     "https://news.cnyes.com/news/id/6707191"
     ]
    },
    {
-    "statement": "**小摩估 ASIC 占 AI 算力部署逾五成，散熱廠先受惠**：摩根大通統計尖端 AI 實驗室已宣布、2026 年之後規劃部署的算力協議約 43.86GW，客製晶片（ASIC）陣營合計占 52.4%，約為輝達 GPU 的 1.9 倍。要注意這是規劃部署容量，不是輝達的實際出貨市占；小摩估輝達 2026 年出貨市占仍達 65% 至 75%。訂單分割效果先反映在散熱端：奇鋐第四季營收預估季增雙位數，雙鴻本月 ASIC 單月營收比重將升至 20% 至 30%，兩家廠商明年 ASIC 貢獻都將超過 GPU。這與上一條 HBM 產能吃緊一樣，反映雲端業者採購重心分散到客製方案，但晶圓代工與先進封裝的訂單仍會留在台灣。接下來看：雙鴻明年 ASIC 營收是否如預期過半。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6705441) [原文](https://news.cnyes.com/news/id/6705010)",
+    "statement": "**經濟部矽光子國家隊成軍，上詮切入台積電 CPO 生態系**：經濟部 28 日攜手 20 家台廠發表 3.2Tbps 矽光子（用半導體製程做光通訊）模組，上詮（3363，光通訊連接器廠）切入台積電 COUPE 與 CPO（共同封裝光學）生態系。全球光傳輸市場估從今年 8,600 億元增至 2031 年 1.7 兆元，但這是長期目標，還不是台廠今年營收。接下來看：2029 年 12.8Tbps 模組目標是否如期完成。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6706722) [自由財經](https://ec.ltn.com.tw/article/paper/1784019)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6705441",
-     "https://news.cnyes.com/news/id/6705010"
+     "https://news.cnyes.com/news/id/6706722",
+     "https://ec.ltn.com.tw/article/paper/1784019"
     ]
    },
    {
-    "statement": "**OCS 全光交換器接棒，智邦、啟碁卡位**：花旗預估 2030 年全球商用全光交換器（OCS，用反射鏡或液晶直接切換光路，不經電訊號轉換）市場達 110 億美元，Lumentum 揭露在手訂單突破 4 億美元。OCS 功耗可壓到傳統封包交換器的 10% 以下，台灣由智邦透過併購韓國 InLC 取得液晶切換技術，啟碁則在 OCP 峰會展示自家全光交換器。但目前全球約 95% 出貨集中在 Google，對網通廠營收的實質貢獻要等微軟、Meta 等公開大規模導入，或輝達在 2027 年 GTC 確認 2028 年 Feynman 平台採用。接下來看：輝達明年 GTC 對 OCS 的態度。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6704499)",
+    "statement": "**美銀砍輝達目標價至 180 美元，2027 首選晶片股排除輝達**：美銀將輝達（NVDA，全球 AI GPU 龍頭）目標價由 280 美元下修至 180 美元，降幅 36%，仍維持買進，2027 年首選改列博通（AVGO，客製化 AI 晶片廠）、美光等五檔。美銀認為 AI 資本支出 2027 年初可能放緩，費半還可能再跌至 8,000 至 8,500 點。輝達評價修正可能擴散到 2330 與 AI 供應鏈，但台積電漲價與 97% 利用率可部分緩衝。接下來看：2027 年第一季費半是否落底。 **[A 級・信心:中]**　[鉅亨網](https://news.cnyes.com/news/id/6707175)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6704499"
-    ]
-   },
-   {
-    "statement": "**墨西哥提議改變伺服器報關，把對美順差轉到台灣**：墨西哥官員已與台灣政府代表及鴻海、緯創、緯穎等業者會談，提議台灣零組件價值仍計入美國自台灣進口，僅小部分整機價值算在墨西哥帳上。美國前 10 個月對墨商品逆差突破 2,000 億美元，電腦與伺服器一類就占 10 月逆差約四分之三，墨方因此想把部分逆差記到別國。台灣 10 月對美順差已創下 276 億美元紀錄，一旦報關方式改變，鴻海、廣達等墨西哥組裝廠未必直接多繳稅，但台灣整體對美關稅曝險會上升；目前仍是提案。接下來看：台美墨三方是否進入正式談判。 [B 級・信心:中低]　[經濟日報](https://news.google.com/rss/articles/CBMiWkFVX3lxTE9jTldOMVdlYjVPMk9OcS1mcUhQLTFnSlpELW1tSnBZVXo4RVN6Y2piZXYwOGlicUhleUFIV010emJuTktBM0JaS1BlLXNPSDFvQUh0Q3g4RTBHZ9IBX0FVX3lxTE44Skd2d1lxdkVGRUQwZDFxM1NNalBJZnprWC1YZHd4dWRXbTMweDB1WlVyanNNTVpIMkZ1VFJZektqcFpvNWFsY24xcWxySHFKNU9mbXZuMTkwNVFvQU1F?oc=5)",
-    "source_urls": [
-     "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9jTldOMVdlYjVPMk9OcS1mcUhQLTFnSlpELW1tSnBZVXo4RVN6Y2piZXYwOGlicUhleUFIV010emJuTktBM0JaS1BlLXNPSDFvQUh0Q3g4RTBHZ9IBX0FVX3lxTE44Skd2d1lxdkVGRUQwZDFxM1NNalBJZnprWC1YZHd4dWRXbTMweDB1WlVyanNNTVpIMkZ1VFJZektqcFpvNWFsY24xcWxySHFKNU9mbXZuMTkwNVFvQU1F?oc=5"
-    ]
-   },
-   {
-    "statement": "【航運｜全球】**SCFI 連 5 紅，貨櫃三雄年底順風**：上海出口集裝箱運價指數連 5 紅，報導把這波定調為耶誕行情，長榮（2603，全球大型貨櫃航商）、陽明（2609，官股背景貨櫃航商）與萬海（2615，亞洲區間航商）年底營運看旺。耶誕前季節性拉貨是主要解釋，供給面收縮目前沒有資料支撐，年後運價能否守住才是關鍵。接下來看：1 月初 SCFI。 **[B 級・信心:低]**　[CTWANT](https://news.google.com/rss/articles/CBMiT0FVX3lxTFBTc3FNOXZRVE1Hd19xN09CQ25rdXBWRjVIVFN2NGtGcHowMFpfVFR3QjJtcmZZdWxmUmhDOWEtZXZxb0hHOUx4SUxzLUlXb1HSAVRBVV95cUxPRF85dC1tdHFFQVNQSlI4NHpvTGdON3VQTDg4Z0JJaHBvSXo5bFVkUnBjNDhqXy1NUGhuRFp1T0JobXVURlN6cFc5VHJzZGF6WGw4Vlo?oc=5)",
-    "source_urls": [
-     "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBTc3FNOXZRVE1Hd19xN09CQ25rdXBWRjVIVFN2NGtGcHowMFpfVFR3QjJtcmZZdWxmUmhDOWEtZXZxb0hHOUx4SUxzLUlXb1HSAVRBVV95cUxPRF85dC1tdHFFQVNQSlI4NHpvTGdON3VQTDg4Z0JJaHBvSXo5bFVkUnBjNDhqXy1NUGhuRFp1T0JobXVURlN6cFc5VHJzZGF6WGw4Vlo?oc=5"
+     "https://news.cnyes.com/news/id/6707175"
     ]
    }
   ]

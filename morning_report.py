@@ -21268,17 +21268,17 @@ def _note_analysis_capped(diag: dict) -> None:
 
 
 # 超標時的預設犧牲優先序(先移除最前者;依使用者指定:政策→醫界→醫學文獻→五檔觀察,
-# 其後才是低價值卡片,Podcast 與體育殿後、萬不得已才動)。
+# 其後才是低價值卡片,Podcast 殿後、萬不得已才動)。
 _TRUNCATE_SECTIONS = ("journals", "top5",
-                      "event_timeline", "model_evidence", "sports", "podcast")
+                      "event_timeline", "model_evidence", "podcast")
 _TRUNCATE_LABELS = {"journals": "醫學文獻",
                     "top5": "五檔觀察", "event_timeline": "事件連續劇",
-                    "model_evidence": "模型實證", "sports": "體育", "podcast": "Podcast"}
+                    "model_evidence": "模型實證", "podcast": "Podcast"}   # 體育不在內:2026-12-28 使用者要求一律保留
 
 
 def _truncate_order() -> list[str]:
     """整塊移除的優先序。可用環境變數 EMAIL_TRUNCATE_ORDER(逗號分隔 key)覆寫,
-    例:'journals,top5,sports,podcast'。
+    例:'journals,top5,podcast'。
     env 指定者優先,未列入者沿用預設相對順序接在後面(確保涵蓋全部區塊、不漏)。"""
     raw = os.environ.get("EMAIL_TRUNCATE_ORDER", "").strip()
     if not raw:
@@ -22329,8 +22329,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                 was_present, smart_money_html = bool(smart_money_html), ""
                 smart_money_heading_html = ""  # 名單被剪掉時,段落標題不可留著冒充有名單
                 sector_rotation_html = ""
-            elif key == "sports":
-                was_present, sports_html = bool(sports_html), ""
             elif key == "journals":
                 was_present, journals_html = bool(journals_html), ""
             elif key == "model_evidence":

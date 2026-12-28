@@ -212,20 +212,16 @@ def test_both_mail_renderers_qualify_delivered_hedge_attribution(monkeypatch):
 
 
 def test_render_html_size_guard_truncates_low_priority(monkeypatch):
-    """trim 模式:超標時依優先序移除;體育在政策/醫界/文獻/五檔之後才砍。"""
+    """trim 模式:一直超標也不刪體育(2026-12-28 使用者),其他可刪的照舊移除。"""
     monkeypatch.setenv("EMAIL_OVERFLOW_MODE", "trim")
-    # 內容敏感估算器:只要還含體育區塊就判超標,移除後即降回門檻內 → 驗證順序與停手
-    monkeypatch.setattr(
-        mr, "_estimated_email_kb",
-        lambda h: 120.0 if "中華職棒 最新賽果" in h else 80.0)
-    quotes = {**_full_quotes(), "SPORTS": {"news": {}, "cpbl_scores": [
+    monkeypatch.setattr(mr, "_estimated_email_kb", lambda h: 120.0)
+    quotes = {**_full_quotes(), "PODCAST_DIGEST": _podcast_episodes(2), "SPORTS": {"news": {}, "cpbl_scores": [
         {"away": "統一", "home": "味全", "away_score": 5, "home_score": 3,
          "winner": "away", "date": "06/14"}]}}
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"},
                           "## 測試分析", "2026-05-14 (Wed)", "每日報")
-    assert "為避免 Gmail 截斷" in html and "體育" in html
-    assert "醫學文獻" not in html and "Podcast" not in html   # 砍到體育就停,沒續砍
-    assert "中華職棒 最新賽果" not in html                    # 體育確實被移除(closure 重組生效)
+    assert "已暫略:Podcast" in html and "EPMARK0" not in html   # 可刪的照舊移除(closure 重組生效)
+    assert "中華職棒 最新賽果" in html and "味全" in html       # 體育完整留著
     # 核心永不被剪
     assert "市場數字" in html and "開盤預估" in html and "台積電" in html
 

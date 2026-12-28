@@ -712,15 +712,15 @@ def test_estimated_email_kb_measures_decoded_html():
     assert abs(mr._estimated_email_kb("中" * 1024) - 3.0) < 0.05
 
 
-def test_truncate_default_order_protects_podcast_and_sports():
-    """預設犧牲序依使用者指定:文獻/五檔先砍、Podcast/體育殿後。
+def test_truncate_default_order_protects_podcast_and_never_sports():
+    """預設犧牲序依使用者指定:文獻/五檔先砍、Podcast 殿後;體育一律保留(2026-12-28)。
     (2026-08-07:政策/醫界卡整組移除,不再出現在犧牲序。)"""
     order = mr._truncate_order()
     assert "policy" not in order and "medical" not in order
-    assert order[-1] == "podcast" and order[-2] == "sports"
-    # 醫學文獻/五檔 都排在 體育/Podcast 之前
+    assert order[-1] == "podcast" and "sports" not in order
+    # 醫學文獻/五檔 都排在 Podcast 之前
     for k in ("journals", "top5"):
-        assert order.index(k) < order.index("sports") < order.index("podcast")
+        assert order.index(k) < order.index("podcast")
 
 
 def test_render_worldcup_marks_advancing_top2():

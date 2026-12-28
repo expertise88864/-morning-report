@@ -136,20 +136,21 @@ def accuracy(blocks: list) -> list:
     at = next((i for i, b in enumerate(blocks) if b.name == "h4" and b.text().startswith("開盤預估怎麼算")), None)
     if at is None:
         return blocks
-    said = next((b for b in blocks[at + 1:] if _ERROR.search(b.text()) and all(isinstance(k, str) for k in b.kids)), None)
+    said = next((b for b in blocks[at + 1:] if _ERROR.search(b.text().replace("\xa0", " ")) and all(isinstance(k, str) for k in b.kids)), None)
     moved = next((b for b in blocks[at + 1:] if _CHANGE.match(b.text().replace("\xa0", " "))), None)
     if said is None or moved is None:
         return blocks
-    found = _ERROR.search(said.text())
+    text = said.text().replace("\xa0", " ")
+    found = _ERROR.search(text)
     change = _CHANGE.match(moved.text().replace("\xa0", " "))
     errors = dict(x.rsplit(" ", 1) for x in found[1].split("、") if x)
     changes = {_CALLED.get(name.strip(), name.strip()): value for name, value in (x.strip().rsplit(" ", 1) for x in change[1].split("・") if x.strip())}
     if set(errors) != set(changes):
         return blocks
-    said.kids = [said.text().replace(found[0], "")]
+    said.kids = [text.replace(found[0], "")]
     rows = [_tr([_left(name), _td(errors[name]), _td(changes[name])]) for name in errors]
     spot = blocks.index(moved)
-    blocks[spot:spot + 1] = [_table([("", "34%", "left"), ("上一個交易日的誤差", "36%", "right"), ("較上次報告預測", "30%", "right")], rows)] + (
+    blocks[spot:spot + 1] = [_table([("", "34%", "left"), ("上一個交易日<br>的誤差", "33%", "right"), ("較上次<br>報告預測", "33%", "right")], rows)] + (
         [_note(f"基準 {change[2]}")] if change[2] else [])
     return blocks
 
@@ -216,6 +217,8 @@ _ODDS = re.compile(r"(.+?) ([\d.]+%)(?:\((.*?)pp\))?$")
 def polymarket(blocks: list) -> list:
     """Fed 幾次會議排成一張對照表,可以上下比;其他題目機率與變化各自對齊。"""
     table, fed, other = _first_table(blocks), [], []
+    if "本週回顧" in table.text():               # 週日每題多一行一週變化,放不進對照表
+        return blocks
     for row in table.all("tr"):
         name, odds = row.tags()
         link = name.all("a")[0]
@@ -248,7 +251,7 @@ def polymarket(blocks: list) -> list:
     blocks[at:at + 1] = out
     for block in blocks:
         if block.name == "div" and block.text().startswith("括號為較昨日變化"):
-            block.kids = [("底色是機率最高的結果；– 表示來源沒有列出這個選項。" if fed else "") + "小字是較昨日變化，單位為百分點（pp）。"]
+            block.kids = [("底色是機率最高的結果；– 是機率較低、沒有列出的選項。" if fed else "") + "小字是較昨日變化，單位為百分點（pp）。"]
     return blocks
 
 
@@ -349,7 +352,7 @@ def sports(blocks: list) -> list:
                 games.append(more)
                 todo.pop(0)
             days = {g[0] for g in games}
-            _say(out, "勝率由賭盤換算，單位 %" if len(days) > 1 else f"{days.copy().pop()}　勝率由賭盤換算，單位 %")
+            _say(out, "勝率單位 %" if len(days) > 1 else f"{days.copy().pop()}　勝率單位 %")
             out.append(_games(games, "勝率", len(days) > 1))
         elif title is not None and "冠軍盤" in title.text() and title.css.get("font-weight") == "700":
             group = [block]
@@ -404,19 +407,24 @@ def priced(blocks: list) -> list:
 #: 段名開頭 → (重排, 刻意拿掉的字, 同一個整數可不可以合併成一次)
 PARTS = {
     "天氣": (weather, "", False),
-    "一分鐘版": (forecast, "", False),
+    "一分鐘版": (forecast, "（）", False),
     "接下來的日子": (dates, "", True),
     "市場數字": (market, "", False),
-    "預測市場": (polymarket, "括號 (↓↑0)", True),
-    "台股波段": (ranking, "vs強勢轉弱/只有的日子", False),
-    "體育": (sports, "@：()", False),
+    "預測市場": (polymarket, "括號代表 (↓↑0)", True),
+    "台股波段": (ranking, "vs強勢轉弱/只有的日子共個交易：（）", False),
+    "體育": (sports, "@：()賭盤", False),
     "市場已經押多少": (priced, "什麼才：", False),
 }
 
 
+def _apart(node: Node) -> str:
+    """每一小段字中間隔開:相鄰兩格的數字不可黏成一個。"""
+    return "".join(_apart(k) if isinstance(k, Node) else "" if k.startswith("<") else f"{k} " for k in node.kids)
+
+
 def _facts(blocks: list, merge: bool) -> tuple[Counter, set]:
     """數字(連次數)與出現過的字。日期本來就要合併;`merge` 時整數也可以,百分比與小數仍要逐個都在。"""
-    text = re.sub(r"[\s\u00a0,、；・　]|&nbsp;", " ", "".join(b.text() + " " for b in blocks).replace("−", "-").replace(",", ""))
+    text = re.sub(r"[\s\u00a0,、；・　]|&nbsp;", " ", "".join(map(_apart, blocks)).replace("−", "-").replace(",", ""))
     plain = re.sub(r"\d{1,2}/\d{1,2}", " ", text)
     numbers = re.findall(r"\d+\.\d+|\d+(?=%)" if merge else r"\d+(?:\.\d+)?", plain)
     return Counter(numbers), set(re.findall(r"\d{1,2}/\d{1,2}|\d+(?:\.\d+)?|[^\s\d.%]", text))

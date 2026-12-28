@@ -1,8 +1,9 @@
 """寄出去的那一份套上手機閱讀版型(2026-12-28 使用者:「在手機gmail上不好閱讀…前端UIUX全面優化」)。
 
 各區塊的渲染函式照舊,存檔與跨日回顧看到的也照舊;這裡只在寄出前把整封信讀成標籤樹,重排層次:
-段落標題做成色標、判斷與數字放進底色塊、反面證據加側線、新聞分成標題、導言、後續、註記四層。
-文字只搬兩種:一分鐘版表格下的計算說明移到「今天的判斷」後面;各段頭條的標題在一分鐘版末尾多列一次。
+段落標題是粗線下整條淺底;判斷的小標併進句首,底色只留給結論與看錯的條件;新聞是標題、內文、貼著內文的來源。
+文字只搬幾種:一分鐘版表格下的計算說明移到「今天的判斷」後面;各段頭條的標題在一分鐘版末尾多列一次;
+Podcast 集名移到該集最後;清單標題尾巴的分類與發布時間移到媒體那一行。表格重排在 `mail_tables`。
 認不得的區塊保持原樣;整封信套不上時回原信 —— 晨報不可斷。
 """
 from __future__ import annotations
@@ -15,8 +16,10 @@ from brief_blocks import name_only
 from brief_theme import DOWN, FONT, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
 import mail_spec
+import mail_tables
 from mail_spec import AMBER, HEAD_PX, ITEM_PX, TINT, WARM
 import mail_tidy
+import reading_guide
 
 _NEWS = {"世界大事": "世界", "科技": "科技", "其他類股": "類股", "台灣": "台灣"}
 P = "margin:0 0 18px"
@@ -25,7 +28,7 @@ LONG_NOTE = f"font-size:15px;color:{SUB}"
 CARD = f"margin:0 0 18px;padding:12px;background:{TINT};border:1px solid {LINE};border-radius:8px"
 WARN = f"margin:24px 0 0;padding:12px;background:{WARM};border:1px solid {LINE};border-radius:8px"
 ITEM = f"margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid {LINE}"
-SIDE = f"margin:24px 0;padding:0 0 0 12px;border-left:3px solid {AMBER}"
+TAG = f"padding:2px 8px;background:{TINT};border-radius:4px;font-size:13px;color:{NAVY}"
 
 
 # ---------- 認出是哪一種區塊 ----------
@@ -105,12 +108,31 @@ def _first_sentence(node: Node, limit: int = 72):
 
 # ---------- 各種區塊 ----------
 
-def _heading(node: Node) -> Node:
-    """標題是一塊貼在粗線下的色標;核心段落深一點,其他段落淡一點。"""
+_UNIT = {"Podcast": "集", "醫學": "篇"}
+
+
+def _size(name: str, blocks: list) -> str:
+    """段名旁邊寫「7 則・約 5 分」;核心段落信頭已經寫過,週日的敘述段落沒有則數,只寫時間。"""
+    if name.startswith(reading_guide._CORE):
+        return ""
+    count = sum(1 for b in blocks if b.attrs.get("data-item")) or sum(1 for b in blocks for i in (b.tags() if b.name == "ul" else []) if i.attrs.get("data-item"))
+    if name.startswith("Podcast"):
+        count = sum(1 for b in blocks if "border-bottom" in b.css)
+    elif name.startswith(("在地", "醫學")):
+        count = sum(len(b.all("a")) for b in blocks)
+    unit = next((u for k, u in _UNIT.items() if name.startswith(k)), "則")
+    minutes = round(sum(reading_guide._minutes(dump(b)) for b in blocks))
+    return "・".join([f"{count} {unit}"] * (count > 1) + [f"約 {minutes} 分"] * (minutes > 1))
+
+
+def _heading(node: Node, size: str = "") -> Node:
+    """標題是粗線下整條淺底,每一段同一個樣子;旁邊小字寫幾則、多久。"""
     aside = [k for k in node.tags() if k.name == "span"]
     name = [k for k in node.kids if k not in aside]
     out = Node("h2", f"margin:48px 0 18px;padding:6px 12px;border-top:4px solid {NAVY};background:{TINT};font-size:22px;line-height:1.4;color:{NAVY}",
                name)
+    if size:
+        out.kids += ["　", Node("small", f"font-size:13px;font-weight:400;color:{SUB}", [size])]
     if aside:
         out.kids += [Node("small", f"display:block;font-size:13px;font-weight:400;color:{SUB}", aside[0].kids)]
     return out
@@ -129,9 +151,9 @@ def _meta(node: Node) -> Node:
     return Node("div", NOTE, kids)
 
 
-def _story(node: Node, lead: bool) -> Node:
-    """一則新聞:類別、標題、導言(黑)、後續(深灰)、接下來看、把握與來源。"""
-    out, seen = [], 0
+def _story(node: Node, lead: bool, number: int = 0) -> Node:
+    """一則新聞:類別、編號與標題、內文、接下來看、把握與來源。內文只有一種黑:調淡的段落會被當成可以跳過。"""
+    out = []
     tags = node.tags()
     for i, kid in enumerate(tags):
         if _is_meta(kid):
@@ -141,14 +163,13 @@ def _story(node: Node, lead: bool) -> Node:
             out.append(Node("div", f"font-size:13px;font-weight:700;color:{NAVY}"
                             if before and _long(kid) <= 14 else f"margin:0 0 6px;{NOTE}", kid.kids))
         elif _heavy(kid):
-            out.append(Node("h3", f"margin:0 0 6px;font-size:{HEAD_PX if lead else ITEM_PX}px;line-height:1.4;color:{INK}", kid.kids))
+            out.append(Node("h3", f"margin:0 0 6px;font-size:{HEAD_PX if lead else ITEM_PX}px;line-height:1.4;color:{INK}", [f"{number}. "] * bool(number) + kid.kids))
         else:
             first = kid.tags()[0] if kid.tags() and kid.kids and kid.kids[0] is kid.tags()[0] else None
             watch = first is not None and first.name in ("b", "strong") and first.text().strip() == "接下來看"
             if watch:
                 first.css = {"color": NAVY}
             out.append(_p(kid.kids))
-            seen += 1
     return Node("div", ITEM, _near(out), data_item="1")
 
 
@@ -173,16 +194,20 @@ def _argument(node: Node, item: bool) -> Node:
     out = []
     for kid in node.tags():
         name, rows = _labelled(kid)
-        if name in ("另一種可能", "反面證據"):
-            out.append(Node("div", SIDE, [_h4(name, AMBER, "0 0 6px"), *(_p(r.kids, "margin:0" if i == len(rows) - 1 else P) for i, r in enumerate(rows))]))
+        if rows and any(r.all("table", "ul", "br") or r.name == "table" for r in rows[:1]):
+            out += [_h4(name), *rows]               # 小標下面是表格或清單,不能接在句首
         elif name == "看錯的條件":
-            out.append(Node("div", WARN, [_h4(name, AMBER, "0 0 6px"),
-                                          *(_p(r.kids, "margin:0;font-weight:700") for r in rows)]))
+            first, *more = rows
+            out.append(Node("div", WARN, [_p([_bold([name], AMBER), "　", *first.kids], "margin:0;font-weight:700"), *(_p(r.kids, "margin:0;font-weight:700") for r in more)]))
+        elif name and name != "為什麼重要":
+            first, *more = rows
+            paint = _colour if name == "市場反映了多少" else list
+            begin = "margin:0 0 18px" if not out or out[-1].name == "h3" else "margin:24px 0 18px"
+            out += [_p([_bold([name], AMBER if name in ("另一種可能", "反面證據") else NAVY), "　", *paint(first.kids)], begin), *(_p(paint(r.kids)) for r in more)]
         elif name:
             point, rest = _first_sentence(rows[0]) if name == "為什麼重要" else (None, rows[0].kids)
-            out.append(Node("div", CARD, [_h4(name, NAVY, "0 0 6px"), _p([point], "margin:0")]) if point else _h4(name))
-            paint = _colour if name == "市場反映了多少" else list
-            out += [_p(paint(kids)) for kids in ([rest] if rest else []) + [r.kids for r in rows[1:]]]
+            out.append(Node("div", CARD, [_p([_bold([name], NAVY), "　", point], "margin:0")]) if point else _p([_bold([name], NAVY), "　", *rest], "margin:24px 0 18px"))
+            out += [_p(kids) for kids in ([rest] if rest and point else []) + [r.kids for r in rows[1:]]]
         elif _heavy(kid):
             out.append(Node("h3", f"margin:0 0 12px;font-size:{HEAD_PX}px;line-height:1.4;color:{INK}", kid.kids))
         else:
@@ -209,20 +234,28 @@ def _table(node: Node, big: bool = False, today: str = "") -> Node:
     return node
 
 
+#: 標題尾巴的分類(「- NBA - 籃球」「| 上市電子」):半形短橫或直線後 8 字內;全形「｜」只認運動分類,免得切到標題本身
+_KIND = re.compile(r"\s*(?:(?:- ?|\|)\s*[\u4e00-\u9fffA-Z]{2,8}\s*|[｜│]\s*(?:籃球|棒球|網球|中華職棒|美國職籃|美國職棒)\s*)+$")
+
+
 def _links(rows: list, media: bool = True) -> list:
     """一行一則的連結清單:標題 17px 一行,媒體與時間另起一行小字。文獻標題沒有媒體名,`media=False` 不拆。"""
     out = []
     for link in rows:
         text = link.text()
         m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S) if media else None
-        kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2][2:]])] if m else [text]
+        title, said = (m[1], re.sub(r"（發布 (\d+/\d+ \d+:\d+) 台北）", r"　\1", m[2][2:])) if m else (text, "")
+        kind = _KIND.search(title) if m else None
+        if kind and len(title) - len(kind[0]) >= 8:
+            title, said = title[:kind.start()], said + "　" + "・".join(x for x in re.split(r"\s*[-|｜│]\s*", kind[0]) if x.strip())
+        kids = [title, Node("br"), Node("small", f"font-size:13px;color:{SUB}", [said])] if m else [text]
         out.append(Node("div", f"padding:6px 0;border-bottom:1px solid {LINE}",
                         [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs["href"])] if link.attrs.get("href") else kids))
     return out
 
 
 def _tag(kids: list) -> Node:
-    return _h4(kids, NAVY, "24px 0 0")
+    return _h4(kids, NAVY, "18px 0 0")
 
 
 # ---------- 各段 ----------
@@ -251,7 +284,7 @@ _WEAK = re.compile(r"直接[拿看用](?:昨收|夜盤)")      # 「平均誤差
 
 def _minute(blocks: list, later: list) -> list:
     """一分鐘版。`later` 收走計算說明,放到「今天的判斷」之後。"""
-    out = []
+    out, fix = [], ""
     for block in blocks:
         tables, text = block.all("table"), block.text().strip()
         if tables and block.name == "div" and block.tags()[0] is tables[0]:
@@ -276,8 +309,13 @@ def _minute(blocks: list, later: list) -> list:
                     out.append(Node("div", CARD, [_p(_colour(kid.kids), "margin:0")]))
                 else:
                     out.append(_meta(kid) if _is_meta(kid) else _p(_colour(kid.kids)))
+        elif _heavy(block) and block.css.get("color") == NAVY and text in ("更正", "上次看錯了"):
+            fix = text
         elif _heavy(block) and block.css.get("color") == NAVY:
             out.append(_h4(block.kids, NAVY, "24px 0 6px"))
+        elif fix:                                  # 更正是一段話,不是一個大標題
+            out.append(_p([_bold([fix], AMBER), "　", *block.kids], f"margin:0 0 18px;{LONG_NOTE}"))
+            fix = ""
         elif (m := re.match(r"(\d)\.\s", text)) and block.tags() and block.tags()[0].name == "b":
             title, *rest = block.kids
             title.kids = [re.sub(r"^\d\.\s*", "", title.kids[0]) if isinstance(title.kids[0], str) else title.kids[0], *title.kids[1:]]
@@ -333,14 +371,15 @@ def _band(node: Node) -> Node:
 
 def _news(name: str, blocks: list) -> list:
     """世界大事、科技、其他類股、台灣、敘事變化,以及其他由條列與段落組成的段落。"""
-    out, notes, lead = [], [], name in ("世界大事", "科技")
+    out, notes, lead, number = [], [], name in ("世界大事", "科技"), 0
+    many = sum(1 for b in blocks if b.attrs.get("data-item")) > 2
     for block in blocks:
         if block.name == "ul":
             items = block.tags()
             if all(not i.attrs.get("data-item") for i in items) and name != "敘事變化":
-                rows = [_p(i.kids, "margin:0") for i in items]
-                for row in rows:
-                    row.css = Node("p", f"margin:0;padding:6px 0;border-bottom:1px solid {LINE}").css
+                rows = [_p(_deadline(i.kids), f"margin:0;padding:6px 0;border-bottom:1px solid {LINE}") for i in items]
+                if name == "台灣" and not out and any(r.kids[0] != i.kids[0] for r, i in zip(rows, items)):
+                    out.append(_h4("接下來盯什麼、盯多久", NAVY, "0"))
                 out += rows
                 continue
             for item in items:
@@ -351,13 +390,25 @@ def _news(name: str, blocks: list) -> list:
         elif block.attrs.get("data-item"):
             if out and out[-1].css.get("padding") == "6px 0":      # 觀察點清單與第一則新聞之間
                 out[-1].css["margin"] = "0 0 24px"
-            out.append(_story(block, lead and "把握：低" not in block.text()))
+            number += 1
+            out.append(_story(block, lead and "把握：低" not in block.text(), number if many else 0))
             lead = False
         elif _px(block) == "13px" and block.text().startswith("※"):
             notes.append(_note(block.kids))
+        elif block.name in ("h3", "h4"):           # 段落裡的分節要比段落名小
+            out.append(_h4(block.kids))
         else:
             out.append(block)
     return _close(out) + notes
+
+
+_WATCH = re.compile(r"(.*?)\s*[（(]觀察期[:：]\s*([^）)]*)[）)]\s*$", re.S)
+
+
+def _deadline(kids: list) -> list:
+    """「…（觀察期：5 天內）」的期限放到句首。"""
+    m = _WATCH.match(kids[-1]) if kids and isinstance(kids[-1], str) else None
+    return [_bold([m[2]], NAVY), "　", *kids[:-1], m[1]] if m else kids
 
 
 def _topic(kids: list) -> list:
@@ -382,8 +433,10 @@ def _podcast(blocks: list) -> list:
         if "border-bottom" not in block.css or len(kids) < 2:
             out.append(_note(block.kids, "margin:0 0 18px") if _px(block) == "13px" else block)
             continue
-        show, sep, episode = kids[0].text().partition("　")
-        rows = [Node("div", NOTE, [_bold([show], NAVY), sep + episode]), Node("h3", f"margin:0 0 6px;font-size:{ITEM_PX}px;line-height:1.4;color:{INK}", kids[1].kids)]
+        show, _, episode = kids[0].text().partition("　")
+        when = re.match(r"(.*?)\s*・\s*(\d+/\d+ 發布)\s*$", episode, re.S)
+        episode, aired = (when[1], f"　{when[2]}") if when else (episode, "")
+        rows = [Node("div", f"margin:0 0 6px;{NOTE}", [Node("b", TAG, [show]), aired]), Node("h3", f"margin:0 0 6px;font-size:{ITEM_PX}px;line-height:1.4;color:{INK}", kids[1].kids)]
         for kid in kids[2:]:
             if kid.name == "ul":
                 kid.css = Node("ul", "margin:0 0 12px;padding-left:20px").css
@@ -394,6 +447,8 @@ def _podcast(blocks: list) -> list:
                 for b in kid.all("b"):
                     b.css = {"color": UP if "看多" in b.text() else DOWN if "看空" in b.text() else INK}
             rows.append(kid)
+        if episode.strip():                        # 集名常有兩三行:重點先看到,集名放最後
+            rows.append(_note([f"本集　{episode.strip()}"]))
         out.append(Node("div", ITEM, rows))
     return _close(out)
 
@@ -533,16 +588,20 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
         return _market(blocks)
     if name.startswith("接下來的日子"):
         return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:0 0 6px") if _px(b) == "13px" else b for b in blocks]
-    for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", _local)):
+    for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
         if name.startswith(start):
             return build(blocks)
     return _news(name, blocks)
 
 
+_MOVED = re.compile(r"[（(]觀察期[:：]\s*([^）)]*)[）)]")
+
+
 def _letters(blocks: list) -> Counter:
-    """看得到的字;空白、清單符號、媒體名前的短橫與每場重複的運彩名稱不算。"""
+    """看得到的字;空白、清單符號、分隔線、媒體名前的短橫、「發布…台北」與每場重複的運彩名稱不算。"""
     text = "".join(re.sub(r"\([^()]*運彩\)", "", b.text()) for b in blocks)
-    return Counter(re.sub(r"- (?=[^\d\s])|[\s・]", "", text))
+    text = re.sub(r"（發布 (\d+/\d+ \d+:\d+) 台北）", r"\1", _MOVED.sub(r"\1", text))
+    return Counter(re.sub(r"-(?=\s?[^\d\s])|[\s・|｜│]", "", text))
 
 
 def _checked(name: str, blocks: list, today: str, later: list) -> list:
@@ -579,8 +638,9 @@ def restyle(root: Node) -> Node:
         out += _checked("天氣", [block], today, []) if block.all("table") else [block]
     more, later = _headlines(sections), []
     for name, head, blocks in sections:
+        size = _size(name, blocks)
         built = _checked(name, blocks, today, later)
-        out += [_heading(head), *built]
+        out += [_heading(head, size), *built]
         if name == "一分鐘版":
             out += more
         if later and name != "一分鐘版":       # 接在今天的判斷後面;沒有那一段就接在下一段後面
@@ -589,10 +649,28 @@ def restyle(root: Node) -> Node:
     cell.kids = [*out, *([_h4("開盤預估怎麼算、準不準"), *later] if later else [])]
     if written - _letters(cell.kids):          # 逐段比對之外再比一次整封:段落之間的字也不可漏
         raise ValueError("text_lost")
+    _tables(cell)
     mail_spec.run(cell)
     mail_tidy.run(root, cell)
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
     return root
+
+
+def _tables(cell: Node) -> None:
+    """每一段的表格重排;一段一段核對,見 `mail_tables`。"""
+    parts: list = [["", []]]
+    for block in cell.kids:
+        if block.name == "h2":
+            parts.append([block.text(), [block]])
+        else:
+            parts[-1][1].append(block)
+    out: list = []
+    for name, blocks in parts:
+        if name:
+            out += [blocks[0], *mail_tables.rearrange(name, blocks[1:])]
+        for block in blocks if not name else ():
+            out += mail_tables.rearrange("天氣", [block]) if block.all("table") else [block]
+    cell.kids = mail_tables.accuracy(out)
 
 
 def apply(html: str) -> str:

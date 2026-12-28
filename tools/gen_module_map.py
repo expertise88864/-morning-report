@@ -61,7 +61,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "company_profiles econ_terms sector_readout top5_readout content_overlap source_link_policy source_placement "
      "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe weather_cwa"),
     ("11. Email 版面", "HTML 元件、手機閱讀與信件大小。",
-     "render_utils daily_chart email_mobile email_markup email_size email_inline mail_design mail_tidy mail_charts link_shorten email_style_dictionary email_syntax_compact "
+     "render_utils daily_chart email_mobile email_markup email_size email_inline mail_design mail_spec mail_tables mail_tidy mail_charts link_shorten email_style_dictionary email_syntax_compact "
      "email_content_audit email_quality_findings legacy_layout reading_guide"),
     ("12. Podcast", "獨立排程轉錄與摘要,晨報只讀結果。",
      "podcast_digest podcast_pick podcast_reupload podcast_dates podcast_input podcast_prompt_context podcast_evidence "

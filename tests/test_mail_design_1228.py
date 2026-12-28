@@ -84,8 +84,9 @@ def test_the_sent_mail_keeps_every_word_and_link():
     plain = bb.plain_headings(_mail())
     sent = polish.display_pass(_mail())
     assert "<style" not in sent and "class=" not in sent
-    left = list(_words(sent))
-    missing = [c for c in _words(plain) if c not in left or left.remove(c)]
+    bare = lambda page: re.sub(r"[-−()（）%]", "", _words(page))   # noqa: E731  單位移到表頭、負號加寬、夜盤移進表格
+    left = list(bare(sent))
+    missing = [c for c in bare(plain) if c not in left or left.remove(c)]
     assert not missing
     links = lambda page: sorted(re.findall(r'href="?([^"\s>]+)', page))   # noqa: E731
     assert links(plain) == links(sent)
@@ -93,12 +94,11 @@ def test_the_sent_mail_keeps_every_word_and_link():
 
 def test_each_kind_of_block_is_told_apart():
     sent = polish.display_pass(_mail())
-    assert sent.count("<h2") == 8 and sent.count("border-radius:0 0 8px 8px") == 8                    # 每段標題都是色標
-    side = re.search(r"border-left:3px solid #8a5200[^>]*>(.*?)</div>", sent)[1]
-    assert "反面證據" in side and "外資買超 253 億元" in side
+    assert sent.count("<h2") == 8 == len(re.findall(r"<h2[^>]*border-top:4px solid #12305a;background:#edf3fa", sent))      # 每段標題同一個樣子
+    assert re.search(r"<p[^>]*><b style=color:#8a5200>反面證據</b>　外資買超 253 億元。</p>", sent)
     warn = re.search(r"background:#fcf4e6[^>]*>(.*?)</div>", sent)[1]
     assert "看錯的條件" in warn and "37,900" in warn
-    assert re.search(r"background:#edf3fa[^>]*><h4[^>]*>為什麼重要</h4><p[^>]*><b>影響從新機採購延伸到既有產線。</b></p></div>", sent)
+    assert re.search(r"background:#edf3fa[^>]*><p[^>]*><b[^>]*>為什麼重要</b>　影響從新機採購延伸到既有產線。</p></div>", sent)
     assert "把握：<b style=color:#8a5200>低</b>" in sent
 
 
@@ -110,7 +110,7 @@ def test_only_the_first_story_of_world_and_tech_gets_the_big_title():
 
 def test_the_one_minute_part_ends_with_one_headline_per_section():
     sent = polish.display_pass(_mail())
-    minute = sent[sent.index("一分鐘版"):sent.index("今天的判斷</b>")]
+    minute = sent[sent.index("一分鐘版"):sent.index("今天的判斷</h2>")]
     rows = re.findall(r"<td[^>]*>(世界|科技|類股|台灣)</td><td[^>]*>([^<]+)</td>", minute)
     assert [r[0] for r in rows] == ["世界", "科技", "類股", "台灣"] and all("第一則" in r[1] for r in rows)
 
@@ -119,9 +119,10 @@ def test_a_forecast_that_loses_to_yesterdays_close_says_so_under_the_table():
     sent = polish.display_pass(_mail())
     table_end = sent.index("</table>", sent.index("開盤預估"))
     under, later = sent[table_end:sent.index("晶片法案待簽")], sent[sent.index("開盤預估怎麼算"):]
-    assert "直接拿昨收當預測，平均誤差是 0.70%。" in under and "夜盤台指期 37,988" in under
+    assert "直接拿昨收當預測，平均誤差是 0.70%。" in under
+    assert re.search(r"<b>夜盤台指期</b></td><td><b>37,988</b></td><td style=color:#1c7a4a>−0.78%</td></tr></table>", sent)      # 夜盤是表格最後一列
     assert "近 145 個交易日" not in under and "近 145 個交易日，平均誤差 0.81%。" in later
-    assert sent.index("看錯的條件") < sent.index("開盤預估怎麼算") < sent.index("深度解讀</b>")
+    assert sent.index("看錯的條件") < sent.index("開盤預估怎麼算") < sent.index("深度解讀</h2>")
 
 
 def test_the_warning_stays_under_the_table_when_the_forecast_is_worse():
@@ -133,7 +134,7 @@ def test_the_warning_stays_under_the_table_when_the_forecast_is_worse():
 
 def test_the_last_row_of_a_list_keeps_its_space_above():
     rows = mail_design._close(mail_design._links(mail_design.parse("<a href=/1>甲</a><a href=/2>乙</a>").tags()))
-    assert rows[-1].css["padding"] == "9px 0 0" and "border-bottom" not in rows[-1].css and "border-bottom" in rows[0].css
+    assert rows[-1].css["padding"] == "6px 0 0" and "border-bottom" not in rows[-1].css and "border-bottom" in rows[0].css
 
 
 def test_falls_and_rises_are_coloured_and_zero_is_not():
@@ -155,7 +156,7 @@ def test_a_section_that_would_lose_text_is_left_alone(monkeypatch, capsys):
 def test_a_section_that_fails_does_not_stop_the_others(monkeypatch, capsys):
     monkeypatch.setattr(mail_design, "_argument", lambda *a: 1 / 0)
     sent = polish.display_pass(_mail())
-    assert "看錯的條件" in sent and "ZeroDivisionError" in capsys.readouterr().out and sent.count("border-radius:0 0 8px 8px") == 8
+    assert "看錯的條件" in sent and "ZeroDivisionError" in capsys.readouterr().out and sent.count("background:#edf3fa;font-size:22px") == 8
 
 
 def test_other_pages_and_unreadable_pages_go_out_unchanged():

@@ -27,6 +27,7 @@ state 已由 `conftest._never_write_repo_state` 導到 tmp;`_git_commit_and_push
 """
 import datetime as dt
 import json
+import re
 import types
 from pathlib import Path
 
@@ -325,7 +326,7 @@ def test_a_valid_specialized_analysis_reaches_the_letter(monkeypatch):
     # 這幾句只可能來自 fixture 的分析,經由真的渲染鏈進到 HTML。
     import analysis_render as ar
     import email_mobile
-    assert ar.SECTION_TECH and (">科技</b></h2>" in body or ">世界大事</b></h2>" in body)   # 讀者看到的標題(2026-12-28 色標)
+    assert ar.SECTION_TECH and re.search(r"<h2[^>]*>(?:科技|世界大事)<", body)   # 讀者看到的標題(段名後面接則數)
     # 兩句走的是**不同的渲染路徑**,所以兩句都要在:
     #   `why_it_matters` → `_news_line` → `_blocks` → 八/九段的卡片內文
     #   `key_drivers[].statement` → `_claim_line` → 七、昨夜三大重點

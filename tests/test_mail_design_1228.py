@@ -123,6 +123,18 @@ def test_a_forecast_that_loses_to_yesterdays_close_says_so_under_the_table():
     assert sent.index("看錯的條件") < sent.index("開盤預估怎麼算") < sent.index("深度解讀</b>")
 
 
+def test_the_warning_stays_under_the_table_when_the_forecast_is_worse():
+    """12-28 複查:輸給昨收時寫的是「直接用昨收」,曾對不上而被搬走。"""
+    sent = polish.display_pass(_mail("近 145 個交易日，平均誤差 0.81%。加權指數的平均誤差高於直接用昨收，點位只供參考。"))
+    table_end = sent.index("</table>", sent.index("開盤預估"))
+    assert "加權指數的平均誤差高於直接用昨收，點位只供參考。" in sent[table_end:sent.index("晶片法案待簽")]
+
+
+def test_the_last_row_of_a_list_keeps_its_space_above():
+    rows = mail_design._close(mail_design._links(mail_design.parse("<a href=/1>甲</a><a href=/2>乙</a>").tags()))
+    assert rows[-1].css["padding"] == "9px 0 0" and "border-bottom" not in rows[-1].css and "border-bottom" in rows[0].css
+
+
 def test_falls_and_rises_are_coloured_and_zero_is_not():
     kids = mail_design._colour(["費半跌 4.29%、加權漲 2.06%，00662 +0.0%，日期 12-28，近 2.66% 漲幅"])
     assert [(k.text(), k.css["color"]) for k in kids if not isinstance(k, str)] == [

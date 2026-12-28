@@ -237,7 +237,7 @@ def _weather(node: Node) -> Node:
     return node
 
 
-_WEAK = re.compile(r"直接[拿看](?:昨收|夜盤)")
+_WEAK = re.compile(r"直接[拿看用](?:昨收|夜盤)")      # 「平均誤差高於直接用昨收,點位只供參考」也要留在表格下
 
 
 def _minute(blocks: list, later: list) -> list:
@@ -359,8 +359,9 @@ def _topic(kids: list) -> list:
 def _close(blocks: list) -> list:
     """一段的最後一則不畫線:下一段的粗線就在下面。"""
     if blocks and "border-bottom" in blocks[-1].css:
-        blocks[-1].css.pop("border-bottom")
-        blocks[-1].css.update({"margin": "0", "padding": "0"})
+        last = blocks[-1].css
+        last.pop("border-bottom")
+        last["margin"], last["padding"] = "0", f"{last.get('padding', '0').split()[0]} 0 0"      # 上方留白要在,不然會貼到前一則的線
     return blocks
 
 

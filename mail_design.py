@@ -202,12 +202,12 @@ def _table(node: Node, big: bool = False, today: str = "") -> Node:
     return node
 
 
-def _links(rows: list) -> list:
-    """一行一則的連結清單:標題 17px 一行,媒體與時間另起一行小字。"""
+def _links(rows: list, media: bool = True) -> list:
+    """一行一則的連結清單:標題 17px 一行,媒體與時間另起一行小字。文獻標題沒有媒體名,`media=False` 不拆。"""
     out = []
     for link in rows:
         text = link.text()
-        m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S)
+        m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S) if media else None
         kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2][2:]])] if m else [text]
         out.append(Node("div", f"padding:9px 0;border-bottom:1px solid {LINE};line-height:1.55",
                         [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs["href"])] if link.attrs.get("href") else kids))
@@ -345,8 +345,7 @@ def _news(name: str, blocks: list) -> list:
                 out.append(Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}",
                                 [*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)], data_item="1"))
         elif block.attrs.get("data-item"):
-            weak = "把握：低" in block.text() or any(_heavy(k) and name_only(k.text()) for k in block.tags())
-            out.append(_story(block, lead and not weak))
+            out.append(_story(block, lead and "把握：低" not in block.text()))
             lead = False
         elif _px(block) == "13px" and block.text().startswith("※"):
             notes.append(_note(block.kids))
@@ -436,7 +435,7 @@ def _sports(blocks: list) -> list:
     return _close(out)
 
 
-def _local(blocks: list) -> list:
+def _local(blocks: list, media: bool = True) -> list:
     """在地快訊與醫學文獻:類別色標,下面一行一則。"""
     out: list = []
     for block in blocks:
@@ -444,7 +443,7 @@ def _local(blocks: list) -> list:
         if not groups:
             out.append(block)
         for group in groups:
-            rows, items = _links(group.all("a")), group.all("li")
+            rows, items = _links(group.all("a"), media), group.all("li")
             for row, item in zip(rows, items) if len(rows) == len(items) else ():      # 週日文獻:中文標題下的英文原題
                 row.kids += [_note(d.kids, "margin:0") for d in item.tags() if d.name == "div"]
             out += [_tag(group.tags()[0].kids), *rows]
@@ -527,7 +526,7 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
         return _market(blocks)
     if name.startswith("接下來的日子"):
         return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:-8px 0 8px") if _px(b) == "13px" else b for b in blocks]
-    for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", _local)):
+    for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
         if name.startswith(start):
             return build(blocks)
     return _news(name, blocks)

@@ -79,6 +79,10 @@ def test_only_the_volume_of_usable_quotes_counts():
             for k, p, w, v in ((0, .8, .02, 10), (1, .6, .02, 10), (2, .4, .02, 10), (3, .2, .02, 10), (4, .1, .2, 900000))]
     get = lambda *a, **k: _Reply({"events": [{"event_ticker": "KXU3-26DEC", "markets": rows}]})      # noqa: E731
     assert ww.ladder(get, "KXU3", dt.date(2026, 12, 1)) == []
+    odd = {"strike_type": "greater", "floor_strike": -1, "yes_bid_dollars": ".77", "yes_ask_dollars": ".79", "volume_fp": 900000}
+    rows.append(odd)                                                          # 機率倒掛而沒用到的報價也不算
+    assert ww.ladder(get, "KXU3", dt.date(2026, 12, 1)) == []
+    rows.remove(odd)
     rows[0]["volume_fp"] = 900000
     assert len(ww.ladder(get, "KXU3", dt.date(2026, 12, 1))) == 4
 

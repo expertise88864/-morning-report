@@ -53,17 +53,16 @@ def ladder(get, series: str, month: dt.date) -> list:
                 print(f"[week-watch] {series} 略過: {type(exc).__name__}")
                 return []
     event = next((e for e in reply.get("events") or [] if str(e.get("event_ticker")) == f"{series}-{month:%y%b}".upper()), None)
-    rows, volume = [], 0.0
+    rows: list = []
     for m in (event or {}).get("markets") or []:
         if m.get("strike_type") != "greater":
             continue
         bid, ask = float(m["yes_bid_dollars"]), float(m["yes_ask_dollars"])
         if ask - bid <= WIDE + 1e-9:
-            rows.append((float(m["floor_strike"]), (bid + ask) / 2))
-            volume += float(m.get("volume_fp") or 0)
+            rows.append((float(m["floor_strike"]), (bid + ask) / 2, float(m.get("volume_fp") or 0)))
     rows.sort()
     # 門檻越高機率要越低。反過來超過 3 個百分點的整題不用;更小的報價跳動,只留中間仍然遞減的那一段
-    if volume < FEW or any(b[1] - a[1] > .03 for a, b in zip(rows, rows[1:])):
+    if any(b[1] - a[1] > .03 for a, b in zip(rows, rows[1:])):
         return []
     cross = [i for i, (a, b) in enumerate(zip(rows, rows[1:])) if a[1] >= .5 > b[1]]
     if len(cross) != 1:
@@ -73,7 +72,8 @@ def ladder(get, series: str, month: dt.date) -> list:
         first -= 1
     while last + 1 < len(rows) and rows[last + 1][1] <= rows[last][1]:
         last += 1
-    return rows[first:last + 1] if last - first >= 3 else []
+    used = rows[first:last + 1]                                                # 成交量只算真的用到的報價
+    return [r[:2] for r in used] if len(used) >= 4 and sum(r[2] for r in used) >= FEW else []
 
 
 def middle(rows: list, rounded: bool) -> float | None:

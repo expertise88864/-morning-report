@@ -122,8 +122,63 @@ def numbered(text: str) -> str:
                      if i % 2 == 0 and len(p.strip()) >= 8 and not p.lstrip().startswith(("#", ">")))
 
 
+#: 一個數字(連正負號與千分位)或一個字;數字後面的逗號不算進數字。「S&P500-0.90%」的負號要留著,只有日期的「-」不算
+_ISO = re.compile(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)")
+_FIGURE = r"[+-]?\d+(?:,\d{3}(?!\d))*(?:\.\d+)?"
+_TOKEN = re.compile(_FIGURE + r"|[^\W\d_]")
+_DATED = re.compile(r"\d{4}-\d{1,2}-\d{1,2}|\d+(?:\s*[年月日時分](?!增|減)|[/:]\d+)+")
+#: 只認整個漲跌詞,不認單字:「高通」的高、「多家」的多都不是方向(外審 PR #137)
+_MOVE = re.compile(r"(?P<d>跌|減|降|下滑|[收走]低|走弱|收黑|回落|重挫|賣超|淨賣|淨空|空單|負|萎縮|縮小|縮減|衰退|低於)|"
+                   rf"(?P<u>漲|增|升|[收走]高|走強|收紅|反彈|買超|淨買|淨多|多單|擴大|成長|高於)|(?P<n>{_FIGURE})")
+
+
+def _half(text: str) -> str:
+    """正負號統一成半形,日期的「-」換成空白。"""
+    return _ISO.sub(r"\1 \2 \3", re.sub("[−－](?=\\d)", "-", re.sub("＋(?=\\d)", "+", str(text or ""))))
+
+
+def _tokens(text: str) -> list:
+    """比對用的字與數字:標點不算;正負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
+    return [p.replace(",", "") for p in _TOKEN.findall(_half(text))]
+
+
 def _flat(text: str) -> str:
-    return re.sub(r"[\W_]+", "", str(text or ""))
+    """原句漏寫「+」仍算照抄;少了「-」就不是同一個數字。"""
+    return "".join(f" {p.lstrip('+')} " if p[-1].isdigit() else p for p in _tokens(text))
+
+
+def _signs(text: str) -> dict:
+    """數字 → 方向:有正負號就照寫;沒有就看同一個分句裡、數字前面最近的漲跌詞(小寫 u、d);沒有漲跌詞是空字串。"""
+    out: dict = {}
+    for clause in re.split(r"[，。；、｜|\n]|,(?!\d{3}(?!\d))", _DATED.sub(" ", text)):
+        near = ""
+        for m in _MOVE.finditer(_half(clause)):
+            near = near if m["n"] else m.lastgroup or ""
+            if m["n"]:
+                out.setdefault(m["n"].lstrip("+-").replace(",", ""), set()).add(m["n"][0] if m["n"][0] in "+-" else near)
+    return out
+
+
+def _spans(quote: str, sources: str) -> str:
+    """資料裡和原句相同的每一段,正負號照資料;原句漏抄的「+」從這裡找回來(外審 PR #137)。"""
+    want, have = [t.lstrip("+") for t in _tokens(quote)], _tokens(sources)
+    bare = [t.lstrip("+") for t in have]
+    return "，".join(" ".join(have[i:i + len(want)]) for i in range(len(bare) - len(want) + 1)
+                    if bare[i] == want[0] and bare[i:i + len(want)] == want)
+
+
+def _same_direction(new: str, said: str, sources: str, old: str) -> bool:
+    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。原句沒提到的數字,方向要和舊句相同。
+    資料有正負號而新句看不出方向時也不改:保留原句比猜對方向安全(外審 PR #137 第三輪)。"""
+    quoted, exact, before = _signs(said), _signs(_spans(said, sources)), _signs(old)
+    for number, wrote in _signs(new).items():
+        known = {s for s in exact.get(number, set()) if s in ("+", "-")} or (quoted if number in quoted else before).get(number, set()) - {""}
+        if len(known) != 1:
+            continue
+        fits = {"-", "d"} if known & {"-", "d"} else {"+", "u"}
+        if not wrote <= fits | ({""} if known & {"d", "u"} else set()):      # 「投信買超 134 張」→「投信只有 134 張」沒有改方向
+            return False
+    return True
 
 
 def _open_marks(text: str) -> tuple:
@@ -147,7 +202,7 @@ def correct_closing(text: str, reply: str, sources: str) -> tuple[str, int, int]
             new = new[1:-1]
         fine = (len(quote) >= 8 and quote in base and len(body) >= 8 and "立場" not in body and not body.startswith(("#", ">"))
                 and new != body and _open_marks(new) == _open_marks(body) and not _LEAK.search(new)
-                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said)
+                and "\n" not in new and _numbers(new) <= _numbers(old) | _numbers(said) and _same_direction(new, said, sources, body)
                 and 0.4 * len(body) <= len(new) <= 1.6 * len(body) + 10)
         if fine:
             parts[at] = old.replace(body, new)

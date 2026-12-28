@@ -58,11 +58,12 @@ def ladder(get, series: str, month: dt.date) -> list:
         if m.get("strike_type") != "greater":
             continue
         bid, ask = float(m["yes_bid_dollars"]), float(m["yes_ask_dollars"])
-        volume += float(m.get("volume_fp") or 0)
         if ask - bid <= WIDE + 1e-9:
             rows.append((float(m["floor_strike"]), (bid + ask) / 2))
+            volume += float(m.get("volume_fp") or 0)
     rows.sort()
-    falling = all(a[1] >= b[1] - .05 for a, b in zip(rows, rows[1:]))          # 門檻越高機率要越低
+    # 門檻越高機率要越低;只有兩端沒人交易的地方(不到一成、超過九成)容許報價跳動
+    falling = all(b[1] <= a[1] or b[1] < .1 or a[1] > .9 for a, b in zip(rows, rows[1:]))
     return rows if volume >= FEW and len(rows) >= 4 and falling and rows[0][1] > .5 > rows[-1][1] else []
 
 
@@ -103,8 +104,8 @@ def _jobs(get, when: dt.datetime, upcoming: list) -> dict:
         low, high = min(rows, key=lambda r: abs(r[1] - .7)), min(rows, key=lambda r: abs(r[1] - .3))
         lo, hi, (strong, soft) = low[0] / 1e4, high[0] / 1e4, data_watch._MOVES["growth"]
         if lo < hi:
-            item |= {"scenes": [(f"{_wan(hi)} 萬以上", _odds(high[1]), strong[1]), (f"{_wan(lo)}～{_wan(hi)} 萬", _odds(low[1] - high[1]), "影響有限，回到原本的主線"),
-                                (f"{_wan(lo)} 萬以下", _odds(1 - low[1]), soft[1])],
+            item |= {"scenes": [(f"高於 {_wan(hi)} 萬", _odds(high[1]), strong[1]), (f"{_wan(lo)}～{_wan(hi)} 萬", _odds(low[1] - high[1]), "影響有限，回到原本的主線"),
+                                (f"低於 {_wan(lo)} 萬", _odds(1 - low[1]), soft[1])],
                      "bet": f"{_wan(round(middle(rows, False) / 1e4))} 萬", "watch": {"lo": lo, "hi": hi, "unit": " 萬人", "series": "Non-Farm Employment Change"}}
     return item | {"facts": "｜".join(x for x in (_last(upcoming, "JOBS"), bet or "沒有可靠的市場預期") if x),
                    "tail": "2026 年 8～11 月的四次非農，每次都落在公布前市場押的中間範圍之外，不要把中間那格當成預測。" if rows else ""}
@@ -132,7 +133,7 @@ def _revenue(day: dt.date) -> dict:
     low, high = f"{row['low']:,}", f"{row['high']:,}"
     return {"code": "TSMC", "short": "台積電營收", "title": f"台積電 {row['month']} 月營收", "why": row["why"], "tail": row["tail"],
             "facts": f"上次 {row['last']:,} 億元｜公司財測換算：{low}～{high} 億元",
-            "scenes": [(f"{high} 億以上", "", row["said"][0]), (f"{low}～{high} 億", "", row["said"][1]), (f"{low} 億以下", "", row["said"][2])],
+            "scenes": [(f"高於 {high} 億", "", row["said"][0]), (f"{low}～{high} 億", "", row["said"][1]), (f"低於 {low} 億", "", row["said"][2])],
             "watch": {"lo": row["low"], "hi": row["high"], "unit": " 億元", "ym": row["ym"]}}
 
 
@@ -170,11 +171,16 @@ def _named(row: dict) -> str:
 def _numbers(row: dict, item: dict | None) -> str:
     """右欄:上次多少、市場押多少;只放寫得下的。"""
     note = str(row.get("note") or "")
-    hit = re.search(r"前值 (?:核心|存款利率)?\s*(新增|減少|月增|月減|年增|年減|季增年率)?\s*(-?[\d.]+)\s*(萬|%)", note)
-    out = [f"上次 {'−' if hit[1] in ('減少', '月減', '年減') else ''}{hit[2]}{' ' if hit[3] == '萬' else ''}{hit[3]}".replace("-", "−")] if hit else []
+    found = re.finditer(r"(核心|存款利率)?\s*(新增|減少|月增|月減|年增|年減|季增年率)?\s*(-?[\d.]+)\s*(萬|%)", note.partition("前值")[2])
+    # 市場押的是年增率,物價的上次也要拿年增率來比(外審 PR #147)
+    hit = next((h for h in found if row.get("code") != "CPI" or str(h[2]).startswith("年")), None)
+    out = []
+    if hit:
+        what = "" if hit[4] == "萬" else (hit[1] or "") + (hit[2] or "")
+        out = [f"上次{what} {'−' if hit[2] == '減少' else ''}{hit[3]}{' ' if hit[4] == '萬' else ''}{hit[4]}".replace("-", "−")]
     if item and item["code"] == "TSMC":
         out = [f"上次 {item['facts'].split('上次 ')[1].split(' 億元')[0]} 億"]
-    return "<br>".join(out + ([f"<b>市場押 {item['bet']}</b>"] if item and item.get("bet") else []))
+    return "<br>".join(out + ([f"<b>市場押{'年增' if item['code'] == 'CPI' else ''} {item['bet']}</b>"] if item and item.get("bet") else []))
 
 
 def week_rows(upcoming: list, today: dt.date) -> list:
@@ -182,7 +188,7 @@ def week_rows(upcoming: list, today: dt.date) -> list:
 
 
 def _item_of(row: dict, items: list) -> dict | None:
-    return next((i for i in items if i["date"] == row["date"] and (row.get("code") == i["code"] or i["code"] == "TSMC" and "台積電" in str(row.get("title")) and "營收" in str(row.get("title")))), None)
+    return next((i for i in items if i["date"] == row["date"] and (row.get("code") == i["code"] or econ_dates.same(i, row) or i["code"] == "TSMC" and "台積電" in str(row.get("title")) and "營收" in str(row.get("title")))), None)
 
 
 def starred(row: dict, items: list, titles: list) -> bool:
@@ -257,7 +263,7 @@ def _found(row: dict, get) -> float | None:
     if row.get("ym"):
         rows = get(official_numbers.SOURCES[0][1], timeout=30, headers=official_numbers._HEADERS).json()
         mine = next((official_numbers._revenue(r) for r in rows if str(official_numbers._field(r, "公司代號") or r.get("公司代號")).strip() == "2330"), {})
-        return mine.get("rev") if mine.get("ym") == row["ym"] else None
+        return round(mine["rev"]) if mine.get("rev") and mine.get("ym") == row["ym"] else None      # 和信上的門檻一樣取整數
     return data_watch._actual(data_watch._known("[USD] " + row["series"]), dt.datetime.fromisoformat(row["at"]), get)
 
 

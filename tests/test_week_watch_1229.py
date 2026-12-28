@@ -57,7 +57,7 @@ def test_the_thresholds_come_from_the_prediction_market():
     tsmc, jobs = ww.events(_get(), SUNDAY, UPCOMING)
     assert (tsmc["title"], jobs["title"]) == ("台積電 12 月營收", "美國 12 月非農就業")
     assert jobs["watch"] == {"lo": 2.5, "hi": 12.5, "unit": " 萬人", "series": "Non-Farm Employment Change"} and jobs["bet"] == "8 萬"
-    assert [s[:2] for s in jobs["scenes"]] == [("12.5 萬以上", "機率約三成"), ("2.5～12.5 萬", "機率約四成"), ("2.5 萬以下", "機率約三成")]
+    assert [s[:2] for s in jobs["scenes"]] == [("高於 12.5 萬", "機率約三成"), ("2.5～12.5 萬", "機率約四成"), ("低於 2.5 萬", "機率約三成")]
     text = _text(ww.item_html(jobs))
     assert "上次 減少 0.6 萬人、失業率 4.0%｜預測市場押約 8 萬人、失業率 4.0%" in text and "經濟學家" not in text
     assert "這是聯準會 1/28 決定利率之前，最後一份就業報告。" in text
@@ -66,10 +66,53 @@ def test_the_thresholds_come_from_the_prediction_market():
 
 
 @pytest.mark.parametrize("get", [_get(spread=.3), _get(volume=10), _get(month="26NOV"), _get(odds={}),
-                                 _get(odds={"KXPAYROLLS": [(0, .5), (1, .9), (2, .1), (3, .05)]})])
+                                 _get(odds={"KXPAYROLLS": [(0, .5), (1, .9), (2, .1), (3, .05)]}), _get(odds={"KXPAYROLLS": [(0, .8), (1, .48), (2, .52), (3, .2)]})])
 def test_a_thin_market_gives_no_threshold(get):
     jobs = ww.events(get, SUNDAY, UPCOMING)[1]
     assert "沒有可靠的市場預期" in jobs["facts"] and "watch" not in jobs and "scenes" not in jobs
+
+
+def test_only_the_volume_of_usable_quotes_counts():
+    """外審 PR #147:成交都在價差太大、已經排除的合約時,不算有流動性。"""
+    rows = [{"strike_type": "greater", "floor_strike": k, "yes_bid_dollars": str(p - w / 2), "yes_ask_dollars": str(p + w / 2), "volume_fp": v}
+            for k, p, w, v in ((0, .8, .02, 10), (1, .6, .02, 10), (2, .4, .02, 10), (3, .2, .02, 10), (4, .1, .2, 900000))]
+    get = lambda *a, **k: _Reply({"events": [{"event_ticker": "KXU3-26DEC", "markets": rows}]})      # noqa: E731
+    assert ww.ladder(get, "KXU3", dt.date(2026, 12, 1)) == []
+    rows[0]["volume_fp"] = 900000
+    assert len(ww.ladder(get, "KXU3", dt.date(2026, 12, 1))) == 4
+
+
+def test_cpi_is_compared_with_last_years_rate_only():
+    day = dt.date(2027, 1, 10)
+    row = dict(UPCOMING[3], note="前值 月增 0.3%、年增 3.1%")
+    items = ww.events(_get(), day, [row])
+    text = _text(ww.calendar([row], items, [], day))
+    assert "上次年增 3.1% 市場押年增 3.3%" in text and "0.3%" not in text
+    text = _text(ww.calendar([dict(row, note="前值 月增 0.3%")], items, [], day))
+    assert "上次" not in text and "市場押年增 3.3%" in text
+
+
+def test_the_outside_calendar_does_not_hide_the_official_rows():
+    """外審 PR #147:當週日曆也有非農時,圖上仍要有星號、上次與市場押多少。"""
+    outside = [{"date": dt.date(2027, 1, 8), "time": "21:30", "title": t, "note": "預期 50K、前值 -6K", "impact": "high"}
+               for t in ("[USD] Non-Farm Employment Change", "[USD] Unemployment Rate", "[USD] Average Hourly Earnings m/m")]
+    official = [r for r in UPCOMING if r.get("code")]
+    calendar = econ_dates.official_first(official, outside)
+    assert [r["title"] for r in calendar] == ["[USD] Average Hourly Earnings m/m"]
+    rows = mr._days_ahead_rows({"EVENT_CALENDAR": calendar, "ECON_DATES": official}, [], str(SUNDAY))
+    figure = _text(ww.calendar(rows, ww.events(_get(), SUNDAY, rows), [], SUNDAY))
+    assert "★ 美國非農就業與失業率 21:30 上次 −0.6 萬 市場押 8 萬" in figure and "Non-Farm" not in figure
+    only_outside = ww.calendar(outside[:1], ww.events(_get(), SUNDAY, []), [], SUNDAY)            # 官方日程抓不到時也對得上
+    assert "★" in only_outside and "市場押 8 萬" in only_outside
+    source = pathlib.Path(mr.__file__).read_text(encoding="utf-8")
+    assert "econ_dates.official_first(econ_rows, calendar)" in source
+
+
+def test_the_preview_and_the_answer_use_the_same_edges():
+    for value, verdict in ((125, "在範圍內"), (126, "高於範圍"), (25, "在範圍內"), (24, "低於範圍")):
+        rows = [r for r in ww.record([], ww.events(_get(), SUNDAY, UPCOMING), [], SUNDAY) if r["code"] == "JOBS"]
+        done, _ = ww.settle(rows, NOW + dt.timedelta(days=7), _get(fred=f"observation_date,x\n2026-12-01,{value}"))
+        assert done[0][3] == verdict
 
 
 def test_a_market_that_times_out_is_tried_again():
@@ -139,7 +182,9 @@ def test_items_are_in_date_order_and_saved_after_sending(monkeypatch, tmp_path):
     order = [page.index(x) for x in ("1/6（三）某聽證會", "13:30　台積電 12 月營收", "21:30　美國 12 月非農就業", "1/10（日）管制到期", "之後兩週")]
     assert order == sorted(order) and "重複的" not in page and not path.exists()
     assert sp.writer()["written"] == ["台積電 12 月營收", "美國 12 月非農就業"]
-    sp.save(path, SUNDAY, mr._atomic_write_text)
+    sp.save(path, "", SUNDAY, mr._atomic_write_text)
+    assert not path.exists()                                                    # 整段回顧沒寄出去,帳本不動
+    sp.save(path, page, SUNDAY, mr._atomic_write_text)
     assert [r["title"] for r in json.loads(path.read_text(encoding="utf-8"))] == ["台積電 12 月營收", "美國 12 月非農就業", "1/10（日）管制到期", "1/6（三）某聽證會"]
 
 
@@ -150,8 +195,19 @@ def test_no_model_text_still_shows_the_program_part(monkeypatch, tmp_path):
 
 def test_a_broken_ledger_is_never_overwritten(monkeypatch, tmp_path):
     page, path = _sunday(monkeypatch, tmp_path, "", rows="{壞掉")
-    sp.save(path, SUNDAY, mr._atomic_write_text)
+    sp.save(path, page, SUNDAY, mr._atomic_write_text)
     assert "美國 12 月非農就業" in page and path.read_text(encoding="utf-8") == "{壞掉"
+
+
+def test_answers_that_were_not_sent_stay_in_the_ledger(monkeypatch, tmp_path):
+    old = json.dumps([{"code": "JOBS", "title": "美國 11 月非農就業", "at": "2027-01-02T21:30:00+08:00", "lo": 1, "hi": 2, "unit": " 萬人", "series": "Non-Farm Employment Change"}], ensure_ascii=False)
+    page, path = _sunday(monkeypatch, tmp_path, "", rows=old)
+    assert "上次說要看的事：1 件有結果" in page
+    for sent in ("", page.partition("<h2>本週成績單")[0]):
+        sp.save(path, sent, SUNDAY, mr._atomic_write_text)
+        assert path.read_text(encoding="utf-8") == old
+    sp.save(path, page, SUNDAY, mr._atomic_write_text)
+    assert [r["title"] for r in json.loads(path.read_text(encoding="utf-8"))] == ["台積電 12 月營收", "美國 12 月非農就業"]
 
 
 def test_the_calendar_becomes_a_figure_when_the_mail_is_sent(monkeypatch, tmp_path):

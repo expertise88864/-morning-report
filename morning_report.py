@@ -23586,7 +23586,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         print(f"[weekend] 經濟數據日程失敗: {type(e).__name__}", file=sys.stderr)
         econ_rows = []
     try:
-        upcoming = _days_ahead_rows({"EVENT_CALENDAR": calendar, "ECON_DATES": econ_rows}, [], report_date)
+        upcoming = _days_ahead_rows({"EVENT_CALENDAR": econ_dates.official_first(econ_rows, calendar), "ECON_DATES": econ_rows}, [], report_date)
     except Exception as e:
         print(f"::warning::[weekend] 接下來的日子略過: {type(e).__name__}", file=sys.stderr)
         upcoming = []
@@ -23763,7 +23763,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     deliver_report(html, subject, None, podcast_eps,
                    push_state=False)
     _week_outlook.save(WEEK_RISK_FILE, risk_ledger, _atomic_write_text)
-    _sunday.save(WEEK_WATCH_FILE, now_tpe.date(), _atomic_write_text)
+    _sunday.save(WEEK_WATCH_FILE, week_review_html, now_tpe.date(), _atomic_write_text)
     _mark_phase("週末:寄送")
     # r2(七維度審查,P2):**週日路徑的降級紀錄原本是死寫入。**
     # _DEGRADED_STEPS 只有兩個讀取端(_write_run_manifest 與資料品質區),

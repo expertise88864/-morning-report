@@ -171,12 +171,18 @@ def fetch(now: dt.datetime, days: int, get) -> list[dict]:
     return out
 
 
+def same(row: dict, event: dict) -> bool:
+    """官方日程的這一列和當週日曆的這一列是不是同一天的同一項數據。台灣數據不在當週日曆裡。"""
+    title, code = str(event.get("title")), row.get("code")
+    return (code in RELEASES and str(event.get("date"))[:10] == str(row["date"])[:10] and ("[EUR]" if code == "ECB" else "[USD]") in title
+            and bool(re.search(RELEASES[code][2], title, re.I)))
+
+
 def missing(rows: list | None, calendar: list | None) -> list[dict]:
     """當週日曆(附預期值)同一天已經有同一項美國數據時,就不重複列。"""
-    out = []
-    for row in rows or []:
-        pattern = RELEASES[row["code"]][2] if row["code"] in RELEASES else None     # 台灣數據不在當週日曆裡
-        if not pattern or not any(str(e.get("date"))[:10] == str(row["date"])[:10] and ("[EUR]" if row["code"] == "ECB" else "[USD]") in str(e.get("title"))
-                   and re.search(pattern, str(e.get("title")), re.I) for e in calendar or []):
-            out.append(row)
-    return out
+    return [row for row in rows or [] if not any(same(row, e) for e in calendar or [])]
+
+
+def official_first(rows: list | None, calendar: list | None) -> list[dict]:
+    """週日信相反:同一項數據留官方日程那一列(有代號與前值,圖才對得上),拿掉當週日曆的。"""
+    return [e for e in calendar or [] if not any(same(row, e) for row in rows or [])]

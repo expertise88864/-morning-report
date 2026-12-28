@@ -177,9 +177,9 @@ def figures() -> list:
     return [*(_NOW["view"].figures() if _NOW.get("view") else []), *([_NOW["calendar"]] if _NOW.get("calendar") else [])]
 
 
-def save(path, day: dt.date, write) -> None:
-    """寄出之後才存。帳本這次沒讀成功(沒有 `left`)就不動原檔。"""
-    if "left" not in _NOW:
+def save(path, html: str, day: dt.date, write) -> None:
+    """寄出之後才存。帳本這次沒讀成功(沒有 `left`),或寄出的回顧 `html` 裡沒有答案與下週關注,就不動原檔。"""
+    if "left" not in _NOW or "<h2>下週關注</h2>" not in html or week_watch.answers(_NOW.get("done") or []) not in html:
         return
     try:
         shown = _NOW.get("shown")                                   # 信裡沒有寫出來的,不必對答案

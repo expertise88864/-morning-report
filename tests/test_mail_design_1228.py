@@ -310,6 +310,18 @@ def test_sunday_journals_keep_the_original_titles(capsys):
     assert page.index("中文標題一") < page.index("Original title one") < page.index("中文標題二") < page.index("Original title two")
 
 
+def test_an_untranslated_journal_title_keeps_its_hyphens():
+    group = ('<div style="background:#ffffff"><div><div>心臟科</div><ul><li><a href="https://a.example/1">Short- and Long-Term Outcomes - a Trial</a></li>'
+             '<li><a href="https://a.example/2">中文標題</a><div>Original title</div></li></ul></div></div>')
+    page = _dump(mail_design._checked("醫學文獻速報", email_inline.parse(group).tags(), "1/3", []))
+    assert ">Short- and Long-Term Outcomes - a Trial</a>" in page
+
+
+def test_a_name_only_title_does_not_change_the_first_story():
+    story = '<div data-item="1"><div style="font-weight:700">台積電（2330，晶圓代工）</div><div>內文。</div></div>'
+    assert "font-size:22px" in _dump(mail_design._news("科技", email_inline.parse(story).tags()))
+
+
 def test_a_broken_weather_block_does_not_undo_the_whole_design(monkeypatch, capsys):
     monkeypatch.setattr(mail_design, "_weather", lambda node: 1 / 0)
     page = mail_design.apply(_mail())

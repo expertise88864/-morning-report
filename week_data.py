@@ -1,6 +1,7 @@
 """週日「一週總覽」要用的證交所與櫃買中心資料(2026-12-28 使用者同意)。
 
-每一項各自抓、各自失敗:少一項就少信裡的一小段。證交所短時間查太多次會擋,每次之間隔 `PAUSE` 秒,一次約十個請求。
+每一項各自抓、各自失敗:少一項就少信裡的一小段。證交所短時間查太多次會擋,每次之間隔 `PAUSE` 秒,一次約十二個請求;
+被擋時隔 `WAIT` 秒再試一次,整班最多補 `RETRIES` 次(2026-12-28 實測:隔 2 秒連抓十二次,有五次被擋)。
 交易日以證交所的每日成交資訊為準(颱風等臨時休市不在休市日表)。只供顯示,不進計分與預測。
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ MARGIN = "https://www.twse.com.tw/exchangeReport/MI_MARGN"
 STOCK_FLOW = "https://www.twse.com.tw/rwd/zh/fund/TWT54U"
 COMPANIES = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
 _BROWSER = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
-PAUSE = 2.0
+PAUSE, WAIT, RETRIES = 4.0, 20.0, 5
 #: 證交所產業別代碼 → 類股名
 SECTORS = {"01": "水泥", "02": "食品", "03": "塑膠", "04": "紡織", "05": "電機機械", "06": "電器電纜", "08": "玻璃陶瓷", "09": "造紙", "10": "鋼鐵", "11": "橡膠",
            "12": "汽車", "14": "建材營造", "15": "航運", "16": "觀光餐旅", "17": "金融保險", "18": "貿易百貨", "20": "其他產業", "21": "化學", "22": "生技醫療",
@@ -107,22 +108,39 @@ def _stock_flow(get, monday: dt.date) -> list:
     return data["data"]
 
 
+def _tried(name: str, make, *args) -> dict:
+    try:
+        return make(*args)
+    except Exception as exc:  # noqa: BLE001 - 資料格式變了只少這一段
+        print(f"::warning::week_data_{name}:{type(exc).__name__}", file=sys.stderr, flush=True)
+        return {}
+
+
 def load(get, sunday: dt.date, pause=time.sleep) -> dict:
     """這一週的官方資料;`days` 是台股實際開盤的日子。加權每日抓不到時回 {},其他項目缺了就沒有那個鍵。"""
     monday = sunday - dt.timedelta(days=sunday.weekday())
-    asked = [0]
+    asked, spare = [0], [RETRIES]
 
     def step(name: str, make):
-        if asked[0]:
-            pause(PAUSE)
-        asked[0] += 1
-        try:
-            return make()
-        except Exception as exc:  # noqa: BLE001 - 少一項不可讓週日信斷
-            print(f"::warning::week_data_{name}:{type(exc).__name__}", file=sys.stderr, flush=True)
-            return None
+        """`make()` 丟例外或回空的都算沒抓到。"""
+        for again in (True, False):
+            if asked[0]:
+                pause(PAUSE)
+            asked[0] += 1
+            try:
+                got, why = make(), "empty"
+            except Exception as exc:  # noqa: BLE001 - 少一項不可讓週日信斷
+                got, why = None, type(exc).__name__
+            if got or got == 0 or not (again and spare[0]):
+                break
+            spare[0] -= 1
+            pause(WAIT)
+        if not got and got != 0:
+            print(f"::warning::week_data_{name}:{why}", file=sys.stderr, flush=True)
+        return got
     start = monday - dt.timedelta(days=14)          # 上一週自己的基準日在兩週前
-    months = sorted({(d.year, d.month) for d in (start, monday - dt.timedelta(days=7), monday, monday + dt.timedelta(days=4))})
+    opened = [d for d in (monday + dt.timedelta(days=n) for n in range(5)) if str(d) not in tw_holidays.CLOSED]      # 還沒開盤過的新月份不必查
+    months = sorted({(d.year, d.month) for d in (start, monday - dt.timedelta(days=7), monday, *opened[-1:])})
     series: dict = {}
     for year, month in months:
         series |= step("daily", lambda y=year, m=month: daily(get, dt.date(y, m, 1))) or {}
@@ -146,7 +164,7 @@ def load(get, sunday: dt.date, pause=time.sleep) -> dict:
     if quotes["before"] and quotes["after"]:
         out["prices"] = {code: [(base, quotes["before"][code]), (last, quotes["after"][code])] for code in ("2330", "0050")
                          if code in quotes["before"] and code in quotes["after"]}
-        out["move"] = step("contribution", lambda: contribution(companies or [], quotes["before"], quotes["after"], out["start"], out["end"])) or {}
+        out["move"] = _tried("contribution", contribution, companies or [], quotes["before"], quotes["after"], out["start"], out["end"])
     out["flow"] = step("flow", lambda: period_card.week_flow(get, monday)) or {}
     out["prev_flow"] = step("prev_flow", lambda: period_card.week_flow(get, monday - dt.timedelta(days=7))) or {}
     left = [step("margin", lambda d=day: margin(get, d)) for day in (last, base)]
@@ -157,7 +175,7 @@ def load(get, sunday: dt.date, pause=time.sleep) -> dict:
     if len(level) >= 2 and level[0] and level[1]:
         out["otc"] = [(level[0] / level[1] - 1) * 100, (level[1] / level[2] - 1) * 100 if len(level) > 2 and level[2] else None]
     if quotes["after"]:
-        out["swap"] = step("stock_flow", lambda: swaps(_stock_flow(get, monday), quotes["after"])) or {}
+        out["swap"] = _tried("swap", swaps, step("stock_flow", lambda: _stock_flow(get, monday)) or [], quotes["after"])
     return out
 
 

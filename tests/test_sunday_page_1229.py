@@ -84,7 +84,29 @@ def test_the_official_days_decide_the_week_and_broken_parts_are_left_out():
     assert (got["base"], got["last"], list(got["days"])) == ("2026-12-18", "2026-12-24", ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"])
     assert got["margin"] == [-16.0, None] and got["otc"][0] == pytest.approx(-3.0) and got["otc"][1] is None
     assert got["flow"] == {} and "move" not in got and "swap" not in got
-    assert naps and set(naps) == {wd.PAUSE}                                  # 每次之間都要停,證交所會擋
+    assert naps.count(wd.WAIT) == wd.RETRIES and set(naps) == {wd.PAUSE, wd.WAIT}      # 每次之間都要停,證交所會擋;補抓有上限
+
+
+def test_a_refused_request_is_asked_once_more(monkeypatch):
+    monkeypatch.setattr(wd, "RETRIES", 20)
+    get, failed = _exchange(), []
+
+    def flaky(url, params=None, **k):
+        if url == wd.MARGIN and not failed:
+            failed.append(url)
+            raise ValueError("307")
+        return get(url, params=params, **k)
+    assert wd.load(flaky, SUNDAY, lambda s: None)["margin"] == [-16.0, None] and failed
+
+
+def test_a_changed_format_only_drops_its_own_part(capsys):
+    assert wd._tried("swap", wd.swaps, [["1", "股"]], {"1": 1.0}) == {} and "week_data_swap:IndexError" in capsys.readouterr().err
+
+
+def test_a_month_that_has_not_opened_is_not_asked():
+    get, months = _exchange(), []
+    wd.load(lambda url, params=None, **k: (months.append(params["date"]) if url == wd.DAILY else None, get(url, params=params, **k))[1], dt.date(2027, 1, 3), lambda s: None)
+    assert set(months) == {"20261201"}
 
 
 def test_no_official_days_or_days_that_do_not_add_up_give_nothing():
@@ -304,7 +326,7 @@ def test_text_in_another_shape_is_still_shown(monkeypatch):
 
 def test_nothing_loaded_still_gives_the_model_text(monkeypatch):
     monkeypatch.setattr(sp.period_card, "fetch", lambda yf: {})
-    sp.gather(None, _exchange(broken=("http",)), SUNDAY, [], _closed)
+    sp.gather(None, _exchange(broken=("http",)), SUNDAY, [], _closed, load=lambda get, day: wd.load(get, day, lambda s: None))
     assert sp.facts() == [] and sp.figures() == []
     assert "88.8%" in sp.checked(ANSWER, "", SUNDAY)                          # 沒有行情可以對,就不刪
 

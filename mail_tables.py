@@ -236,7 +236,7 @@ def polymarket(blocks: list) -> list:
             rows.append(_tr([_left(linked(link, month[2]))] + [
                 _td((f"<b>{by[c][1]}</b>" if c == best else by[c][1]) + _small(by[c][2]), f"background:{TINT}" if c == best else "") if c in by else _td("–")
                 for c in columns]))
-        out.append(_table([(f"Fed 決議<br>{fed[0][1][1] or ''}", "20%", "left")]
+        out.append(_table([("Fed 決議" + (f"<br>{fed[0][1][1]} 年" if fed[0][1][1] else ""), "20%", "left")]
                           + [(c.replace("息", "息<br>").replace("利率不變", "利率<br>不變"), "", "right") for c in columns], rows, ";table-layout:fixed"))
     else:
         fed, other = [], fed + other
@@ -289,23 +289,25 @@ def ranking(blocks: list) -> list:
 def _rotation(title: str, table: Node) -> list:
     """資金輪動分成比大盤強、比大盤弱兩組,圖例不用寫在標題裡。"""
     middle = re.search(r"大盤中位\s*([+-][\d.]+%)", title)[1]
-    groups: dict = {True: [], False: []}
+    groups: dict = {1: [], 0: [], -1: []}
     for row in table.all("tr")[1:]:
         name, moved, share, flow = row.tags()
         names, moves, flows = _lines(name), _lines(moved), _lines(flow)
-        groups[float(moves[1].rstrip("%")) > 0].append(_tr([
+        gap = float(moves[1].rstrip("%")) or {"▲": 1, "▼": -1}.get(names[0][0], 0)     # 顯示成 0.0 的看原本的記號
+        groups[(gap > 0) - (gap < 0)].append(_tr([
             _left(f"<b>{re.sub('^[▲▼] ?', '', names[0])}</b>" + _small(names[1] if len(names) > 1 else "")),
             _td(f'<b>{moves[0]}</b><div style="font-size:13px">{moves[1]}</div>', _tone(moves[0])), _td(share.text()),
             _td(flows[0] + _small(re.sub(r"^法人\s", "", flows[1]) if len(flows) > 1 else ""))]))
-    rows = [x for strong, said in ((True, "▲ 比大盤強"), (False, "▼ 比大盤弱")) if groups[strong] for x in [_group(said, 4), *groups[strong]]]
+    rows = [x for strong, said in ((1, "▲ 比大盤強"), (0, "與大盤差不多"), (-1, "▼ 比大盤弱")) if groups[strong] for x in [_group(said, 4), *groups[strong]]]
     return [_h4("近 5 日資金輪動"), _note(f"各類股中位漲幅；大盤中位 {middle}", "margin:0 0 6px"),
             _table([("類股<br>成交代表", "43%", "left"), ("5 日中位<br>相對大盤", "21%", "right"), ("上漲<br>檔數", "13%", "right"), ("成交占比<br>法人", "23%", "right")], rows)]
 
 
 def _games(rows: list, middle: str, by_day: bool) -> Node:
-    """賽果與賽程同一種格子:贏的(或勝率高的)加粗,另一邊用灰字。"""
+    """賽果與賽程同一種格子:贏的(或勝率高的)加粗,另一邊用灰字;一樣高就都不強調。"""
     out, last = [], None
-    for day, clock, away, x, y, home, home_wins in rows:
+    for day, clock, away, x, y, home in rows:
+        home_wins, away_wins = int(y) > int(x), int(x) > int(y)
         if by_day and day != last:
             out.append(_group(day, 4))
             last = day
@@ -313,8 +315,8 @@ def _games(rows: list, middle: str, by_day: bool) -> Node:
         def side(text: str, wins: bool) -> str:
             return f"<b>{text}</b>" if wins else text
         grey = f"color:{SUB}"
-        out.append(f'<tr{_style(f"border-bottom:1px solid {LINE}")}>' + _td(clock, SMALL) + _td(side(away, not home_wins), grey if home_wins else "", " align=right")
-                   + _td(f"{side(x, not home_wins)}:{side(y, home_wins)}", "", " align=center") + _td(side(home, home_wins), "" if home_wins else grey) + "</tr>")
+        out.append(f'<tr{_style(f"border-bottom:1px solid {LINE}")}>' + _td(clock, SMALL) + _td(side(away, away_wins), grey if home_wins else "", " align=right")
+                   + _td(f"{side(x, away_wins)}:{side(y, home_wins)}", "", " align=center") + _td(side(home, home_wins), grey if away_wins else "") + "</tr>")
     return _table([("時間", "14%", "left"), ("客隊", "33%", "right"), (middle, "20%", "center"), ("主隊", "33%", "left")], out, "", 2)
 
 
@@ -326,7 +328,7 @@ def _fixture(block: Node):
     if not m or {m[3], m[4]} != {m[5], m[7]}:
         return None
     odds = {m[5]: m[6], m[7]: m[8]}
-    return m[1], m[2], m[3], odds[m[3]], odds[m[4]], m[4], int(odds[m[4]]) > int(odds[m[3]])
+    return m[1], m[2], m[3], odds[m[3]], odds[m[4]], m[4]
 
 
 def sports(blocks: list) -> list:
@@ -341,7 +343,7 @@ def sports(blocks: list) -> list:
             for row in rows:
                 when, away, score, home = [c.text().strip() for c in row.tags()]
                 (day, clock), (x, y) = when.split(" "), score.split(":")
-                games.append((day, clock, away, x, y, home, int(y) > int(x)))
+                games.append((day, clock, away, x, y, home))
             days = {g[0] for g in games}
             if len(days) == 1:
                 _say(out, days.pop())

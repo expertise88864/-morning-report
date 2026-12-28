@@ -49,7 +49,7 @@ def test_fed_meetings_line_up_by_outcome():
                 + _poly("4月", "利率不變 64.5%(0pp)", "升息1碼 25.5%(0pp)", "降息1碼 8.5%(0pp)")
                 + '<tr><td><a href="https://p.example/ai">年底最佳 AI 模型</a></td><td>OpenAI 91.75%(↓0.35pp)<br>Google 6.85%(↑0.2pp)</td></tr></table>'
                 '<div>括號為較昨日變化，pp 代表百分點。</div>')
-    assert _rows(page) == [["Fed 決議/2027", "降息/1碼", "利率/不變", "升息/1碼", "升息/2碼+"], ["1月", "–", "7.5%/↓3", "91.5%/↑3", "0.7%/↓0.15"],
+    assert _rows(page) == [["Fed 決議/2027 年", "降息/1碼", "利率/不變", "升息/1碼", "升息/2碼+"], ["1月", "–", "7.5%/↓3", "91.5%/↑3", "0.7%/↓0.15"],
                            ["4月", "8.5%/持平", "64.5%/持平", "25.5%/持平", "–"], ["年底最佳 AI 模型"], ["OpenAI", "91.75%", "↓0.35"], ["Google", "6.85%", "↑0.2"]]
     assert page.count("https://p.example/") == 3 and "機率較低、沒有列出" in page
 
@@ -74,6 +74,27 @@ def test_scores_and_fixtures_share_one_grid_and_odds_follow_their_own_team():
     assert page.count("12/27") == 1 and "<b>111</b>:107" in page and "84:<b>94</b>" in page
     page = _run("體育快訊", FIXTURES)                  # 跨日:日期自己一列;賭盤主隊寫在前面,要對回客隊在左
     assert _rows(page)[1:] == [["12/28"], ["07:00", "華盛頓巫師", "23:77", "克里夫蘭騎士"], ["12/29"], ["09:00", "猶他爵士", "60:40", "丹佛金塊"]]
+
+
+def test_an_even_match_favours_neither_side():
+    page = _run("體育快訊", FIXTURES.replace("40%", "50%").replace("60%", "50%"))
+    last = page[page.index("猶他爵士") - 16:]             # 前一格的時間本來就是灰字
+    assert last.startswith("<td align=right>") and "50:50" in last and "<b>" not in last and "color:" not in last
+
+
+def test_fed_table_stands_when_no_other_topic_says_year(capsys):
+    page = _run("預測市場觀點", "<table>" + _poly("1月", "升息1碼 91.5%(↑3pp)") + _poly("4月", "利率不變 64.5%(0pp)") + "</table><div>括號為較昨日變化，pp 代表百分點。</div>")
+    assert "2027 年" in page and len(_rows(page)) == 3 and "mail_table_kept" not in capsys.readouterr().out
+
+
+def test_a_sector_level_with_the_market_is_not_called_weak():
+    row = "<tr><td>{}</td><td><b>{}%</b><div>{}</div></td><td>2/3</td><td>1.9%<div>法人 +18 億</div></td></tr>"
+    table = ("<h4>近 5 日資金輪動（各類股中位漲幅 vs 大盤中位 -0.6%；▲ 強勢 / ▼ 轉弱）</h4><table><tr><th>類股</th><th>5 日</th><th>上漲/檔</th><th>占比</th></tr>"
+             + row.format("<span>▲</span> 甲業", "+2.0", "+2.6") + row.format("<span>▲</span> 乙業", "-0.6", "+0.0") + row.format("丙業", "-0.6", "+0.0")
+             + row.format("<span>▼</span> 丁業", "-0.6", "-0.0") + row.format("戊業", "-3.0", "-2.4") + "</table>")
+    page = _run("台股波段觀察名單 Top 3", table)
+    order = ["比大盤強", "甲業", "乙業", "與大盤差不多", "丙業", "比大盤弱", "丁業", "戊業"]
+    assert [page.index(x) for x in order] == sorted(page.index(x) for x in order)
 
 
 def test_a_fixture_whose_odds_name_another_team_is_left_alone():

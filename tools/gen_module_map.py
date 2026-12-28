@@ -44,7 +44,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("7. 呼叫大型語言模型", "供應商轉接、重試、備援、費用與輸出格式的還原。",
      "llm_config llm_http llm_telemetry llm_pricing deepseek_responses deepseek_calendar gemini_adapter "
      "extractor_failover completion_contract json_contract json_parse_diagnostic json_segments json_stray_brace "
-     "schema_budget repair_contract_context newsroom newsroom_checks"),
+     "schema_budget repair_contract_context newsroom newsroom_checks news_graphic"),
     ("8. 分析結果的驗證", "模型寫完之後,由程式檢查證據、數字、立場與因果說法。",
      "analysis_schema analysis_contracts analysis_validate analysis_grounding analysis_depth analysis_stages "
      "analysis_crosscheck analysis_metrics analysis_origin analysis_recap claim_map legacy_evidence evidence_autocite evidence_context "

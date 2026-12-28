@@ -190,6 +190,7 @@
 | [`repair_contract_context`](../repair_contract_context.py) | 請模型修復輸出時,把欄位之間的關聯規則一起帶上 |
 | [`newsroom`](../newsroom.py) | 分工寫稿:總編定稿單 → 分段撰稿 → 逐句查核 → 潤稿 → 結論 |
 | [`newsroom_checks`](../newsroom_checks.py) | 分工寫稿的查核、潤稿、結論核對:交給模型的工作說明,和讀回結果的程式 |
+| [`news_graphic`](../news_graphic.py) | 新聞配圖的試行:撰稿時附上圖說,程式逐條核對,只記錄,不放進信裡 |
 
 ## 8. 分析結果的驗證
 

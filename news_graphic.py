@@ -28,7 +28,7 @@ SECTIONS = ("七", "七之二", "八", "九")
 _ROW = re.compile(r"[｜|]\s*\[?(N\d+)\]?\s*[｜|]")
 _START = re.compile(r"^\W*圖(?:說\W*$|\s*[｜|])")
 _STATES = ("完成", "現在", "還沒")
-_AHEAD = r"預計|將|若|力拚|生效|期限|明年|擬|預期|尚待|最快|前"
+_AHEAD = r"預計|將|若|力拚|生效|期限|明年|擬|預期|尚待|最快|(?<!目)前"
 _LIMIT = 26
 
 
@@ -136,14 +136,14 @@ def _progress(rows: list, look, today: dt.date) -> list:
         day = _date(when, quote, source)
         if state not in _STATES:
             raise Bad(f"不認得的狀態：{state}")
+        if re.search("是否|能否", quote) and not re.search("決定|是否|等", what):
+            raise Bad(f"原句只說「是否」：{what}")
         if state == "完成" and (not day or day > today or re.search(r"預計|若|擬|料於", quote)):
             raise Bad(f"還沒發生卻寫完成：{what}")
         if state == "現在" and day and day > today:
             raise Bad(f"日子還沒到卻寫現在：{what}")
         if state == "還沒" and (day and day <= today or not re.search(_AHEAD, quote)):
             raise Bad(f"原句看不出是未來的事：{what}")
-        if re.search("是否|能否", quote) and not re.search("決定|是否|等", what):
-            raise Bad(f"原句只說「是否」：{what}")
         if len(_pairs(what) & _pairs(quote)) < .5 * len(_pairs(what)):
             raise Bad(f"和原句對不上：{what}")
         out.append((state, when, what))

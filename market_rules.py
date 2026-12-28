@@ -15,7 +15,7 @@ _SHORT = re.compile(r"融券|借券|放空(?:餘額|意願|量|金額|張數|比
 _WRONG = re.compile(r"回補|軋空|認輸|放空意願|看空的?(?:人|力道)[^。]{0,6}(?:減|少)|轉多")
 #: 說「不能這樣解讀」的句子是對的,不刪
 _DENIED = re.compile(r"不能|不可|不得|不應|不宜|不要|不代表|不等於|不表示|不算|不是|並非|並不|無法|未必|難以|別[把將]")
-_HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+\*\*[：:]?\s*)?")
+_HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+(?:[：:]\*\*\s*|\*\*(?:[：:]\s*|\s+)))?")      # 粗體後面有冒號或空白才是標題
 _FUTURES = re.compile(r"期貨|台指|期指|未平倉|口")
 
 
@@ -66,8 +66,8 @@ def scrub(body: str, rules: dict | None) -> str:
         return body
     out = []
     for line in body.split("\n"):
-        new = re.sub(r"[^。；|｜]*[。；]", _facts_only, line)
-        if new == line or not re.fullmatch(r"\s*(?:[-*•]|\d+[.、])?\s*", new):      # 整條只有那句解讀:不留空的項目符號
+        new = re.sub(r"[^。；|｜]*[。；]" + ("" if re.search(r"[|｜]", line) else "|[^。；]+$"), _facts_only, line)
+        if new == line or not re.fullmatch(r"\s*(?:[-*•]|#+|\d+[.、])?\s*", new):      # 整條只有那句解讀:不留空的項目符號
             out.append(new)
     return "\n".join(out)
 
@@ -76,11 +76,14 @@ def _facts_only(m: re.Match) -> str:
     whole = m[0]
     if not _SHORT.search(whole) or not _WRONG.search(whole) or _FUTURES.search(whole):
         return whole
-    head = _HEAD.match(whole)[0]
-    parts = whole[len(head):-1].split("，")
+    head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
+    if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):
+        # 標題本身就是那句解讀:連同緊接著說明它的那一句拿掉,下一句起照留。不去猜哪半句是另一件事實
+        return re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
+    parts = whole[len(head):len(whole) - len(end)].split("，")
     for i, part in enumerate(parts):
         if _WRONG.search(part.split("而是")[-1]) and not _DENIED.search(part.split("而是")[-1]) and not re.search(r"(?:不[能可得要應宜]|別)[把將]", "，".join(parts[:i])):
             kept = "，".join(parts[:i])          # 解讀後面接的是它的推論,一起拿掉
             kept = "" if re.match(r"雖然|因為|由於|隨著|若|如果", kept) else kept
-            return head + kept + whole[-1] if kept else head
+            return head + kept + end if kept else head
     return whole

@@ -29,7 +29,7 @@ _EARLY, _MONTHLY, _LATE, _WEEKLY, _QUARTERLY = 55, 62, 80, 9, 150
 SERIES = (
     (r"^Core PCE Price Index m/m", "核心 PCE 月增率", "PCEPILFE", "pch", "%", 1, _MONTHLY, "pce"),
     (r"^PCE Price Index m/m", "PCE 月增率", "PCEPI", "pch", "%", 1, _MONTHLY, "pce"),
-    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _EARLY, "cpi"),
+    (r"^Core CPI m/m", "核心 CPI 月增率", "CPILFESL", "pch", "%", 1, _EARLY, "prices"),
     (r"^CPI m/m", "CPI 月增率", "CPIAUCSL", "pch", "%", 1, _EARLY, "prices"),
     (r"^CPI y/y", "CPI 年增率", "CPIAUCNS", "pc1", "%", 1, _EARLY, "prices"),
     (r"^Core PPI m/m", "核心 PPI 月增率", "PPIFES", "pch", "%", 1, _EARLY, "prices"),
@@ -44,15 +44,14 @@ SERIES = (
     (r"^Advance GDP q/q", "GDP 初值季增年率", "A191RL1Q225SBEA", "lin", "%", 1, _QUARTERLY, "growth"),
 )
 #: 走勢類別 → 高於與低於時(先動的市場, 台股可能反應)。升息或降息循環都說得通的寫法:「降息預期降溫」在 2026 年底已經過時。
-#: 只有核心 CPI 和克里夫蘭聯準銀行估計的差距測得到方向(2021 年起 71 次,而且仍有約一半的日子相反),所以只有核心 CPI、而且和預期比時才寫;PCE 測不到,其他沒有測過(2026-12-28 使用者同意)。
-_HOT = ("美債殖利率與美元先走高", "市場會押利率更高；過去高於模型估計時，費半與 0050 隔天開盤平均偏弱，但約一半的日子沒有跟著跌")
-_COOL = ("美債殖利率與美元先回落", "市場會押利率更低；過去低於模型估計時，費半與 0050 隔天開盤平均偏強，但不是每次都這樣")
+#: 測得到方向的只有核心 CPI「和克里夫蘭聯準銀行模型估計」的差距(由 `nowcast` 另寫一句);這張表比的是行事曆預期或前值,沒有測過,
+#: 不可套用那個統計(外審 PR #139)。PCE 測不到固定反應。
 _SILENT = ("可能只有小幅變動", "過去公布後，費半與台股開盤都測不到固定反應")
 _UP = ("美債殖利率與美元先走高", "市場會押利率更高；先看費半往哪邊走")
 _DOWN = ("美債殖利率與美元先回落", "市場會押利率更低；先看費半往哪邊走")
 _STRONG = ("美債殖利率先走高", "景氣擔憂降低，但市場也會押利率更高；先看費半往哪邊走")
 _SOFT = ("美債殖利率先回落", "市場會押利率更低，但景氣擔憂也會升高；先看費半往哪邊走")
-_MOVES = {"cpi": (_HOT, _COOL), "pce": (_SILENT, _SILENT), "prices": (_UP, _DOWN), "growth": (_STRONG, _SOFT), "slack": (_SOFT, _STRONG)}
+_MOVES = {"pce": (_SILENT, _SILENT), "prices": (_UP, _DOWN), "growth": (_STRONG, _SOFT), "slack": (_SOFT, _STRONG)}
 
 
 def _known(title: str) -> tuple | None:
@@ -105,7 +104,7 @@ def scenarios(quotes: dict, now: dt.datetime) -> str:
         series = _known("[USD] " + event["c"])
         base, word = (event["f"], "預期的") if event["f"] else (event["p"], "前值")
         line, when = _said(series, base), dt.datetime.fromisoformat(event["at"])
-        high, low = _MOVES["prices" if series[7] == "cpi" and not event["f"] else series[7]]      # 和前值比沒有測過
+        high, low = _MOVES[series[7]]
         return bb.scene_table(
             [f"{when.month}/{when.day} {when:%H:%M}", series[1], *(f"{n} {_said(series, event[k])}" for n, k in (("預期", "f"), ("前值", "p")) if event[k])],
             [(f"高於{word} {line}", *high), (f"等於 {line}", "變動不大", "影響有限，回到原本的主線"), (f"低於{word} {line}", *low)])

@@ -77,8 +77,9 @@ def _facts_only(m: re.Match) -> str:
     if not _SHORT.search(whole) or not _WRONG.search(whole) or _FUTURES.search(whole):
         return whole
     head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
-    if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):
-        # 標題本身就是那句解讀:連同緊接著說明它的那一句拿掉,下一句起照留。不去猜哪半句是另一件事實
+    denied = any(_WRONG.search(part) and _DENIED.search(part) for part in whole[len(head):].split("，"))
+    if _WRONG.search(head) and not _DENIED.search(head) and not denied:
+        # 標題下了那個解讀(融券數字寫在標題或後面那句都算):連同緊接著說明它的那一句拿掉,下一句起照留。不去猜哪半句是另一件事實
         return re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
     parts = whole[len(head):len(whole) - len(end)].split("，")
     for i, part in enumerate(parts):

@@ -31,6 +31,8 @@ def test_futures_give_the_known_answer_and_skip_the_month_with_a_past_meeting():
     rows = pi.path(FUTURES, "2026-12-23", MEET)
     assert rows[0]["meeting"] == dt.date(2027, 1, 27) and 20.5 < rows[0]["bp"] < 22 and 17 < rows[1]["bp"] < 20
     assert pi.path({(2026, 12): {"2026-12-23": 95.93}}, "2026-12-23", MEET) == []
+    gap = {k: v for k, v in FUTURES.items() if k not in ((2027, 2), (2027, 3))}      # 1 月合約一條式子解不出會前會後兩個利率
+    assert pi.path(gap, "2026-12-23", MEET) == []
     assert pi.path({k: v for k, v in FUTURES.items() if k != (2027, 5)}, "2026-12-23", MEET)[0]["bp"] > 20
 
 
@@ -67,8 +69,11 @@ def test_unreliable_or_missing_quotes_are_left_out():
 
 def test_earnings_day_move_and_capex_odds():
     assert 3.8 < pi.event_move((15, .3732), (22, .4265)) < 4.3 and pi.event_move((15, .4), (22, .4)) is None
-    said, odd = pi.capex_row([{"name": f"${n}B", "p": p} for n, p in ((77, 82), (80, 60), (85, 40), (89, 8))])
+    said, odd = pi.capex_row([{"name": f"${n}B", "p": p, "volume": 5000, "spread": 0.02} for n, p in ((77, 82), (80, 60), (85, 40), (89, 8))])
     assert said == "資本支出押在 825 億美元附近" and "低於 770 億美元（市場給 18%）" in odd and "高於 890 億美元（8%）" in odd
+    for weak in ({"volume": 10}, {"spread": 0.3}, {"spread": None}):        # 夾著 50% 的選項沒有人成交或價差太大
+        rows = [{"name": f"${n}B", "p": p, "volume": 5000, "spread": 0.02} | (weak if n > 77 else {}) for n, p in ((77, 82), (80, 60), (85, 40))]
+        assert pi.capex_row(rows) == ("", "")
     assert pi.capex_row([]) == ("", "") and pi.tsmc_row(None, None, 340.0, SUNDAY, dt.date(2027, 4, 15)) is None
 
 
@@ -100,11 +105,25 @@ def test_no_risk_when_the_news_or_the_numbers_are_missing(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize("low, said", [(85.0, "費半碰到當時寫的門檻"), (100.0, "費半沒有碰到當時寫的門檻")])
 def test_an_expired_risk_is_answered_with_the_numbers(low, said):
-    data, row = _data(low), {"key": "export", "written": "2026-12-13", "due": "2026-12-26"}
+    data, row = _data(low), {"key": "export", "written": "2026-12-13", "due": "2026-12-24"}
     lines, left = wr.settle([row], data, SUNDAY)
     assert left == [] and said in lines[0] and "12/13 說的風險" in lines[0]
     waiting = {"key": "export", "written": "2026-12-20", "due": "2027-01-03"}
     assert wr.settle([waiting, "壞資料", {"key": "export"}], data, SUNDAY) == ([], [waiting])
+
+
+def test_a_miss_is_only_declared_when_prices_reach_the_due_date():
+    row = {"key": "export", "written": "2026-12-06", "due": "2026-12-24"}
+    data = _data()
+    data["SOX"] = data["SOX"][:-4]                                    # 行情只到 12/20
+    assert wr.settle([row], data, SUNDAY) == ([], [row])
+    data["SOX"][-1] = (data["SOX"][-1][0], 85.0)                      # 已經碰過就不必等
+    assert "費半碰到當時寫的門檻" in wr.settle([row], data, SUNDAY)[0][0]
+
+
+def test_a_risk_without_news_does_not_hide_one_that_has_it():
+    days = {"ai_credit": {dt.date(2026, 12, 22 + n): ("題", "社") for n in range(4)}}
+    assert wr.pick(days, {"export": 3.0}, {"export": {"date": SUNDAY}}) == "ai_credit" and wr.pick({}, {"export": 3.0}, {}) == ""
 
 
 # ---------- 五面向與接線 ----------
@@ -147,9 +166,15 @@ def test_the_prediction_market_table_drops_only_the_three_meetings():
     assert not wo.has_fed("<h2>市場已經押多少</h2><b>1/14 台積電法說</b><h2>本週回顧</h2><b>聯準會</b>")
 
 
-def test_the_ledger_survives_a_round_trip_and_a_broken_file(tmp_path, capsys):
+def test_an_unreadable_ledger_is_never_overwritten(monkeypatch, tmp_path, capsys):
     path = tmp_path / "week_risk.json"
+    assert wr.load_open(path) == []
     wo.save(path, [{"key": "export"}], lambda p, text: p.write_text(text, encoding="utf-8"))
     assert json.loads(path.read_text(encoding="utf-8")) == wr.load_open(path) == [{"key": "export"}]
-    path.write_text("{", encoding="utf-8")
-    assert wr.load_open(path) == [] and "week_risk_ledger_unreadable" in capsys.readouterr().out
+    monkeypatch.setattr(wo.priced_in, "load", lambda *a: [])
+    monkeypatch.setattr(wo.week_review, "open_archive", lambda *a: _Archive)
+    for broken in ("{", '{"key": 1}'):
+        path.write_text(broken, encoding="utf-8")
+        page, left = wo.add("", None, None, _data(), [], dt.datetime(2027, 1, 10, 6), tmp_path, path)
+        wo.save(path, left, lambda *a: 1 / 0)
+        assert page == "" and left is None and path.read_text(encoding="utf-8") == broken and "week_outlook_risk" in capsys.readouterr().out

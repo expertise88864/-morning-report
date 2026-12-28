@@ -47,14 +47,16 @@ def test_a_term_explained_this_week_is_not_repeated():
 
 @pytest.mark.parametrize("bad", [
     "昨日加權已先漲 2.12%，主因是早盤測低後電子權值買盤湧入。", "昨日加權重挫 2.50%、上漲家數占比僅 18.1%，主因是 AI 融資條件疑慮與多國央行升息預期。",
-    "昨日受中東油輪遇襲推升油價帶動，逆勢上漲 1.76% [鉅亨][N3]。"])
+    "昨日受中東油輪遇襲推升油價帶動，逆勢上漲 1.76% [鉅亨][N3]。",
+    "加權下跌 1.2%，歸因於升息壓力。", "分析師認為受升息預期影響，加權下跌 1.2%。", "據報導，加權下跌 1.2%，主因是升息壓力。", "市場人士指出，費半跌 2.1%，原因是財測不佳。"])
 def test_a_cause_without_a_speaker_is_flagged(bad):
     assert len(cause_rule.notes(bad)) == 1
 
 
 @pytest.mark.parametrize("fine", [
     "加權昨日漲 2.12%；Yahoo 股市整理的可能原因有四個，包括空單回補。", "費半跌 0.90%，目前沒有報導說明原因。", "若殖利率上漲 0.1 個百分點，會拖累成長股。",
-    "外資買超 253 億元，加權收漲 0.8%。", "中央社引述分析師，受升息預期影響，加權下跌 1.2%。"])
+    "外資買超 253 億元，加權收漲 0.8%。", "中央社引述分析師，受升息預期影響，加權下跌 1.2%。",
+    "加權下跌 1.2%，摩根大通認為主因是升息壓力。", "加權下跌 1.2%，主因是升息壓力（中央社）。", "據路透報導，受財測影響，費半跌 2.1%。", "Bernstein 分析師指出，費半跌 2.1%，主因是財測。"])
 def test_attributed_or_conditional_sentences_pass(fine):
     assert cause_rule.notes(fine) == []
 
@@ -73,7 +75,22 @@ def test_every_deep_read_has_the_same_five_labels():
     unit = "- 重點｜記憶體長約拉長｜美光在手訂單 1,720 億美元\n  發生什麼｜美光公布長約 [N1]。\n  為什麼重要｜影響南亞科。\n  接下來看｜若 1/15 報價續跌就推翻。"
     desk = nr.Desk.__new__(nr.Desk)
     desk._describe = lambda i: ""
-    assert [x for x in desk._style("七", unit) if "市場反映了多少" in x] and nr.NEED["七"] == 2
+    assert [x for x in desk._style("七", unit) if "市場反映了多少" in x] and nr.NEED["七"] == 3
+
+
+@pytest.mark.parametrize("day, us, tw, least", [
+    ("2026-12-28", True, "2026-12-24", 2),        # 12/25 週五兩地都休市,週一早上
+    ("2026-12-28", True, "2026-12-25", 3), ("2026-12-28", False, "2026-12-24", 3),        # 只有一地休市
+    ("2026-12-24", False, "2026-12-23", 3), ("2026-12-28", True, "", 3), ("", True, "2026-12-24", 3)])        # 平日;讀不到
+def test_two_deep_reads_are_enough_only_after_both_markets_were_closed(day, us, tw, least):
+    need = nr.needed({"REPORT_DAY": day, "US_HOLIDAY": {"detected": us}, "LAST_TRADING_SESSION": tw})
+    assert need["七"] == least and need["八"] == 3
+    two = "主軸｜利率往上\n" + "\n".join(f"選題｜{s}｜{s}第 {i} 件｜[N{n * 10 + i}]｜問題" for n, s in enumerate(("七", "七之二", "八", "九"), 1) for i in range(2 if s == "七" else 3))
+    if least == 2:
+        assert len(nr.parse_plan(two, bool, need)["topics"]) == 11
+    else:
+        with pytest.raises(nr.Failed):
+            nr.parse_plan(two, bool, need)
 
 
 # ---------- 公開更正 ----------

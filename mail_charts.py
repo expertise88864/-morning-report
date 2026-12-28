@@ -21,26 +21,26 @@ def _title(text: str, note: str) -> str:
 
 
 def _bar(css: str, inner: str = "") -> str:
-    return f'<div style="{css}">{inner}</div>'
+    """帶底色的一塊。`data-chart` 要寫在每一塊上:`brief_theme` 逐個標籤換色,只標外層會全部變成深藍。"""
+    return f'<div data-chart style="{css}">{inner}</div>'
 
 
-def places(groups: list, history: dict) -> list:
-    """[(名稱, 0～1 的位置, 離一年高點)],由高到低。`groups` 是 `market_table.rows` 的結果;歷史不滿一年的不列。"""
+def places(groups: list) -> list:
+    """[(名稱, 0～1 的位置, 離一年高點)],由高到低。`groups` 是 `market_table.rows` 的結果,
+    `window` 是表格用的同一段歷史(對過交易日與前收):(天數, 最低, 最高);不滿一年的不列。"""
     out = []
     for row in (r for _, lines in groups or [] for r in lines):
-        series = [v for _, v in (history or {}).get(row["key"]) or []]
-        window = [*series[-_DAYS:], row["close"]]
-        low, high = min(window), max(window)
-        if row["key"] not in _SHOWN or len(series) < _DAYS or high <= low:
+        days, low, high = row.get("window") or (0, 0, 0)
+        if row["key"] not in _SHOWN or days < _DAYS or high <= low:
             continue
         gap = f"{(row['close'] - high) * 100:+.0f}bp" if row["rate"] else f"{(row['close'] / high - 1) * 100:+.1f}%"
         out.append((_SHOWN[row["key"]], (row["close"] - low) / (high - low), "一年最高" if row["close"] >= high else gap))
     return sorted(out, key=lambda r: -r[1])
 
 
-def position(groups: list, history: dict) -> str:
+def position(groups: list) -> str:
     """一年裡的位置:灰底是一年最低到最高,藍塊是現在。"""
-    rows = places(groups, history)
+    rows = places(groups)
     if len(rows) < 3:
         return ""
     high, low = [n for n, p, _ in rows if p >= 1 - _NEAR], [n for n, p, _ in rows if p <= _NEAR]
@@ -61,7 +61,7 @@ def breadth(up: int, flat: int, down: int, day: str, lines: str = "") -> str:
     more, less, word = (up, down, "漲的家數是跌的") if up >= down else (down, up, "跌的家數是漲的")
     said = "漲跌家數差不多" if less and more / less < 1.15 else f"{word} {more / less:.1f} 倍" if less else "幾乎全面" + ("上漲" if up else "下跌")
     parts = [(up, RED, UP, "漲", "left"), (flat, GREY, SUB, "平", "center"), (down, GREEN, DOWN, "跌", "right")]
-    bar = "".join(f'<td width={max(1, round(n / total * 100))}% style="padding:0;height:14px;background:{c};font-size:0">&nbsp;</td>' for n, c, *_ in parts if n)
+    bar = "".join(f'<td data-chart width={max(1, round(n / total * 100))}% style="padding:0;height:14px;background:{c};font-size:0">&nbsp;</td>' for n, c, *_ in parts if n)
     label = "".join(f'<td align={a} style="color:{c}">{w} <b>{n}</b></td>' for n, _, c, w, a in parts)
     return ('<div data-chart="1">' + _title(said, f"上市 {total:,} 檔" + (f"，{day} 收盤" if day else "") + f"；上漲佔 {up / total * 100:.1f}%")
             + f'<table role=presentation cellpadding=0 cellspacing=0 style="width:100%;table-layout:fixed;border-collapse:collapse"><tr>{bar}</tr></table>'

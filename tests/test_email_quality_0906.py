@@ -6,6 +6,7 @@ import pytest
 
 import analysis_render as ar
 import email_content_audit as audit
+import email_size
 import email_quality_findings as email_findings
 import email_mobile as mobile
 import finding_domains
@@ -92,7 +93,7 @@ def test_final_email_over_gmail_limit_is_reported_without_removing_content():
     delivered = audit.finalize("", html, manifest)
     assert payload in delivered
     record = manifest["llm"]["email_html"]
-    assert record["html_bytes"] == len(delivered.encode("utf-8"))
+    assert record["html_bytes"] == email_size.sent_bytes(delivered)
     assert record["html_bytes"] > 102 * 1024
     assert record["gmail_safety_margin_bytes"] == 95 * 1024 - record["html_bytes"]
     assert record["gmail_clipping_headroom_bytes"] == 102 * 1024 - record["html_bytes"]
@@ -143,21 +144,21 @@ def test_trim_budget_measures_the_finished_mail(monkeypatch):
     html = mr.render_html(_golden_quotes(), {"error": "fixture"}, {"error": "fixture"},
                           "## 八、科技板塊脈動\n" + "測" * 24000, "2026-09-06", "每日報")
     assert "JOURNAL_SENTINEL" not in html
-    assert len(html.encode("utf-8")) <= 95 * 1024
-    assert mr._RUN_MANIFEST["llm"]["email_html"]["html_bytes"] == len(html.encode("utf-8"))
+    assert email_size.sent_bytes(html) <= 95 * 1024
+    assert mr._RUN_MANIFEST["llm"]["email_html"]["html_bytes"] == email_size.sent_bytes(html)
 
 
 def test_weekend_and_minimal_renderer_diagnostics_describe_returned_html(monkeypatch):
     monkeypatch.setattr(mr, "_RUN_MANIFEST", {})
     html = mr.render_weekend_digest_html("2026-09-06", table(), "", "", "", "")
     diag = mr._RUN_MANIFEST["llm"]["email_html"]
-    assert diag["styles"] == "inline" and diag["html_bytes"] == len(html.encode("utf-8"))
+    assert diag["styles"] == "inline" and diag["html_bytes"] == email_size.sent_bytes(html) and diag["stored_bytes"] == len(html.encode("utf-8"))
     assert diag["gmail_safety_margin_bytes"] == 95 * 1024 - diag["html_bytes"]
     minimal = mr._render_minimal_html({}, {}, {}, "## 九、其他類股資訊\n傳導:A → B。",
                                       "2026-09-06", "每日報")
     diag = mr._RUN_MANIFEST["llm"]["email_html"]
     assert diag["mobile"] == "inline_fallback" and diag["lost_cards"] == 0
-    assert diag["html_bytes"] == len(minimal.encode("utf-8"))
+    assert diag["html_bytes"] == email_size.sent_bytes(minimal)
     assert diag["gmail_clipping_headroom_bytes"] == 102 * 1024 - diag["html_bytes"]
 
 

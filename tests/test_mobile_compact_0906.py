@@ -66,4 +66,4 @@ def test_weekend_final_html_preserves_both_cpbl_tables(monkeypatch):
     assert len(tables) == 2
     assert all("mail-stack" not in t.get("class", "") for t in tables)
     assert "中華職棒戰績（下半季）" in final and "中華職棒戰績（全年）" in final
-    assert mr._RUN_MANIFEST["llm"]["email_html"]["html_bytes"] == len(final.encode("utf-8"))
+    assert mr._RUN_MANIFEST["llm"]["email_html"]["stored_bytes"] == len(final.encode("utf-8"))

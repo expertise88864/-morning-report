@@ -2,13 +2,19 @@
 
 11/17 實信 104.7KB,超過 Gmail ~102KB 剪信線,信末被摺疊。使用者不要每天都縮短,只要超量那天自動精簡:
 NBA 賽程 8 → 4 場、各項體育新聞 3 → 2 條。不移除任何區塊;精簡後仍超量就照寄(與原本 full 模式相同)。
-大小量的是寄出去的那份(`display_pass` 之後),與 Gmail 量的一致。純函式,不做網路呼叫。
+大小量的是寄出去的那份(`display_pass` 之後),與 Gmail 量的一致。不做網路呼叫。
 """
 from __future__ import annotations
 
 LIMIT_KB = 100.0
 NBA_FIXTURES = 4
 NEWS_PER_LABEL = 2
+
+
+def sent_bytes(html: str) -> int:
+    """真正寄出去的那一份有多大。套版型會加外框與重列的標題,量存檔版會低估。"""
+    from report_polish import display_pass
+    return len(display_pass(html).encode("utf-8"))
 
 
 def over(kb: float) -> bool:

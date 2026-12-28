@@ -195,7 +195,7 @@ def _table(node: Node, big: bool = False, today: str = "") -> Node:
             cells[1].css.update({"font-size": "22px", "line-height": "1.2"})
             for name in cells[0].all("b"):
                 name.css["font-size"] = "17px"
-        if today and cells and cells[0].name == "td" and cells[0].text().startswith(today):
+        if today and cells and cells[0].name == "td" and cells[0].text().startswith(f"{today}（"):    # 12/1 不可連 12/10 一起標
             row.css["background"] = TINT
     return node
 
@@ -483,10 +483,27 @@ def _ranking(blocks: list) -> list:
 
 # ---------- 組起來 ----------
 
+_INLINE = frozenset("a b br em i small span strong sub sup u".split())
+
+
 def _flat(cell: Node) -> list:
+    """整封信的區塊攤平成一串。沒有標籤包著、直接寫在格子裡的字連同前後的行內標籤收成一段。"""
     out: list = []
-    for kid in cell.tags():
+    loose: list = []
+
+    def close():
+        bare = any(isinstance(k, str) and k.strip() for k in loose)
+        out.extend([Node("div", P, loose)] if bare else [k for k in loose if isinstance(k, Node)])
+        loose.clear()
+    for kid in cell.kids:
+        if isinstance(kid, str) and kid.startswith("<"):       # 註解
+            continue
+        if isinstance(kid, str) or kid.name in _INLINE:
+            loose.append(kid)
+            continue
+        close()
         out += _flat(kid) if kid.name == "div" and kid.css == {"margin-top": "32px"} else [kid]
+    close()
     return out
 
 
@@ -528,6 +545,7 @@ def _checked(name: str, blocks: list, today: str, later: list) -> list:
 
 def restyle(root: Node) -> Node:
     cell = next(n for n in root.all("td") if n.attrs.get("lang"))
+    written = _letters([cell])
     flat, sections, front = _flat(cell), [], []
     for block in flat:
         if block.name == "h2":
@@ -552,6 +570,8 @@ def restyle(root: Node) -> Node:
             out += [_h4("開盤預估怎麼算、準不準"), *later]
             later = []
     cell.kids = [*out, *([_h4("開盤預估怎麼算、準不準"), *later] if later else [])]
+    if written - _letters(cell.kids):          # 逐段比對之外再比一次整封:段落之間的字也不可漏
+        raise ValueError("text_lost")
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
     return root
 

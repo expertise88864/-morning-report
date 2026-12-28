@@ -5,6 +5,7 @@ import sys
 
 import email_inline
 import email_mobile
+import email_size
 
 from reader_editorial import OUTLOOK_HEADING
 #: 七之二:2026-10-27 起總經卡渲染在這段,遺失偵測要涵蓋(外審 PR #29)。
@@ -120,7 +121,8 @@ def _finish(analysis: str, html: str, manifest: dict, record: dict) -> str:
     except Exception as exc:  # noqa: BLE001 - diagnostics never prevent delivery
         record["audit_error"] = type(exc).__name__
         print("::warning::Final email content audit unavailable", file=sys.stderr)
-    record["html_bytes"] = len(html.encode("utf-8"))
+    record["stored_bytes"] = len(html.encode("utf-8"))       # 存檔與跨日回顧用的那份
+    record["html_bytes"] = email_size.sent_bytes(html)       # 套完手機版型、真正寄出的那份:剪信看這個
     record["gmail_safety_margin_bytes"] = 95 * 1024 - record["html_bytes"]
     record["gmail_clipping_headroom_bytes"] = 102 * 1024 - record["html_bytes"]
     record["gmail_clipping_possible"] = record["html_bytes"] > 102 * 1024

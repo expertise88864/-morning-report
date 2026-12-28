@@ -132,7 +132,9 @@ def test_falls_and_rises_are_coloured_and_zero_is_not():
 
 def test_a_section_that_would_lose_text_is_left_alone(monkeypatch, capsys):
     monkeypatch.setattr(mail_design, "_news", lambda name, blocks: blocks[:-1])
-    sent = polish.display_pass(_mail())
+    page = _mail()
+    capsys.readouterr()                      # 量大小時已經套過一次
+    sent = polish.display_pass(page)
     assert "台灣本地動態第二則" in sent and "科技板塊脈動第二則" in sent
     assert capsys.readouterr().out.count("mail_design_section_kept") == 4
 
@@ -162,17 +164,16 @@ def test_scores_line_up_and_the_bookmaker_is_named_once():
 
 # ---------- 兩張小圖 ----------
 
-def _groups(**close):
-    return [("", [{"key": k, "close": v, "rate": k == "10Y"} for k, v in close.items()])]
+def _groups(days=252, **close):
+    return [("", [{"key": k, "close": v, "rate": k == "10Y", "window": (days, 100.0, 200.0)} for k, v in close.items()])]
 
 
 def test_the_year_position_chart_states_its_conclusion():
-    history = {k: [("d", 100.0)] * 130 + [("d", 200.0)] * 130 for k in ("TAIEX", "SOX", "VIX", "10Y")}
-    page = mail_charts.position(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0, **{"10Y": 200.0}), history)
+    page = mail_charts.position(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0, **{"10Y": 200.0}))
     assert "美債 10 年、加權指數接近一年高點，VIX接近一年低點" in page
-    assert [r[0] for r in mail_charts.places(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0), history)] == ["加權指數", "費半", "VIX"]
+    assert [r[0] for r in mail_charts.places(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0))] == ["加權指數", "費半", "VIX"]
     assert "-25.0%" in page and "一年最高" in page and "<img" not in page and "position:" not in page
-    assert mail_charts.position(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0), {k: v[:200] for k, v in history.items()}) == ""
+    assert mail_charts.position(_groups(days=200, TAIEX=199.0, SOX=150.0, VIX=101.0)) == ""
 
 
 @pytest.mark.parametrize("up, flat, down, said", [
@@ -180,8 +181,53 @@ def test_the_year_position_chart_states_its_conclusion():
 def test_the_breadth_bar_states_its_conclusion(up, flat, down, said):
     page = mail_charts.breadth(up, flat, down, "12/24", "成交金額 <b>5,883 億</b>")
     assert said in page and "12/24 收盤" in page and "成交金額" in page
-    assert 98 <= sum(map(int, re.findall(r"<td width=(\d+)%", page))) <= 102
+    assert 98 <= sum(map(int, re.findall(r"<td data-chart width=(\d+)%", page))) <= 102
     assert mail_charts.breadth(0, 0, 0, "") == ""
+
+
+def test_the_chart_and_the_table_use_the_same_year():
+    """外審 PR #140:官方收盤是前一天的時候,歷史裡較晚的高點不可算進來,也不可湊成 253 天。"""
+    import datetime as dt
+    days = [(dt.date(2026, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(300)]
+    rows = [(d, 100.0 + i / 10) for i, d in enumerate(days)]
+    rows[40] = (days[40], 500.0)                                   # 一年以前的高點
+    rows[-1] = (days[-1], 900.0)                                   # 收盤那天之後的資料
+    got = market_table.measure(rows, 129.8, days[-2])
+    assert got["window"] == (252, 100.0 + 47 / 10, 129.8) and got["rank"] == 100
+
+
+def test_chart_colours_survive_the_mail_theme():
+    """外審 PR #140:統一配色逐個標籤換色,漲跌平三塊曾全部變成深藍。"""
+    page = brief_theme.apply(mail_charts.breadth(660, 120, 323, "12/24") + mail_charts.position(_groups(TAIEX=199.0, SOX=150.0, VIX=101.0)))
+    for colour, count in ((mail_charts.RED, 1), (mail_charts.GREY, 1), (mail_charts.GREEN, 1), (mail_charts.BLUE, 3), (mail_charts.TRACK, 3)):
+        assert page.count(f"background:{colour}") == count, colour
+
+
+# ---------- 大小、日曆、沒有標籤的字 ----------
+
+def test_the_size_check_measures_the_mail_that_is_sent():
+    manifest: dict = {}
+    page = audit.build("", _mail(), manifest, mr.compact_inline_styles)
+    record = manifest["llm"]["email_html"]
+    assert record["html_bytes"] == len(polish.display_pass(page).encode()) > record["stored_bytes"] == len(page.encode())
+
+
+def test_only_today_is_marked_in_the_calendar():
+    page = "<table>" + "".join(f"<tr><td>12/{d}（二）</td><td>事</td></tr>" for d in (1, 8, 10, 15)) + "</table>"
+    page = mail_design.dump(mail_design._table(mail_design.parse(page).tags()[0], today="12/1"))
+    assert re.findall(r"<tr[^>]*background[^>]*><td>([^<]+)", page) == ["12/1（二）"]
+
+
+def test_loose_text_becomes_a_paragraph():
+    cell = mail_design.parse("<h2>甲</h2><!--x-->開頭<b>粗</b>結尾<p>段</p><b>獨立</b>\n").kids
+    flat = mail_design._flat(mail_design.Node("td", "", cell))
+    assert [(b.name, b.text()) for b in flat] == [("h2", "甲"), ("div", "開頭粗結尾"), ("p", "段"), ("b", "獨立")]
+
+
+def test_a_mail_that_would_lose_text_goes_out_as_it_was(monkeypatch, capsys):
+    page = _mail()
+    monkeypatch.setattr(mail_design, "_flat", lambda cell: cell.tags()[:-1])
+    assert mail_design.apply(page) == page and "mail_design_failed:ValueError" in capsys.readouterr().out
 
 
 # ---------- 連結縮短 ----------

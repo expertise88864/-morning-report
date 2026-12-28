@@ -22286,6 +22286,10 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     #   犧牲序可由 EMAIL_TRUNCATE_ORDER 覆寫。
     # 三模式下行情表/2330·00662·0050 預測卡/結論永不被移除。門檻 95KB:對 ~102KB 真實線留安全邊際。
     LIMIT_KB = 95.0
+
+    def _sent_kb(page: str) -> float:   # 量真正寄出的那一份:套手機版型會變大(外審 PR #140)
+        return _estimated_email_kb(_polish.display_pass(page))
+
     overflow_mode = os.environ.get("EMAIL_OVERFLOW_MODE", "full").strip().lower()
     podcast_eps = _pod_eps_init
     pod_snapshot = quotes.get("TW_UNIVERSE_SNAPSHOT") or []
@@ -22298,21 +22302,21 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
     if overflow_mode == "trim":
         for key in _truncate_order():
-            if _estimated_email_kb(html) <= LIMIT_KB:
+            if _sent_kb(html) <= LIMIT_KB:
                 break
             label = _TRUNCATE_LABELS[key]
             if key == "podcast":
                 # 不論集數多寡都先試局部縮減(少數但很長的集也能靠 compact_points 壓條數)。
                 if podcast_html and podcast_eps:
                     for cap, pts in ((8, 8), (5, 6), (3, 5)):
-                        if _estimated_email_kb(html) <= LIMIT_KB:
+                        if _sent_kb(html) <= LIMIT_KB:
                             break
                         podcast_html = _render_podcast_html(podcast_eps, pod_snapshot, _htmllib,
                                                             max_episodes=cap, compact_points=pts, as_of=report_date)
                         podcast_shown_n = min(cap, len(podcast_eps))
                         reduced = True
                         html = _assemble()
-                    if _estimated_email_kb(html) <= LIMIT_KB:
+                    if _sent_kb(html) <= LIMIT_KB:
                         break
                 was_present, podcast_html = bool(podcast_html), ""   # 縮到最小仍超標 → 整塊移除
                 podcast_shown_n = 0
@@ -22342,7 +22346,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         # 減集數是最後手段而非首選:砍集數會讓固定顯示順序中排後面的節目長期輪不到
         # 而在 96h 後過期(Codex review 的「餓死」)。
         for _pts in _PODCAST_KEEP_COMPACT_STEPS:
-            if _estimated_email_kb(html) <= LIMIT_KB:
+            if _sent_kb(html) <= LIMIT_KB:
                 break
             podcast_html = _render_podcast_html(podcast_eps, pod_snapshot, _htmllib,
                                                 max_episodes=podcast_shown_n,
@@ -22351,22 +22355,22 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         _pts_floor = _PODCAST_KEEP_COMPACT_STEPS[-1]
         # 一次只減 1 集:減 2 會在「3 集超標、2 集剛好塞得下」時直接跳到 1 集,
         # 多丟一集 → 反而加重它要防的餓死風險(Codex review)。
-        while _estimated_email_kb(html) > LIMIT_KB and podcast_shown_n > 1:
+        while _sent_kb(html) > LIMIT_KB and podcast_shown_n > 1:
             podcast_shown_n -= 1
             podcast_html = _render_podcast_html(podcast_eps, pod_snapshot, _htmllib,
                                                 max_episodes=podcast_shown_n,
                                                 compact_points=_pts_floor, as_of=report_date)
             html = _assemble()
-        if _estimated_email_kb(html) > LIMIT_KB:
+        if _sent_kb(html) > LIMIT_KB:
             print(f"[render] keep 模式已壓到 {podcast_shown_n} 集 × {_pts_floor} 條仍偏長",
                   file=sys.stderr)
-    if sports_html and email_size.over(_estimated_email_kb(_polish.display_pass(html))):   # 11-17 使用者選 b:超量才精簡體育
+    if sports_html and email_size.over(_sent_kb(html)):   # 11-17 使用者選 b:超量才精簡體育
         sports_html = _safe_block("體育", _render_sports_html, email_size.compact_sports(quotes.get("SPORTS") or {}), _htmllib)
         html = _assemble()
         print("[render] 信件超過 100KB,體育快訊已精簡", file=sys.stderr)
     # 橫幅:trim 模式真的動了區塊 → 紅色「已暫略…」;否則(含 keep 模式)內容偏長 → 琥珀色提示可點開看全文。
     if dropped or (reduced and podcast_html):
-        still_over = _estimated_email_kb(_assemble()) > LIMIT_KB  # 估含內容、未含橫幅
+        still_over = _sent_kb(_assemble()) > LIMIT_KB  # 估含內容、未含橫幅
         tail = ";惟內容仍偏長,信末仍可能被 Gmail 截斷" if still_over else ""
         bits = []
         if reduced and podcast_html and "Podcast" not in dropped:
@@ -22380,7 +22384,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             f'(行情、2330/00662/0050 預測與結論完整保留){tail}。</div>')
         html = _assemble()
     # 使用者要求移除「本期內容較長」琥珀提示(keep 模式下不再顯示任何提示橫幅)。
-    final_kb = _estimated_email_kb(html)   # 含橫幅與手機樣式後的真實大小
+    final_kb = _sent_kb(html)   # 含橫幅與手機樣式後的真實大小
     if final_kb > 102:
         print(f"[render] ⚠ 郵件約 {final_kb:.0f}KB,已逾 Gmail 102KB,信末可能被剪",
               file=sys.stderr)

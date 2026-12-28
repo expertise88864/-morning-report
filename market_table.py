@@ -110,6 +110,7 @@ def measure(rows: list, close: float | None = None, session: str = "", prev: flo
     if before:
         out["ytd"] = (close, before[-1])
     window = (values + [close])[-252:]
+    out["window"] = (len(window), min(window), max(window))
     out["rank"] = round(sum(v <= close for v in window) / len(window) * 100)
     return out
 
@@ -154,7 +155,7 @@ def rows(quotes: dict, label=lambda key, name: name) -> list:
             if prev:
                 data["d1"] = (close, prev)
             lines.append({"name": label(key, name), "key": key, "close": close, "rate": is_rate,
-                          "rank": data.get("rank"),
+                          "rank": data.get("rank"), "window": data.get("window"),
                           **{p: change(data.get(p), is_rate) for p in ("d1", "d5", "m1", "ytd")}})
         if lines:
             out.append((group, lines))
@@ -226,7 +227,7 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
             + table(("", "收盤", "1 日", "5 日", "今年"), body, "30%", even=True)
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
                       for n in ("利率的變化以 bp 表示，1bp＝0.01 個百分點", *notes, second_source.note(quotes)) if n)
-            + mail_charts.position(groups, quotes.get("MARKET_HISTORY") or {}))
+            + mail_charts.position(groups))
 
 
 def prompt_block(quotes: dict) -> str:

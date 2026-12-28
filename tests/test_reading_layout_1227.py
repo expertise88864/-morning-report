@@ -81,6 +81,7 @@ def test_the_sunday_digest_has_no_core_and_keeps_its_structure():
     page = mr.render_weekend_digest_html("2026-12-27 (Sun)", "", "<h2>體育快訊</h2>" + "字" * 90, "<h2>Podcast</h2>" + "字" * 90, "<h2>醫學新知</h2>字",
                                          "<h2>接下來的日子</h2>字", week_review_html="<h2>本週預測回顧</h2>字<h2>本週回顧與下週展望</h2>" + "字" * 90)
     shown = polish.display_pass(page)
+    assert shown.count("字") == page.count("字") == 273      # 直接寫在標題後面、沒有標籤包著的字也要留著
     assert "本週回顧與下週展望" in shown and "核心到這裡" not in shown and "重點約" not in shown
     assert mr._RUN_MANIFEST["llm"]["email_html"]["styles"] == "inline"
     assert "<style" not in shown and shown.count("<h2") >= 5 and shown.count("border-radius:0 0 8px 8px") == shown.count("<h2")

@@ -14,7 +14,7 @@ DRIVERS, VIEWS, AHEAD, SAID = "這週推動市場的事", "改變看法的三件
 #: 文字裡的市場名 → 行情素材那幾行的開頭
 _MARKETS = ((r"台股|加權|大盤", ("加權指數", "加權指數一週合計", "加權每天")), (r"台積電(?!\s*ADR)|2330", ("台積電",)), (r"0050", ("0050",)), (r"標普\s*500|S&P\s*500", ("標普 500",)),
             (r"那斯達克|那指", ("那斯達克 100",)), (r"費半|費城半導體", ("費半", "費半每天")), (r"美債|10\s*年期", ("美債 10 年期",)), (r"西德州|油價", ("西德州原油",)),
-            (r"黃金|金價", ("黃金",)), (r"台幣", ("美元兌台幣",)))
+            (r"黃金|金價", ("黃金",)), (r"美元兌新?台幣", ("美元兌台幣",)), (r"(?<!兌)(?<!兌新)台幣", ("台幣",)))
 _NUMBER = re.compile(r"(?<![\d./])([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*(%|點|bp)")
 #: 這些句子裡的數字不是「這週漲跌多少」:假設、門檻、預估、別的期間、別家的市占與成長
 _OTHER = re.compile(r"若|如果|一旦|假如|以上|以下|超過|門檻|預估|預測|預期|誤差|機率|目標|本益比|市占|占比|比重|營收|年增|月增|季增|毛利|殖利率差|去年|高點|低點|偏誤|命中|盤中|開盤")
@@ -25,7 +25,8 @@ _LINK = re.compile(r"\[([^\]]+)\]\((?:https?://)[^)\s]*\)")
 #: 文字裡的說法 → 官方日程的代號。台灣自己的物價、就業不在這張表
 _RELEASES = ((r"非農|就業報告", "JOBS"), (r"(?<!核心)\bCPI\b|消費者物價", "CPI"), (r"\bPPI\b|生產者物價", "PPI"), (r"零售銷售", "RETAIL"), (r"職缺|JOLTS", "JOLTS"))
 #: 直接說「週幾公布」的才改;「週四台股消化昨晚公布的 CPI」說的是市場反應的日子
-_RELEASED = re.compile(r"(?<![上下])(?:週|周|星期)([一二三四五])(?:的|早上|晚間|晚上|晚|盤前|台北時間|美東時間|將|才|剛|已|會|要)*(?:公布|發布|出爐)")
+_RELEASED = re.compile(r"(?<![上下])(?:週|周|星期)([一二三四五])"
+                       r"(?:的|早上|晚間|晚上|晚|盤前|台北時間|美東時間|將|才|剛|已|會|要|美國|官方|政府|勞工部|商務部|勞工統計局|勞動統計局|普查局|\s)*(?:公布|發布|出爐)")
 
 
 def split(markdown: str) -> dict:
@@ -52,29 +53,38 @@ def known_numbers(facts: list) -> dict:
         name = line.split("：")[0].split("（")[0]
         for sign, value, unit in re.findall(r"([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*(%|點|bp)?", re.sub(r"\d+/\d+", "", line[len(name):])):
             out.setdefault(name, []).append((1 if sign == "+" else -1 if sign else 0, float(value.replace(",", "")), unit))
+    if "美元兌台幣" in out:
+        out["台幣"] = [(-sign, value, unit) for sign, value, unit in out["美元兌台幣"]]      # 美元兌台幣上升就是台幣貶值
     return out
 
 
-def _way(clause: str, match: re.Match) -> int:
-    """這個數字說的是漲(1)、跌(-1)還是看不出來(0)。"""
-    before = clause[:match.start()]
-    up, down = bool(_UP.search(before)), bool(_DOWN.search(before))
-    return 1 if match[1] == "+" else -1 if match[1] else 0 if up == down else 1 if up else -1
+def _spots(clause: str) -> list:
+    """這一段提到的市場,依位置排:[(名稱結束的位置, (樣式, 行情素材的開頭))]。"""
+    return sorted(((m.end(), row) for row in _MARKETS for m in re.finditer(row[0], clause)), key=lambda s: s[0])
+
+
+def _way(clause: str, match: re.Match, start: int) -> int:
+    """這個數字說的是漲(1)、跌(-1)還是看不出來(0):看它的市場(`start`)到數字之間最後一個漲跌的字。"""
+    last = max(((m.end(), way) for words, way in ((_UP, 1), (_DOWN, -1)) for m in words.finditer(clause, start, match.start())), default=(0, 0))
+    return 1 if match[1] == "+" else -1 if match[1] else last[1]
 
 
 def _reported(pattern: str, value: float, unit: str, way: int, source: str) -> bool:
     """報導標題自己寫了同一個市場、同一個方向、同一個數字(例如盤中的漲跌)。"""
     for clause in re.split(r"[，；、。\n]", source):
-        if re.search(pattern, clause):
-            for hit in _NUMBER.finditer(clause):
-                if hit[3] == unit and abs(float(hit[2].replace(",", "")) - value) < 1e-9 and way * _way(clause, hit) >= 0:
-                    return True
+        spots = _spots(clause)
+        for hit in _NUMBER.finditer(clause):
+            if hit[3] != unit or abs(float(hit[2].replace(",", "")) - value) > 1e-9:
+                continue
+            here = next((s for s in reversed(spots) if s[0] <= hit.start()), None)       # 一個標題可能寫好幾個市場
+            if here and here[1][0] == pattern and way in (0, _way(clause, hit, here[0])):
+                return True
     return False
 
 
-def _agrees(clause: str, match: re.Match, facts: list, pattern: str, source: str) -> bool:
+def _agrees(clause: str, match: re.Match, start: int, facts: list, pattern: str, source: str) -> bool:
     text, unit = match[2], match[3]
-    value, way = float(text.replace(",", "")), _way(clause, match)
+    value, way = float(text.replace(",", "")), _way(clause, match, start)
     near = 1.5 if unit != "%" else .06 if "." in text else .6
     for sign, fact, kind in facts:
         if abs(fact - value) <= near and (kind or "點") == unit and not (way and sign and way != sign):
@@ -86,15 +96,15 @@ def wrong_number(sentence: str, facts: dict, source: str) -> str:
     """這一句裡第一個對不上的「市場＋漲跌數字」;都對得上回空字串。`source` 是報導標題,不含程式自己的行情。"""
     name: tuple = ()
     for clause in re.split(r"[，；、\n]", sentence):
-        spots = [(m.end(), (pattern, names)) for pattern, names in _MARKETS for m in re.finditer(pattern, clause)]
+        spots = _spots(clause)
         for match in _NUMBER.finditer(clause):
-            here = max((s for s in spots if s[0] <= match.start()), default=None)
+            here = next((s for s in reversed(spots) if s[0] <= match.start()), None)
             name = here[1] if here else name
             if not name or _OTHER.search(clause) or (not here and not (_UP.search(clause) or _DOWN.search(clause) or "收" in clause)):
                 continue                          # 沿用前一句的市場時,這一句要真的在講漲跌
-            if not _agrees(clause, match, [f for n in name[1] for f in facts.get(n, [])], name[0], source):
+            if not _agrees(clause, match, here[0] if here else 0, [f for n in name[1] for f in facts.get(n, [])], name[0], source):
                 return match[0]
-        name = max(spots)[1] if spots else name
+        name = spots[-1][1] if spots else name
     return ""
 
 

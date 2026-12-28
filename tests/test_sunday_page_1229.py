@@ -264,6 +264,18 @@ def test_market_numbers_must_match_the_program(sentence, bad):
     assert wc.wrong_number(sentence, wc.known_numbers(FACTS), "費半盤中一度跌 3.1%\n台股跌 3.6%\n加權漲 12%") == bad
 
 
+@pytest.mark.parametrize("said, bad", [("台股漲 9.9%。", "9.9%"), ("費半漲 9.9%。", ""), ("台股跌 8.8%。", ""), ("費半跌 8.8%。", "8.8%"), ("費半漲 7.7%。", "7.7%")])
+def test_each_number_in_a_headline_belongs_to_the_nearest_market(said, bad):
+    """外審第二輪:同一個標題寫兩個市場,漲跌不可以互相借用;標題看不出方向的也不放行。"""
+    assert wc.wrong_number(said, {}, "台股跌 8.8% 費半漲 9.9%\n費半震盪 7.7%") == bad
+
+
+def test_the_taiwan_dollar_moves_against_the_quote():
+    facts = wc.known_numbers(["美元兌台幣：12/25 收 32.94，一週 +0.3%，今年 +4.8%"])
+    said = {t: wc.wrong_number(t, facts, "") for t in ("台幣本週貶 0.3%。", "美元兌台幣本週升 0.3%。", "台幣本週升 0.3%。", "台幣收 32.94 元，今年貶 4.8%。")}
+    assert [k for k, v in said.items() if v] == ["台幣本週升 0.3%。"]
+
+
 def test_a_reversed_move_is_caught_even_though_the_prompt_holds_the_number(monkeypatch):
     sp._NOW["view"] = _view()
     prompt = "<UNTRUSTED_SOURCE_DATA>\n  ・費半跌 9.9%\n" + "\n".join(f"  ・{f}" for f in sp.facts()) + "\n</UNTRUSTED_SOURCE_DATA>"
@@ -285,6 +297,7 @@ def test_release_weekdays_come_from_the_official_calendar(monkeypatch):
     when = dt.datetime(2026, 12, 23, 21, 30, tzinfo=dt.timezone(dt.timedelta(hours=8)))
     monkeypatch.setattr(wc.econ_dates, "_table", lambda: [("CPI", when)])
     assert wc.releases("週五公布的 CPI 高於預期，週五台股休市。", SUNDAY) == "週三公布的 CPI 高於預期，週五台股休市。"
+    assert wc.releases("週五美國公布 CPI；週五美國勞工部發布 12 月 CPI。", SUNDAY) == "週三美國公布 CPI；週三美國勞工部發布 12 月 CPI。"
     same = "週四台股消化昨晚公布的 CPI 後反彈，市場週一等待 CPI 公布。"
     assert wc.releases(same, SUNDAY) == same                                  # 市場反應的日子不改
     assert wc.releases("上週五的 CPI；台灣 CPI 週五公布。", SUNDAY) == "上週五的 CPI；台灣 CPI 週五公布。"

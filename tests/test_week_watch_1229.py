@@ -92,7 +92,8 @@ def test_the_week_calendar_marks_only_what_is_explained_below():
     assert "1/8（五）最重要：台積電營收、非農就業" in text and text.count("★") == 3
     assert "上次 5,619 億" in text and "上次 −0.6 萬 市場押 8 萬" in text and "上次 7.6 萬" in text
     assert text.count("沒有排定的大事") == 3 and "1/9" not in text and "1/13" not in text      # 平日空的照列,週末空的不列
-    assert ww.later(UPCOMING, SUNDAY) == "<p><b>之後兩週</b>：1/13 美國消費者物價指數（CPI）、1/14 台積電法說會。</p>"
+    assert ww.later(UPCOMING, SUNDAY) == "<p><b>之後兩週</b>：1/13 美國消費者物價指數（CPI）；1/14 台積電法說會。</p>"
+    assert "：1/8 台積電 12 月營收、美國非農就業與失業率；1/13" in ww.later(UPCOMING, SUNDAY - dt.timedelta(days=7))
     assert ww.calendar([], [], [], SUNDAY) == "" and "沒有會改變看法" in ww.calendar(UPCOMING[:1], [], [], SUNDAY)
     ten = [{"date": dt.date(2027, 1, 10), "title": "稀土管制到期", "impact": "high"}]
     assert "★" in ww.calendar(ten, [], ["1/10（日）稀土"], SUNDAY) and "★" not in ww.calendar(ten, [], ["1/1（五）休市"], SUNDAY)

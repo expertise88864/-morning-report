@@ -245,7 +245,10 @@ def later(upcoming: list, today: dt.date) -> str:
     rows = [e for e in upcoming or [] if today + dt.timedelta(days=7) < e["date"] and (e.get("impact") == "high" or "休市" in str(e.get("title")) or "法說" in str(e.get("title")))]
     if not rows:
         return ""
-    said = "、".join(f"{r['date'].month}/{r['date'].day} {htmllib.escape(_named(r))}" for r in rows[:6])
+    days: dict = {}
+    for row in rows[:8]:
+        days.setdefault(row["date"], []).append(htmllib.escape(_named(row)))          # 同一天只寫一次日期
+    said = "；".join(f"{d.month}/{d.day} {'、'.join(names)}" for d, names in days.items())
     return f"<p><b>之後兩週</b>：{said}。</p>"
 
 

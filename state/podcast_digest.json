@@ -2636,6 +2636,128 @@
     "name": "M觀點",
     "episodes": [
       {
+        "guid": "694ac012-dc25-4d29-8447-b29afb361f89",
+        "title": "EP366. 輝達 Nemotron 聯盟、SPCX 大買輝達晶片、2026 投資復盤 | M觀點",
+        "title_key": "ep366輝達nemotron聯盟spcx大買輝達晶片2026投資復盤m觀點",
+        "published": "Mon, 28 Dec 2026 06:05:28 GMT",
+        "processed_at": "2026-12-28T09:35:18Z",
+        "digest": {
+          "headline": "主持人估輝達被迫切入開源模型，SpaceX 2027年買2500億美元GPU成最大客戶",
+          "brief": [
+            "輝達因客戶自研晶片被逼入開源模型，主持人看好Nemotron聯盟補足資料與後訓練弱點。",
+            "SpaceX 2027年將買2500億美元輝達GPU，主持人估至少9折並可用營收分期支付。",
+            "主持人年度回顧自評60分：台股ETF約+35%、美股主動+10.3%，10月修正動作太少。"
+          ],
+          "summary_points": [
+            "主持人認為輝達被客戶自研晶片逼入前沿開源模型市場，透過做強開源降低閉源模型獲利，削弱客戶自研誘因並刺激公有雲持續採購輝達GPU。",
+            "主持人看好Nemotron Collision：輝達與Mistral AI共同預訓練基礎模型，聯盟成員提供資料與後訓練，補足輝達缺乏實戰資料與迭代能力的弱點，個別應用領域可望有競爭力。",
+            "SpaceX 2027年將向輝達採購2500億美元GPU成最大客戶，主因三大公有雲與Meta轉向自研ASIC；主持人推測輝達至少給9折，並可能提供364天交款降低SpaceX融資壓力。",
+            "主持人判斷輝達護城河正在弱化，Vera/Rubin僅能再撐兩年，中期應推出針對大型語言模型的ASIC，毛利率勢必下滑。",
+            "主持人年度投資自評60分：台股ETF部位0050+00935約+35%，美股eToro主動部位+10.3%小幅擊敗自訂benchmark 9%，但10月AI修正時減碼動作不足。"
+          ],
+          "tickers": [
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人認為輝達護城河被AI coding削弱，毛利率勢必下滑，但Nemotron策略正確。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我真的覺得輝達,現在真的是面臨一個危機",
+                "direction": "bearish"
+              }
+            },
+            {
+              "name": "SpaceX",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人認為SpaceX能募得足夠資金且算力租賃一年內回本，不必擔心2500億美元採購。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Palantir",
+              "code": "PLTR",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人在軟體末日大跌時抱住Palantir，近期創新高，看法獲驗證。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人對亞馬遜持續有信心，今年表現不錯。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Meta跟Amazon,我也是一直對他們有信心,今年也還算整體也表現不錯",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人對Meta持續有信心，今年表現不錯。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "Meta跟Amazon,我也是一直對他們有信心,今年也還算整體也表現不錯",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人低位補足Anthropic部位，今年績效近翻倍。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為AI領域進入殺戮競爭，閉源模型與自研晶片互相搶利基，輝達的GPU通用性雖仍被公有雲需要，但護城河已弱化。",
+          "action_view": "主持人檢討自己10月已看到AI資金緊縮卻部位調整太少，應減碼更多；但上半年軟體股大跌時選擇抱住是正確的。",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 3,
+            "non_investment": 0,
+            "unverified": 3,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "0caa9c05-2d5f-4be8-97e4-413a6eeba114",
         "title": "EP365. 美國出口管制法案、Opus 5.6 & GPT-Ada、SPCX 談烏克蘭限速  | M觀點",
         "title_key": "ep365美國出口管制法案opus56gptadaspcx談烏克蘭限速m觀點",
@@ -3466,66 +3588,6 @@
           }
         },
         "shown_at": "2026-11-20T22:16:50Z"
-      },
-      {
-        "guid": "2dbfc3b6-cce7-40f4-a605-ee2a7486f32d",
-        "title": "EP354. 是誰想打倒黃仁勳、輝達 AI 央行的未來、SPCX 併 TSLA 快來了！ | M觀點",
-        "published": "Mon, 16 Nov 2026 05:49:25 GMT",
-        "processed_at": "2026-11-16T09:31:13Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為黃仁勳下台是四股勢力合擊（白宮對中鷹派、國會反AI與鷹派議員、民主黨透過紐時、以及可能受益的Anthropic），關鍵在接下來國會閉門聽證；若他無法交代MegaSpeed 5萬片GPU去向，恐難回任，對輝達是大不利空。",
-            "主持人拆解輝達循環融資：股權投資660億、保證算力回購360億、信用擔保1085億美元，總計約2105億，而輝達今明兩年營業利益合計約3800億美元；即使最糟全部歸零也不足一年獲利，合理最壞虧損僅300-400億，批評者根本沒算數字。",
-            "主持人警告若黃仁勳無法回任，新任CFO可能縮減AI基礎建設融資，導致AI算力成長從40%下修至30%，相關公司估值可能腰斬；但循環融資本身不是危機。",
-            "主持人認為SpaceX與特斯拉合併預計12月宣布，將以SpaceX為主體併購特斯拉，特斯拉股東可獲15-20%溢價且會同意；未來兩年川普政府任內應可通過，但2028民主黨執政後可能找麻煩。",
-            "主持人推演最壞情境：黃仁勳若無法回任可能自掏數百億美元、募資200-300億成立ASIC晶片公司，挖角100名輝達精英，兩三年內成為有競爭力的AI晶片廠，對輝達是另一大利空。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為黃仁勳若無法回任，輝達將面對人才流失與可能新公司競爭，整體走向是大利空。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "現在這整個走向就是輝達的大利空",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "特斯拉",
-              "code": "TSLA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為SpaceX與特斯拉合併即將宣布，特斯拉股東會同意且預期有15-20%溢價。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我覺得特斯拉股東一定會同意我無法想像特斯拉股東會不同意",
-                "direction": "bullish"
-              }
-            }
-          ],
-          "market_view": "主持人認為黃仁勳回任與否是輝達與AI基礎建設族群的關鍵變數；若回不去，AI央行縮手將拖慢算力成長並引發估值修正，但循環融資實際風險遠低於市場擔憂。",
-          "action_view": "主持人沒有明確進出時點，但暗示以國會聽證結果為判讀關鍵；股東可對董事會施壓，若黃仁勳無法回任應留意輝達及AI基礎建設股的下修風險。",
-          "notable_quote": "輝達這錢對輝達來講是一個piece of cake好嗎",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "輝達這錢對輝達來講是一個piece of cake好嗎"
-          },
-          "direction_quality": {
-            "attributed": 2,
-            "non_investment": 0,
-            "unverified": 0,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-16T22:17:44Z"
       }
     ]
   },

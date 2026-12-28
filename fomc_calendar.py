@@ -6,6 +6,9 @@ from zoneinfo import ZoneInfo
 #: 沒有寫明會公布利率決策,先不列;年底再對一次官網。
 MEETINGS_2027 = tuple(dt.date(2027, m, d) for m, d in ((1, 27), (3, 17), (4, 28), (6, 9), (7, 28), (9, 15), (11, 17)))
 
+#: 換算期貨隱含利率要知道上一次會議在哪個月(那個月混了新舊利率);跨年後 2027 年的清單自己就夠。
+LAST_2026 = dt.date(2026, 12, 9)
+
 
 def events(meetings, start: dt.date, end: dt.date) -> list[dict]:
     result = []

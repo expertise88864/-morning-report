@@ -73,6 +73,10 @@
 | [`release_series`](../release_series.py) | 定期公布的數據附上前幾期 |
 | [`week_review`](../week_review.py) | 每週回顧:彙整有來源的事件發展;不連網、不呼叫模型 |
 | [`week_themes`](../week_themes.py) | 星期日回顧用的本週主題與事件日期 |
+| [`week_outlook`](../week_outlook.py) | 週日信的三段程式內容:市場已經押多少、本週最重要的一個風險、每月第一個週日的總經五面向 |
+| [`priced_in`](../priced_in.py) | 週日的「市場已經押多少」:取代預測市場表裡的三場聯準會 |
+| [`week_risk`](../week_risk.py) | 週日的「本週最重要的一個風險」:固定五格,取代「主題進度」 |
+| [`macro_board`](../macro_board.py) | 總經五面向 |
 | [`news_slots`](../news_slots.py) | 新聞名額:哪些算昨天寫過、同一件大事最多占幾格、每個來源收幾則 |
 
 ## 4. 市場資料與交易日

@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import index_drivers as _drivers, market_rules as _rules, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
@@ -10505,7 +10505,7 @@ def _state_push_paths() -> list[str]:
             str(STORY_LEDGER_FILE),   # 批#44:線索狀態機,不跨日累積則每天都是「第一天」
             str(NEWS_MEMORY_DIR),     # 原始來源觀測分區；跨日可追溯，不存生成觀點
             str(POLY_HISTORY_FILE),   # Polymarket 昨日機率快照(delta 顯示,地基批#4)
-            str(POLY_PULSE_HISTORY_FILE),
+            str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE),
             str(SECTOR_RANK_FILE),   # 類股熱度昨日排名快照(delta 顯示,地基批#5)
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
@@ -19125,6 +19125,7 @@ def _poly_outright(slug: str, zh_map: Optional[dict] = None,
 # 同日重跑只覆蓋 curr(delta 穩定),跨日輪替 prev←curr。顯示用,不入模型。
 POLY_HISTORY_FILE = STATE_ROOT / "poly_history.json"
 POLY_PULSE_HISTORY_FILE = STATE_ROOT / "poly_pulse_history.json"
+WEEK_RISK_FILE = STATE_ROOT / "week_risk.json"      # 週日寫過、還沒到期的風險
 POLY_HISTORY_KEEP_DAYS = 14   # 死盤(世足決賽後等)的紀錄修剪
 
 
@@ -23701,6 +23702,9 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_week_review")
         week_review_html = ""
+    week_review_html, risk_ledger = _week_outlook.add(week_review_html, yf, _http_get, _period.closes(), upcoming, now_tpe, NEWS_MEMORY_DIR, WEEK_RISK_FILE)
+    if _week_outlook.has_fed(week_review_html):      # 三場聯準會改由「市場已經押多少」寫
+        polymarket_html = _safe_block("預測市場", lambda: render_pulse(_week_outlook.without_fed(poly_rows)))
     week_review_html += _safe_block("2027 展望", _outlook.render, now_tpe.date())   # 只出現一天,不跟著回顧段一起失敗
 
     _mark_phase("週末:公報/政策解析")
@@ -23761,6 +23765,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     _write_run_manifest(now_tpe, report_kind=_rq.WEEKEND_DIGEST)
     deliver_report(html, subject, None, podcast_eps,
                    push_state=False)
+    _week_outlook.save(WEEK_RISK_FILE, risk_ledger, _atomic_write_text)
     _mark_phase("週末:寄送")
     # r2(七維度審查,P2):**週日路徑的降級紀錄原本是死寫入。**
     # _DEGRADED_STEPS 只有兩個讀取端(_write_run_manifest 與資料品質區),
@@ -23782,7 +23787,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
                                    # 不列進來 manifest 的 cpbl_venues ok:true 是假的
          str(PODCAST_DIGEST_FILE),
          str(POLY_HISTORY_FILE),   # 週日體育卡也會更新 Polymarket 快照
-         str(POLY_PULSE_HISTORY_FILE),
+         str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE),
          str(RUN_MANIFEST_FILE),   # r1(Codex,P1):不列進來就等於沒寫(看門狗讀 repo)
          str(DELIVERY_RECEIPT_FILE),  # r8 外審:見上方週日無內容路徑的說明
          str(EMAIL_ARCHIVE_DIR)]),   # §B:週末信件存檔一併 push

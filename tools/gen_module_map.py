@@ -29,7 +29,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("3. 事件辨識與長期記憶", "認出多篇報導是同一件事,並跨日追蹤它的發展。",
      "news_events news_clusters news_cluster_selection event_identity event_actions event_graph event_score cross_lang "
      "entity_alias subject_identity story_ledger news_memory news_memory_selection news_research_context "
-     "news_research_runtime news_temporal_context release_series week_review week_themes news_slots"),
+     "news_research_runtime news_temporal_context release_series week_review week_themes week_outlook priced_in week_risk macro_board news_slots"),
     ("4. 市場資料與交易日", "行情、總經、交易日曆,以及資料過期或缺漏時的補救。",
      "us_market_session us_quote_backup us_quote_recovery us_earnings session_calendar tw_holidays official_quotes bar_gaps second_source index_open trading_halts "
      "corporate_splits futures_roll taiex_close market_fresh macro_observation_time fomc_calendar event_clock "

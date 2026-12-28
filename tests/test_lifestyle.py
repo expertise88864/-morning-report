@@ -1146,7 +1146,7 @@ def test_run_weekend_digest_sends_without_history_pollution(monkeypatch):
     assert pushes and pushes[0][1] == [str(mr.CPBL_VENUE_FILE),
                                        str(mr.PODCAST_DIGEST_FILE),
                                        str(mr.POLY_HISTORY_FILE),
-                                       str(mr.POLY_PULSE_HISTORY_FILE),
+                                       str(mr.POLY_PULSE_HISTORY_FILE), str(mr.WEEK_RISK_FILE),
                                        str(mr.RUN_MANIFEST_FILE),
                                        # r8 外審:收據若留成 untracked,之後
                                        # 這批的 rebase 會被 git 拒絕

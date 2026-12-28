@@ -27,7 +27,7 @@ def test_the_house_table_matches_the_sentence_above_it():
     assert all(35000 <= low <= 37500 for name, (low, _) in ranges.items() if name != "中信")
 
 
-def test_the_theme_section_makes_room_for_the_outlook(monkeypatch, tmp_path):
+def test_the_theme_section_is_replaced_by_the_weekly_risk(monkeypatch, tmp_path):
     monkeypatch.setattr(mr, "NEWS_MEMORY_DIR", tmp_path)
     monkeypatch.setattr(mr, "EVENT_TIMELINE_FILE", tmp_path / "none.json")
     prompts = {}
@@ -35,5 +35,5 @@ def test_the_theme_section_makes_room_for_the_outlook(monkeypatch, tmp_path):
         news = [{"date": str(day - dt.timedelta(days=3)), "critical_news": ["眾院通過晶片管制"]}]
         monkeypatch.setattr(mr, "load_history_state", lambda news=news: news)
         prompts[day.day] = mr._build_week_review_prompt(dt.datetime(day.year, day.month, day.day, 6, tzinfo=mr.TPE))
-    assert "### 主題進度" not in prompts[3] and "分二段" in prompts[3]
-    assert "### 主題進度" in prompts[10] and "分三段" in prompts[10]
+    for prompt in prompts.values():        # 2026-12-28:主題進度由程式排的「本週最重要的一個風險」取代
+        assert "### 主題進度" not in prompt and "分二段" in prompt

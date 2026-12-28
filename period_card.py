@@ -206,6 +206,11 @@ def week(closes: dict, flow: dict, history: list | None, sunday: dt.date) -> str
             + _accuracy(history, start, end, 2, "這週的開盤預估準不準"))
 
 
+def closes() -> dict:
+    """本週成績單抓到的收盤;沒抓到是空的。"""
+    return dict(_SEEN)
+
+
 def sunday(yf, get, history: list | None, day: dt.date) -> str:
     """週日信用:現抓行情與週法人合計。"""
     _SEEN.clear()

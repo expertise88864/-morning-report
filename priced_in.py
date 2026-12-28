@@ -20,6 +20,7 @@ from brief_theme import SUB
 CODES = "FGHJKMNQUVXZ"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2/events"
 GAMMA = "https://gamma-api.polymarket.com/events"
+THIN = 1_000                      # 單一選項成交低於一千美元:不拿它的價格換算
 FEW, WIDE = 10_000, 0.10          # 成交低於一萬美元(口)、買賣價差超過 10 個百分點:價格不可靠,不列
 CLASH = 10                        # 期貨與預測市場差 10 個百分點以上才兩個都寫
 TSMC_USUAL = 3.8                  # 台積電 ADR 過去 12 次法說當天漲跌的平均絕對值(2026-12-28 離線計算,每年一月重算)
@@ -63,7 +64,9 @@ def path(futures: dict, day: str, meetings) -> list[dict]:
     known = [k for k in range(len(ahead) + 1) if any(r[k] > 0.05 for r in rows)]
     if not rows or known != list(range(len(known))) or len(rows) < len(known):
         return []
-    rates = np.linalg.lstsq(np.array([r[:len(known)] for r in rows]), np.array(target), rcond=None)[0]
+    rates, _, rank, _ = np.linalg.lstsq(np.array([r[:len(known)] for r in rows]), np.array(target), rcond=None)
+    if rank < len(known):                  # 缺了月份,有的會議算不出唯一答案;最小平方仍會給一組數字,不可用
+        return []
     return [{"meeting": ahead[i], "bp": float(rates[i + 1] - rates[i]) * 100, "total": float(rates[i + 1] - rates[0]) * 100}
             for i in range(len(known) - 1)]
 
@@ -103,7 +106,7 @@ def fetch_kalshi_fed(get) -> dict:
 
 
 def fetch_poly(get, slug: str) -> list[dict]:
-    """一個題目的所有選項:[{"name", "p", "volume"}];成交太少的整題不列。"""
+    """一個題目的所有選項:[{"name", "p", "volume", "spread"}];成交太少的整題不列。"""
     try:
         event = get(GAMMA, timeout=15, params={"slug": slug}).json()[0]
         if event.get("closed") or float(event.get("volume") or 0) < FEW:
@@ -112,6 +115,7 @@ def fetch_poly(get, slug: str) -> list[dict]:
         for m in event.get("markets") or []:
             if not m.get("closed"):
                 rows.append({"name": m.get("groupItemTitle") or m.get("question") or "", "volume": float(m.get("volume") or 0),
+                             "spread": float(m["bestAsk"]) - float(m["bestBid"]) if m.get("bestAsk") and m.get("bestBid") else None,
                              "p": float(json.loads(m["outcomePrices"])[0]) * 100})
         return rows
     except Exception as exc:  # noqa: BLE001
@@ -184,6 +188,7 @@ def fed_rows(futures: dict, kalshi: dict, meetings, today: dt.date) -> list[tupl
 
 def capex_row(rows: list[dict]) -> tuple[str, str]:
     """「資本支出高於多少」各選項 → (押在哪裡, 什麼才算意外)。單位:十億美元 → 億美元。"""
+    rows = [r for r in rows if r["volume"] >= THIN and r["spread"] is not None and r["spread"] <= WIDE]
     steps = sorted((float(m[0]), r["p"]) for r in rows if (m := re.search(r"\d+(?:\.\d+)?", r["name"])))
     middle = next((a[0] + (a[1] - 50) / (a[1] - b[1]) * (b[0] - a[0]) for a, b in zip(steps, steps[1:]) if a[1] >= 50 > b[1]), None)
     if middle is None:

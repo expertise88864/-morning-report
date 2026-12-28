@@ -19,18 +19,34 @@ WRITING = """
 _MOVE = r"(?:上漲|下跌|大漲|大跌|收漲|收跌|走高|走低|重挫|反彈|急漲|急跌|走強|走弱|回落|拉回|漲|跌)"
 _CAUSE = re.compile(r"主因|原因是|歸因於|(?:受|因|由於)[^，。；]{2,30}(?:影響|激勵|拖累|帶動|推升|壓抑|而)" + _MOVE + r"?|(?:激勵|拖累|帶動|推升)[^，。；]{0,12}" + _MOVE)
 _PRICE = re.compile(_MOVE + r"[^。；]{0,10}\d+(?:\.\d+)?\s*(?:%|％|點|元)|\d+(?:\.\d+)?\s*(?:%|％)[^。；]{0,4}" + _MOVE)
-_SAYS = re.compile(r"引述|報導|指出|表示|認為|分析師|歸因|整理|解讀為|《|目前沒有報導|稱[，：]|說[，：]|據[^，。]{2,12}(?:說法|統計)")
+_SAYS = re.compile(r"引述|報導|指出|表示|認為|歸因|分析|整理|解讀|統計|稱|說[，：法]")
+_NAMED = re.compile(r"《[^》]+》|目前沒有報導|[（(][^）)]*(?:社|報|網|新聞|路透|彭博|CNBC|Reuters|Bloomberg)[^）)]*[）)]")
+#: 不算「誰」:泛稱、行情本身、時間與連接詞。去掉之後沒有剩下名字,就是沒寫出處。
+_NOBODY = re.compile(r"市場人士|市場派|市場|分析師|分析|法人|外資|投信|自營商|外界|業界|業內|專家|投資人|媒體|各界|有人|人士|消息|觀察|普遍|一般|多數|部分|"
+                     r"加權|大盤|指數|費半|台股|美股|個股|股價|走勢|盤勢|昨日|昨天|今日|今天|當天|早盤|盤中|尾盤|收盤|"
+                     r"根據|依據|據|則|也|都|並|而|主要|主因|原因|被|可|的|是|有|對此|其中|不過|但|[\d\s.,%％、:：/()（）-]")
 _IF = re.compile(r"若|如果|可能|或許|恐|？|\?")
+
+
+def _attributed(sentence: str) -> bool:
+    """有沒有寫出是哪家媒體、公司或機構說的;「分析師認為」「歸因於」這種沒有名字的不算。"""
+    if _NAMED.search(sentence):
+        return True
+    for said in _SAYS.finditer(sentence):
+        who = re.split(r"[，；]", sentence[:said.start()])[-1]
+        if not re.search(_MOVE, who) and len(_NOBODY.sub("", who)) >= 2:
+            return True
+    return False
 
 
 def unsourced(text: str) -> list[str]:
     """寫了漲跌與原因、卻沒寫是誰說的句子。條件句不算。"""
     out = []
     for sentence in re.split(r"[。；\n]", re.sub(r"\[[^\]\n]*\](?:\([^)\n]*\))?", "", str(text or ""))):
-        if _CAUSE.search(sentence) and _PRICE.search(sentence) and not _SAYS.search(sentence) and not _IF.search(sentence):
+        if _CAUSE.search(sentence) and _PRICE.search(sentence) and not _attributed(sentence) and not _IF.search(sentence):
             out.append(sentence.strip(" -*·｜")[:60])
     return out
 
 
 def notes(text: str) -> list[str]:
-    return [f"「{s[:30]}…」講了漲跌的原因卻沒寫是誰說的;補上素材裡說這個原因的媒體或機構,素材沒有就改寫「目前沒有報導說明原因」" for s in unsourced(text)[:1]]
+    return [f"「{s[:30]}…」講了漲跌的原因卻沒寫是誰說的;補上素材裡說這個原因的媒體或機構名稱(「分析師」「市場」不算),素材沒有就改寫「目前沒有報導說明原因」" for s in unsourced(text)[:1]]

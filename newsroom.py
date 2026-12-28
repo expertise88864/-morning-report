@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import re
 import threading
 import time
@@ -42,7 +43,7 @@ _HEAD = re.compile(rf"(?m)^#{{1,3}}\s*(?=({_CN})、|昨日觀察點回顧|觀察
 _UNIT = re.compile(r"^\s*【(\d{1,3})】\s*", re.M)
 
 ORDER = ("七", "七之二", "七之三", "七之四", "八", "九", "十", "昨日觀察點回顧", "觀察觸發點", "十一", "十二")
-NEED = {"七": 2, "七之二": 3, "八": 3, "九": 3}   # 少於這個則數就不是一封完整的信
+NEED = {"七": 3, "七之二": 3, "八": 3, "九": 3}   # 少於這個則數就不是一封完整的信;連假後見 `needed`
 MOST = {"七": 3, "七之二": 8, "八": 7, "九": 10, "十": 3}
 DESKS = (("七",), ("七之二",), ("八",), ("九",), ("十", "七之三", "七之四", "昨日觀察點回顧", "觀察觸發點"))
 POLISHED = ("七", "七之二", "七之四", "八", "九", "十")
@@ -52,6 +53,19 @@ POLISHED = ("七", "七之二", "七之四", "八", "九", "十")
 CLOSED = threading.Event()
 #: 五段同時寫,用量紀錄要一筆一筆合併。
 RECORDING = threading.Lock()
+
+
+def needed(quotes: dict | None) -> dict:
+    """各段最少則數。台股與美股上一個平日都沒開盤時,第七段兩則就夠;讀不到開盤紀錄照平日算。"""
+    quotes = quotes or {}
+    try:
+        day = dt.date.fromisoformat(str(quotes.get("REPORT_DAY"))[:10]) - dt.timedelta(days=1)
+        while day.weekday() > 4:
+            day -= dt.timedelta(days=1)
+        quiet = bool((quotes.get("US_HOLIDAY") or {}).get("detected")) and dt.date.fromisoformat(str(quotes.get("LAST_TRADING_SESSION"))[:10]) < day
+    except ValueError:
+        quiet = False
+    return NEED | {"七": 2} if quiet else NEED
 
 
 def late(role: str) -> bool:
@@ -121,7 +135,7 @@ PLAN = """
 """
 
 
-def parse_plan(text: str, known) -> dict:
+def parse_plan(text: str, known, need: dict = NEED) -> dict:
     """稿單 → `{"line", "against", "topics": [{"section", "title", "ids", "ask"}]}`。"""
     plan, used = {"line": "", "against": "", "proof": [], "counter": [], "bridge": "", "topics": []}, set()
     rows, views = [], {}
@@ -157,7 +171,7 @@ def parse_plan(text: str, known) -> dict:
     ends = [next((t for t in plan["topics"] if i in t["ids"]), None) for i in plan.pop("bridge_ids", [])]
     if len(ends) == 2 and None not in ends and ends[0] is not ends[1]:
         ends[1]["bridge"] = f"和「{ends[0]['title']}」的共同點是{plan['bridge']},用一句話直接寫出來"
-    short = [s for s, n in NEED.items() if sum(t["section"] == s for t in plan["topics"]) < n]
+    short = [s for s, n in need.items() if sum(t["section"] == s for t in plan["topics"]) < n]
     if short or not plan["line"]:
         raise Failed("plan:" + ("、".join(short) or "主軸"))
     return plan
@@ -328,14 +342,14 @@ def _failing(text: str, check) -> tuple[int, int]:
     return bad, total
 
 
-def verdict(new: str, old: str, check, complete) -> tuple[str, dict]:
+def verdict(new: str, old: str, check, complete, need: dict = NEED) -> tuple[str, dict]:
     """新稿能不能用;回 (不能用的原因, 量到的數字)。沒有現行版可比時只看新稿本身。"""
     bad, total = _failing(new, check)
     old_bad, old_total = _failing(old, check)
     facts = {"units": total, "unsupported": bad, "old_units": old_total, "old_unsupported": old_bad,
              "chars": len(one_event._plain(new)), "old_chars": len(one_event._plain(old))}
     sections = split_sections(new)
-    missing = [s for s, n in NEED.items() if s not in sections or _count(sections[s], s) < n]
+    missing = [s for s, n in need.items() if s not in sections or _count(sections[s], s) < n]
     if missing:
         return "sections:" + "、".join(missing), facts
     if not complete(new):
@@ -355,7 +369,8 @@ class Desk:
     """一班的分工寫稿。`start()` 之後在背景跑,`choose(現行版)` 等它完成並決定用哪一份。"""
 
     def __init__(self, prompt: str, *, send, describe, fetch, check, complete, seconds: float,
-                 clock=time.monotonic):
+                 clock=time.monotonic, need: dict = NEED):
+        self._need = need
         self._prompt, self._ask, self._describe, self._fetch = prompt, send, describe, fetch
         self._make_check, self._complete, self._clock = check, complete, clock
         self._until = clock() + seconds
@@ -445,7 +460,7 @@ class Desk:
         return got
 
     def _short(self, sections: dict) -> list:
-        return [s for s, n in NEED.items() if s not in sections or _count(sections[s], s) < n]
+        return [s for s, n in self._need.items() if s not in sections or _count(sections[s], s) < n]
 
     def _write(self, parts: dict, plan: dict) -> dict:
         def desk(names):
@@ -488,7 +503,7 @@ class Desk:
 
     def _run(self) -> str:
         parts = split_prompt(self._prompt)
-        plan = self._must("plan", lambda: parse_plan(self._send(self._prompt + PLAN), _lev.known), min(RETRY_NEEDS, self._left() / 2))
+        plan = self._must("plan", lambda: parse_plan(self._send(self._prompt + PLAN), _lev.known, self._need), min(RETRY_NEEDS, self._left() / 2))
         self._note(line=plan["line"], proof=len(plan["proof"]), topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
         wanted = [*plan["proof"], *plan["counter"], *(i for t in plan["topics"] for i in [*t["ids"][:2], *t.get("but_ids", [])[:1]])]
         self._note(fetched=self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH)))
@@ -588,7 +603,7 @@ class Desk:
         if report["status"] != "written":
             return current
         try:
-            reason, facts = verdict(self.text, current if usable else "", self._make_check(), self._complete)
+            reason, facts = verdict(self.text, current if usable else "", self._make_check(), self._complete, self._need)
         except Exception as exc:   # noqa: BLE001 - 驗收壞掉也寄現行版
             reason, facts = type(exc).__name__, {}
         report.update(facts, status="rejected" if reason else "used", **({"reason": reason} if reason else {}))

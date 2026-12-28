@@ -43,6 +43,11 @@ def _gaps(rows: list, key: str) -> list[float]:
     return [round(r["actual"] - r["now"], 1) + 0.0 for r in sorted(rows, key=lambda r: r["month"]) if r["key"] == key and r["actual"] is not None][-RECENT:]
 
 
+def _rare(gaps: list[float], size: float) -> bool:
+    """過去差這麼多或更多的不到兩成,才叫少見;公布前與公布後用同一條。"""
+    return sum(abs(g) >= size for g in gaps) / len(gaps) <= 0.2
+
+
 def _month_of(when: dt.datetime) -> str:
     """12 月的數據在 1 月公布。"""
     return (when.date().replace(day=1) - dt.timedelta(days=1)).isoformat()[:7]
@@ -60,9 +65,10 @@ def before(rows: list, title: str, when: dt.datetime, today: dt.date) -> str:
     # PCE 有時隔兩個月才公布:前一個月還沒有實際值,代表這次公布的不是 `due` 那個月
     if not due or not earlier or max(earlier, key=lambda r: r["month"])["actual"] is None or len(gaps) < NEEDED or not due["as_of"] or today - dt.date.fromisoformat(due["as_of"]) > _LATEST:
         return ""
+    edge = next((n / 10 for n in range(1, 10) if _rare(gaps, n / 10)), 1.0)
     same, one = sum(g == 0 for g in gaps), sum(abs(g) == 0.1 for g in gaps)
     return (f"克里夫蘭聯準銀行的模型估計 {int(due['month'][5:])} 月的{name}月增 {due['now']:.2f}%。過去 {len(gaps)} 次，公布值和估計相同 {same} 次、"
-            f"差 0.1 個百分點 {one} 次、差 0.2 以上 {len(gaps) - same - one} 次；差到 0.2 才算少見。" + (_MOVED if key == "Core CPI" else _SILENT if "PCE" in key else ""))
+            f"差 0.1 個百分點 {one} 次、差 0.2 以上 {len(gaps) - same - one} 次；差到 {edge:.1f} 才算少見。" + (_MOVED if key == "Core CPI" else _SILENT if "PCE" in key else ""))
 
 
 def after(rows: list, title: str, when: dt.datetime) -> str:
@@ -79,7 +85,7 @@ def after(rows: list, title: str, when: dt.datetime) -> str:
     if gap == 0:
         return head + f"幾乎相同；過去 {len(gaps)} 次有 {sum(g == 0 for g in gaps)} 次也是這樣，不算意外。"
     larger = sum(abs(g) >= abs(gap) for g in gaps)
-    return head + f"{'高' if gap > 0 else '低'}了 {abs(gap):.1f} 個百分點；過去 {len(gaps)} 次有 {larger} 次差這麼多或更多，{'算少見' if larger / len(gaps) <= 0.2 else '還在平常範圍'}。"
+    return head + f"{'高' if gap > 0 else '低'}了 {abs(gap):.1f} 個百分點；過去 {len(gaps)} 次有 {larger} 次差這麼多或更多，{'算少見' if _rare(gaps, abs(gap)) else '還在平常範圍'}。"
 
 
 def load(get, quotes: dict, now: dt.datetime, upcoming: list) -> dict:

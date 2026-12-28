@@ -58,8 +58,8 @@ def pick(days: dict, z: dict, dated: dict, last: str = "") -> str:
     """選哪一則:新聞出現天數(最多 5)＋相關數字動了平常的幾倍(最多 3)＋14 天內有沒有已知日期(2)。上週剛寫過的扣 2。"""
     def score(key):
         return min(len(days.get(key) or {}), 5) + min(abs(z.get(key, 0)), 3) + (2 if dated.get(key) else 0) - (2 if key == last else 0)
-    best = max(RISKS, key=score)
-    return best if days.get(best) and score(best) >= 3 else ""      # 沒有夠份量的風險就不寫,不硬湊
+    best = max((k for k in RISKS if days.get(k)), key=score, default="")      # 這週沒有報導的不參加,也不擋住別的
+    return best if best and score(best) >= 3 else ""      # 沒有夠份量的風險就不寫,不硬湊
 
 
 def stressed(level: int, history: dict) -> str:
@@ -153,12 +153,17 @@ def render(risk: dict, reason: str = "") -> str:
 
 # ---------- 到期對答案 ----------
 def touched(row: dict, data: dict) -> bool | None:
-    """寫下之後到期之前,要看的數字有沒有碰過門檻;資料還沒到那天回 None。"""
+    """寫下之後到期之前,要看的數字有沒有碰過門檻;碰過就是碰過,行情還沒到到期日就不能說「沒有」,回 None。"""
     series, _, window, limit = RISKS[row["key"]]["watch"][0]
     rows, span = data.get(series) or [], 5 if window.startswith("五") else 20
     inside = [(b[1] - a[1]) if series == "HY" else (b[1] / a[1] - 1) * 100
               for a, b in zip(rows, rows[span:]) if row["written"] < str(b[0])[:10] <= row["due"]]
-    return any(m >= limit if series == "HY" else m <= limit for m in inside) if inside else None
+    if any(m >= limit if series == "HY" else m <= limit for m in inside):
+        return True
+    if not inside:
+        return None
+    last, due = dt.date.fromisoformat(str(rows[-1][0])[:10]), dt.date.fromisoformat(row["due"])
+    return None if any((last + dt.timedelta(days=n)).weekday() < 5 for n in range(1, (due - last).days + 1)) else False
 
 
 def settle(open_rows: list, data: dict, today: dt.date) -> tuple[list[str], list]:
@@ -178,14 +183,13 @@ def settle(open_rows: list, data: dict, today: dt.date) -> tuple[list[str], list
 
 
 def load_open(path) -> list:
-    try:
-        rows = json.loads(path.read_text(encoding="utf-8"))
-        return rows if isinstance(rows, list) else []
-    except FileNotFoundError:
+    """還沒對答案的風險。沒有檔案是空的;讀不動就拋出,由呼叫端整段略過而且不存檔 —— 不可用空帳本蓋掉還沒對答案的。"""
+    if not path.exists():
         return []
-    except Exception as exc:  # noqa: BLE001 - 帳本壞了就重新開始
-        print(f"::warning::week_risk_ledger_unreadable:{type(exc).__name__}", flush=True)
-        return []
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list):
+        raise ValueError("week_risk ledger is not a list")
+    return rows
 
 
 def section(get, closes: dict, archive, upcoming: list, open_rows: list, today: dt.date) -> tuple[str, list]:

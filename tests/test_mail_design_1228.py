@@ -12,6 +12,7 @@ import email_inline
 import link_shorten
 import mail_charts
 import mail_design
+import mail_tidy
 import market_table
 import morning_report as mr
 import report_polish as polish
@@ -170,7 +171,7 @@ def test_scores_line_up_and_the_bookmaker_is_named_once():
     page = "".join(email_inline.dump(b) for b in mail_design._sports(box))
     assert page.count("DraftKings") == 1 and "乙 77%" in page and "丁 60%" in page
     done = email_inline.parse('<div style="margin:8px 0"><b>最新賽況</b><div><span>12/27 04:30</span> <b>黃蜂</b> 111:107 老鷹</div></div>').tags()
-    assert re.search(r"<td align=right width=35%><b>黃蜂</b></td><td align=center width=17%><b>111:107</b></td><td>老鷹</td>",
+    assert re.search(r"<td align=right width=35%><b>黃蜂</b></td><td align=center width=17%><b>111:107</b></td><td width=35%>老鷹</td>",
                      "".join(email_inline.dump(b) for b in mail_design._sports(done)))
 
 
@@ -270,3 +271,73 @@ def test_a_title_on_its_own_line_stays_bold():
     block = mail_design.parse('<ul><li data-item="1"><div style="font-weight:700;">晶片管制擴到維修</div><div>原本以為只限新設備。</div></li></ul>')
     page = "".join(mail_design.dump(b) for b in mail_design._news("本週回顧與下週展望", block.tags()))
     assert re.search(r"<b[^>]*>晶片管制擴到維修</b>", page) and not re.search(r"<b[^>]*>原本以為", page)
+
+
+# ---------- 不同日子、不同大小的信(第五輪實測) ----------
+
+def _dump(blocks) -> str:
+    return "".join(b if isinstance(b, str) else email_inline.dump(b) for b in blocks)
+
+
+def test_the_headline_list_skips_weak_and_name_only_titles():
+    def item(title, grade=""):
+        return email_inline.parse(f'<div data-item="1"><div style="font-weight:700">{title}</div><div>內文。</div>{grade}</div>').tags()[0]
+    low = '<div style="font-size:13px">把握：低</div>'
+    sections = [("世界大事", None, [item("運價指數連續五週走高", low), item("塞爾維亞學生名單贏得總統選舉")]),
+                ("科技", None, [item("台積電（2330，晶圓代工）"), item("中國半導體設備進口創下新高")]),
+                ("其他類股", None, [item("運價指數連續五週走高", low)])]
+    page = _dump(mail_design._headlines(sections))
+    assert "塞爾維亞學生名單" in page and "設備進口創下新高" in page and "台積電（2330" not in page
+    assert page.count("運價指數") == 1 and "white-space:nowrap" in page      # 只有這一則時仍列出;標籤不可直排
+
+
+def test_sources_keep_the_same_gap_with_or_without_a_link():
+    meta = email_inline.parse('<div style="font-size:13px">來源：<a href="https://a.example">經濟日報</a> Axios <a href="https://b.example">Yahoo股市</a></div>').tags()[0]
+    assert mail_design._meta(meta).text() == "來源：經濟日報　Axios　Yahoo股市"
+
+
+def test_a_title_without_an_address_is_not_an_empty_link():
+    rows = email_inline.parse('<a href="">沒有網址的標題</a><a href="https://a.example">有網址的標題</a>').tags()
+    page = _dump(mail_design._links(rows))
+    assert page.count("<a ") == 1 and "沒有網址的標題" in page
+
+
+def test_sunday_journals_keep_the_original_titles(capsys):
+    group = ('<div style="background:#ffffff"><div><div>心臟科</div><ul><li><a href="https://a.example/1">中文標題一</a><div style="color:#94a3b8">Original title one</div></li>'
+             '<li><a href="https://a.example/2">中文標題二</a><div>Original title two</div></li></ul></div></div>')
+    page = _dump(mail_design._checked("醫學文獻速報", email_inline.parse(group).tags(), "1/3", []))
+    assert "section_kept" not in capsys.readouterr().out and "#94a3b8" not in page
+    assert page.index("中文標題一") < page.index("Original title one") < page.index("中文標題二") < page.index("Original title two")
+
+
+def test_a_broken_weather_block_does_not_undo_the_whole_design(monkeypatch, capsys):
+    monkeypatch.setattr(mail_design, "_weather", lambda node: 1 / 0)
+    page = mail_design.apply(_mail())
+    out = capsys.readouterr().out
+    assert "mail_design_failed" not in out and page != _mail()
+
+
+def test_tidying_writes_repeated_styles_once_and_keeps_every_word():
+    cell = email_inline.parse('<td><table role="presentation"><tr><td width="36" style="color:#111111;font-size:15px">一</td><td style="color:#111111;font-size:15px">甲</td></tr></table>'
+                              '<table role="presentation"><tr><td width="36" style="color:#111111;font-size:15px">二</td><td style="color:#111111;font-size:15px">乙</td></tr></table>'
+                              '<table><tr><td></td></tr></table><div data-item="1">丙</div></td>').tags()[0]
+    before = cell.text()
+    mail_tidy.run(cell, cell)
+    page = email_inline.dump(cell)
+    assert cell.text() == before == "一甲二乙丙"
+    assert page.count("#111111") == 1 and page.count("<table") == 2 and page.count("<tr") == 2 and "data-item" not in page
+
+
+def test_a_table_with_a_header_keeps_its_own_cell_styles():
+    table = '<table><tr><th style="text-align:right">欄</th></tr><tr><td style="text-align:right">1</td></tr></table>'
+    cell = email_inline.parse(table)
+    mail_tidy.run(cell, cell)
+    assert email_inline.dump(cell).count("text-align:right") == 2
+
+
+def test_only_a_mail_near_the_limit_drops_optional_end_tags(monkeypatch):
+    page = "<table><tr><td>一</td><td>二</td></tr><tr><td><p>三</p><p>四</p></td></tr></table><ul><li>五</li><li>六</li></ul><p>七</p>尾"
+    assert mail_tidy.fit(page) == page
+    monkeypatch.setattr(mail_tidy, "BUDGET", 10)
+    small = mail_tidy.fit(page)
+    assert small == "<table><tr><td>一<td>二<tr><td><p>三<p>四</p></table><ul><li>五<li>六</ul><p>七</p>尾"      # 後面是文字時 </p> 不可省

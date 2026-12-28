@@ -11,8 +11,10 @@ from collections import Counter
 from copy import deepcopy
 import re
 
+from brief_blocks import name_only
 from brief_theme import DOWN, FONT, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
+import mail_tidy
 
 INK2, AMBER = "#3a4657", "#8a5200"
 TINT, EDGE, WARM, WARM_EDGE, BAND = "#edf3fa", "#c3d2e4", "#fcf4e6", "#e6cfa3", "#dde5ee"
@@ -120,7 +122,7 @@ def _meta(node: Node) -> Node:
     kids: list = []
     for i, kid in enumerate(node.kids):
         if isinstance(kid, str):
-            kid = "　" if kid == " " and 0 < i < len(node.kids) - 1 else kid
+            kid = re.sub(r"^ | $" if i else r"(?<=.) $", "　", kid)      # 沒有連結的媒體名連著空格,一樣要放寬
             low = re.match(r"把握：(低[^　]*)", kid)
             kids += ["把握：", _bold([low[1]], AMBER), kid[low.end():]] if low else [kid]
         else:
@@ -208,7 +210,7 @@ def _links(rows: list) -> list:
         m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S)
         kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2][2:]])] if m else [text]
         out.append(Node("div", f"padding:9px 0;border-bottom:1px solid {LINE};line-height:1.55",
-                        [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs.get("href", ""))]))
+                        [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs["href"])] if link.attrs.get("href") else kids))
     return out
 
 
@@ -280,7 +282,7 @@ def _minute(blocks: list, later: list) -> list:
 
 def _row(label: str, kids: list, width: str, css: str, gap: int = 14) -> Node:
     """左邊一個編號或類別,右邊一段字。"""
-    return Node("table", "width:100%", [Node("tr", {}, [Node("td", {**Node("td", css).css, "padding": "0"}, [label], width=width),
+    return Node("table", "width:100%", [Node("tr", {}, [Node("td", {**Node("td", css).css, "padding": "0"}, [label], **({"width": width} if width else {})),
                                                           Node("td", f"padding:0 0 {gap}px 10px", kids)], valign="top")], role="presentation")
 
 
@@ -289,9 +291,11 @@ def _headlines(sections: list) -> list:
     rows = []
     for name, _, blocks in sections:
         short = next((v for k, v in _NEWS.items() if name == k), "")
-        title = next((k for b in blocks if b.attrs.get("data-item") for k in b.tags() if _heavy(k)), None) if short else None
-        if title is not None and _long(title) >= 8:
-            rows.append(_row(short, [title.text()], "36", f"font-weight:700;color:{NAVY}", 8))
+        titles = [("把握：低" in b.text(), name_only(k.text()), k) for b in blocks if short and b.attrs.get("data-item")
+                  for k in b.tags() if _heavy(k) and _long(k) >= 8]
+        if titles:      # 先避開把握低的,再避開只有公司名的;都一樣就用排最前面的
+            title = min(titles, key=lambda t: t[:2])[2]
+            rows.append(_row(short, [title.text()], "", f"width:2em;white-space:nowrap;font-weight:700;color:{NAVY}", 8))
     return [_h4("其他要聞", NAVY, "26px 0 8px"), *rows] if len(rows) > 1 else []
 
 
@@ -341,7 +345,8 @@ def _news(name: str, blocks: list) -> list:
                 out.append(Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}",
                                 [*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)], data_item="1"))
         elif block.attrs.get("data-item"):
-            out.append(_story(block, lead and "把握：低" not in block.text()))
+            weak = "把握：低" in block.text() or any(_heavy(k) and name_only(k.text()) for k in block.tags())
+            out.append(_story(block, lead and not weak))
             lead = False
         elif _px(block) == "13px" and block.text().startswith("※"):
             notes.append(_note(block.kids))
@@ -403,7 +408,7 @@ def _sports(blocks: list) -> list:
                 team = [_bold([m[n]]) if m[n] in won else m[n] for n in (2, 4)]
                 scores.append(Node("tr", f"border-bottom:1px solid {LINE}", [
                     Node("td", f"font-size:13px;line-height:1.35;color:{SUB}", [m[1]], width="13%"), Node("td", {}, [team[0]], align="right", width="35%"),
-                    Node("td", {}, [_bold([m[3]])], align="center", width="17%"), Node("td", {}, [team[1]])]))
+                    Node("td", {}, [_bold([m[3]])], align="center", width="17%"), Node("td", {}, [team[1]], width="35%")]))
                 continue
             if scores:
                 out.append(Node("table", "width:100%;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;border-collapse:collapse", scores, cellpadding="5"))
@@ -439,7 +444,10 @@ def _local(blocks: list) -> list:
         if not groups:
             out.append(block)
         for group in groups:
-            out += [_tag(group.tags()[0].kids), *_links(group.all("a"))]
+            rows, items = _links(group.all("a")), group.all("li")
+            for row, item in zip(rows, items) if len(rows) == len(items) else ():      # 週日文獻:中文標題下的英文原題
+                row.kids += [_note(d.kids, "margin:0") for d in item.tags() if d.name == "div"]
+            out += [_tag(group.tags()[0].kids), *rows]
     return _close([b for b in out if b.name != "div" or _px(b) != "13px" or b.css.get("display")]) + [
         b for b in out if b.name == "div" and _px(b) == "13px" and not b.css.get("display")]
 
@@ -509,6 +517,8 @@ def _flat(cell: Node) -> list:
 
 
 def _section(name: str, blocks: list, date: str, later: list) -> list:
+    if name == "天氣":
+        return [_weather(blocks[0])]
     if name == "一分鐘版":
         return _minute(blocks, later)
     if name in ("今天的判斷", "深度解讀"):
@@ -560,7 +570,7 @@ def restyle(root: Node) -> Node:
     for i, block in enumerate(front):
         if i == 0:
             block.css = {}
-        out.append(_weather(block) if block.all("table") else block)
+        out += _checked("天氣", [block], today, []) if block.all("table") else [block]
     more, later = _headlines(sections), []
     for name, head, blocks in sections:
         built = _checked(name, blocks, today, later)
@@ -573,6 +583,7 @@ def restyle(root: Node) -> Node:
     cell.kids = [*out, *([_h4("開盤預估怎麼算、準不準"), *later] if later else [])]
     if written - _letters(cell.kids):          # 逐段比對之外再比一次整封:段落之間的字也不可漏
         raise ValueError("text_lost")
+    mail_tidy.run(root, cell)
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
     return root
 
@@ -583,7 +594,7 @@ def apply(html: str) -> str:
         return html
     try:
         out = dump(restyle(parse(re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.S | re.I))))
-        return re.sub(r"\s*\n\s*", "\n", out)
+        return mail_tidy.fit(re.sub(r"\s*\n\s*", "\n", out))
     except Exception as exc:  # noqa: BLE001 - 版面不可讓晨報斷
         print(f"::warning::mail_design_failed:{type(exc).__name__}", flush=True)
         return html

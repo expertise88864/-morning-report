@@ -1244,6 +1244,8 @@ def test_the_2027_outlook_is_sent_even_when_everything_else_is_missing(monkeypat
     monkeypatch.setattr(mr, "_git_commit_and_push_state", lambda *a, **k: None)
     assert mr.run_weekend_digest(dt.datetime(2027, 1, 3, 6, 0, tzinfo=mr.TPE)) == 0
     assert len(bodies) == 1 and "2027 展望" in bodies[0]
+    import mail_figures
+    assert mail_figures._KEPT["today"] == dt.date(2027, 1, 3) and "views" in mail_figures._KEPT      # 週日的圖要用的資料也交出去了
 
 
 def test_sunday_polymarket_alone_sends_daily_and_monday_comparison(monkeypatch, tmp_path):

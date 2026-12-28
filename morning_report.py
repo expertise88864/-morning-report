@@ -79,7 +79,7 @@ import top5_readout as _t5r
 import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
-from email_content_audit import build as _build_email, finalize as _finalize_email, _estimated_email_kb
+from email_content_audit import build as _build_email, finalize as _finalize_email, measure as _measure_email, _estimated_email_kb
 from zoneinfo import ZoneInfo
 from urllib.parse import parse_qs, urlparse
 
@@ -171,7 +171,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _LLM_EVENT_TYPES,  # noqa: F401 — re-export:相容 mr.* 讀取
     _validate_llm_events,
 )
-import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
+import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, mail_figures as _pictures, market_table as _mt  # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
@@ -21444,6 +21444,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     import html as _htmllib   # 整個 render_html 共用：用於各段 user-supplied 字串 escape
     # 第一個標題之前的東西一律不進信(2026-09-03 實信:「早安,交易日…」與
     # 「2330 預測:…採簡化版」前言;R18 禁了它照樣出現 —— 指令不是守衛)。
+    _pictures.forget()   # 重新組信時,上一次的圖不可算進大小
     analysis_for_render = public_sections(_strip_preamble_before_first_heading(analysis))
     analysis_for_render = _strip_llm_watchlist_section(analysis_for_render)
     # 9/24 實信把市值變化推成 ETF 申贖，9/23 又把單日股價推成市場
@@ -22389,6 +22390,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
           f"移除區塊={'、'.join(dropped) if dropped else '無'}", file=sys.stderr)
     # 回報實際顯示的 Podcast 集,供寄信後只標記這些為 shown(被砍/縮掉的集留待下次再出現)。
     quotes["PODCAST_SHOWN_EPISODES"] = podcast_eps[:podcast_shown_n]
+    _pictures.remember(quotes, report_date, POLY_PULSE_HISTORY_FILE)   # 圖在寄出那一刻才放;上面決定要不要精簡時不含圖
+    _measure_email(_RUN_MANIFEST, html)
     return html
 
 
@@ -23716,6 +23719,8 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         policy_analysis_html=policy_analysis_html,
         week_review_html=week_review_html,
         polymarket_html=polymarket_html)
+    _pictures.remember({**_wx, "MARKET_HISTORY": _period.closes()}, report_date, podcasts=PODCAST_DIGEST_FILE)
+    _measure_email(_RUN_MANIFEST, html)
 
     if os.environ.get("DRY_RUN") == "1":
         # **manifest 要在早退之前寫**(2026-08-09 外審 F1):CI 的 canary

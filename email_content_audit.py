@@ -122,9 +122,15 @@ def _finish(analysis: str, html: str, manifest: dict, record: dict) -> str:
         record["audit_error"] = type(exc).__name__
         print("::warning::Final email content audit unavailable", file=sys.stderr)
     record["stored_bytes"] = len(html.encode("utf-8"))       # 存檔與跨日回顧用的那份
-    record["html_bytes"] = email_size.sent_bytes(html)       # 套完手機版型、真正寄出的那份:剪信看這個
+    manifest.setdefault("llm", {})["email_html"] = record
+    measure(manifest, html)
+    return html
+
+
+def measure(manifest: dict, html: str) -> None:
+    """記下套完手機版型、真正寄出的那份有多大(剪信看這個)。圖的資料交出去之後要再量一次。"""
+    record = manifest.setdefault("llm", {}).setdefault("email_html", {})
+    record["html_bytes"] = email_size.sent_bytes(html)
     record["gmail_safety_margin_bytes"] = 95 * 1024 - record["html_bytes"]
     record["gmail_clipping_headroom_bytes"] = 102 * 1024 - record["html_bytes"]
     record["gmail_clipping_possible"] = record["html_bytes"] > 102 * 1024
-    manifest.setdefault("llm", {})["email_html"] = record
-    return html

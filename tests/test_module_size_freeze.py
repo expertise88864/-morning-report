@@ -284,6 +284,7 @@ MODULE_CEILINGS = {
     "mail_spec.py": 50,   # 字級、行高、顏色的規格表(2026-12-28)
     "mail_tables.py": 455,   # 表格重排與逐段核對(2026-12-28)
     "mail_tidy.py": 88,   # 寄出前省重複樣式,超過 97KB 才省結尾標籤(2026-12-28)
+    "mail_figures.py": 488,   # 寄出那一刻才放進信裡的九張圖,只用表格與底色(2026-12-28 使用者看過樣張同意)
     "mail_charts.py": 75,   # 一年裡的位置、漲跌家數(2026-12-28)
     "link_shorten.py": 40,   # Google 新聞轉址換成原文(2026-12-28)
     "email_syntax_compact.py": 130,
@@ -299,7 +300,7 @@ MODULE_CEILINGS = {
     "podcast_prompt_context.py": 45,
     "podcast_revision.py": 40,
     "podcast_topic.py": 40,
-    "podcast_stance.py": 100,
+    "podcast_stance.py": 145,   # 週日:近兩週各節目對同一檔的看法(2026-12-28 使用者同意);前值 100
     "podcast_quotes.py": 45,
     "news_identity_guards.py": 50,
     "headline_amounts.py": 60,
@@ -359,7 +360,7 @@ MODULE_CEILINGS = {
     "finance_editorial.py": 220,  # 新模組首版含去重原始證據保留,不提高既有模組上限。
     "news_impact.py": 100,
     "email_mobile.py": 200,
-    "email_content_audit.py": 132,   # 依信的大小決定行內樣式多寡(2026-12-27);前值 111;10-27:總經卡移到七之二,稽核段落多一段
+    "email_content_audit.py": 138,   # 放圖之後再量一次大小(2026-12-28);前值 132;依信的大小決定行內樣式多寡(2026-12-27);前值 111;10-27:總經卡移到七之二,稽核段落多一段
     "email_quality_findings.py": 60,  # 最終 HTML 品質診斷；不讓 run_quality 再膨脹。
     # 2026-08-22 repo-wide 外審 P1-3:持久 state 的四態讀取政策(單一出口)。
     "state_store.py": 110,

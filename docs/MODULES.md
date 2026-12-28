@@ -320,6 +320,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`mail_tables`](../mail_tables.py) | 寄出那一份的表格重排:同一種東西用同一種格子,單位與日期只寫一次 |
 | [`mail_tidy`](../mail_tidy.py) | 寄出前最後的整理:只省標籤與樣式,看得到的字、連結與畫面不變 |
 | [`mail_charts`](../mail_charts.py) | 信裡的兩張小圖:一年裡的位置、漲跌家數 |
+| [`mail_figures`](../mail_figures.py) | 寄出那一刻才放進信裡的九張小圖 |
 | [`link_shorten`](../link_shorten.py) | 寄信前把還留著的 Google 新聞轉址換成原文網址 |
 | [`email_style_dictionary`](../email_style_dictionary.py) | 把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積 |
 | [`email_syntax_compact`](../email_syntax_compact.py) | 寄出前最後一道 HTML 語法精簡,做法保守、不動內容 |

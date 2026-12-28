@@ -1,4 +1,4 @@
-"""信裡的圖(2026-12-28 使用者:圖表比一堆字清楚)。寄出前最後一步放進排好版的信。
+"""寄出那一刻才放進信裡的九張小圖(2026-12-28 使用者:圖表比一堆字清楚)。寄出前最後一步放進排好版的信。
 
 只用表格與底色,不用圖檔:Gmail 會擋圖片,也不支援 SVG。標題由程式從數字寫出結論,數字只用當天已經取得的資料;
 原本的文字一個字都不動。每張圖各自失敗、各自略過;整封超過 `LIMIT` 時從排在後面的圖開始不放。
@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 import datetime as dt
+import html as htmllib
+import json
 import re
 
 from base_rates import measure
@@ -15,6 +17,7 @@ from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
 from mail_spec import TINT
 import mail_tidy
+from podcast_stance import consensus
 
 #: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信;排好版之後不會再加東西,留 3KB
 LIMIT = 99_000
@@ -111,7 +114,9 @@ def _week_title(days: list) -> str:
 
 def weather(cell: Node, data: dict) -> bool:
     """換掉「未來一週」那張小表:多了每天的低溫,高溫與降雨照舊。"""
-    box = next(b for b in _blocks(cell, "") if b.all("table"))
+    box = next((b for b in _blocks(cell, "") if b.all("table")), None)
+    if box is None or len(box.all("table")) < 2:
+        return False
     old = [k for k in box.tags() if k.name == "table"][1]
     note = box.tags()[box.tags().index(old) - 1]
     days = week_days(data.get("weather"))
@@ -204,7 +209,9 @@ def _date_title(found: dict, shown: list) -> str:
 def calendar(cell: Node, data: dict) -> bool:
     """三週月曆,每格寫短名;下面的清單照舊。週末有事才多一列。"""
     today, blocks = data.get("today"), _blocks(cell, "接下來的日子")
-    table = next(b for b in blocks if b.name == "table")
+    table = next((b for b in blocks if b.name == "table"), None)
+    if table is None:
+        return False
     rows, last = [], ""
     for row in table.all("tr")[1:]:
         when, what = row.tags()
@@ -248,8 +255,8 @@ def heat(cell: Node, data: dict) -> bool:
     from market_table import GROUPS
     keys = {name: (key, rate) for _, rows in GROUPS for name, key, _, rate in rows}
     blocks, marked = _blocks(cell, "市場數字"), 0
-    table = next(b for b in blocks if b.name == "table")
-    for row in table.all("tr"):
+    table = next((b for b in blocks if b.name == "table"), None)
+    for row in table.all("tr") if table else ():
         cells = row.tags()
         name = "".join(k for k in cells[0].kids if isinstance(k, str)).replace("&amp;", "&").strip()
         if len(cells) != 5 or name not in keys:
@@ -262,9 +269,12 @@ def heat(cell: Node, data: dict) -> bool:
                 spot.css = {"background": PALE_UP if value > 0 else PALE_DOWN, **spot.css}
                 marked += 1
     note = next((b for b in blocks if b.text().startswith("利率的變化以 bp")), None)
-    if not marked or note is None:
+    if not marked:
         return False
-    note.kids[:0] = ["有底色的，和自己過去一年比算是大漲跌（前兩成）。"]
+    said = "有底色的，和自己過去一年比算是大漲跌（前兩成）。"
+    if note is None:                              # 利率那幾列沒抓到時沒有這句說明
+        return _put(cell, table, f'<div style="margin:6px 0 0;{_NOTE}">{said}</div>')
+    note.kids[:0] = [said]
     return True
 
 
@@ -309,9 +319,9 @@ def flows(cell: Node, data: dict) -> bool:
 def odds(cell: Node, data: dict) -> bool:
     """最近一次 Fed 會議裡機率最高的結果,過去四週同一天的機率。用信裡那張表的數字對回存檔的選項,對不上就不畫。"""
     blocks = _blocks(cell, "預測市場")
-    table = next(b for b in blocks if b.name == "table")
-    rows = table.all("tr")
-    if not table.all("th") or not table.all("th")[0].text().startswith("Fed 決議"):
+    table = next((b for b in blocks if b.name == "table"), None)
+    rows = table.all("tr") if table else []
+    if not rows or not table.all("th") or not table.all("th")[0].text().startswith("Fed 決議"):
         return False
     meeting = rows[1].tags()
     link = meeting[0].all("a")[0]
@@ -346,7 +356,9 @@ def odds(cell: Node, data: dict) -> bool:
 def rotation(cell: Node, data: dict) -> bool:
     """每個類股名稱下面加一條 5 日漲跌的長條;全部從信裡那張表取數。"""
     blocks = _blocks(cell, "台股波段")
-    at = next(i for i, b in enumerate(blocks) if b.name == "h4" and b.text().startswith("近 5 日資金輪動"))
+    at = next((i for i, b in enumerate(blocks) if b.name == "h4" and b.text().startswith("近 5 日資金輪動")), None)
+    if at is None:
+        return False
     note, table = blocks[at + 1], blocks[at + 2]
     rows = [r.tags() for r in table.all("tr")[1:] if len(r.tags()) == 4]
     values = [float(r[1].all("b")[0].text().rstrip("%").replace("−", "-")) for r in rows]
@@ -360,28 +372,113 @@ def rotation(cell: Node, data: dict) -> bool:
     return True
 
 
+# ---------- 週日:2027 各家區間、Podcast 看法 ----------
+
+def outlook(cell: Node, data: dict) -> bool:
+    """各家投顧的 2027 年區間多畫一條,顏色交界是最近的收盤;投顧、區間、時間的字都留著。"""
+    series = (data.get("markets") or {}).get("TAIEX") or []
+    table = next((b for b in _blocks(cell, "2027 展望") if b.name == "table"), None)
+    if table is None or not series:
+        return False
+    day, now = _day(series[-1][0]), series[-1][1]
+    rows = []
+    for row in table.all("tr")[1:]:
+        name, span, when = [c.text().strip() for c in row.tags()]
+        low, high = [float(x.replace(",", "")) for x in span.split("–")]
+        rows.append((name, low, high, span, when))
+    floor, top = min(r[1] for r in rows), max(r[2] for r in rows)
+    floor, top = min(floor, now) - 1000, max(top, now) + 1000
+
+    def at(value: float) -> float:
+        return (value - floor) / (top - floor) * 100
+    body = f'<tr align=left style="{_NOTE};border-bottom:1px solid {INK}"><th width=17%>投顧</th><th>區間的位置與時間</th><th width=36% align=right>2027 年區間</th></tr>'
+    for name, low, high, span, when in rows:
+        below = max(0, min(now, high) - low) / (high - low) * 100
+        body += (f'<tr valign=top style="border-bottom:1px solid {LINE}"><td>{name}</td><td><div style="margin:4px {100 - at(high):.0f}% 2px {at(low):.0f}%;background:{BLUE}">'
+                 f"<div style=margin-left:{below:.0f}%;height:14px;background:{NAVY}></div></div>" + (f"<div style={_NOTE}>{when}</div>" if when else "") + f"</td><td align=right>{span}</td></tr>")
+    under = sum(r[1] < now for r in rows)
+    title = f"{len(rows)} 家有 {under} 家估的低點，比現在還低" if under else "各家估的低點都比現在高"
+    _put(cell, table, _figure(title, f"每一條是一家的區間；顏色交界是 {day.month}/{day.day} 收盤 {now:,.0f}，交界左邊是比現在低的部分", _table(body, pad=4), "0"))
+    cell.kids = [k for k in cell.kids if k is not table]
+    return True
+
+
+def views(cell: Node, data: dict) -> bool:
+    """近兩週各節目對同一檔標的的看法;一格是一個節目最近一次的說法。只在週日放。"""
+    rows, shows = data.get("views") or ([], 0)
+    blocks = _blocks(cell, "Podcast")
+    if len(rows) < 3 or not blocks or not data.get("today") or data["today"].weekday() != 6:
+        return False
+
+    def box(css: str, count: int = 1) -> str:
+        return f'<span style="display:inline-block;width:12px;height:12px;margin:0 3px 0 0;{css}"></span>' * count
+    kinds = (("看多", f"background:{NAVY}"), ("中性", f"background:{LINE}"), ("看空", f"border:2px solid {NAVY};width:8px;height:8px"))
+    body = ""
+    for name, *sides in rows:
+        who = "；".join(f"{word} {'、'.join(map(htmllib.escape, side))}" for (word, _), side in zip(kinds, sides) if side)
+        body += (f'<tr valign=top style="border-bottom:1px solid {LINE}"><td width=30%><b>{htmllib.escape(name)}</b></td><td>'
+                 + "".join(box(css, len(side)) for (_, css), side in zip(kinds, sides)) + f"<div style={_NOTE}>{who}</div></td></tr>")
+    name, up, _, down = rows[0]
+    said = (f"{len(up)} 個節目看多" if up else "沒有人看多") + "，" + (f"{len(down)} 個看空" if down else "沒有人看空")
+    note = f"近 14 天 {shows} 個節目，一格是一個節目最近一次的說法，不是市場共識<br>" + "　".join(f"{box(css)}{word}" for word, css in kinds)
+    return _put(cell, blocks[0], _figure(f"{htmllib.escape(name)}：{said}", note, _table(body, pad=3)))
+
+
 # ---------- 放進信裡 ----------
 
 #: 由重要到次要;信太大時從後面開始不放
-FIGURES = (("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar))
+FIGURES = (("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
+           ("outlook", outlook), ("views", views))
+_KEPT: dict = {}
+
+
+def forget() -> None:
+    _KEPT.clear()
+
+
+def remember(quotes: dict, report_date: str, odds=None, podcasts=None) -> None:
+    """組信時留下圖要用的資料;`odds`、`podcasts` 是存檔的路徑。寄出那一刻才畫,存檔的信不含圖。"""
+    _KEPT.clear()
+    try:
+        today = _day(report_date)
+        kept = {"today": today, "weather": quotes.get("WEATHER"), "history": quotes.get("HISTORY"), "pct": quotes.get("TAIEX_SESSION_PCT"),
+                "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds)}
+        if podcasts:
+            kept["views"] = consensus(_saved(podcasts), today)
+        _KEPT.update(kept)
+    except Exception as exc:  # noqa: BLE001 - 少幾張圖不可讓晨報斷
+        print(f"::warning::figures_data_failed:{type(exc).__name__}", flush=True)
+
+
+def _saved(path) -> dict:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, TypeError, ValueError):
+        return {}
 
 
 def size(root: Node) -> int:
     return len(mail_tidy.fit(re.sub(r"\s*\n\s*", "\n", dump(root))).encode("utf-8"))
 
 
-def place(root: Node, cell: Node, data: dict | None) -> list:
-    """把圖放進 `cell`,回放上的名字。失敗或會超過大小的那一張還原。"""
-    done = []
-    for name, build in FIGURES if data else ():
+def place(root: Node, cell: Node, data: dict | None = None) -> list:
+    """把圖放進 `cell`,回放上的名字。失敗或會超過大小的那一張還原。信頭日期和資料不是同一天(補寄舊信)就都不放。"""
+    data, done = _KEPT if data is None else data, []
+    if not data or str(data.get("today")) not in "".join(k.text() for k in cell.tags()[:2]):
+        return done
+    for name, build in FIGURES:
         before = deepcopy(cell.kids)
         try:
-            if build(cell, data) and size(root) <= LIMIT:
+            if not build(cell, data):          # 今天沒有這一段或資料不夠
+                cell.kids = before
+                continue
+            if size(root) <= LIMIT:
                 done.append(name)
                 continue
-            why = ""
+            why = "信太大"
         except Exception as exc:  # noqa: BLE001 - 一張圖畫不出來不影響信
             why = type(exc).__name__
         cell.kids = before
-        print(f"[figures] {name} 沒有放{f':{why}' if why else ''}", flush=True)
+        print(f"[figures] {name} 沒有放:{why}", flush=True)
     return done

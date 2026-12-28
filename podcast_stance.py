@@ -83,3 +83,59 @@ def validate_digest(digest: dict, transcript: str) -> dict:
     result['tickers'] = validated
     result['direction_quality'] = counts
     return result
+
+
+#: 同一家公司在不同市場的代號
+_SAME_CODE = {'TSM': '2330', 'GOOG': 'GOOGL'}
+_SHOW = (' Podcast', ' Markets', '游庭皓的')
+
+
+def consensus(digest: dict, today, days: int = 14, most: int = 5) -> tuple[list, int]:
+    """([(標的, 看多的節目, 中性, 看空)], 這段期間的節目數);每個節目只算最近一次有原句佐證的說法。
+
+    兩個以上節目談到、而且至少一個表態才列。同一檔以代號合併(Nvidia、輝達),名稱取最短的中文,沒有中文取最短的。
+    """
+    from email.utils import parsedate_to_datetime
+    import re
+
+    last: dict = {}
+    names: dict = {}
+    shows = set()
+    for show in (digest or {}).values():
+        if not isinstance(show, dict):
+            continue
+        title = str(show.get('name') or '')
+        for word in _SHOW:
+            title = title.replace(word, '')
+        for episode in show.get('episodes') or []:
+            try:
+                day = parsedate_to_datetime(str(episode['published'])).date()
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not 0 <= (today - day).days < days:
+                continue
+            shows.add(title)
+            for ticker in (episode.get('digest') or {}).get('tickers') or []:
+                said = direction(ticker) if isinstance(ticker, dict) else 'unknown'
+                name = re.split(r'[（(]', str(ticker.get('name') or ''))[0].strip() if said != 'unknown' else ''
+                if not name:
+                    continue
+                code = str(ticker.get('code') or '').upper()
+                key = _SAME_CODE.get(code, code) or name.lower()
+                names.setdefault(key, set()).add(name.removesuffix('ADR').strip() or name)
+                if (key, title) not in last or day > last[key, title][0]:
+                    last[key, title] = (day, said)
+    # 有的節目沒寫代號:同名的併回有代號的那一檔
+    known = {name.lower(): key for key, found in names.items() for name in found if key != name.lower()}
+    rows: dict = {}
+    for (key, title), (day, said) in sorted(last.items(), key=lambda item: (item[1][0], item[0]), reverse=True):
+        sides = rows.setdefault(known.get(key, key), {})
+        sides.setdefault(title, said)
+    out = []
+    for key, sides in rows.items():
+        groups = [[t for t, s in sides.items() if s == kind] for kind in ('bullish', 'neutral', 'bearish')]
+        if len(sides) >= 2 and (groups[0] or groups[2]):
+            called = min(names[key], key=lambda n: (not re.search(r'[\u4e00-\u9fff]', n), len(n), n))
+            out.append((called, *groups))
+    out.sort(key=lambda row: (-sum(map(len, row[1:])), row[0]))
+    return out[:most], len(shows)

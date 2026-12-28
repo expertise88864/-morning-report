@@ -734,7 +734,7 @@ def test_render_html_includes_kpi_strip_with_full_data():
     kpi_section = html.split("市場數字")[0]
     assert "VIX" not in kpi_section.split("MARKET ALERTS")[0] or "VIX 預測" not in html
     # 結論橫條
-    assert 'data-block="conclusion"' in html and "SOX 暴跌減碼" in html
+    assert "data-block=conclusion" in html and "SOX 暴跌減碼" in html
     # KPI 在 alerts 之前
     assert 0 <= html.find("立場") < html.find("市場數字")
     # 0050 在濃縮的「個股開盤預測」段
@@ -776,10 +776,9 @@ def test_render_html_shows_new_macro_indicators_and_breadth():
     for hidden in ("VIX9D", "NQ 期貨", "ES 期貨", "13W 國庫券", "BTC 比特幣"):
         assert hidden not in html, f"should be hidden from email: {hidden}"
     # 廣度卡片
-    assert "大盤成交額與市場廣度" in html
+    assert "漲的家數是跌的" in html      # 2026-12-28 漲跌家數條,標題直接寫結論
     assert "3,500 億" in html or "3500 億" in html
     assert "70.0%" in html
-    assert "普漲" in html
 
 
 def test_render_html_kpi_strip_degrades_gracefully():
@@ -856,7 +855,7 @@ def test_render_html_moves_top5_to_bottom_after_taiwan_awareness_sections(monkey
     assert "LLM重複段" not in html
     # 十二、十三已上移到頂端「今日結論」卡,body 不再有「我的明確立場」標題;
     # 其內容(立場/一句話)應出現在頂端(比 taifex 更早)。
-    summary_idx = html.find('data-block="conclusion"')
+    summary_idx = html.find("data-block=conclusion")
     top5_idx = html.find("台股客觀關注排名 Top 1")
     assert -1 not in (summary_idx, top5_idx)
     assert "外資台指期未平倉" not in html   # 該區塊已依使用者要求隱藏

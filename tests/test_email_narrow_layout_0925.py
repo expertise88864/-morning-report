@@ -26,9 +26,8 @@ def test_narrow_layout_targets_only_outer_cards_and_ma200(monkeypatch):
         "## 分析\n離線測試正文", "2026-09-25", "每日報",
     )
     soup = BeautifulSoup(markup, "html.parser")
-    assert len(soup.select("table.mail-container")) == 1
-    assert "@media screen and (max-width:360px)" in markup
-    assert "table-layout:fixed!important" in markup
+    assert len([t for t in soup.select("table") if "max-width:680px" in t.get("style", "")]) == 1
+    assert "<style" not in markup and "min-width" not in markup      # 12-28:樣式全寫在行內,寬度跟著手機走
     assert "2,482" in soup.get_text()
     assert "124.28" in soup.get_text()
 

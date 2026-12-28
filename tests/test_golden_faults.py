@@ -59,7 +59,7 @@ def test_golden_section_order_stable():
                           "2026-07-14 (Tue)", "每日報")
     markers = [
         "開盤預估",                 # 2026-12-27 使用者:預估表往前,在結論之前
-        'data-block="conclusion"',
+        "data-block=conclusion",
         "市場數字",
         # G1 曝險卡已依使用者要求刪除(2026-07-15),不再是 golden 合約的一部分
         "長線趨勢參考",           # 200 日均線

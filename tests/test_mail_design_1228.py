@@ -127,6 +127,7 @@ def test_falls_and_rises_are_coloured_and_zero_is_not():
     kids = mail_design._colour(["費半跌 4.29%、加權漲 2.06%，00662 +0.0%，日期 12-28，近 2.66% 漲幅"])
     assert [(k.text(), k.css["color"]) for k in kids if not isinstance(k, str)] == [
         ("4.29%", brief_theme.DOWN), ("2.06%", brief_theme.UP), ("2.66%", brief_theme.UP)]
+    assert [k.text() for k in mail_design._colour(["分別漲 3.26% 與 2.18%，占 5%"]) if not isinstance(k, str)] == ["3.26%", "2.18%"]
 
 
 def test_a_section_that_would_lose_text_is_left_alone(monkeypatch, capsys):

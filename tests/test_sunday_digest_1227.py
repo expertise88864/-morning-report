@@ -143,7 +143,7 @@ def test_sunday_mail_uses_the_weekday_layout(monkeypatch):
                                          week_review_html=mr._render_week_review_html("### 本週大事回顧\n- **法案過關**：" + "內容。" * 30, htmllib))
     assert "週日綜合" in page and "data-brief" in page and "下週台股 1/1（五）休市" in page
     assert "gradient" not in page and "WEEKEND DIGEST" not in page
-    assert page.index("接下來的日子") < page.index("本週大事回顧") and "mail-sunday" in page
+    assert page.index("接下來的日子") < page.index("本週大事回顧") and "<style" not in page
 
 
 def test_forecast_table_explains_the_sign_and_the_closed_day(monkeypatch):

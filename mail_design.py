@@ -66,6 +66,7 @@ def _note(kids, css: str = "margin:8px 0 0") -> Node:
 
 
 _MOVE = re.compile(r"([漲跌]\s?)(\d[\d.,]*%)|(?<![\w.%])([+-]\d[\d.,]*%)|(?<![\d.])(\d[\d.,]*%)(?=\s?([漲跌])幅)")
+_AND = re.compile(r"\s?[與和及、]\s?(\d[\d.,]*%)(?!\s?[漲跌])")      # 「分別漲 3.26% 與 2.18%」的第二個數字
 
 
 def _colour(kids: list) -> list:
@@ -83,6 +84,9 @@ def _colour(kids: list) -> list:
             down = (m[1] or m[5] or number)[0] in "跌-"
             out += [kid[at:m.start()] + (m[1] or ""), _bold([number], DOWN if down else UP)]
             at = m.end()
+            if m[1] and (more := _AND.match(kid, at)):
+                out += [kid[at:more.start(1)], _bold([more[1]], DOWN if down else UP)]
+                at = more.end()
         out.append(kid[at:])
     return [k for k in out if k != ""]
 
@@ -202,7 +206,7 @@ def _links(rows: list) -> list:
     for link in rows:
         text = link.text()
         m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S)
-        kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2]])] if m else [text]
+        kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2][2:]])] if m else [text]
         out.append(Node("div", f"padding:9px 0;border-bottom:1px solid {LINE};line-height:1.55",
                         [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs.get("href", ""))]))
     return out
@@ -502,9 +506,9 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
 
 
 def _letters(blocks: list) -> Counter:
-    """看得到的字;空白、清單符號與每場重複的運彩名稱不算。"""
+    """看得到的字;空白、清單符號、媒體名前的短橫與每場重複的運彩名稱不算。"""
     text = "".join(re.sub(r"\([^()]*運彩\)", "", b.text()) for b in blocks)
-    return Counter(re.sub(r"[\s・]", "", text))
+    return Counter(re.sub(r"- (?=[^\d\s])|[\s・]", "", text))
 
 
 def _checked(name: str, blocks: list, today: str, later: list) -> list:

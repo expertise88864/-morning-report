@@ -61,8 +61,8 @@ def test_front_blocks_use_the_full_width_without_a_number_column():
 
 def test_mail_shell_has_no_second_frame_or_minimum_width():
     page = mr.render_html({"MACRO": {}}, {"error": "x"}, {"error": "x"}, "x", "2026-12-24", "每日報")
-    shell = BeautifulSoup(page, "html.parser").select_one("table.mail-container")
-    assert "table-layout:fixed" in shell["style"] and "min-width" not in shell["style"]
+    shell = BeautifulSoup(page, "html.parser").select_one("table table")
+    assert "table-layout:fixed" in shell["style"] and "max-width:680px" in shell["style"] and "min-width" not in shell["style"]
     assert "padding:12px 4px" not in page and "20px 16px 8px" not in page
 
 

@@ -24,6 +24,8 @@ _SOURCES = re.compile(r"\s*[（(]\s*(?:資料|報導)?來源[:：]\s*([^（）()
 _LINK = re.compile(r"\[([^\]]+)\]\((?:https?://)[^)\s]*\)")
 #: 文字裡的說法 → 官方日程的代號。台灣自己的物價、就業不在這張表
 _RELEASES = ((r"非農|就業報告", "JOBS"), (r"(?<!核心)\bCPI\b|消費者物價", "CPI"), (r"\bPPI\b|生產者物價", "PPI"), (r"零售銷售", "RETAIL"), (r"職缺|JOLTS", "JOLTS"))
+#: 直接說「週幾公布」的才改;「週四台股消化昨晚公布的 CPI」說的是市場反應的日子
+_RELEASED = re.compile(r"(?<![上下])(?:週|周|星期)([一二三四五])(?:的|早上|晚間|晚上|晚|盤前|台北時間|美東時間|將|才|剛|已|會|要)*(?:公布|發布|出爐)")
 
 
 def split(markdown: str) -> dict:
@@ -53,30 +55,44 @@ def known_numbers(facts: list) -> dict:
     return out
 
 
-def _agrees(clause: str, match: re.Match, facts: list, source: str) -> bool:
-    text, unit = match[2], match[3]
-    value = float(text.replace(",", ""))
+def _way(clause: str, match: re.Match) -> int:
+    """這個數字說的是漲(1)、跌(-1)還是看不出來(0)。"""
     before = clause[:match.start()]
     up, down = bool(_UP.search(before)), bool(_DOWN.search(before))
-    way = 1 if match[1] == "+" else -1 if match[1] else 0 if up == down else 1 if up else -1
+    return 1 if match[1] == "+" else -1 if match[1] else 0 if up == down else 1 if up else -1
+
+
+def _reported(pattern: str, value: float, unit: str, way: int, source: str) -> bool:
+    """報導標題自己寫了同一個市場、同一個方向、同一個數字(例如盤中的漲跌)。"""
+    for clause in re.split(r"[，；、。\n]", source):
+        if re.search(pattern, clause):
+            for hit in _NUMBER.finditer(clause):
+                if hit[3] == unit and abs(float(hit[2].replace(",", "")) - value) < 1e-9 and way * _way(clause, hit) >= 0:
+                    return True
+    return False
+
+
+def _agrees(clause: str, match: re.Match, facts: list, pattern: str, source: str) -> bool:
+    text, unit = match[2], match[3]
+    value, way = float(text.replace(",", "")), _way(clause, match)
     near = 1.5 if unit != "%" else .06 if "." in text else .6
     for sign, fact, kind in facts:
         if abs(fact - value) <= near and (kind or "點") == unit and not (way and sign and way != sign):
             return True
-    return bool(re.search(rf"(?<![\d.,]){re.escape(text)}\s*{unit}", source))      # 報導自己寫的數字
+    return _reported(pattern, value, unit, way, source)
 
 
 def wrong_number(sentence: str, facts: dict, source: str) -> str:
-    """這一句裡第一個對不上的「市場＋漲跌數字」;都對得上回空字串。"""
-    name = ""
+    """這一句裡第一個對不上的「市場＋漲跌數字」;都對得上回空字串。`source` 是報導標題,不含程式自己的行情。"""
+    name: tuple = ()
     for clause in re.split(r"[，；、\n]", sentence):
-        spots = [(m.end(), names) for pattern, names in _MARKETS for m in re.finditer(pattern, clause)]
+        spots = [(m.end(), (pattern, names)) for pattern, names in _MARKETS for m in re.finditer(pattern, clause)]
         for match in _NUMBER.finditer(clause):
             here = max((s for s in spots if s[0] <= match.start()), default=None)
             name = here[1] if here else name
             if not name or _OTHER.search(clause) or (not here and not (_UP.search(clause) or _DOWN.search(clause) or "收" in clause)):
                 continue                          # 沿用前一句的市場時,這一句要真的在講漲跌
-            if not _agrees(clause, match, [f for n in name for f in facts.get(n, [])], source):
+            if not _agrees(clause, match, [f for n in name[1] for f in facts.get(n, [])], name[0], source):
                 return match[0]
         name = max(spots)[1] if spots else name
     return ""
@@ -106,20 +122,20 @@ def numbers(text: str, facts: list, source: str) -> str:
 
 
 def releases(text: str, today: dt.date) -> str:
-    """這週公布的美國數據,「週幾」以官方日程為準(台北時間);寫成美國當地那一天也算對。"""
+    """這週公布的美國數據,「週幾公布」以官方日程為準(台北時間);寫成美國當地那一天也算對。市場哪天反應不改。"""
     monday = today - dt.timedelta(days=today.weekday())
     dates = {code: when for code, when in econ_dates._table() if monday <= when.date() < today}
     parts = re.split(r"([，；。\n])", str(text or ""))
     for n in range(0, len(parts), 2):
-        found = re.search(r"(?<![上下])(?:週|周|星期)([一二三四五])", parts[n])
+        found = _RELEASED.search(parts[n])
         code = next((c for pattern, c in _RELEASES if re.search(pattern, parts[n])), "")
         if not found or code not in dates or "台灣" in parts[n]:
             continue
         real, there = dates[code], dates[code].astimezone(econ_dates._ET)
         if "一二三四五".index(found[1]) not in (real.weekday(), there.weekday()):
             new = "週" + "一二三四五六日"[real.weekday()]
-            print(f"[weekend] 數據公布日改正:{found[0]}→{new}", flush=True)
-            parts[n] = parts[n][:found.start()] + new + parts[n][found.end():]
+            print(f"[weekend] 數據公布日改正:週{found[1]}→{new}", flush=True)
+            parts[n] = parts[n][:found.start()] + new + parts[n][found.end(1):]
     return "".join(parts)
 
 

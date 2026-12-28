@@ -143,7 +143,10 @@ def load(get, sunday: dt.date, pause=time.sleep) -> dict:
     months = sorted({(d.year, d.month) for d in (start, monday - dt.timedelta(days=7), monday, *opened[-1:])})
     series: dict = {}
     for year, month in months:
-        series |= step("daily", lambda y=year, m=month: daily(get, dt.date(y, m, 1))) or {}
+        found = step("daily", lambda y=year, m=month: daily(get, dt.date(y, m, 1)))
+        if not found and any((d.year, d.month) == (year, month) for d in opened):
+            return {}                                       # 這一週的資料不完整:分不出是休市還是沒抓到
+        series |= found or {}
     week = [d for d in sorted(series) if str(monday) <= d < str(sunday)]
     past = [d for d in sorted(series) if d < str(monday)]
     if not week or not past:
@@ -180,7 +183,7 @@ def load(get, sunday: dt.date, pause=time.sleep) -> dict:
 
 
 def shut(data: dict, day: dt.date) -> bool:
-    """台股這天有沒有休市;有官方的每日資料就以它為準。"""
-    if data and str(data["monday"]) <= str(day) <= data["last"]:
+    """台股這天有沒有休市;這一週有官方的每日資料就以它為準(週五臨時停市也算)。"""
+    if data and data["monday"] <= day <= data["monday"] + dt.timedelta(days=4):
         return str(day) not in data["days"]
     return day.weekday() >= 5 or str(day) in tw_holidays.CLOSED

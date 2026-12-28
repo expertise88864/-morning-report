@@ -15,7 +15,7 @@ _SHORT = re.compile(r"融券|借券|放空(?:餘額|意願|量|金額|張數|比
 _WRONG = re.compile(r"回補|軋空|認輸|放空意願|看空的?(?:人|力道)[^。]{0,6}(?:減|少)|轉多")
 #: 說「不能這樣解讀」的句子是對的,不刪
 _DENIED = re.compile(r"不能|不可|不得|不應|不宜|不要|不代表|不等於|不表示|不算|不是|並非|並不|無法|未必|難以|別[把將]")
-_HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+\*\*[：:]?\s*)?")
+_HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+(?:[：:]\*\*\s*|\*\*(?:[：:]\s*|\s+)))?")      # 粗體後面有冒號或空白才是標題
 _FUTURES = re.compile(r"期貨|台指|期指|未平倉|口")
 
 
@@ -78,11 +78,12 @@ def _facts_only(m: re.Match) -> str:
         return whole
     head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
     if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):      # 標題本身就是那句解讀:標題也拿掉
-        whole = whole[len(head):]
-        head = re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
-        if not _SHORT.search(whole) or not _WRONG.search(whole):
-            return head + whole.lstrip("。；")
-        whole = head + whole
+        rest, mark = whole[len(head):], re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
+        if not re.search(r"\d", rest):      # 後面有數字的才是另一件事實,其餘是它的推論
+            return mark
+        whole, head = mark + rest, mark
+        if not _SHORT.search(rest) or not _WRONG.search(rest):
+            return whole
     parts = whole[len(head):len(whole) - len(end)].split("，")
     for i, part in enumerate(parts):
         if _WRONG.search(part.split("而是")[-1]) and not _DENIED.search(part.split("而是")[-1]) and not re.search(r"(?:不[能可得要應宜]|別)[把將]", "，".join(parts[:i])):

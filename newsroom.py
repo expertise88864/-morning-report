@@ -23,6 +23,7 @@ import brief_blocks
 import cause_rule
 import deep_read
 import legacy_evidence as _lev
+import news_graphic
 import one_event
 import prose_lint
 import told_before
@@ -191,6 +192,15 @@ def source_text(evidence_id: str, clean) -> str:
                f"摘要:{summary}" if len(summary) >= 60 else "(只有標題,沒有內文)"))
 
 
+def _told(evidence_id: str) -> dict | None:
+    """核對圖說用的原文與發布日。"""
+    item = _lev._REGISTRY.get(evidence_id)
+    if not isinstance(item, dict):
+        return None
+    return {"text": " ".join(str(item.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")),
+            "day": str(item.get("published_dt") or item.get("published") or "")[:10]}
+
+
 def _original(item: dict) -> str:
     """原文網址;Google News 的轉址要已經查到原文才算(多數新聞是這一種)。"""
     link = str(item.get("link") or item.get("url") or "")
@@ -253,7 +263,8 @@ def writer_prompt(parts: dict, plan: dict, sections: tuple, describe) -> str:
             + f"\n\n═══ 你的工作 ═══\n只寫{names}。每一則照稿單的順序寫,不加稿單以外的事件;"
             "「要回答」的問題要在內文裡答完;有「看法」的,寫進「為什麼重要」第一句,反證寫進「另一種可能」,改變看法的條件寫進「接下來看」,素材不支持就照素材改。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
             "素材只有標題的,只寫標題寫明的事實。" + free
-            + "\n從 `## ` 標題開始輸出,標題照規格的段名(拿掉後面的說明),不要其他說明文字。")
+            + "\n從 `## ` 標題開始輸出,標題照規格的段名(拿掉後面的說明),不要其他說明文字。"
+            + (news_graphic.ASK if sections[0] in news_graphic.SECTIONS else ""))
 
 
 def split_sections(text: str) -> dict:
@@ -369,8 +380,9 @@ class Desk:
     """一班的分工寫稿。`start()` 之後在背景跑,`choose(現行版)` 等它完成並決定用哪一份。"""
 
     def __init__(self, prompt: str, *, send, describe, fetch, check, complete, seconds: float,
-                 clock=time.monotonic, need: dict = NEED):
+                 clock=time.monotonic, need: dict = NEED, day: str = ""):
         self._need = need
+        self._day = dt.date.fromisoformat(day[:10]) if day else dt.date.today()
         self._prompt, self._ask, self._describe, self._fetch = prompt, send, describe, fetch
         self._make_check, self._complete, self._clock = check, complete, clock
         self._until = clock() + seconds
@@ -464,11 +476,13 @@ class Desk:
 
     def _write(self, parts: dict, plan: dict) -> dict:
         def desk(names):
-            got = split_sections(self._send(writer_prompt(parts, plan, names, self._describe)))
+            text, drafts = news_graphic.take(self._send(writer_prompt(parts, plan, names, self._describe)))
+            got = split_sections(text)
             got = {s: got[s] for s in names if s in got}
             lacking = [s for s in names if s in self._short(got)] or (["十"] if "十" in names and "十" not in got else [])
             if lacking:
                 raise Failed("write:" + "、".join(lacking))
+            self._draw(drafts, plan)
             return got
         todo, sections = list(DESKS), {}
         for again in (True, False):
@@ -482,6 +496,14 @@ class Desk:
             if not todo or self._left() < RETRY_NEEDS:
                 break
         return self._borrow(plan, sections, todo) if todo else sections
+
+    def _draw(self, drafts: list, plan: dict) -> None:
+        """圖說的試行:只核對、記錄,不放進信裡(2026-12-28 使用者)。"""
+        def rivals(number: str) -> list:
+            return [_told(i)["text"] for t in plan["topics"] if number in t["ids"] for i in t["ids"] if i != number and _told(i)]
+        found = [news_graphic.record(d, _told, self._day, rivals) for d in drafts[:3]]
+        with self._lock:
+            self._live.setdefault("graphics", []).extend(found)
 
     def _borrow(self, plan: dict, sections: dict, todo: list) -> dict:
         """寫不出來的那一組改用現行版的同一段;已經寫在別段的事件拿掉。三大重點不借:它決定整封信在講什麼。"""

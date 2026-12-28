@@ -14874,7 +14874,7 @@ def _open_newsroom(prompt: str, quotes: dict):
     return _newsroom.Desk(prompt, send=send, seconds=seconds, complete=_analysis_complete_enough,
                           describe=lambda i: _newsroom.source_text(i, _external_text),
                           fetch=lambda ids, limit: _newsroom.fetch_bodies(ids, limit, _fetch_one_fulltext),
-                          check=lambda: _legacy_evidence_checker(quotes), need=_newsroom.needed(quotes)).start()
+                          check=lambda: _legacy_evidence_checker(quotes), need=_newsroom.needed(quotes), day=str(quotes.get("REPORT_DAY") or "")).start()
 
 
 def _pick_draft(desk, text: str, usable: bool) -> str:

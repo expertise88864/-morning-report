@@ -205,3 +205,10 @@ def test_long_redirects_become_the_original_address():
 def test_an_unsafe_answer_is_never_used():
     for bad in ('https://a.example/"onload=1', "javascript:alert(1)", "https://news.google.com/x"):
         assert link_shorten.find({}, f"[甲]({GOOGLE})", [], lambda items: items[0].update(resolved_url=bad)) == {}
+
+
+def test_a_title_on_its_own_line_stays_bold():
+    """週日回顧的第一則把標題放在自己的 div,粗體寫在 div 上;套版型後不可變成一般字(12-28 試排時發現)。"""
+    block = mail_design.parse('<ul><li data-item="1"><div style="font-weight:700;">晶片管制擴到維修</div><div>原本以為只限新設備。</div></li></ul>')
+    page = "".join(mail_design.dump(b) for b in mail_design._news("本週回顧與下週展望", block.tags()))
+    assert re.search(r"<b[^>]*>晶片管制擴到維修</b>", page) and not re.search(r"<b[^>]*>原本以為", page)

@@ -339,7 +339,7 @@ def _news(name: str, blocks: list) -> list:
                 body, meta = (item.tags(), []) if item.attrs.get("data-item") else ([item], [])
                 body, meta = [k for k in body if not _is_meta(k)], [k for k in body if _is_meta(k)]
                 out.append(Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}",
-                                [*(_p(_topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)], data_item="1"))
+                                [*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)], data_item="1"))
         elif block.attrs.get("data-item"):
             out.append(_story(block, lead and "把握：低" not in block.text()))
             lead = False

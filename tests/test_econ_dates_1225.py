@@ -59,7 +59,7 @@ def _get(url, **kwargs):
 
 def test_three_weeks_of_releases_in_taipei_time_with_previous_values():
     rows = {r["code"]: r for r in ed.fetch(NOW, 21, _get) if not r["code"].startswith("TW_")}
-    assert set(rows) == {"JOLTS", "JOBS", "CPI", "PPI", "RETAIL"}          # GDP、PCE 在三週以外
+    assert set(rows) == {"JOLTS", "ISM", "ISMS", "ADP", "JOBS", "CPI", "PPI", "RETAIL"}          # GDP、PCE 在三週以外
     assert (rows["CPI"]["date"], rows["CPI"]["time"], rows["CPI"]["note"]) == (dt.date(2027, 1, 13), "21:30", "前值 月增 0.3%、年增 3.1%")
     assert rows["JOBS"]["note"] == "前值 減少 5.0 萬人、失業率 4.6%" and rows["PPI"]["note"] == "前值 月減 0.2%"
     assert (rows["JOLTS"]["time"], rows["JOLTS"]["note"]) == ("23:00", "前值 762 萬個")
@@ -90,7 +90,7 @@ def test_failures_keep_the_dates_and_print_only_the_error_type(capsys):
     def broken(url, **kwargs):
         raise OSError(f"{url}?detail=SECRET")
     rows = ed.fetch(NOW, 21, broken)
-    assert {r["code"] for r in rows} == {"JOLTS", "JOBS", "CPI", "PPI", "RETAIL"} and not any(r["note"] for r in rows)
+    assert {r["code"] for r in rows} == {"JOLTS", "ISM", "ISMS", "ADP", "JOBS", "CPI", "PPI", "RETAIL"} and not any(r["note"] for r in rows)
     printed = capsys.readouterr()
     assert "SECRET" not in printed.out + printed.err and "OSError" in printed.out
     for bad in ([], {"Gross Domestic Product": "x"}, {"Gross Domestic Product": {"release_dates": None}}):
@@ -111,7 +111,7 @@ def test_this_weeks_calendar_wins_and_other_countries_do_not_hide_us_data():
     rows = ed.fetch(NOW, 21, _get)
     week = [{"date": dt.date(2027, 1, 8), "title": "[USD] Non-Farm Employment Change", "note": "預期 5K"},
             {"date": dt.date(2027, 1, 13), "title": "[CNY] CPI y/y", "note": ""}]
-    assert {r["code"] for r in ed.missing(rows, week)} == {"JOLTS", "CPI", "PPI", "RETAIL", "TW_SIGNAL", "TW_PMI", "TW_CPI", "TW_TRADE"}
+    assert {r["code"] for r in ed.missing(rows, week)} == {"JOLTS", "ISM", "ISMS", "ADP", "CPI", "PPI", "RETAIL", "TW_SIGNAL", "TW_PMI", "TW_CPI", "TW_TRADE"}
     page = mr._render_days_ahead({"EVENT_CALENDAR": week, "ECON_DATES": rows}, [], "2026-12-28")
     assert "美國消費者物價指數（CPI）" in page and "前值 月增 0.3%、年增 3.1%" in page and "美國非農就業與失業率" not in page
     assert "非農就業人數變動" in page
@@ -146,7 +146,7 @@ def test_a_changed_taiwan_page_keeps_the_us_rows_and_leaves_a_warning(capsys):
     broken = ("<html>maintenance</html>", "var VueData = {oops", 'var VueData = {"list": [], "month": 1}', "var VueData = {\"list\": [{\"name\": \"消費者物價指數\", \"timedatas\": [[{\"date\": \"31\", \"time\": \"16:00\", \"notice\": \"(11512)\"}]]}], \"year\": 116, \"month\": 2}")
     for page in broken:
         codes = {r["code"] for r in ed.fetch(NOW, 21, serve(page))}
-        assert codes == {"JOLTS", "JOBS", "CPI", "PPI", "RETAIL"}
+        assert codes == {"JOLTS", "ISM", "ISMS", "ADP", "JOBS", "CPI", "PPI", "RETAIL"}
         assert "econ_dates_taiwan_failed" in capsys.readouterr().out, page
     ed.fetch(NOW, 21, serve(_tw_page(("消費者物價指數",))))
     assert "econ_dates_taiwan_missing" in capsys.readouterr().out

@@ -279,6 +279,7 @@
 | [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
 | [`period_card`](../period_card.py) | 週日的「本週成績單」與 1/1 的「年終檢討」 |
 | [`sunday_page`](../sunday_page.py) | 週日信前半段的組裝 |
+| [`week_watch`](../week_watch.py) | 週日「下週關注」的程式部分:有門檻的事件、一週行事曆,以及下週日對答案 |
 | [`week_data`](../week_data.py) | 週日「一週總覽」要用的證交所與櫃買中心資料 |
 | [`week_overview`](../week_overview.py) | 週日的「一週總覽」:發生什麼、幅度算不算大、誰造成的、錢往哪裡走 |
 | [`week_figures`](../week_figures.py) | 週日「一週總覽」的四張圖 |

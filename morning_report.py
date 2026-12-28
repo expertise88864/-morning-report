@@ -10505,7 +10505,7 @@ def _state_push_paths() -> list[str]:
             str(STORY_LEDGER_FILE),   # 批#44:線索狀態機,不跨日累積則每天都是「第一天」
             str(NEWS_MEMORY_DIR),     # 原始來源觀測分區；跨日可追溯，不存生成觀點
             str(POLY_HISTORY_FILE),   # Polymarket 昨日機率快照(delta 顯示,地基批#4)
-            str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE),
+            str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE), str(WEEK_WATCH_FILE),
             str(SECTOR_RANK_FILE),   # 類股熱度昨日排名快照(delta 顯示,地基批#5)
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
@@ -19126,6 +19126,7 @@ def _poly_outright(slug: str, zh_map: Optional[dict] = None,
 POLY_HISTORY_FILE = STATE_ROOT / "poly_history.json"
 POLY_PULSE_HISTORY_FILE = STATE_ROOT / "poly_pulse_history.json"
 WEEK_RISK_FILE = STATE_ROOT / "week_risk.json"      # 週日寫過、還沒到期的風險
+WEEK_WATCH_FILE = STATE_ROOT / "week_watch.json"    # 週日說下週要看的事與門檻,下個週日對答案
 POLY_HISTORY_KEEP_DAYS = 14   # 死盤(世足決賽後等)的紀錄修剪
 
 
@@ -23326,7 +23327,7 @@ def _build_week_review_prompt(now_tpe, upcoming: Optional[list] = None) -> str:
         now_tpe, load_history_state=load_history_state,
         EVENT_TIMELINE_FILE=EVENT_TIMELINE_FILE, _external_text=_external_text,
         _DEGRADED_STEPS=_DEGRADED_STEPS, _register_state_corrupt=_register_state_corrupt,
-        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast, upcoming=upcoming, facts=_sunday.facts(),
+        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast, upcoming=upcoming, **_sunday.writer(),
         sessions=_week_themes.sessions(now_tpe.date() - dt.timedelta(days=now_tpe.weekday()),
                                        tw_holidays.NAMES, _us_session._holiday))
 
@@ -23685,9 +23686,9 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     try:
         # 2026-12-28 使用者:一週總覽、下週關注提到最前面;行情先抓好,模型才看得到。順序與各段見 `sunday_page`
         _history = load_history_state() or []
-        _sunday.gather(yf, _http_get, now_tpe.date(), _history, _us_session._holiday)
+        _sunday.gather(yf, _http_get, now_tpe, _history, _us_session._holiday, upcoming, WEEK_WATCH_FILE)
         week_review_html = _sunday.page(
-            analyze_week_in_review(now_tpe, upcoming), _safe_block("接下來的日子", ahead.render, upcoming),
+            analyze_week_in_review(now_tpe, upcoming), upcoming,
             lambda text, title: _render_week_review_html(text, _htmllib, title), NEWS_MEMORY_DIR, _history, now_tpe)
         if "<h2>本週成績單" not in week_review_html:      # 一項都算不出來才退回原本的預測回顧表(11-02)
             week_review_html += _safe_block("週回顧", _render_weekly_recap_html, _history, now_tpe.date())
@@ -23714,8 +23715,8 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     podcast_html = _render_podcast_html(podcast_eps, [], _htmllib,
         max_episodes=max(1, len(podcast_eps)), as_of=now_tpe, related_sources=podcast_context)
     journals_html = _render_journals_html(journals or [], _htmllib)
-    # 平常已經排在「下週關注」後面;前面那一段整個失敗時才單獨放
-    calendar_html = "" if "<h2>接下來的日子" in week_review_html else _safe_block("接下來的日子", ahead.render, upcoming)
+    # 平常由「下週關注」的行事曆取代;那一段沒寫出來時才單獨放
+    calendar_html = "" if f"<h3>{_sunday.CALENDAR}</h3>" in week_review_html else _safe_block("接下來的日子", ahead.render, upcoming)
     local_news_html = _render_local_news_html(local_news or {})
     html = render_weekend_digest_html(
         report_date, weather_html, sports_html, podcast_html,
@@ -23762,6 +23763,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     deliver_report(html, subject, None, podcast_eps,
                    push_state=False)
     _week_outlook.save(WEEK_RISK_FILE, risk_ledger, _atomic_write_text)
+    _sunday.save(WEEK_WATCH_FILE, now_tpe.date(), _atomic_write_text)
     _mark_phase("週末:寄送")
     # r2(七維度審查,P2):**週日路徑的降級紀錄原本是死寫入。**
     # _DEGRADED_STEPS 只有兩個讀取端(_write_run_manifest 與資料品質區),
@@ -23783,7 +23785,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
                                    # 不列進來 manifest 的 cpbl_venues ok:true 是假的
          str(PODCAST_DIGEST_FILE),
          str(POLY_HISTORY_FILE),   # 週日體育卡也會更新 Polymarket 快照
-         str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE),
+         str(POLY_PULSE_HISTORY_FILE), str(WEEK_RISK_FILE), str(WEEK_WATCH_FILE),
          str(RUN_MANIFEST_FILE),   # r1(Codex,P1):不列進來就等於沒寫(看門狗讀 repo)
          str(DELIVERY_RECEIPT_FILE),  # r8 外審:見上方週日無內容路徑的說明
          str(EMAIL_ARCHIVE_DIR)]),   # §B:週末信件存檔一併 push

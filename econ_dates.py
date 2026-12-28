@@ -20,7 +20,7 @@ FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 TAIWAN = "https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717&Dept=all&IsControl=1&PageSize=200"
 _ET, _TPE, _CET = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei"), ZoneInfo("Europe/Berlin")
 #: 公布時刻:預設美東 08:30。
-_CLOCK = {"JOLTS": (10, 0, _ET), "ECB": (14, 15, _CET)}
+_CLOCK = {"JOLTS": (10, 0, _ET), "ISM": (10, 0, _ET), "ISMS": (10, 0, _ET), "ADP": (8, 15, _ET), "ECB": (14, 15, _CET)}
 
 
 def _year(year: int, text: str) -> tuple:
@@ -35,6 +35,10 @@ TABLE = {
     "PPI": _year(2027, "1/14 2/12 3/12 4/14 5/13 6/11 7/15 8/10 9/10 10/15 11/12 12/15"),
     "JOLTS": _year(2027, "1/5 2/2 3/9 3/30 5/4 6/2 6/29 8/3 8/31 10/5 11/2 12/1"),
     "ECB": _year(2027, "2/4 3/18 4/29 6/10 7/22 9/9 10/28 12/16"),      # ecb.europa.eu 官方日曆,2026-12-27 抄錄
+    # ISM 官網拒絕程式讀取:製造業以兩份第三方年表互相核對,服務業一份(2026-12-28);ADP 抄自 adpemploymentreport.com(同日)。
+    "ISM": _year(2027, "1/5 2/1 3/1 4/1 5/3 6/1 7/1 8/2 9/1 10/1 11/1 12/1"),
+    "ISMS": _year(2027, "1/7 2/3 3/3 4/5 5/5 6/3 7/6 8/4 9/3 10/5 11/3 12/3"),
+    "ADP": _year(2027, "1/6 2/3 3/3 3/31 5/5 6/3 6/30 8/4 9/1 10/6 11/3 12/1"),
     "RETAIL": _year(2027, "1/15 2/17 3/16 4/16 5/14 6/16 7/16 8/16 9/16 10/15 11/16 12/15"),
 }
 COVERED_UNTIL = max(day for days in TABLE.values() for day in days)
@@ -53,6 +57,10 @@ RELEASES = {
     "PCE": ("美國PCE", "high", r"\bPCE\b", (("PCEPILFE", "pch", "核心月增 {:.1f}%"), ("PCEPILFE", "pc1", "核心年增 {:.1f}%"))),
 }
 RELEASES["ECB"] = ("歐洲央行利率決策", "high", r"Refinancing|Deposit Facility|Monetary Policy Statement", (("ECBDFR", "lin", "存款利率 {:.2f}%"),))
+#: ISM 的歷史數字不開放,沒有前值。
+RELEASES["ISM"] = ("美國製造業採購經理人指數", "medium", r"ISM Manufacturing", ())
+RELEASES["ISMS"] = ("美國服務業採購經理人指數", "medium", r"ISM Services|Non-Manufacturing", ())
+RELEASES["ADP"] = ("美國民間就業（ADP）", "medium", r"\bADP\b", (("ADPMNUSNERSA", "chg", "新增 {:.1f} 萬人"),))
 #: 時間表裡的資料項目 → (代號, 標題, 影響)。央行理監事會議不在這張表裡。
 _TAIWAN_NAMES = {
     "景氣指標－景氣對策信號": ("TW_SIGNAL", "台灣景氣燈號", "medium"),
@@ -128,9 +136,9 @@ def _previous(code: str, get, today: dt.date) -> str:
         reply = get(FRED, timeout=10, retries=1, params={"id": series, "transformation": units, "cosd": since})
         reply.raise_for_status()
         # 最後一列就是最近一期;那格空白時 float 會失敗,寧可不寫也不拿更早一期冒充前值
-        value = float(reply.text.strip().splitlines()[-1].split(",")[1]) / (10 if series in _THOUSANDS else 1)
+        value = float(reply.text.strip().splitlines()[-1].split(",")[1]) / (10 if series in _THOUSANDS else 1e4 if series == "ADPMNUSNERSA" else 1)
         said.append(words.format(value).replace("新增 -", "減少 ").replace("增 -", "減 "))
-    return "前值 " + "、".join(said)
+    return "前值 " + "、".join(said) if said else ""
 
 
 def fetch(now: dt.datetime, days: int, get) -> list[dict]:

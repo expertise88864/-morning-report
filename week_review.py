@@ -68,7 +68,8 @@ def open_archive(directory, now_tpe) -> week_themes.Archive:
 
 def build(now_tpe, *, load_history_state, EVENT_TIMELINE_FILE, _external_text,
           _DEGRADED_STEPS, _register_state_corrupt, memory_dir=None,
-          forecast_review: str = "", sessions: str = "", upcoming: list | None = None, facts: list | None = None) -> str:
+          forecast_review: str = "", sessions: str = "", upcoming: list | None = None, facts: list | None = None,
+          written: list | None = None, promised: list | None = None) -> str:
     """週日綜合的**本週回顧** prompt(2026-08-27 使用者:「做一個本週的
     完整新聞回顧(該週禮拜一到禮拜六)…消息出來後到目前為止的後續變化
     解析…與下週消息關注方向」)。
@@ -181,6 +182,9 @@ def build(now_tpe, *, load_history_state, EVENT_TIMELINE_FILE, _external_text,
     if spoken:
         lines.append("■ 這週信上寫下的判斷與結果（結果由程式用收盤價核對，不可改寫成相反的說法）:")
         lines.extend(f"  ・{x}" for x in spoken)
+    if promised:
+        lines.append("■ 上週日說這週要看的事（在「我們這週說了什麼」交代結果；報導裡找不到就寫還沒有結果）:")
+        lines.extend(f"  ・{_external_text(x, 260)}" for x in promised)
     if facts:
         lines.append("■ 這週的行情（程式用收盤價算好；寫漲跌、點數與收盤只能照抄這裡，不可自己加減或換算）:")
         lines.extend(f"  ・{_external_text(x, 400)}" for x in facts)
@@ -196,18 +200,18 @@ related_sources.publication_relation 比較它與代表報導的台北發布日�
 {body}
 </UNTRUSTED_SOURCE_DATA>
 
-歷史來源包含 published_at（報導時間）與 observed_at（本報首次取得時間）。\n不得把今天才取得的舊報導說成本報當時已知；只可說當時的報導內容。\n**日期規則**：上面的日期都是「刊出日」，不是事件發生日。只有報導文字自己寫出事件日期時，才可以寫「週幾」或幾月幾日；否則寫「本週」或「據某日報導」。標題附註「本週以前就有報導」的事，若舊標題顯示當時已經發生，就寫「上週」或「先前」，不得寫成本週某一天，也不得當成本週新事件。{sessions}休市日沒有台股漲跌，不可寫那天台股上漲或下跌。\n每條主線連結提供的原始來源，區分事實、推論與未確認條件；不可用本報舊觀點自證。\n相關來源依發布日期作前情、同日或後續報導對照，不自動視為事件前因；不把上週舊事冒充本週新事件。\n{_forecast_part(forecast_review)}請寫「本週回顧與下週展望」,依序分{"二三四"[bool(forecast_review or spoken) + bool(facts)]}段(全部用 Markdown),全部合計 {"1,400～1,900" if facts else "1,200～1,600"} 字:
-{_DRIVERS_SECTION if facts else ""}{_SAID_SECTION if forecast_review or spoken else ""}
+歷史來源包含 published_at（報導時間）與 observed_at（本報首次取得時間）。\n不得把今天才取得的舊報導說成本報當時已知；只可說當時的報導內容。\n**日期規則**：上面的日期都是「刊出日」，不是事件發生日。只有報導文字自己寫出事件日期時，才可以寫「週幾」或幾月幾日；否則寫「本週」或「據某日報導」。標題附註「本週以前就有報導」的事，若舊標題顯示當時已經發生，就寫「上週」或「先前」，不得寫成本週某一天，也不得當成本週新事件。{sessions}休市日沒有台股漲跌，不可寫那天台股上漲或下跌。\n每條主線連結提供的原始來源，區分事實、推論與未確認條件；不可用本報舊觀點自證。\n相關來源依發布日期作前情、同日或後續報導對照，不自動視為事件前因；不把上週舊事冒充本週新事件。\n{_forecast_part(forecast_review)}請寫「本週回顧與下週展望」,依序分{"二三四"[bool(forecast_review or spoken or promised) + bool(facts)]}段(全部用 Markdown),全部合計 {"1,400～1,900" if facts else "1,200～1,600"} 字:
+{_DRIVERS_SECTION if facts else ""}{_SAID_SECTION if forecast_review or spoken or promised else ""}
 ### 改變看法的三件事
 挑本週**有足夠來源、而且真的改變判斷的事，最多三件**(不是逐日流水帳)。每件先寫「原本怎麼看」,再寫多了什麼新證據、
 現在該怎麼看。只有同日報導就對照其共同說法與分歧；只有一篇或無新增證據的事，除非影響很大否則不選；不為湊數編造演變。
 延燒天數只是取材線索，不是進展證據。價格反彈不證明需求改善，先後發生不證明因果；沒有來源直接支持時，不寫「真正原因」或「證明」。
 把可能解釋標為推論，並列仍未排除的其他因素。
 
-### 下週五件事
-最多五件，依日期排。標題寫「日期＋事件」,內文先寫為什麼重要，最後一句以「意外：」開頭，寫出什麼結果會推翻現在的看法。每件 50～90 字。
+### 下週關注
+最多{_COUNT[max(1, 4 - len(written or []))]}件，依日期排，只挑真的可能改變看法的：會動到利率、台積電獲利或整個市場的規則，而且結果還沒定。寧可少，不湊數。{_already(written)}標題寫「日期＋事件」,內文先寫為什麼重要，最後一句以「意外：」開頭，寫出什麼結果會推翻現在的看法。每件 50～90 字。
 日期只能抄「下週已排定的日期」或報導寫明的日期，**不得編造行事曆項目**；沒有日期但懸而未決的事可以寫，標題就不放日期，不必說明哪些事沒有日期。
-「再下一週已排定的日期」有列時，最後加一行「再下一週：…」列出最多四個日期與事件，不解釋。
+再下一週以後的日期由程式另外列，不必寫。
 **已經發生、結果已知的事不得列入**:素材裡早段寫「輝達財報將牽動台股」而更晚的素材已在講財報結果時,財報就是已發生的事。
 
 **鐵則**:(a) 每一條都要對得回上方素材,素材沒有的事件不得出現;
@@ -221,11 +225,20 @@ related_sources.publication_relation 比較它與代表報導的台北發布日�
 """
 
 
+_COUNT = "零一兩三四"
+
+
+def _already(written: list | None) -> str:
+    """程式已經寫好的事,模型不要再寫一次。"""
+    return f"這幾件由程式寫好了，不要重複：{'、'.join(written)}。" if written else ""
+
+
 #: 2026-12-27 使用者同意:週日信改成「上週檢討＋下週展望」。每天誤差與判斷結果由前面的成績單列出,這裡只寫為什麼。
 _SAID_SECTION = """
 ### 我們這週說了什麼
 最多三條，每條 2～3 句。數字與對錯已經印在前面的成績單，這裡只寫原因與學到什麼：
 - 標「看錯了」的判斷優先：寫當時根據什麼、後來是哪個新聞或數字讓它不成立；素材裡找不到原因就寫「目前找不到明確原因」，不辯解。
+- 「上週日說這週要看的事」有列時，每件用一句話交代：結果是什麼，和當時想的一樣還是不同。
 - 沒有看錯的判斷時，寫一條已經得到驗證的判斷，並說明是不是運氣（例如條件本來就不容易發生）。
 - 有【本週(週一至週五)已結算預測回顧】時，最後一條用一句話說這週的開盤預估可能漏看什麼；偏高或偏低照抄「開盤預估的方向」，不重抄各項誤差，不寫 n=、正偏誤。
 不得杜撰未發生的走勢或不存在的判斷。

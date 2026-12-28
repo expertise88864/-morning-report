@@ -1,5 +1,6 @@
 """週日的「一週總覽」、新順序與寄出前核對(2026-12-28 使用者看過整封樣張同意)。全部離線。"""
 import datetime as dt
+import pathlib
 import re
 
 import morning_report as mr
@@ -285,34 +286,38 @@ ANSWER = """### 這週推動市場的事
 - **開盤**：漏看期貨反彈。
 ### 改變看法的三件事
 - **晶片管制**：原本只管晶片。現在 <b>設備</b> 也納入，見[鉅亨](https://example.com/a)。
-### 下週五件事
+### 下週關注
 - **12/31（四）會議紀要**：看委員分歧。若費半跌 5% 以上要留意。意外：多數想先停。
 再下一週：1/8 非農就業。
 """
 
 
-def _page(monkeypatch, text=ANSWER, archive=_archive):
+UPCOMING = [{"date": dt.date(2026, 12, 31), "time": "03:00", "title": "FOMC 會議紀要（台北時間）", "note": "", "impact": "high"},
+            {"date": dt.date(2027, 1, 8), "time": "21:30", "title": "美國非農就業與失業率", "code": "JOBS", "note": "", "impact": "high"}]
+
+
+def _page(monkeypatch, text=ANSWER, archive=_archive, ledger=None):
     monkeypatch.setattr(sp.period_card, "fetch", lambda yf: _closes())
     monkeypatch.setattr(sp.week_review, "open_archive", lambda *a: archive())
-    sp.gather(None, _exchange(), SUNDAY, [], _closed, load=lambda get, day: wd.load(get, day, lambda s: None))
+    sp.gather(None, _exchange(), NOW, [], _closed, UPCOMING, ledger or pathlib.Path("沒有這個檔.json"), load=lambda get, day: wd.load(get, day, lambda s: None))
     fixed = sp.checked(text, "<UNTRUSTED_SOURCE_DATA>x</UNTRUSTED_SOURCE_DATA>", SUNDAY)
-    return sp.page(fixed, "<h2>接下來的日子</h2>丙", lambda t, title: f"<h2>{title}</h2><p>{t}</p>" if t.strip() else "", None, [], NOW)
+    return sp.page(fixed, UPCOMING, lambda t, title: f"<h2>{title}</h2><p>{t}</p>" if t.strip() else "", None, [], NOW)
 
 
 def test_the_order_is_the_one_the_user_approved(monkeypatch):
     page = _page(monkeypatch)
-    order = [page.index(x) for x in ("<h2>一週總覽", "這週推動市場的事", "<h2>下週關注", "<h2>接下來的日子", "<h2>這週改變看法的一件事")]
+    order = [page.index(x) for x in ("<h2>一週總覽", "這週推動市場的事", "<h2>下週關注", "<h3>下週行事曆", "多數想先停", "之後兩週", "<h2>這週改變看法的一件事")]
     assert order == sorted(order)
     text = _text(page)
     assert "晶片管制法案過關 美國眾議院 12/22 通過" in text and "88.8%" not in text                     # 對不上的數字拿掉
     assert "還沒有答案 12/21 加權漲 1,083 點（+2.8%）；12/23 加權跌 1,396 點（−3.6%）；12/24" in text       # 沒寫到的大漲跌日由程式列出
-    assert "費半跌 5% 以上要留意" in text and "意外 ：多數想先停" in text and "再下一週 ：1/8 非農就業" in text
+    assert "費半跌 5% 以上要留意" in text and "意外 ：多數想先停" in text and "之後兩週 ：1/8 美國非農就業與失業率。" in text and "再下一週" not in text
     assert "&lt;b&gt;設備" in page and '<a href="https://example.com/a">鉅亨</a>' in page
 
 
 def test_a_failed_answer_says_so_and_keeps_the_numbers(monkeypatch):
     page = _page(monkeypatch, "")
-    assert sp.FAILED in page and "一週總覽" in page and "下週關注" not in page and "接下來的日子" in page
+    assert sp.FAILED in page and "一週總覽" in page and "<h3>下週行事曆</h3>" in page and "之後兩週" in page
 
     def broken():
         raise OSError("disk")
@@ -320,13 +325,13 @@ def test_a_failed_answer_says_so_and_keeps_the_numbers(monkeypatch):
 
 
 def test_text_in_another_shape_is_still_shown(monkeypatch):
-    page = _page(monkeypatch, "### 別的標題\n一段話。\n### 下週五件事\n沒有條列的一段話。")
-    assert "### 別的標題\n一段話。" in page and "<h2>下週關注</h2><p>沒有條列的一段話。</p>" in page
+    page = _page(monkeypatch, "### 別的標題\n一段話。\n### 下週關注\n沒有條列的一段話。")
+    assert "### 別的標題\n一段話。" in page and "<p>沒有條列的一段話。</p>" in page and page.count("<h2>下週關注</h2>") == 1
 
 
 def test_nothing_loaded_still_gives_the_model_text(monkeypatch):
     monkeypatch.setattr(sp.period_card, "fetch", lambda yf: {})
-    sp.gather(None, _exchange(broken=("http",)), SUNDAY, [], _closed, load=lambda get, day: wd.load(get, day, lambda s: None))
+    sp.gather(None, _exchange(broken=("http",)), NOW, [], _closed, [], pathlib.Path("沒有這個檔.json"), load=lambda get, day: wd.load(get, day, lambda s: None))
     assert sp.facts() == [] and sp.figures() == []
     assert "88.8%" in sp.checked(ANSWER, "", SUNDAY)                          # 沒有行情可以對,就不刪
 
@@ -339,4 +344,4 @@ def test_the_prompt_gets_the_facts_inside_the_fence(monkeypatch, tmp_path):
     assert "### 這週推動市場的事" not in plain                                # 沒有行情就不要求寫漲跌
     sp._NOW["view"] = _view()
     fenced, rules = mr._build_week_review_prompt(NOW).split("</UNTRUSTED_SOURCE_DATA>")
-    assert "加權每天：12/21（一）+2.8%（+1,083 點）" in fenced and "### 這週推動市場的事" in rules and rules.index("推動市場") < rules.index("### 下週五件事")
+    assert "加權每天：12/21（一）+2.8%（+1,083 點）" in fenced and "### 這週推動市場的事" in rules and rules.index("推動市場") < rules.index("### 下週關注")

@@ -78,7 +78,7 @@ def test_sunday_week_review_carries_the_forecast_review(monkeypatch, tmp_path):
     monkeypatch.setattr(mr, "EVENT_TIMELINE_FILE", tmp_path / "none.json")
     p = mr._build_week_review_prompt(dtm.datetime(2026, 11, 1, 6, tzinfo=mr.TPE))
     assert "### 我們這週說了什麼" in p and "平均絕對誤差 0.27%" in p
-    assert p.index("### 我們這週說了什麼") < p.index("### 改變看法的三件事") < p.index("### 下週五件事")
+    assert p.index("### 我們這週說了什麼") < p.index("### 改變看法的三件事") < p.index("### 下週關注")
     monkeypatch.setattr(mr, "_compute_weekly_review_stats", lambda *a, **k: {})
     assert mr._build_week_review_prompt(dtm.datetime(2026, 11, 1, 6, tzinfo=mr.TPE)) == ""
 

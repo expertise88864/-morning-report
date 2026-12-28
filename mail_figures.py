@@ -434,14 +434,17 @@ def views(cell: Node, data: dict) -> bool:
 # ---------- 週日:一週總覽 ----------
 
 def week(cell: Node, data: dict, at: int) -> bool:
-    """`data["week"]` 是 [(段內小標, 圖)];把同名的小標與它下面那一塊(表格或一句話)換成圖,圖裡有同樣的數字。"""
+    """`data["week"]` 是 [(段內小標, 圖)];把「一週總覽」或「下週關注」裡同名的小標與它下面那一塊(表格或一句話)換成圖,圖裡有同樣的數字。"""
     pairs = data.get("week") or []
     if at >= len(pairs):
         return False
     name, page = pairs[at]
-    blocks = _blocks(cell, "一週總覽")
-    i = next((i for i, b in enumerate(blocks[:-1]) if b.name in ("h3", "h4") and b.text().strip() == name), None)
-    if i is None:
+    for section in ("一週總覽", "下週關注"):
+        blocks = _blocks(cell, section)
+        i = next((i for i, b in enumerate(blocks[:-1]) if b.name in ("h3", "h4") and b.text().strip() == name), None)
+        if i is not None:
+            break
+    else:
         return False
     _put(cell, blocks[i], page, after=False)
     cell.kids = [k for k in cell.kids if k is not blocks[i] and k is not blocks[i + 1]]
@@ -451,7 +454,7 @@ def week(cell: Node, data: dict, at: int) -> bool:
 # ---------- 放進信裡 ----------
 
 #: 由重要到次要;信太大時從後面開始不放
-FIGURES = (*((f"week{i + 1}", partial(week, at=i)) for i in range(4)), ("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
+FIGURES = (*((f"week{i + 1}", partial(week, at=i)) for i in range(5)), ("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
            ("outlook", outlook), ("views", views))
 _KEPT: dict = {}
 

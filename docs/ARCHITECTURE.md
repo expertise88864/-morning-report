@@ -250,6 +250,7 @@ flowchart LR
 | `forecast_ledger.json` | 每筆預測的內容、版本與結算結果 |
 | `model_history/` | 每月一檔的市值前百大快照，供選股研究；保留 520 個交易日 |
 | `event_timeline.json`、`story_ledger.json` | 事件與題材的跨日發展 |
+| `week_watch.json` | 週日說下週要看的事與門檻，下個週日用官方數字對答案 |
 | `news_memory/` | 有日期、有來源的原始報導；不存模型寫的結論 |
 | `podcast_digest.json` | Podcast 摘要，以及哪些已經顯示過 |
 | `run_manifest.json` | 每次執行的耗時、來源狀況、模型用量與費用 |

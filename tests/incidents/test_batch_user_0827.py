@@ -167,7 +167,7 @@ def test_week_review_prompt_is_built_from_state_only(monkeypatch):
     assert "上週的,不該出現" not in p, "週界沒切乾淨"
     # 規則在圍欄外(圍欄內的指令會被「一律忽略」那句廢掉)
     fence_end = p.index("</UNTRUSTED_SOURCE_DATA>")
-    assert "### 下週五件事" in p[fence_end:]
+    assert "### 下週關注" in p[fence_end:]
     # 整週沒素材 → 空(新部署的第一週不硬寫)
     monkeypatch.setattr(mr, "load_history_state", lambda *a, **k: [])
     assert mr._build_week_review_prompt(now) == ""

@@ -66,8 +66,8 @@ def scrub(body: str, rules: dict | None) -> str:
         return body
     out = []
     for line in body.split("\n"):
-        new = re.sub(r"[^。；|｜]*[。；]", _facts_only, line)
-        if new == line or not re.fullmatch(r"\s*(?:[-*•]|\d+[.、])?\s*", new):      # 整條只有那句解讀:不留空的項目符號
+        new = re.sub(r"[^。；|｜]*[。；]" + ("" if re.search(r"[|｜]", line) else "|[^。；]+$"), _facts_only, line)
+        if new == line or not re.fullmatch(r"\s*(?:[-*•]|#+|\d+[.、])?\s*", new):      # 整條只有那句解讀:不留空的項目符號
             out.append(new)
     return "\n".join(out)
 
@@ -76,11 +76,17 @@ def _facts_only(m: re.Match) -> str:
     whole = m[0]
     if not _SHORT.search(whole) or not _WRONG.search(whole) or _FUTURES.search(whole):
         return whole
-    head = _HEAD.match(whole)[0]
-    parts = whole[len(head):-1].split("，")
+    head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
+    if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):      # 標題本身就是那句解讀:標題也拿掉
+        whole = whole[len(head):]
+        head = re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
+        if not _SHORT.search(whole) or not _WRONG.search(whole):
+            return head + whole.lstrip("。；")
+        whole = head + whole
+    parts = whole[len(head):len(whole) - len(end)].split("，")
     for i, part in enumerate(parts):
         if _WRONG.search(part.split("而是")[-1]) and not _DENIED.search(part.split("而是")[-1]) and not re.search(r"(?:不[能可得要應宜]|別)[把將]", "，".join(parts[:i])):
             kept = "，".join(parts[:i])          # 解讀後面接的是它的推論,一起拿掉
             kept = "" if re.match(r"雖然|因為|由於|隨著|若|如果", kept) else kept
-            return head + kept + whole[-1] if kept else head
+            return head + kept + end if kept else head
     return whole

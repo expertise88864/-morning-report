@@ -117,6 +117,9 @@ def test_short_covering_claims_are_dropped_only_during_a_ban():
     ("融券減少不能解讀為空方回補。", "融券減少不能解讀為空方回補。"), ("不能把融券減少，當成空方回補。", "不能把融券減少，當成空方回補。"),
     ("- **融資融券**：融券減少代表空方回補，有利多頭。外資買超。", "- **融資融券**：外資買超。"),
     ("大盤跌破季線時他順勢放空，第一次落底先回補空單但不翻多。", "大盤跌破季線時他順勢放空，第一次落底先回補空單但不翻多。"),
+    ("甲。\n- **融券減少代表空方回補**。\n乙。", "甲。\n乙。"), ("甲。\n- **融券減少代表空方回補**\n乙。", "甲。\n乙。"),
+    ("- **融券減少代表空方回補**：外資買超 3 億。", "- 外資買超 3 億。"), ("- **融券減少不是空方回補**：受規則限制。", "- **融券減少不是空方回補**：受規則限制。"),
+    ("重點｜融券減少｜空方回補", "重點｜融券減少｜空方回補"),
     ("融券減少不是看空，而是空方回補。", "融券減少不是看空。"), ("甲。\n- 融券減少代表空方回補。\n乙。", "甲。\n乙。")])
 def test_only_the_unsupported_reading_is_removed(text, kept):
     """外審 PR #138:說「不能這樣解讀」的句子、行首標題與同一句前面的事實都要留著。"""
@@ -184,10 +187,8 @@ def test_the_scenario_table_no_longer_promises_a_direction_we_cannot_measure():
     def table(title):
         event = {"date": "2027-01-13", "time": "21:30", "title": f"[USD] {title}", "note": "預期 0.2%、前值 0.2%"}
         return data_watch.scenarios({"EVENT_CALENDAR": [event]}, dt.datetime(2027, 1, 13, 6, tzinfo=TPE))
-    assert "約一半的日子沒有跟著跌" in table("Core CPI m/m") and "測不到固定反應" in table("Core PCE Price Index m/m")
-    assert all("先看費半往哪邊走" in table(t) and "模型估計" not in table(t) for t in ("CPI m/m", "CPI y/y"))      # 只測過核心 CPI
-    before = {"date": "2027-01-13", "time": "21:30", "title": "[USD] Core CPI m/m", "note": "前值 0.2%"}
-    assert "模型估計" not in data_watch.scenarios({"EVENT_CALENDAR": [before]}, dt.datetime(2027, 1, 13, 6, tzinfo=TPE))
+    assert "測不到固定反應" in table("Core PCE Price Index m/m")
+    assert all("先看費半往哪邊走" in table(t) and "模型估計" not in table(t) for t in ("Core CPI m/m", "CPI m/m", "CPI y/y"))      # 統計比的是模型估計,這張表比的是行事曆預期
     assert "先看費半往哪邊走" in table("PPI m/m") and all("降息" not in table(t) for t in ("Core CPI m/m", "PPI m/m", "Unemployment Rate"))
 
 

@@ -17,7 +17,7 @@ _SRC = io.open(Path(mr.__file__).resolve().parent / "morning_report.py",
 
 def test_taiex_kpi_cells_are_a_table_not_flex():
     """flex 在部分郵件客戶端不支援,min-width×4 會把版面撐到 600px+(2026-08-20 使用者)。
-    2026-12-25 樣張:格子併進一分鐘版的預估表,要求不變。"""
+    2026-12-25 樣張:格子併進先看這裡的預估表,要求不變。"""
     import forecast_review
     page = forecast_review.render([], [("加權指數", 39363.5, 39521.0, "")], "2026-12-28")
     assert "display:flex" not in page and "min-width" not in page

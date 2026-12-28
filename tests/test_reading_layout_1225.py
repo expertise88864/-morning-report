@@ -188,7 +188,7 @@ def test_the_whole_text_pipeline_keeps_the_new_layout():
     quotes = {"MACRO": {}, "TARGET_SESSION": "2026-12-28", "STANCE_PY": {"total": 0, "label": "中性"}, "NEWS_LINK_INDEX": links}
     page = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, fixed, "2026-12-28", "每日報")
     assert "｜" not in page and "[N" not in page
-    order = [page.find(w) for w in ("一分鐘版", "今天要知道的兩件事", "今天的判斷", "為什麼重要", "接下來的日子", "輝達推出新晶片")]
+    order = [page.find(w) for w in ("先看這裡", "今天要知道的兩件事", "今天的判斷", "為什麼重要", "接下來的日子", "輝達推出新晶片")]
     assert -1 not in order and order == sorted(order), order
     assert "晶片法案期限" in page and "反面證據" in page and page.count("看錯的條件") == 2
 

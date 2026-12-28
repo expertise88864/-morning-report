@@ -98,7 +98,7 @@ def test_us_quotes_and_tw_forecasts_share_one_section(monkeypatch):
                             "## 我的明確立場\nPython 模型中性。把表合起來讀：維持觀察。", "2026-10-12", "每日報")
     soup = BeautifulSoup(output, "html.parser")
     heads = {h.get_text(): h for h in soup.find_all("h2")}
-    forecast = heads["一分鐘版"].find_next("table").get_text()
+    forecast = heads["先看這裡"].find_next("table").get_text()
     market = heads["市場數字"].find_next("table").get_text()
     assert all(name in forecast for name in ("台積電", "加權指數", "0050", "00662"))
     assert "台積電 ADR" in market

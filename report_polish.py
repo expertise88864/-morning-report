@@ -135,6 +135,11 @@ def taiex_card_text(pred: dict | None, pct: float | None) -> str:
     return f'加權指數 <b>{close:,.0f}</b> <b style="color:{color};">{pct:+.2f}%</b><br>'
 
 
+def once(card: str, line: str, table: str) -> str:
+    """行情表已經有加權指數時,漲跌家數下面不再寫一次(2026-12-28 使用者同意);表裡沒有就保留。"""
+    return card.replace(line, "", 1) if line and "<td>加權指數</td>" in table else card
+
+
 def price(value) -> str:
     """「37988.0」「2265.72」→「37,988」「2,265.72」;不是數字就原樣。"""
     return f"{value:,.2f}".rstrip("0").rstrip(".") if isinstance(value, (int, float)) else str(value)

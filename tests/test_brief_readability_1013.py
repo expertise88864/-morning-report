@@ -120,7 +120,7 @@ def test_market_overview_is_integrated_and_hidden_cards_stay_hidden():
     soup = BeautifulSoup(result, "html.parser")
     assert "市場結構訊號" not in result and "台股行事曆" not in result
     headings = [h.get_text() for h in soup.find_all("h2")][:3]   # 2026-12-22 新版順序
-    assert headings == ["一分鐘版", "接下來的日子", "市場數字"]
+    assert headings == ["先看這裡", "接下來的日子", "市場數字"]
     assert result.index("開盤預估") < result.index("市場數字") < result.index("成交金額") and "漲的家數是跌的 1.2 倍" in result
 
 

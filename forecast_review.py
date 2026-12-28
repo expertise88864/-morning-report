@@ -1,4 +1,4 @@
-"""開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較(2026-12-25 併進一分鐘版)。
+"""開盤預估與檢討:每天公布上一個交易日的誤差,並和「直接用昨收當預測」比較(2026-12-25 併進先看這裡)。
 
 只讀歷史紀錄,不影響任何預測、權重或計分。比不過「用昨收」也照實寫。
 """
@@ -145,7 +145,7 @@ def _title(report_day: str) -> str:
 
 def render(history: list | None, current: list, report_day: str, last_session: str = "", extra: str = "",
            ranges: dict | None = None, etf_note: str = "公允價") -> str:
-    """一分鐘版裡的預估表。`current`:[(顯示名, 昨收, 今日預估, 缺值原因)];`ranges`:{顯示名: (低, 高)}。"""
+    """先看這裡裡的預估表。`current`:[(顯示名, 昨收, 今日預估, 缺值原因)];`ranges`:{顯示名: (低, 高)}。"""
     stats = review(history, report_day)
     body, shown = [], []
     for name, prev, pred, reason in current:

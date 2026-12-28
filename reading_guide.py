@@ -9,7 +9,7 @@ import re
 from brief_theme import INK, NAVY, SUB
 
 #: 核心:讀到這裡就掌握當天;後面依序放,挑想看的讀(2026-12-27 使用者核可的分界)。
-_CORE = ("一分鐘版", "今天的判斷", "昨夜三大重點", "深度解讀", "接下來的日子", "關鍵數據的三種情況", "市場數字")
+_CORE = ("先看這裡", "今天的判斷", "昨夜三大重點", "深度解讀", "接下來的日子", "關鍵數據的三種情況", "市場數字")
 _READ_SPEED = 300        # 每分鐘字數;中文加上英數詞
 
 
@@ -23,7 +23,7 @@ def add(html: str) -> str:
     parts = re.split(r"(?=<h2\b)", html)
     names = [re.sub(r"<[^>]+>", "", re.sub(r"<span\b.*?</span>", "", p[:p.find("</h2>")], flags=re.S)).strip() for p in parts]
     core = [i for i, n in enumerate(names) if i and n.startswith(_CORE)]
-    if "一分鐘版" not in names[1:]:       # 週日綜合沒有核心段落:每一段都是主菜
+    if "先看這裡" not in names[1:]:       # 週日綜合沒有核心段落:每一段都是主菜
         return html
     if not core or len(parts) - core[-1] < 4 or "data-core" in html:
         return html
@@ -32,7 +32,7 @@ def add(html: str) -> str:
     for name, part in zip(names[cut:], parts[cut:]):
         count = len(re.findall(r"\bdata-item\b", part))
         rows.append(f"{re.split(r'[（(]| Top ', name)[0].strip()}{f' {count} 則' if count > 1 else ''}")
-    first = sum(_minutes(p) for n, p in zip(names[1:], parts[1:]) if n.startswith("一分鐘版"))
+    first = sum(_minutes(p) for n, p in zip(names[1:], parts[1:]) if n.startswith("先看這裡"))
     middle, rest = sum(map(_minutes, parts[1:cut])), sum(map(_minutes, parts[cut:]))
     times = f"重點約 {max(1, round(first))} 分　核心約 {max(1, round(middle))} 分　全部約 {round(middle + rest)} 分"
     parts[cut] = (f'<div data-core="1" style="margin:44px 0 0;padding:14px 0;border-top:3px double {NAVY};border-bottom:3px double {NAVY};">'

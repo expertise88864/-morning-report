@@ -2,7 +2,7 @@
 
 各區塊的渲染函式照舊,存檔與跨日回顧看到的也照舊;這裡只在寄出前把整封信讀成標籤樹,重排層次:
 段落標題是粗線下整條淺底;判斷的小標併進句首,底色只留給結論與看錯的條件;新聞是標題、內文、貼著內文的來源。
-文字只搬幾種:一分鐘版表格下的計算說明移到「今天的判斷」後面;各段頭條的標題在一分鐘版末尾多列一次;
+文字只搬幾種:先看這裡表格下的計算說明移到「今天的判斷」後面;各段頭條的標題在先看這裡末尾多列一次;
 Podcast 集名移到該集最後;清單標題尾巴的分類與發布時間移到媒體那一行。表格重排在 `mail_tables`。
 認不得的區塊保持原樣;整封信套不上時回原信 —— 晨報不可斷。
 """
@@ -283,7 +283,7 @@ _WEAK = re.compile(r"直接[拿看用](?:昨收|夜盤)")      # 「平均誤差
 
 
 def _minute(blocks: list, later: list) -> list:
-    """一分鐘版。`later` 收走計算說明,放到「今天的判斷」之後。"""
+    """先看這裡。`later` 收走計算說明,放到「今天的判斷」之後。"""
     out, fix = [], ""
     for block in blocks:
         tables, text = block.all("table"), block.text().strip()
@@ -332,7 +332,7 @@ def _row(label: str, kids: list, width: str, css: str, gap: int = 12) -> Node:
 
 
 def _headlines(sections: list) -> list:
-    """一分鐘版末尾:世界、科技、類股、台灣各一行頭條標題。"""
+    """先看這裡末尾:世界、科技、類股、台灣各一行頭條標題。"""
     rows = []
     for name, _, blocks in sections:
         short = next((v for k, v in _NEWS.items() if name == k), "")
@@ -580,7 +580,7 @@ def _flat(cell: Node) -> list:
 def _section(name: str, blocks: list, date: str, later: list) -> list:
     if name == "天氣":
         return [_weather(blocks[0])]
-    if name == "一分鐘版":
+    if name == "先看這裡":
         return _minute(blocks, later)
     if name in ("今天的判斷", "深度解讀"):
         return _close([_argument(b, bool(b.attrs.get("data-item"))) if any(_labelled(k)[0] for k in b.tags()) else b for b in blocks])
@@ -641,9 +641,9 @@ def restyle(root: Node) -> Node:
         size = _size(name, blocks)
         built = _checked(name, blocks, today, later)
         out += [_heading(head, size), *built]
-        if name == "一分鐘版":
+        if name == "先看這裡":
             out += more
-        if later and name != "一分鐘版":       # 接在今天的判斷後面;沒有那一段就接在下一段後面
+        if later and name != "先看這裡":       # 接在今天的判斷後面;沒有那一段就接在下一段後面
             out += [_h4("開盤預估怎麼算、準不準"), *later]
             later = []
     cell.kids = [*out, *([_h4("開盤預估怎麼算、準不準"), *later] if later else [])]

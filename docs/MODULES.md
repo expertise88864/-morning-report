@@ -265,7 +265,7 @@
 | [`reader_selection`](../reader_selection.py) | 挑選要顯示的內容;唯讀,不呼叫模型、不寫 state |
 | [`brief_theme`](../brief_theme.py) | 信件的統一版面:一套顏色、一套字級、一種標題 |
 | [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的手機排版 |
-| [`deep_read`](../deep_read.py) | 深度解讀與一分鐘版 |
+| [`deep_read`](../deep_read.py) | 深度解讀與先看這裡 |
 | [`prose_lint`](../prose_lint.py) | 文風與「還沒完成寫成完成」的檢查 |
 | [`cause_rule`](../cause_rule.py) | 漲跌的原因要寫出是誰說的 |
 | [`plain_terms`](../plain_terms.py) | 專有名詞第一次出現時,由程式補一句固定的白話 |
@@ -313,7 +313,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`daily_chart`](../daily_chart.py) | 市場數字下面的一句「值得留意」:今天最不尋常的指標 |
 | [`email_mobile`](../email_mobile.py) | 手機窄螢幕的閱讀加強;原始內容完整保留 |
 | [`email_markup`](../email_markup.py) | 移除 HTML 排版用的多餘空白;不刪減內容、不改樣式 |
-| [`email_size`](../email_size.py) | 信件超過約 100KB 那天才精簡體育快訊 |
+| [`email_size`](../email_size.py) | 量真正寄出去的那一份有多大,超過約 100KB 就留紀錄 |
 | [`email_inline`](../email_inline.py) | 信件樣式全部寫在行內,靠繼承省大小 |
 | [`mail_design`](../mail_design.py) | 寄出去的那一份套上手機閱讀版型 |
 | [`mail_spec`](../mail_spec.py) | 寄出前最後的整理:字級、行高、顏色收斂到一張規格表 |

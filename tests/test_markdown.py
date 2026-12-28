@@ -1146,7 +1146,7 @@ def test_sector_rank_deltas_day_over_day(monkeypatch, tmp_path):
 def test_render_html_health_warning_line_and_heat_rank_arrows(monkeypatch):
     monkeypatch.setattr(mr, "SHOW_SECTOR_HEAT_TABLE", True)   # 2026-11-03 起暫時隱藏;恢復時排法照舊
     q = {**_full_quotes(),
-         "HEALTH_WARNINGS": ["模型歷史 143→130 日縮短", "來源連續失敗:TWSE"],
+         "HEALTH_WARNINGS": ["選股模型用的歷史資料變少了（143 天變 130 天）", "這些資料來源連續幾天抓不到：TWSE"],
          "BREADTH": {"total_value_raw": 3.5e11, "total_value_yi": 3500,
                      "advance": 700, "decline": 200, "unchanged": 100, "total": 1000,
                      "advance_ratio": 70.0, "breadth_state": "broad_rally"},
@@ -1162,18 +1162,18 @@ def test_render_html_health_warning_line_and_heat_rank_arrows(monkeypatch):
          "SECTOR_RANK_DELTA": {"半導體": {"d": 2, "days": 1},
                                "金融": {"d": None, "days": 3}}}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-07-16", "每日報")
-    assert "⚙ 系統健康:" in html and "模型歷史 143→130 日縮短" in html
+    assert "程式狀況：" in html and "143 天變 130 天" in html
     assert "(↑2)" in html                      # 半導體排名上升
     assert "(新進/3日)" in html                # 金融新進榜(基準非昨日 → 標間隔)
     # 無警示 → 行缺席
     q2 = {**_full_quotes(), "HEALTH_WARNINGS": []}
-    assert "⚙ 系統健康" not in mr.render_html(
+    assert "程式狀況：" not in mr.render_html(
         q2, {"error": "x"}, {"error": "x"}, "x", "2026-07-16", "每日報")
 
 
 def test_health_line_zwsp_breaks_gmail_autolink():
     """信件修正(2026-07-17):健康行的網域插入零寬空白,Gmail 不再自動連結化。"""
-    q = {**_full_quotes(), "HEALTH_WARNINGS": ["來源連續失敗:news.cnyes.com(11天)"]}
+    q = {**_full_quotes(), "HEALTH_WARNINGS": ["這些資料來源連續幾天抓不到：news.cnyes.com(11天)"]}
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-07-17", "每日報")
     assert "news.​cnyes.​com" in html          # 每個點後有 ZWSP
     assert "news.cnyes.com" not in html                  # 原始連續網域不再出現

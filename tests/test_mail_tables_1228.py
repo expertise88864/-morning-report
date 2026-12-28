@@ -111,7 +111,7 @@ def test_the_five_stock_record_becomes_three_rows():
 
 
 def test_the_night_session_becomes_the_last_row_of_the_forecast():
-    page = _run("一分鐘版", '<table><tr><th>12/28 開盤預估</th><th>預估</th><th>較昨收</th></tr><tr><td><b>加權指數</b></td><td><b>37,889</b></td><td>-0.4%</td></tr></table>'
+    page = _run("先看這裡", '<table><tr><th>12/28 開盤預估</th><th>預估</th><th>較昨收</th></tr><tr><td><b>加權指數</b></td><td><b>37,889</b></td><td>-0.4%</td></tr></table>'
                 "<div>夜盤台指期 37,988（-0.78%）　加權訊號共識：全部偏空</div>")
     assert _rows(page)[1:] == [["加權指數/訊號共識：全部偏空", "37,889", "-0.4%"], ["夜盤台指期", "37,988", "-0.78%"]]
 

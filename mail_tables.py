@@ -409,7 +409,7 @@ def priced(blocks: list) -> list:
 #: 段名開頭 → (重排, 刻意拿掉的字, 同一個整數可不可以合併成一次)
 PARTS = {
     "天氣": (weather, "", False),
-    "一分鐘版": (forecast, "（）", False),
+    "先看這裡": (forecast, "（）", False),
     "接下來的日子": (dates, "", True),
     "市場數字": (market, "", False),
     "預測市場": (polymarket, "括號代表 (↓↑0)", True),

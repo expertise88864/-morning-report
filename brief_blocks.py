@@ -146,7 +146,7 @@ def headline(summary: str, instead: str = "") -> str:
 
 
 def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:
-    """一分鐘版的開頭:開盤預估表、標題一句(今天的論點)、開盤氣氛與波動、導言兩三句(2026-12-27 使用者:預估表往前)。"""
+    """先看這裡的開頭:開盤預估表、標題一句(今天的論點)、開盤氣氛與波動、導言兩三句(2026-12-27 使用者:預估表往前)。"""
     head = f'<div style="font-size:22px;font-weight:700;line-height:1.5;margin:0 0 6px;">{_inline(summary)}</div>' if summary else ""
     head += f'<div style="font-size:15px;line-height:1.6;color:{SUB};margin:0 0 14px;">{htmllib.escape(label)}</div>' if label else ""
     lines, sources = [], []
@@ -157,7 +157,7 @@ def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:
                    for line in lines if line for ln in paragraphs(_inline(line))) + _source_line(sources)
     if forecast and (head or body):
         forecast = f'<div style="margin:0 0 24px;">{forecast}</div>'
-    return f'<h2>一分鐘版</h2>{forecast}<div data-block="conclusion">{head}{body}</div>' if head or body else forecast
+    return f'<h2>先看這裡</h2>{forecast}<div data-block="conclusion">{head}{body}</div>' if head or body else forecast
 
 
 def calls(items: list, history: str = "", before: str = "") -> str:

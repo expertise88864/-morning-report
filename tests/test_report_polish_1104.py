@@ -284,3 +284,16 @@ def test_monday_is_compared_with_saturday_not_only_the_sunday_digest(tmp_path):
     seen = report_polish.load_previous(tmp_path, dt.date(2026, 12, 28))
     assert seen["paragraphs"] == [long] and set(seen["links"]) == {"https://a.example/1", "https://a.example/2"}
     assert report_polish.load_previous(tmp_path / "none", dt.date(2026, 12, 28)) == {}
+
+
+def test_the_index_is_written_once_when_the_table_has_it():
+    line = rp.taiex_card_text({"last_close": 38040.0}, 2.06)
+    card = f"<div>{line}成交金額 5,883 億</div>"
+    assert rp.once(card, line, "<tr><td>加權指數</td><td>38,040</td></tr>") == "<div>成交金額 5,883 億</div>"
+    assert rp.once(card, line, "<p>加權指數上漲</p>") == card and rp.once(card, "", "<td>加權指數</td>") == card
+
+
+def test_the_ready_notice_shows_only_on_the_first_day():
+    import run_manifest
+    assert run_manifest.newly_ready(True, {"d1_ready": False})
+    assert not any(run_manifest.newly_ready(*x) for x in ((True, {"d1_ready": True}), (True, {"d1_ready": None}), (True, {}), (True, None), (False, {"d1_ready": False})))

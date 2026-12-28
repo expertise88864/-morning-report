@@ -1,7 +1,7 @@
-"""深度解讀與一分鐘版(2026-12-25 使用者選定的閱讀樣張)。
+"""深度解讀與先看這裡(2026-12-25 使用者選定的閱讀樣張)。
 
 模型把「七、昨夜三大重點」照 `FORMAT` 寫成帶標籤的幾行,這裡解析成兩處版面:
-一分鐘版的「三件事」只放標題與一句話;深度解讀放完整內容。
+先看這裡的「三件事」只放標題與一句話;深度解讀放完整內容。
 解析不出來就回原文,照一般段落顯示,內容不會消失。純文字處理,不做網路呼叫。
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def title(text: str) -> str:
 
 
 def one_minute(items: list[dict]) -> str:
-    """一分鐘版的「今天要知道的三件事」。"""
+    """先看這裡的「今天要知道的三件事」。"""
     shown = [i for i in items[:3] if i["line"]]
     lines = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 10px;color:{INK};"><b>{n}. {_inline(_stop(i["title"]))}</b>{_inline(_stop(i["line"]))}</div>'
                     for n, i in enumerate(shown, 1))

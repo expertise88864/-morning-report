@@ -21871,6 +21871,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                                _yield_curve_read(macro).get("detail", "")),   # 美債白話判讀與資料日
                               _facts.sentences(quotes.get("MARKET_FACTS")))
     # 預測市場快照(Polymarket;2026-07-16 使用者要求「預測層面資訊」。顯示用不入模型)
+    breadth_html = _polish.once(breadth_html, _polish.taiex_card_text(taiex_pred, quotes.get("TAIEX_SESSION_PCT")), market_html)
     macro_table_html = (market_html + _polish.daily_chart(quotes, report_date) + breadth_html + ma200_html   # 一句「值得留意」;漲跌家數與 200 日線也是市場數字
                         + _render_poly_pulse_html(quotes.get("POLY_PULSE") or [], stance=stance))
     # Forecast Ledger 記分卡:批#26 使用者要求自信件移除顯示——帳本仍在後台
@@ -22102,7 +22103,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             macro_table_html += _attrib_html
 
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
-    # 七段照標籤寫時排成深度解讀與一分鐘版的三件事;沒照格式寫就留在下面,照一般段落顯示。
+    # 七段照標籤寫時排成深度解讀與「先看這裡」的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
     summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
     quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
@@ -22156,7 +22157,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
     truncation_notice = ""
 
-    # 系統健康警示行(地基批#5):只在異常時出現(模型歷史縮短/來源連續失敗),
+    # 程式狀況警示行(地基批#5;2026-12-28 使用者:改白話):只在異常時出現(模型歷史縮短/來源連續失敗),
     # 平日空字串不佔版面;放信末不干擾閱讀。
     _hw = quotes.get("HEALTH_WARNINGS") or []
     health_html = ""
@@ -22166,7 +22167,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         health_html = (
             "<div style='margin:20px 0 4px;padding:8px 14px;background:#fffbeb;"
             "border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e;'>"
-            "⚙ 系統健康:" + "；".join(
+            "程式狀況：" + "；".join(
                 _htmllib.escape(str(w)).replace(".", ".​") for w in _hw[:4])
             + "</div>")
 
@@ -22364,10 +22365,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         if _sent_kb(html) > LIMIT_KB:
             print(f"[render] keep 模式已壓到 {podcast_shown_n} 集 × {_pts_floor} 條仍偏長",
                   file=sys.stderr)
-    if sports_html and email_size.over(_sent_kb(html)):   # 11-17 使用者選 b:超量才精簡體育
-        sports_html = _safe_block("體育", _render_sports_html, email_size.compact_sports(quotes.get("SPORTS") or {}), _htmllib)
-        html = _assemble()
-        print("[render] 信件超過 100KB,體育快訊已精簡", file=sys.stderr)
+    if email_size.over(_sent_kb(html)):   # 2026-12-28 使用者:超量也不刪體育(取代 11-17 的精簡),只留紀錄
+        print("::warning::email_over_100kb 內容完整保留,信末可能要點「查看整封郵件」", flush=True)
     # 橫幅:trim 模式真的動了區塊 → 紅色「已暫略…」;否則(含 keep 模式)內容偏長 → 琥珀色提示可點開看全文。
     if dropped or (reduced and podcast_html):
         still_over = _sent_kb(_assemble()) > LIMIT_KB  # 估含內容、未含橫幅
@@ -24636,7 +24635,7 @@ def _phase_events_and_models(ctx) -> None:
             prev_days = (json.loads(RUN_MANIFEST_FILE.read_text(encoding="utf-8"))
                          or {}).get("model_history_days")
         if isinstance(prev_days, int) and len(model_history) < prev_days:
-            warnings.append(f"模型歷史 {prev_days}→{len(model_history)} 日縮短")
+            warnings.append(f"選股模型用的歷史資料變少了（{prev_days} 天變 {len(model_history)} 天）")
     except Exception as e:
         print(f"[health] 模型歷史天數比對略過: {e}", file=sys.stderr)
     # 批#20 #1:D1 因子驗收就緒提醒——基本面因子 20 日 IC 樣本 >= 30 首次達標
@@ -24645,19 +24644,15 @@ def _phase_events_and_models(ctx) -> None:
         _d1 = _d1_fundamental_samples(model_history)
         _RUN_MANIFEST["d1_samples"] = _d1
         _RUN_MANIFEST["d1_ready"] = _d1 >= 30
-        _prev_ready = False
-        if RUN_MANIFEST_FILE.exists():
-            _prev_ready = bool((json.loads(
-                RUN_MANIFEST_FILE.read_text(encoding="utf-8")) or {}).get("d1_ready"))
-        if _RUN_MANIFEST["d1_ready"] and not _prev_ready:
-            warnings.append(
-                f"D1 就緒:基本面因子 20 日 IC 樣本已達 {_d1} 個——"
-                f"可啟動因子權重驗收(月報將附 NW t 值詳情,通過者提權重提案)")
+        # 週日那次的 manifest 沒有這一欄:不知道不等於「還沒就緒」,否則每週一都提示一次(11/2～12/28 實信)
+        if RUN_MANIFEST_FILE.exists() and _rm.newly_ready(
+                _RUN_MANIFEST["d1_ready"], json.loads(RUN_MANIFEST_FILE.read_text(encoding="utf-8"))):
+            warnings.append(f"基本面資料已累積 {_d1} 筆，可以開始驗證選股權重（詳細數字在月報）")
     except Exception as e:
         print(f"[health] D1 就緒偵測略過: {e}", file=sys.stderr)
     _persist_srcs = (quotes.get("SOURCE_HEALTH") or {}).get("persistent_failures") or []
     if _persist_srcs:
-        warnings.append(f"來源連續失敗:{'、'.join(map(str, _persist_srcs[:4]))}")
+        warnings.append(f"這些資料來源連續幾天抓不到：{'、'.join(map(str, _persist_srcs[:4]))}")
     # 批#25:模型歷史分區完整性(production 不擋——晨報仍寄,但健康行提示且
     # MODEL_MONITORING 標記,供人工檢查是否有分區遭截斷/竄改)
     try:
@@ -24666,7 +24661,7 @@ def _phase_events_and_models(ctx) -> None:
         quotes["HISTORY_INTEGRITY"] = _integ
         if not _integ.get("ok"):
             _kinds = sorted({i["kind"] for i in _integ.get("issues") or []})
-            warnings.append(f"模型歷史完整性異常:{'、'.join(_kinds)}(見 log)")
+            warnings.append(f"選股模型的歷史資料有檔案對不上（{'、'.join(_kinds)}），詳情在執行紀錄")
             for _i in _integ.get("issues") or []:
                 print(f"[integrity] {_i['kind']}: {_i['detail']}", file=sys.stderr)
     except Exception as e:

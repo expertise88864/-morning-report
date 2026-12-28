@@ -46,7 +46,7 @@ def test_ordinary_lines_are_not_mistaken_for_calls(line):
 
 def test_incomplete_calls_read_as_sentences_without_marks():
     page = _text(bb.lead("", bb.split_stance("導言。\n- 今晚事件｜核心 PCE 公布")["rest"]))
-    assert page == "一分鐘版導言。今晚事件。核心 PCE 公布。"
+    assert page == "先看這裡導言。今晚事件。核心 PCE 公布。"
 
 
 def test_source_names_get_their_own_labelled_line():

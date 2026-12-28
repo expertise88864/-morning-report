@@ -430,3 +430,8 @@ def luna_path_failure(exc, *, redact, packet_built: bool) -> tuple:
     if frames:
         entry["trace"] = frames[-3:]
     return (f"llm:luna_path_failed:{type(exc).__name__}", entry)
+
+
+def newly_ready(ready: bool, previous: Optional[dict]) -> bool:
+    """上一次明確記錄「還沒就緒」才算第一次達標;週日的 manifest 沒有這一欄,不知道就不提示。"""
+    return bool(ready) and (previous or {}).get("d1_ready") is False

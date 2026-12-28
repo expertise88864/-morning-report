@@ -110,7 +110,7 @@ def test_only_the_first_story_of_world_and_tech_gets_the_big_title():
 
 def test_the_one_minute_part_ends_with_one_headline_per_section():
     sent = polish.display_pass(_mail())
-    minute = sent[sent.index("一分鐘版"):sent.index("今天的判斷</h2>")]
+    minute = sent[sent.index("先看這裡"):sent.index("今天的判斷</h2>")]
     rows = re.findall(r"<td[^>]*>(世界|科技|類股|台灣)</td><td[^>]*>([^<]+)</td>", minute)
     assert [r[0] for r in rows] == ["世界", "科技", "類股", "台灣"] and all("第一則" in r[1] for r in rows)
 

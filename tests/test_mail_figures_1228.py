@@ -135,6 +135,13 @@ def test_calendar_shows_short_names_on_the_right_day():
     assert "1/9（六）" not in figure and page.count("美國非農就業與失業率") == 1
 
 
+def test_the_busiest_day_is_the_one_with_the_most_events():
+    """外審 PR #144:原本先比大事的件數,兩件大事會贏過三件事。"""
+    day, other = dt.date(2027, 1, 5), dt.date(2027, 1, 8)
+    found = {day: [("美國職缺", False), ("美國零售", False), ("台灣出口", False)], other: [("台灣 CPI", True), ("美國非農", True)]}
+    assert mf._date_title(found, [day, other]) == "1/5 事情最多"
+
+
 def test_calendar_marks_every_day_of_a_long_holiday_and_the_next_year():
     found = mf.events([("12/31（四）到 1/4（一）", "台股休市（連假）")], DAY)
     assert sorted(found) == [dt.date(2026, 12, 31) + dt.timedelta(days=i) for i in range(5)]
@@ -208,6 +215,11 @@ def test_flat_odds_are_not_called_a_move(odds):
     assert "1月升息 1 碼的機率，4 週來都在 92% 上下" in _place(FED, "odds", odds=odds)[0]
 
 
+def test_a_swing_that_ends_where_it_began_is_not_called_flat():
+    """外審 PR #144。"""
+    assert "1月升息 1 碼的機率 92%，4 週內最低 55%、最高 92%" in _place(FED, "odds", odds=_odds([91, 55, 60, 85, 91.5]))[0]
+
+
 @pytest.mark.parametrize("odds", [{}, _odds([None, 60, 70, 80, 91.5]), _odds([54, None, None, 80, 91.5]), _odds([54, 60, 70, 80, 90]), _odds([54, 60, 70, 80, 91.5], other=91.5)])
 def test_no_odds_chart_when_history_is_short_or_does_not_match(odds):
     assert not _place(FED, "odds", odds=odds)[1]
@@ -244,6 +256,15 @@ def test_podcast_views_count_each_show_once_with_its_latest_word():
               "d": {"name": "M觀點", "episodes": [_said("Mon, 21", "台積電", "2330", "bearish"), _said("Mon, 21", "只有一個節目提到", "9999", "bullish")]}}
     rows, shows = podcast_stance.consensus(digest, DAY)
     assert rows == [("台積電", ["股癌"], [], ["M觀點"]), ("輝達", ["All-In"], ["財經皓角"], [])] and shows == 4
+
+
+def test_podcast_dates_are_read_in_taipei_time_and_in_both_formats():
+    """外審 PR #144:原本不認得 ISO 格式,也沒有換成台北時間。"""
+    def show(stamp):
+        return {"name": stamp, "episodes": [{**_said("Mon, 21", "台積電", "2330", "bullish"), "published": stamp}]}
+    stamps = ("2026-12-27T20:00:00Z", "Sun, 27 Dec 2026 20:00:00 GMT", "2026-12-14T15:00:00+00:00", "2026-12-14T17:00:00+00:00", "2026-12-28T17:00:00Z")
+    rows, shows = podcast_stance.consensus({str(i): show(s) for i, s in enumerate(stamps)}, DAY)
+    assert shows == 3 and set(rows[0][1]) == {stamps[0], stamps[1], stamps[3]}         # 12/14 17:00 UTC 是台北 12/15,在 14 天內
 
 
 def test_podcast_views_only_on_sunday():
@@ -305,6 +326,31 @@ def test_remember_survives_bad_input(tmp_path):
     (tmp_path / "p.json").write_text(json.dumps({"a": {"name": "甲", "episodes": "壞"}, "b": 3}), encoding="utf-8")
     mf.remember({}, "2026-12-27", podcasts=tmp_path / "p.json")
     assert mf._KEPT["views"] == ([], 0)
+
+
+def test_a_broken_podcast_file_does_not_take_the_other_charts_away(monkeypatch, tmp_path):
+    """外審 PR #144。"""
+    broken = {"a": {"name": "甲", "episodes": [{"published": "Sun, 27 Dec 2026 08:00:00 +0800", "digest": "壞"}]}}
+    (tmp_path / "p.json").write_text(json.dumps(broken), encoding="utf-8")
+    mf.remember({"WEATHER": [COLD]}, "2026-12-27", podcasts=tmp_path / "p.json")
+    assert mf._KEPT["weather"] == [COLD] and mf._KEPT["views"] == ([], 1)
+
+    def fails(*a):
+        raise KeyError("x")
+    monkeypatch.setattr(mf, "consensus", fails)
+    mf.remember({"WEATHER": [COLD]}, "2026-12-27", podcasts=tmp_path / "p.json")
+    assert mf._KEPT["weather"] == [COLD] and "views" not in mf._KEPT
+
+
+def test_the_limit_holds_for_the_page_that_is_really_sent(monkeypatch):
+    """外審 PR #144:原本放完圖之後才補最外層的樣式,量到的比寄出的小。"""
+    mf.remember(_quotes(), "2026-12-28 (Mon)")
+    sizes, real = [], mf.size
+    monkeypatch.setattr(mf, "size", lambda root: sizes.append(real(root)) or sizes[-1])
+    page = polish.display_pass(_mail())
+    assert "有底色的，和自己過去一年比" in page and len(page.encode()) <= sizes[-1]
+    monkeypatch.setattr(mf, "LIMIT", sizes[-1] - 1)
+    assert len(polish.display_pass(_mail()).encode()) <= mf.LIMIT
 
 
 def test_the_weekday_mail_hands_over_its_data_without_drawing(monkeypatch):

@@ -653,8 +653,8 @@ def restyle(root: Node) -> Node:
     _tables(cell)
     mail_spec.run(cell)
     mail_tidy.run(root, cell)
-    mail_figures.place(root, cell)
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
+    mail_figures.place(root, cell)                 # 一定是最後一步:放圖時量的就是寄出的大小
     return root
 
 

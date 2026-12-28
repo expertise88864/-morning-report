@@ -198,9 +198,9 @@ def events(rows: list, today: dt.date) -> dict:
 def _date_title(found: dict, shown: list) -> str:
     def said(days: list) -> str:
         return "、".join(f"{d.month}/{d.day}" for d in days)
-    load = {d: (sum(b is True for _, b in found[d]), sum(b is not None for _, b in found[d])) for d in found if d in shown}
-    top = max(load.values(), default=(0, 0))
-    busy = sorted(d for d, v in load.items() if v == top) if top[1] >= 2 else []
+    load = {d: sum(b is not None for _, b in found[d]) for d in found if d in shown}
+    top = max(load.values(), default=0)
+    busy = sorted(d for d, v in load.items() if v == top) if top >= 2 else []
     closed = sorted(d for d in load if any(b is None for _, b in found[d]))
     parts = ([f"{said(busy)} 事情最多"] if 0 < len(busy) <= 3 else []) + ([f"{said(closed)} 休市"] if 0 < len(closed) <= 3 else [])
     return "；".join(parts) or "未來三週的大事"
@@ -346,7 +346,13 @@ def odds(cell: Node, data: dict) -> bool:
     names = "".join(f"<td>{'今天' if d == end else f'{d.month}/{d.day}'}</td>" for d in days)
     what = f"{link.text()}{re.sub(r'(?<=息)(?=[0-9])', ' ', choice).replace('碼+', ' 碼以上').replace('碼', ' 碼').replace('  ', ' ')}的機率"
     first, last = whole(values[0]), whole(values[-1])
-    title = f"{what}，4 週從 {first}% 到 {last}%" if abs(values[-1] - values[0]) >= 5 else f"{what}，4 週來都在 {last}% 上下"
+    seen = [v for v in values if v is not None]
+    if abs(values[-1] - values[0]) >= 5:
+        title = f"{what}，4 週從 {first}% 到 {last}%"
+    elif max(seen) - min(seen) >= 5:               # 中間大起大落,頭尾差不多
+        title = f"{what} {last}%，4 週內最低 {whole(min(seen))}%、最高 {whole(max(seen))}%"
+    else:
+        title = f"{what}，4 週來都在 {last}% 上下"
     return _put(cell, blocks[0], _figure(title, "Polymarket 的下注價格，每週同一天；長條從 0 開始",
                                         _table(f'<tr align=center>{bars}</tr><tr align=center style="color:{SUB};border-top:1px solid {INK}">{names}</tr>', 13)), after=False)
 
@@ -443,9 +449,9 @@ def remember(quotes: dict, report_date: str, odds=None, podcasts=None) -> None:
         today = _day(report_date)
         kept = {"today": today, "weather": quotes.get("WEATHER"), "history": quotes.get("HISTORY"), "pct": quotes.get("TAIEX_SESSION_PCT"),
                 "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds)}
-        if podcasts:
-            kept["views"] = consensus(_saved(podcasts), today)
         _KEPT.update(kept)
+        if podcasts:                                # 只有這一項要整理,壞了不可連累前面的
+            _KEPT["views"] = consensus(_saved(podcasts), today)
     except Exception as exc:  # noqa: BLE001 - 少幾張圖不可讓晨報斷
         print(f"::warning::figures_data_failed:{type(exc).__name__}", flush=True)
 

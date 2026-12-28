@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from podcast_dates import published_at
+
 DIRECTIONS = frozenset({'bullish', 'bearish', 'neutral'})
 BASES = frozenset({'investment_view', 'non_investment', 'unclear'})
 MAX_QUOTE = 600
@@ -95,7 +97,6 @@ def consensus(digest: dict, today, days: int = 14, most: int = 5) -> tuple[list,
 
     兩個以上節目談到、而且至少一個表態才列。同一檔以代號合併(Nvidia、輝達),名稱取最短的中文,沒有中文取最短的。
     """
-    from email.utils import parsedate_to_datetime
     import re
 
     last: dict = {}
@@ -108,14 +109,12 @@ def consensus(digest: dict, today, days: int = 14, most: int = 5) -> tuple[list,
         for word in _SHOW:
             title = title.replace(word, '')
         for episode in show.get('episodes') or []:
-            try:
-                day = parsedate_to_datetime(str(episode['published'])).date()
-            except (KeyError, TypeError, ValueError):
-                continue
-            if not 0 <= (today - day).days < days:
+            day = published_at(episode.get('published')) if isinstance(episode, dict) else None
+            if day is None or not 0 <= (today - day.date()).days < days:
                 continue
             shows.add(title)
-            for ticker in (episode.get('digest') or {}).get('tickers') or []:
+            digested = episode.get('digest')
+            for ticker in (digested.get('tickers') if isinstance(digested, dict) else None) or []:
                 said = direction(ticker) if isinstance(ticker, dict) else 'unknown'
                 name = re.split(r'[（(]', str(ticker.get('name') or ''))[0].strip() if said != 'unknown' else ''
                 if not name:

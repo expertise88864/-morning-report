@@ -104,17 +104,23 @@ def _quoted(number: str, quote: str, look) -> tuple[str, dict]:
     return flat, source
 
 
-#: 「120日」「為期20日」「20日內」「20日線」是天數,不是日期
-_DAY = re.compile(r"(?:(?<!\d)(20\d\d)年)?(?:(?<!\d)(\d{1,2})月)?(?:(?<![\d.])(?<!為期)(?<!歷時)(?<!長達)(?<!連續)(?<!至少)(?<!超過)(?<![共滿約近逾達])"
-                  r"(\d{1,2})(?:日(?!內|後|以內|以上|以後|之內|之後|之久|均|線|移動|的)|(?=[至到、~-]\d{1,2}日)))?")
+_DAY = re.compile(r"(?:(?<!\d)(20\d\d)年)?(?:(?<!\d)(\d{1,2})月)?(?:(?<![\d.])(\d{1,2})(?:日|(?=[至到、~-]\d{1,2}日)))?")
+#: 沒寫月份時,「為期20日」「約20日」「20日內」「20日線」「20日的審查」是天數,不是日期
+_SPAN_BEFORE = re.compile(r"(?:為期|歷時|長達|連續|至少|超過|[共滿約近逾達])$")
+_SPAN_AFTER = re.compile(r"內|後|以內|以上|以後|之內|之後|之久|均|線|移動|的")
 
 
 def _said_days(quote: str, pub: dt.date) -> set:
     """原句寫到的每一天 (年, 月, 日)。沒寫月、年的,沿用同一句前面寫過的;前面也沒有才由發布日推。"""
-    out, year, month = set(), 0, 0
+    out, year, month, before = set(), 0, 0, (-9, False)      # before:(上一個日子的結尾, 它是不是日期)
     for m in _DAY.finditer(quote):
         year, month = int(m[1] or year), int(m[2] or month)
-        if m[3]:
+        if not m[3]:
+            continue
+        if m[2] or before[0] != m.start() - 1:        # 「10至20日」的後半跟著前半判斷
+            before = (0, bool(m[2]) or not (_SPAN_BEFORE.search(quote[:m.start()]) or _SPAN_AFTER.match(quote, m.end())))
+        before = (m.end(), before[1])
+        if before[1]:
             at = month or pub.month
             out.add((year or pub.year + (at < pub.month - 6) - (at > pub.month + 6), at, int(m[3])))
     return out
@@ -186,15 +192,15 @@ def _words(name: str) -> set:
     return (long or set(re.findall(r"[\u4e00-\u9fff]", name))) | set(_numbers(name))
 
 
-def _belongs(before: str, mine: set, others: set) -> bool:
+def _belongs(before: str, mine: set, others: list) -> bool:
     """`before` 是數字前面那一小段:自己的字都要在,而且最靠近數字的是自己、不是別列的名稱。"""
     def last(word: str) -> tuple:
         found = [(m.end(), len(word)) for m in re.finditer(rf"(?<!\d){re.escape(word)}(?!\d)" if word[0].isdigit() else re.escape(word), before)]
         return max(found, default=(-1, 0))
-    own = mine - others
-    if not own or any(last(w)[0] < 0 for w in mine):
+    if not mine or any(last(w)[0] < 0 for w in mine):
         return False
-    return max(map(last, own)) > max(map(last, others - mine), default=(-1, 0))
+    # 逐列比「只有一方才有的字」:2026 年 Q1、2026 年 Q2、2027 年 Q1 的每個字都和別列重複,合起來才是唯一的
+    return all(mine - other and max(map(last, mine - other)) > max(map(last, other - mine), default=(-1, 0)) for other in others)
 
 
 def _compare(rows: list, look, rivals) -> list:
@@ -212,7 +218,7 @@ def _compare(rows: list, look, rivals) -> list:
             raise Bad(f"原句沒有「{value}{unit}」")
         # 名稱要緊接在這個數字前面:中間不可隔著另一個同單位的數字、句號,或別列的名稱
         before = re.split(rf"\d+(?:\.\d+)?{re.escape(_flat(unit))}|[。;；]", plain[:at.start()])[-1]
-        if not _belongs(before, mine, set().union(*(n for n in names if n is not mine))):
+        if not _belongs(before, mine, [n for n in names if n is not mine]):
             raise Bad(f"{value}{unit} 前面說的不是「{name}」")
         core = max(re.findall(r"[A-Za-z]{2,}|[\u4e00-\u9fff]{2,}", name) or [""], key=len)
         for other in rivals(number) if core else ():

@@ -159,9 +159,9 @@ def test_calendar_rows_merge_closures_and_stay_inside_three_weeks():
                       [{"date": dt.date(2027, 1, 14), "title": "台積電法說會公布資本支出", "note": ""}],
                       {"2027-01-01": "元旦"}, lambda d: d == dt.date(2027, 1, 1), ["2027-01-14"])
     titles = [r["title"] for r in rows]
-    assert titles == ["FOMC 會議紀錄", "台股與美股休市（元旦）", "中國暫停稀土管制到期", "台積電法說會"]
+    assert titles == ["FOMC 會議紀錄", "台股與美股休市（元旦）", "中國暫停稀土管制到期", "美國暫停關係企業管制規則到期", "台積電法說會"]
     page = ahead.render(rows)
-    assert page.count("<tr>") == 5 or page.count("<tr") == 5
+    assert page.count("<tr>") == 6 or page.count("<tr") == 6
     assert "12/30（三）" in page and ahead.render([]) == ""
 
 

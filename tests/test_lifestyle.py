@@ -1101,7 +1101,7 @@ def _stub_weekend_sources(monkeypatch, *, podcast):
     # 這裡給**成功**路徑的確定性資料,讓測試驗的是實際會寄出的那條路。
     monkeypatch.setattr(mr, "fetch_suspension_news", lambda *a, **k: [])
     monkeypatch.setattr(mr, "fetch_cwa_alerts", lambda *a, **k: [])
-    monkeypatch.setattr(mr._period, "sunday", lambda *a, **k: "")   # 本週成績單會抓 Yahoo(2026-12-27)
+    monkeypatch.setattr(mr._sunday, "gather", lambda *a, **k: mr._sunday._NOW.clear())   # 會抓 Yahoo 與證交所(2026-12-29)
     import tw_policy_sources as _tps_mod
     monkeypatch.setattr(_tps_mod, "fetch_gazette", lambda *a, **k: _GAZETTE_STUB)
     monkeypatch.setattr(mr, "analyze_weekend_policy",

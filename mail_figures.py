@@ -1,4 +1,4 @@
-"""寄出那一刻才放進信裡的九張小圖(2026-12-28 使用者:圖表比一堆字清楚)。寄出前最後一步放進排好版的信。
+"""寄出那一刻才放進信裡的小圖(2026-12-28 使用者:圖表比一堆字清楚)。寄出前最後一步放進排好版的信。
 
 只用表格與底色,不用圖檔:Gmail 會擋圖片,也不支援 SVG。標題由程式從數字寫出結論,數字只用當天已經取得的資料;
 原本的文字一個字都不動。每張圖各自失敗、各自略過;整封超過 `LIMIT` 時從排在後面的圖開始不放。
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import datetime as dt
+from functools import partial
 import html as htmllib
 import json
 import re
@@ -175,7 +176,7 @@ _SHORT = (("台股與美股休市", "台美休市", None), ("台股休市", "台
           ("生產者物價", "美國 PPI", False), ("零售銷售", "美國零售", False), ("職缺", "美國職缺", False), ("歐洲央行", "歐洲央行", True),
           ("景氣燈號", "景氣燈號", False), ("台灣採購經理人", "台灣 PMI", False), ("進出口", "台灣出口", False), ("外銷訂單", "外銷訂單", True),
           ("會議紀要", "Fed 紀要", True), ("FOMC", "Fed 利率", True), ("台積電法說", "台積法說", True), ("季度調整", "指數調整", False),
-          ("稀土管制", "稀土管制", True), ("美國國內生產毛額", "美國 GDP", False), ("台灣國內生產毛額", "台灣 GDP", True), ("台灣GDP", "台灣 GDP", True), ("美國GDP", "美國 GDP", False))
+          ("稀土管制", "稀土管制", True), ("關係企業管制", "關係企業", True), ("美國國內生產毛額", "美國 GDP", False), ("台灣國內生產毛額", "台灣 GDP", True), ("台灣GDP", "台灣 GDP", True), ("美國GDP", "美國 GDP", False))
 
 
 def events(rows: list, today: dt.date) -> dict:
@@ -430,10 +431,27 @@ def views(cell: Node, data: dict) -> bool:
     return _put(cell, blocks[0], _figure(f"{htmllib.escape(name)}：{said}", note, _table(body, pad=3)))
 
 
+# ---------- 週日:一週總覽 ----------
+
+def week(cell: Node, data: dict, at: int) -> bool:
+    """`data["week"]` 是 [(段內小標, 圖)];把同名的小標與它下面那一塊(表格或一句話)換成圖,圖裡有同樣的數字。"""
+    pairs = data.get("week") or []
+    if at >= len(pairs):
+        return False
+    name, page = pairs[at]
+    blocks = _blocks(cell, "一週總覽")
+    i = next((i for i, b in enumerate(blocks[:-1]) if b.name in ("h3", "h4") and b.text().strip() == name), None)
+    if i is None:
+        return False
+    _put(cell, blocks[i], page, after=False)
+    cell.kids = [k for k in cell.kids if k is not blocks[i] and k is not blocks[i + 1]]
+    return True
+
+
 # ---------- 放進信裡 ----------
 
 #: 由重要到次要;信太大時從後面開始不放
-FIGURES = (("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
+FIGURES = (*((f"week{i + 1}", partial(week, at=i)) for i in range(4)), ("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
            ("outlook", outlook), ("views", views))
 _KEPT: dict = {}
 
@@ -442,13 +460,13 @@ def forget() -> None:
     _KEPT.clear()
 
 
-def remember(quotes: dict, report_date: str, odds=None, podcasts=None) -> None:
+def remember(quotes: dict, report_date: str, odds=None, podcasts=None, week: list | None = None) -> None:
     """組信時留下圖要用的資料;`odds`、`podcasts` 是存檔的路徑。寄出那一刻才畫,存檔的信不含圖。"""
     _KEPT.clear()
     try:
         today = _day(report_date)
         kept = {"today": today, "weather": quotes.get("WEATHER"), "history": quotes.get("HISTORY"), "pct": quotes.get("TAIEX_SESSION_PCT"),
-                "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds)}
+                "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds), "week": week}
         _KEPT.update(kept)
         if podcasts:                                # 只有這一項要整理,壞了不可連累前面的
             _KEPT["views"] = consensus(_saved(podcasts), today)

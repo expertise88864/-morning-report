@@ -21,8 +21,8 @@ from econ_dates import FRED
 from market_table import _cell, _under, change, fetch, table
 
 TWSE = "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json"
-#: (鍵, 顯示名, 小數位, 是否為利率)
-WEEK = (("TAIEX", "加權指數", 2, False), ("2330", "台積電", 0, False), ("0050", "0050", 2, False), ("GSPC", "標普 500", 0, False),
+#: 年終檢討的列:(鍵, 顯示名, 小數位, 是否為利率)
+ROWS = (("TAIEX", "加權指數", 2, False), ("2330", "台積電", 0, False), ("0050", "0050", 2, False), ("GSPC", "標普 500", 0, False),
         ("NDX", "那斯達克 100", 0, False), ("SOX", "費半", 0, False), ("10Y", "美債 10 年期", 2, True), ("USDTWD", "美元兌台幣", 2, False),
         ("WTI", "西德州原油", 2, False), ("GOLD", "黃金", 0, False))
 #: 週日成績單抓到的收盤,同一班寫回顧時核對判斷用,不重抓。
@@ -52,7 +52,7 @@ def _change(new: float, old: float, rate: bool) -> str:
 
 def _body(closes: dict, start: str, end: str, cells) -> list:
     out = []
-    for key, name, digits, rate in WEEK:
+    for key, name, digits, rate in ROWS:
         base, inside = _split(closes.get(key), start, end)
         if base and inside:
             out.append((htmllib.escape(name), *cells(key, base, inside, digits, rate)))
@@ -78,7 +78,7 @@ def _flow(get, query: str, start: str, end: str) -> dict:
     net = {str(r[0]): float(str(r[-1]).replace(",", "")) / 1e8 for r in data["data"]}
     out = {"外資": next(v for k, v in net.items() if k.startswith("外資及陸資")), "投信": net["投信"]}
     dealers = sum(v for k, v in net.items() if k.startswith("自營商"))
-    return out if abs(sum(out.values()) + dealers - net["合計"]) < 1 else {}
+    return {**out, "合計": net["合計"]} if abs(sum(out.values()) + dealers - net["合計"]) < 1 else {}
 
 
 def week_flow(get, monday: dt.date) -> dict:
@@ -112,17 +112,35 @@ def year_facts(get, year: int, pause=time.sleep) -> dict:
     return out
 
 
-def _accuracy(history: list | None, start: str, end: str, least: int, title: str, dated: bool = False) -> str:
-    """開盤預估的平均誤差,和「直接拿昨收當答案」比。`dated`:寫出從哪一天算起。"""
-    parts, began = [], []
+def _opens(history: list | None, start: str, end: str) -> dict:
+    """{名稱: {日期: (預估, 實際開盤, 昨收)}};三個數字都有而且合理的那幾天。"""
+    out: dict = {}
     for name, (pred_key, open_key, prev_key) in forecast_review.FIELDS.items():
-        days = {}
         for r in history or []:
             day = str((r or {}).get("target_session_date") or "")[:10]
             pred, prev = forecast_review._number(r.get(pred_key)), forecast_review._number(r.get(prev_key))
             actual = forecast_review.index_open.actual(r) if open_key == forecast_review.index_open.FIELD else forecast_review._number(r.get(open_key))
             if start <= day <= end and pred and actual and prev and forecast_review._near(pred, actual) and forecast_review._near(prev, actual):
-                days[day] = (abs(pred / actual - 1) * 100, abs(prev / actual - 1) * 100)
+                out.setdefault(name, {})[day] = (pred, actual, prev)
+    return out
+
+
+def lean(history: list | None, start: str, end: str) -> str:
+    """這週的開盤預估偏高還是偏低;方向由程式寫,撰稿模型曾經寫反(12-13 實信)。"""
+    days = _opens(history, start, end).get("加權指數") or {}
+    if len(days) < 2:
+        return ""
+    gap = sum(actual / pred - 1 for pred, actual, _ in days.values()) / len(days) * 100
+    if abs(gap) < .1:
+        return "這週的預估沒有明顯偏高或偏低。"
+    return f"這週的預估偏{'低' if gap > 0 else '高'}：加權實際開盤平均比預估{'高' if gap > 0 else '低'} {abs(gap):.1f}%。"
+
+
+def _accuracy(history: list | None, start: str, end: str, least: int, title: str, dated: bool = False) -> str:
+    """開盤預估的平均誤差,和「直接拿昨收當答案」比。`dated`:寫出從哪一天算起。"""
+    parts, began = [], []
+    for name, found in _opens(history, start, end).items():
+        days = {day: (abs(pred / actual - 1) * 100, abs(prev / actual - 1) * 100) for day, (pred, actual, prev) in found.items()}
         if len(days) >= least:
             ours, naive = (sum(v[i] for v in days.values()) / len(days) for i in (0, 1))
             parts.append((name, len(days), ours, naive))
@@ -152,12 +170,12 @@ def _judged(history: list | None, closes: dict, monday: str, sunday: str) -> lis
 
 
 def spoken(history: list | None, day: dt.date) -> list[str]:
-    """給週日撰稿看:這週寫下的判斷與程式核對的結果(收盤價用成績單那一份)。沒抓到收盤就不給,成績單也沒有印。"""
-    if not _SEEN:
-        return []
+    """給週日撰稿看:這週寫下的判斷與程式核對的結果(收盤價用成績單那一份;沒抓到收盤就不給判斷),再加預估的方向。"""
     monday = day - dt.timedelta(days=day.weekday())
-    return [f"{_short(c['on'])}說「{c['t']}」→ {call_ledger._outcome(c)}" for c in _judged(history, _SEEN, str(monday), str(day))
-            if c["status"] != "unknown"]
+    said = [f"{_short(c['on'])}說「{c['t']}」→ {call_ledger._outcome(c)}" for c in _judged(history, _SEEN, str(monday), str(day))
+            if c["status"] != "unknown"] if _SEEN else []
+    leaning = lean(history, str(monday), str(day))
+    return said + ([f"開盤預估的方向（程式算的，不可改寫）：{leaning}"] if leaning else [])
 
 
 def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
@@ -173,37 +191,14 @@ def _calls(history: list | None, closes: dict, monday: str, sunday: str) -> str:
     return text
 
 
-def _open_days(monday: dt.date) -> tuple[list, list]:
-    days = [monday + dt.timedelta(days=n) for n in range(5)]
-    closed = [d for d in days if d.isoformat() in tw_holidays.CLOSED]
-    return [d for d in days if d not in closed], closed
-
-
-def week(closes: dict, flow: dict, history: list | None, sunday: dt.date) -> str:
-    """本週成績單;台股整週休市時只留海外市場。"""
+def card(history: list | None, sunday: dt.date, said: str = "") -> str:
+    """本週成績單:判斷對錯與開盤預估準不準。行情表與法人搬到「一週總覽」(2026-12-28 使用者同意)。`said` 是模型寫的原因。"""
     monday = sunday - dt.timedelta(days=sunday.weekday())
     start, end = str(monday), str(sunday)
-    year = f"{sunday.year - (monday.year < sunday.year)}"      # 跨年那週:今年漲跌算到年底為止
-
-    def cells(key, base, inside, digits, rate):
-        old = [v for d, v in closes[key] if d < f"{year}-01-01"]
-        last = [v for d, v in inside if d <= f"{year}-12-31"] or [inside[-1][1]]
-        return (f"{inside[-1][1]:,.{digits}f}{'%' if rate else ''}", _change(inside[-1][1], base, rate), _change(last[-1], old[-1], rate) if old else "—")
-
-    body = _body(closes, start, end, cells)
-    if not body:
-        return ""
-    opened, closed = _open_days(monday)
-    note = f"台股 {len(opened)} 個交易日" + (f"，{'、'.join(_short(str(d)) for d in closed)}休市" if closed else "")
-    base, days = _split(closes.get("TAIEX"), start, end)
-    whole = base and [d for d, _ in days] == [str(d) for d in opened]    # 少一天就不印:兩天的漲跌會變成一天
-    moves = [b - a for a, b in zip([base, *(v for _, v in days)], (v for _, v in days))] if whole else []
-    text = ((f"加權每天的漲跌：{'、'.join(f'{m:+,.0f}' for m in moves)} 點。" if moves else "")
-            + ("全市場法人這一週：" + "，".join(_net(k, v) for k, v in flow.items()) + "。" if flow else ""))
-    text = _para(text) if text else ""
-    return (f'<h2>本週成績單</h2><div style="font-size:13px;line-height:1.6;color:{SUB};margin:-8px 0 6px;">{note}</div>'
-            + table(("", "收盤", "一週", f"{year} 年"), body, "34%") + text + _calls(history, closes, start, end)
-            + _accuracy(history, start, end, 2, "這週的開盤預估準不準"))
+    leaning = lean(history, start, end)
+    body = ((_calls(history, _SEEN, start, end) if _SEEN else "") + _accuracy(history, start, end, 2, "這週的開盤預估準不準")
+            + (_para(leaning) if leaning else "") + said)
+    return f"<h2>本週成績單</h2>{body}" if body else ""
 
 
 def closes() -> dict:
@@ -211,11 +206,15 @@ def closes() -> dict:
     return dict(_SEEN)
 
 
-def sunday(yf, get, history: list | None, day: dt.date) -> str:
-    """週日信用:現抓行情與週法人合計。"""
+def load(yf) -> dict:
+    """週日信用:現抓行情。"""
+    keep(fetch(yf))
+    return closes()
+
+
+def keep(rows: dict) -> None:
     _SEEN.clear()
-    _SEEN.update(fetch(yf))
-    return week(_SEEN, week_flow(get, day - dt.timedelta(days=day.weekday())), history, day)
+    _SEEN.update(rows)
 
 
 def new_year(quotes: dict, day: str) -> str:

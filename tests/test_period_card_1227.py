@@ -42,35 +42,19 @@ def _holidays(monkeypatch):
     monkeypatch.setattr(pc.tw_holidays, "CLOSED", frozenset({"2026-12-25", "2027-01-01"}))
 
 
-def test_week_card_shows_week_and_year_moves():
-    closes = {"TAIEX": [("2025-12-31", 100.0), ("2026-12-18", 200.0), ("2026-12-21", 210.0), ("2026-12-22", 205.0), ("2026-12-23", 190.0), ("2026-12-24", 220.0)],
-              "10Y": [("2025-12-31", 4.0), ("2026-12-18", 5.0), ("2026-12-24", 5.1)]}
-    page = _text(pc.week(closes, {"外資": 705.4, "投信": -124.0}, [], SUNDAY))
-    assert "+10.0% +120.0%" in page and "+10bp +110bp" in page
-    assert "台股 4 個交易日，12/25休市" in page and "+10、-5、-15、+30 點" in page
-    assert "外資買超 705 億元，投信賣超 124 億元" in page
+def _card(monkeypatch, closes, history, said=""):
+    monkeypatch.setattr(pc, "_SEEN", closes)
+    return _text(pc.card(history, SUNDAY, said))
 
 
-def test_a_missing_day_drops_the_daily_list_only():
-    closes = {"TAIEX": [("2025-12-31", 100.0), ("2026-12-18", 200.0), ("2026-12-21", 210.0), ("2026-12-24", 220.0)]}
-    page = _text(pc.week(closes, {"外資": 1.0, "投信": 2.0}, [], SUNDAY))
-    assert "每天的漲跌" not in page and "全市場法人" in page and "+10.0%" in page
+def test_no_calls_and_no_forecasts_means_no_card(monkeypatch):
+    assert _card(monkeypatch, {}, []) == ""
 
 
-def test_week_across_new_year_counts_the_old_year_to_its_last_close():
-    closes = {"GSPC": [("2025-12-31", 100.0), ("2026-12-24", 150.0), ("2026-12-31", 160.0), ("2027-01-02", 320.0)]}
-    page = _text(pc.week(closes, {}, [], dt.date(2027, 1, 3)))
-    assert "2026 年" in page and "+60.0%" in page and "+113.3%" in page
-
-
-def test_no_prices_means_no_card():
-    assert pc.week({}, {"外資": 1.0, "投信": 1.0}, [], SUNDAY) == ""
-
-
-def test_the_weeks_calls_are_scored_once():
+def test_the_weeks_calls_are_scored_once(monkeypatch):
     call = {"on": "2026-12-22", "t": "加權守得住", "m": "TAIEX", "op": "below", "lv": 200.0, "due": "2026-12-28", "px": 205.0}
     closes = {"TAIEX": [("2025-12-31", 100.0), ("2026-12-18", 210.0), ("2026-12-21", 210.0), ("2026-12-22", 205.0), ("2026-12-23", 190.0), ("2026-12-24", 220.0)]}
-    page = _text(pc.week(closes, {}, [{"calls": [call]}, {"calls": [call, {"on": "2026-12-24", "t": "看新聞", "w": "有沒有公告"}]}], SUNDAY))
+    page = _card(monkeypatch, closes, [{"calls": [call]}, {"calls": [call, {"on": "2026-12-24", "t": "看新聞", "w": "有沒有公告"}]}])
     assert "這週寫下的 2 條判斷" in page and "看錯 1 條" in page and "1 條要看事件" in page
     assert "12/22說「加權守得住」" in page and page.count("加權守得住") == 1
 
@@ -81,9 +65,8 @@ def test_calls_without_prices_are_unknown_not_open(monkeypatch):
     event = {"on": "2026-12-24", "t": "看新聞", "w": "有沒有公告"}
     history = [{"calls": [call, event]}]
     gspc = {"GSPC": [("2025-12-31", 100.0), ("2026-12-18", 110.0), ("2026-12-24", 120.0)]}
-    page = _text(pc.week(gspc, {}, history, SUNDAY))
+    page = _card(monkeypatch, gspc, history)
     assert "還沒到期 0 條，1 條要看事件，1 條沒有收盤價可以核對。" in page
-    monkeypatch.setattr(pc, "_SEEN", gspc)
     said = pc.spoken(history, SUNDAY)
     assert len(said) == 1 and "看新聞" in said[0]
     monkeypatch.setattr(pc, "_SEEN", {})
@@ -92,7 +75,7 @@ def test_calls_without_prices_are_unknown_not_open(monkeypatch):
 
 def test_flows_must_match_the_period_and_add_up():
     good = _flows("115年12月21日 至 115年12月24日 三大法人買賣金額統計表")
-    assert pc.week_flow(lambda url, **k: Reply(good), dt.date(2026, 12, 21)) == {"外資": 10.0, "投信": -2.0}
+    assert pc.week_flow(lambda url, **k: Reply(good), dt.date(2026, 12, 21)) == {"外資": 10.0, "投信": -2.0, "合計": 9.0}
     old = _flows("115年12月14日 至 115年12月18日 三大法人買賣金額統計表")
     assert pc.week_flow(lambda url, **k: Reply(old), dt.date(2026, 12, 21)) == {}
     wrong = _flows("115年12月21日 至 115年12月24日", total="9,000,000,000")
@@ -193,7 +176,9 @@ def test_dropped_symbols_are_downloaded_once_more():
 
 def test_both_mails_carry_the_cards():
     import inspect
-    assert "_period.sunday" in inspect.getsource(mr.run_weekend_digest)
+    source = inspect.getsource(mr.run_weekend_digest)
+    assert source.index("_sunday.gather(") < source.index("analyze_week_in_review(now_tpe, upcoming)")      # 行情先抓好,模型才看得到
+    assert "_sunday.page(" in source and "week=_sunday.figures()" in source
     assert "_period.new_year" in inspect.getsource(mr.render_html)
 
 
@@ -214,6 +199,15 @@ def test_the_sunday_writer_gets_the_scored_calls_and_two_weeks_of_dates(monkeypa
 
 def test_sunday_prices_are_kept_for_the_writer(monkeypatch):
     monkeypatch.setattr(pc, "_SEEN", {"舊": []})
-    monkeypatch.setattr(pc, "fetch", lambda yf: {"GSPC": [("2025-12-31", 100.0), ("2026-12-18", 110.0), ("2026-12-24", 121.0)]})
-    page = pc.sunday(None, lambda *a, **k: 1 / 0, [], SUNDAY)
-    assert "+10.0%" in _text(page) and set(pc._SEEN) == {"GSPC"}
+    monkeypatch.setattr(pc, "fetch", lambda yf: {"GSPC": [("2026-12-24", 121.0)]})
+    assert pc.load(None) == {"GSPC": [("2026-12-24", 121.0)]} == pc._SEEN
+
+
+@pytest.mark.parametrize("pred, said", [(100.0, "這週的預估偏低：加權實際開盤平均比預估高 1.0%。"), (102.0, "這週的預估偏高：加權實際開盤平均比預估低 1.0%。"),
+                                        (101.0, "這週的預估沒有明顯偏高或偏低。")])
+def test_the_program_writes_which_way_the_forecast_leaned(monkeypatch, pred, said):
+    """12-13 實信:撰稿模型把偏高偏低寫反,改由程式寫,並給模型照抄。"""
+    keys = pc.forecast_review.FIELDS["加權指數"]
+    monkeypatch.setattr(pc.forecast_review.index_open, "actual", lambda r: 101.0)
+    history = [{"target_session_date": day, keys[0]: pred, keys[1]: 101.0, keys[2]: 100.5} for day in ("2026-12-22", "2026-12-23")]
+    assert said in _card(monkeypatch, {}, history, "<h3>原因</h3>") and any(said in x for x in pc.spoken(history, SUNDAY))

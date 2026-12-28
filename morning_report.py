@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, sunday_page as _sunday, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, measure as _measure_email, _estimated_email_kb
@@ -23326,7 +23326,7 @@ def _build_week_review_prompt(now_tpe, upcoming: Optional[list] = None) -> str:
         now_tpe, load_history_state=load_history_state,
         EVENT_TIMELINE_FILE=EVENT_TIMELINE_FILE, _external_text=_external_text,
         _DEGRADED_STEPS=_DEGRADED_STEPS, _register_state_corrupt=_register_state_corrupt,
-        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast, upcoming=upcoming,
+        memory_dir=NEWS_MEMORY_DIR, forecast_review=forecast, upcoming=upcoming, facts=_sunday.facts(),
         sessions=_week_themes.sessions(now_tpe.date() - dt.timedelta(days=now_tpe.weekday()),
                                        tw_holidays.NAMES, _us_session._holiday))
 
@@ -23367,14 +23367,14 @@ def analyze_week_in_review(now_tpe, upcoming: Optional[list] = None) -> str:
         except Exception as e:              # noqa: BLE001 - 存檔讀不到仍可核對休市日(外審 PR #118)
             print(f"::warning::[weekend] 新聞存檔讀取失敗: {type(e).__name__}", file=sys.stderr)
             archive = None
-        text = _week_themes.repair(text, now_tpe.date(), tw_holidays.CLOSED, archive)
+        text = _sunday.checked(_week_themes.repair(text, now_tpe.date(), tw_holidays.CLOSED, archive), prompt, now_tpe.date())
     except Exception as e:                  # noqa: BLE001 - 核對不成仍寄原文
         print(f"::warning::[weekend] 回顧日期核對略過: {type(e).__name__}", file=sys.stderr)
     return text
 
 
-def _render_week_review_html(analysis_md: str, htmllib) -> str:
-    """本週回顧段(與政策解析同一個版式;空字串 = 整段省略)。"""
+def _render_week_review_html(analysis_md: str, htmllib, title: str = "本週回顧與下週展望") -> str:
+    """回顧的一段,段名是 `title`(空的就接在前一段後面);沒有內文整段省略。"""
     if not (analysis_md or "").strip():
         return ""
     # 模型自加的 `---` 水平線:`_md_to_html` 不認得,會印成三個橫槓的
@@ -23386,7 +23386,7 @@ def _render_week_review_html(analysis_md: str, htmllib) -> str:
     # 與平日段落同一版式:不再包卡片(11-08 使用者:iPhone 上卡片內距吃掉寬度,一行少 6 字);標題獨立一行、短段落(12-27)
     # 小節標題要比各條的標題大一級,才分得出層次
     return re.sub(r"<h3\b[^>]*>(.*?)</h3>", rf'<h4 style="margin:32px 0 14px;font-size:21px;font-weight:700;color:{_theme.NAVY};">\1</h4>',
-                  _bb.reading(_style_analysis_html("<h2>本週回顧與下週展望</h2>" + _md(analysis_md))))
+                  _bb.reading(_style_analysis_html((f"<h2>{title}</h2>" if title else "<h3>我們這週說了什麼</h3>") + _md(analysis_md))))
 
 
 def analyze_weekend_policy(gazette_records) -> str:
@@ -23493,9 +23493,9 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
                                policy_analysis_html: str = "",
                                week_review_html: str = "",
                                polymarket_html: str = "") -> str:
-    """週日綜合輕量信:天氣/接下來的日子/政策解析/本週回顧/在地/Podcast/體育/文獻。
+    """週日綜合輕量信:天氣/政策解析/一週總覽到成績單(`week_review_html`,行事曆在裡面)/預測市場/在地/Podcast/體育/文獻。
 
-    段落順序是 2026-08-23 使用者定的,有測試釘住,不要調動。
+    段落順序是 2026-08-23 使用者定的,2026-12-28 使用者同意行事曆移到「下週關注」之後;有測試釘住,不要調動。
     版面用平日那一套(12-27:原本還是舊版的綠底樣式)。
     """
     body = "".join(s for s in (
@@ -23683,10 +23683,14 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         policy_analysis_html = ""
     # 本週回顧(2026-08-27 使用者):素材全在 state,失敗整段省略
     try:
-        # 2026-12-27 使用者:回顧段前放本週成績單;抓不到行情才退回原本的預測回顧表(11-02)
-        week_review_html = ((_safe_block("本週成績單", _period.sunday, yf, _http_get, load_history_state() or [], now_tpe.date())
-                             or _safe_block("週回顧", _render_weekly_recap_html, load_history_state() or [], now_tpe.date()))
-                            + _render_week_review_html(analyze_week_in_review(now_tpe, upcoming), _htmllib))
+        # 2026-12-28 使用者:一週總覽、下週關注提到最前面;行情先抓好,模型才看得到。順序與各段見 `sunday_page`
+        _history = load_history_state() or []
+        _sunday.gather(yf, _http_get, now_tpe.date(), _history, _us_session._holiday)
+        week_review_html = _sunday.page(
+            analyze_week_in_review(now_tpe, upcoming), _safe_block("接下來的日子", ahead.render, upcoming),
+            lambda text, title: _render_week_review_html(text, _htmllib, title), NEWS_MEMORY_DIR, _history, now_tpe)
+        if "<h2>本週成績單" not in week_review_html:      # 一項都算不出來才退回原本的預測回顧表(11-02)
+            week_review_html += _safe_block("週回顧", _render_weekly_recap_html, _history, now_tpe.date())
     except Exception as e:
         print(f"[weekend] 本週回顧略過: {type(e).__name__}: {e}", file=sys.stderr)
         _DEGRADED_STEPS.append("weekend_week_review")
@@ -23710,7 +23714,8 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     podcast_html = _render_podcast_html(podcast_eps, [], _htmllib,
         max_episodes=max(1, len(podcast_eps)), as_of=now_tpe, related_sources=podcast_context)
     journals_html = _render_journals_html(journals or [], _htmllib)
-    calendar_html = _safe_block("接下來的日子", ahead.render, upcoming)
+    # 平常已經排在「下週關注」後面;前面那一段整個失敗時才單獨放
+    calendar_html = "" if "<h2>接下來的日子" in week_review_html else _safe_block("接下來的日子", ahead.render, upcoming)
     local_news_html = _render_local_news_html(local_news or {})
     html = render_weekend_digest_html(
         report_date, weather_html, sports_html, podcast_html,
@@ -23719,7 +23724,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
         policy_analysis_html=policy_analysis_html,
         week_review_html=week_review_html,
         polymarket_html=polymarket_html)
-    _pictures.remember({**_wx, "MARKET_HISTORY": _period.closes()}, report_date, podcasts=PODCAST_DIGEST_FILE)
+    _pictures.remember({**_wx, "MARKET_HISTORY": _period.closes()}, report_date, podcasts=PODCAST_DIGEST_FILE, week=_sunday.figures())
     _measure_email(_RUN_MANIFEST, html)
 
     if os.environ.get("DRY_RUN") == "1":

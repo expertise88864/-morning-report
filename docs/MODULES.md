@@ -278,6 +278,11 @@
 | [`weather_card`](../weather_card.py) | 信首的天氣:今天兩地各一列、警示、一句建議、未來一週一天一欄 |
 | [`market_table`](../market_table.py) | 跨市場表現表:同一個市場的 1 日、5 日、1 個月、今年漲跌與一年位置 |
 | [`period_card`](../period_card.py) | 週日的「本週成績單」與 1/1 的「年終檢討」 |
+| [`sunday_page`](../sunday_page.py) | 週日信前半段的組裝 |
+| [`week_data`](../week_data.py) | 週日「一週總覽」要用的證交所與櫃買中心資料 |
+| [`week_overview`](../week_overview.py) | 週日的「一週總覽」:發生什麼、幅度算不算大、誰造成的、錢往哪裡走 |
+| [`week_figures`](../week_figures.py) | 週日「一週總覽」的四張圖 |
+| [`week_checks`](../week_checks.py) | 週日回顧寄出前的核對:模型寫的漲跌要和程式算的一致,原因要有這週的報導,數據的公布日要寫對 |
 | [`outlook_2027`](../outlook_2027.py) | 2027 展望:只在 2027/1/3(日)的信出現一次 |
 | [`tsmc_day`](../tsmc_day.py) | 台積電法說專版:前一天與當天早上寫「先看哪幾格」,隔天早上寫「公司上次說的、這次的實際」 |
 | [`cpi_day`](../cpi_day.py) | CPI 公布隔天早上的專版:這次、預期、上次,以及是哪一項在推 |
@@ -321,7 +326,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`mail_tables`](../mail_tables.py) | 寄出那一份的表格重排:同一種東西用同一種格子,單位與日期只寫一次 |
 | [`mail_tidy`](../mail_tidy.py) | 寄出前最後的整理:只省標籤與樣式,看得到的字、連結與畫面不變 |
 | [`mail_charts`](../mail_charts.py) | 信裡的兩張小圖:一年裡的位置、漲跌家數 |
-| [`mail_figures`](../mail_figures.py) | 寄出那一刻才放進信裡的九張小圖 |
+| [`mail_figures`](../mail_figures.py) | 寄出那一刻才放進信裡的小圖 |
 | [`link_shorten`](../link_shorten.py) | 寄信前把還留著的 Google 新聞轉址換成原文網址 |
 | [`email_style_dictionary`](../email_style_dictionary.py) | 把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積 |
 | [`email_syntax_compact`](../email_syntax_compact.py) | 寄出前最後一道 HTML 語法精簡,做法保守、不動內容 |

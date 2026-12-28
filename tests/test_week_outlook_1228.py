@@ -136,7 +136,7 @@ def test_facets_rank_within_one_year_and_skip_missing_series():
     assert "<h2>總經五面向</h2>" in page and "3.50%" in page and mb.render({}) == ""
 
 
-def _add(monkeypatch, tmp_path, today, html="<h2>本週成績單</h2>甲<h2>本週回顧與下週展望</h2>乙"):
+def _add(monkeypatch, tmp_path, today, html="<h2>一週總覽</h2>甲<h2>這週改變看法的三件事</h2>乙<h2>本週成績單</h2>丙"):
     monkeypatch.setattr(wo.priced_in, "load", lambda *a: [("1/27 聯準會", "期貨押升一碼約 83%", "不升息才算意外")])
     monkeypatch.setattr(wo.week_risk, "section", lambda *a: ("<h2>本週最重要的一個風險</h2>", [{"key": "export"}]))
     monkeypatch.setattr(wo.week_review, "open_archive", lambda *a: _Archive)
@@ -144,9 +144,9 @@ def _add(monkeypatch, tmp_path, today, html="<h2>本週成績單</h2>甲<h2>本�
     return wo.add(html, None, None, _data(), [], dt.datetime.combine(today, dt.time(6)), tmp_path, tmp_path / "week_risk.json")
 
 
-def test_the_sections_sit_between_the_scorecard_and_the_review(monkeypatch, tmp_path):
+def test_the_sections_sit_right_before_the_scorecard(monkeypatch, tmp_path):
     page, left = _add(monkeypatch, tmp_path, dt.date(2027, 1, 3))
-    order = [page.index(x) for x in ("本週成績單", "市場已經押多少", "本週最重要的一個風險", "總經五面向", "本週回顧與下週展望")]
+    order = [page.index(x) for x in ("這週改變看法的三件事", "市場已經押多少", "本週最重要的一個風險", "總經五面向", "本週成績單")]
     assert order == sorted(order) and left == [{"key": "export"}] and wo.has_fed(page)
     assert "總經五面向" not in _add(monkeypatch, tmp_path, dt.date(2027, 1, 10))[0]
     assert "市場已經押多少" in _add(monkeypatch, tmp_path, dt.date(2027, 1, 10), "")[0]          # 回顧寫不出來時仍在

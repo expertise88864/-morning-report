@@ -1,6 +1,6 @@
 """週日信的三段程式內容:市場已經押多少、本週最重要的一個風險、每月第一個週日的總經五面向(2026-12-28 使用者同意)。
 
-接在本週成績單之後、回顧之前。每一段各自失敗;抓不到就少那一段,信照寄。
+放在本週成績單前面(2026-12-28 使用者同意的順序)。每一段各自失敗;抓不到就少那一段,信照寄。
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import week_risk
 
 #: 預測市場表裡的三場會議:和「市場已經押多少」講同一件事
 _FED = re.compile(r"^Fed \d{4}年\d{1,2}月決議$")
-_REVIEW = "本週回顧與下週展望"
+_BEFORE = "<h2>本週成績單"
 
 
 def without_fed(rows: list) -> list:
@@ -49,7 +49,7 @@ def add(html: str, yf, get, closes: dict, upcoming: list, now: dt.datetime, memo
     risk, left = _step("risk", lambda: week_risk.section(get, closes, archive, upcoming, week_risk.load_open(ledger), today), ("", None))
     facets = _step("facets", lambda: macro_board.render(dict(closes) | macro_board.fetch(get, yf, today)), "") if today.day <= 7 else ""
     extra = priced + risk + facets
-    at = html.rfind("<h2", 0, html.index(_REVIEW)) if _REVIEW in html else len(html)
+    at = html.index(_BEFORE) if _BEFORE in html else len(html)
     return html[:at] + extra + html[at:], left
 
 

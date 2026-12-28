@@ -19,6 +19,7 @@ _HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+(?:[：:
 #: 錯誤標題後面的話逐個分句看,只有看得出是已經發生的紀錄(有數字、有過去的時間或買賣超、沒有猜測)才留。分不出來的一律不留
 _FIGURE = re.compile(r"\d\s*(?:%|％|億|萬|張|點|元|檔|家|倍)")
 _RECORD = re.compile(r"昨|上[週周]|前一?[日天]|\d+/\d+|當天|收[盤在漲跌高低]|買超|賣超")
+_MEASURED = re.compile(r"^(?!.*[再續仍還攻]).*(?:[漲跌升降增減買賣收]|成交|反彈|回落)")
 _GUESS = re.compile(r"[偏看翻做轉利][多空]|有利|不利|樂觀|悲觀|後市|支撐|可[能望以再續期]|有望|或[許將有可會]|恐[怕將會慌]|預[期估計測料]|估計|推估|料[將會]|若|如果|"
                     r"將(?!近)|會(?:漲|跌|反彈|續|再|轉|走|上|下|有|更)|應[會該可]|看[好壞漲跌向到]|[上下]看|看\s*\d|想像|有機會|目標價|今[天日]|明[天日]|[本下][週周]|接下來|未來")
 _FUTURES = re.compile(r"期貨|台指|期指|未平倉|口")
@@ -83,7 +84,8 @@ def _records(rest: str) -> str:
     for part in rest.rstrip("。；").split("，"):
         if _GUESS.search(part) or _WRONG.search(part):
             break
-        if _FIGURE.search(part) and _RECORD.search(part):
+        dated = lead and _RECORD.search(lead[0]) and _MEASURED.search(part)      # 「昨日，台積電上漲 2%」:時間寫在前一個分句
+        if _FIGURE.search(part) and (_RECORD.search(part) or dated):
             kept, lead = [*kept, *lead, part], []
         elif not kept and not lead and (_RECORD.search(part) or re.search(r"^據|統計$|資料$|公布$|後$", part.strip())):
             lead = [part]

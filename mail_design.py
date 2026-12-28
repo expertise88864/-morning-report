@@ -14,15 +14,15 @@ import re
 from brief_theme import DOWN, FONT, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
 
-INK2, AMBER = "#3a4657", "#8a5200"
-TINT, EDGE, WARM, WARM_EDGE, BAND = "#edf3fa", "#c3d2e4", "#fcf4e6", "#e6cfa3", "#dde5ee"
-_CORE = ("一分鐘版", "今天的判斷", "深度解讀", "接下來的日子", "關鍵數據的三種情況", "市場數字")
+AMBER, TINT, WARM = "#8a5200", "#edf3fa", "#fcf4e6"
+NOTE_PX, TABLE_PX, BODY_PX, ITEM_PX, HEAD_PX = 13, 15, 17, 19, 22
 _NEWS = {"世界大事": "世界", "科技": "科技", "其他類股": "類股", "台灣": "台灣"}
 P = "margin:0 0 18px"
-NOTE = f"font-size:13px;line-height:1.6;color:{SUB}"
-LONG_NOTE = f"font-size:15px;line-height:1.65;color:{INK2}"      # 超過兩行的說明用 15,擠成一團的小字沒有人讀
-CARD = f"margin:0 0 18px;padding:12px 14px;background:{TINT};border:1px solid {EDGE};border-radius:8px"
-WARN = f"margin:22px 0 0;padding:12px 14px;background:{WARM};border:1px solid {WARM_EDGE};border-radius:8px"
+NOTE = f"font-size:13px;color:{SUB}"
+LONG_NOTE = f"font-size:15px;color:{SUB}"
+CARD = f"margin:0 0 18px;padding:12px;background:{TINT};border:1px solid {LINE};border-radius:8px"
+WARN = f"margin:24px 0 0;padding:12px;background:{WARM};border:1px solid {LINE};border-radius:8px"
+ITEM = f"margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid {LINE}"
 SIDE = f"margin:24px 0;padding:0 0 0 12px;border-left:3px solid {AMBER}"
 
 
@@ -51,7 +51,7 @@ def _p(kids, css: str = P) -> Node:
     return Node("p", css, [re.sub(r"(?<=[。！？]) (?=\S)", "", k) if isinstance(k, str) else k for k in kids])
 
 
-def _h4(text, color: str = NAVY, margin: str = "24px 0 4px") -> Node:
+def _h4(text, color: str = NAVY, margin: str = "24px 0 6px") -> Node:
     return Node("h4", f"margin:{margin};color:{color}", text if isinstance(text, list) else [text])
 
 
@@ -59,7 +59,7 @@ def _bold(kids, color: str = "") -> Node:
     return Node("b", {"color": color} if color else {}, kids)
 
 
-def _note(kids, css: str = "margin:8px 0 0") -> Node:
+def _note(kids, css: str = "margin:6px 0 0") -> Node:
     node = Node("div", css, kids)
     node.css.update(Node("div", LONG_NOTE if _long(node) > 75 else NOTE).css)
     return node
@@ -107,11 +107,10 @@ def _heading(node: Node) -> Node:
     """標題是一塊貼在粗線下的色標;核心段落深一點,其他段落淡一點。"""
     aside = [k for k in node.tags() if k.name == "span"]
     name = [k for k in node.kids if k not in aside]
-    core = node.text().strip().startswith(_CORE)
-    out = Node("h2", f"margin:44px 0 18px;border-top:4px solid {NAVY if core else EDGE};font-size:19px;color:{NAVY}",
-               [Node("b", f"display:inline-block;padding:2px 14px 3px;background:{BAND if core else TINT};border-radius:0 0 8px 8px", name)])
+    out = Node("h2", f"margin:48px 0 18px;padding:6px 12px;border-top:4px solid {NAVY};background:{TINT};font-size:22px;line-height:1.4;color:{NAVY}",
+               name)
     if aside:
-        out.kids += [Node("br"), Node("small", f"display:inline-block;margin:8px 0 0;font-size:13px;font-weight:400;color:{SUB}", aside[0].kids)]
+        out.kids += [Node("small", f"display:block;font-size:13px;font-weight:400;color:{SUB}", aside[0].kids)]
     return out
 
 
@@ -125,7 +124,7 @@ def _meta(node: Node) -> Node:
             kids += ["把握：", _bold([low[1]], AMBER), kid[low.end():]] if low else [kid]
         else:
             kids.append(Node("a", f"color:{SUB}", kid.kids, href=kid.attrs.get("href", "")) if kid.name == "a" else kid)
-    return Node("div", f"font-size:13px;line-height:1.9;color:{SUB}", kids)
+    return Node("div", NOTE, kids)
 
 
 def _story(node: Node, lead: bool) -> Node:
@@ -137,18 +136,26 @@ def _story(node: Node, lead: bool) -> Node:
             out.append(_meta(kid))
         elif _px(kid) == "13px":
             before = any(_heavy(k) for k in tags[i + 1:])
-            out.append(Node("div", f"display:inline-block;margin:0 0 6px;padding:1px 8px;background:{TINT};border-radius:4px;font-size:13px;font-weight:700;color:{NAVY}"
+            out.append(Node("div", f"font-size:13px;font-weight:700;color:{NAVY}"
                             if before and _long(kid) <= 14 else f"margin:0 0 6px;{NOTE}", kid.kids))
         elif _heavy(kid):
-            out.append(Node("h3", f"margin:0 0 {10 if lead else 8}px;font-size:{22 if lead else 19}px;line-height:{1.4 if lead else 1.45};color:{INK}", kid.kids))
+            out.append(Node("h3", f"margin:0 0 6px;font-size:{HEAD_PX if lead else ITEM_PX}px;line-height:1.4;color:{INK}", kid.kids))
         else:
             first = kid.tags()[0] if kid.tags() and kid.kids and kid.kids[0] is kid.tags()[0] else None
             watch = first is not None and first.name in ("b", "strong") and first.text().strip() == "接下來看"
             if watch:
                 first.css = {"color": NAVY}
-            out.append(_p(kid.kids, P if watch or not seen else f"{P};color:{INK2}"))
+            out.append(_p(kid.kids))
             seen += 1
-    return Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}", out, data_item="1")
+    return Node("div", ITEM, _near(out), data_item="1")
+
+
+def _near(out: list) -> list:
+    """把握與來源靠近它說明的那一段:同一則的東西近,不同則的遠。"""
+    for this, following in zip(out, out[1:]):
+        if this.name == "p" and following.name == "div" and following.text().startswith(("把握", "來源")):
+            this.css["margin"] = "0 0 6px"
+    return out
 
 
 def _labelled(node: Node):
@@ -165,20 +172,20 @@ def _argument(node: Node, item: bool) -> Node:
     for kid in node.tags():
         name, rows = _labelled(kid)
         if name in ("另一種可能", "反面證據"):
-            out.append(Node("div", SIDE, [_h4(name, AMBER, "0 0 4px"), *(_p(r.kids, "margin:0" if i == len(rows) - 1 else P) for i, r in enumerate(rows))]))
+            out.append(Node("div", SIDE, [_h4(name, AMBER, "0 0 6px"), *(_p(r.kids, "margin:0" if i == len(rows) - 1 else P) for i, r in enumerate(rows))]))
         elif name == "看錯的條件":
-            out.append(Node("div", WARN, [_h4(name, AMBER, "0 0 4px"),
-                                          *(_p(r.kids, "margin:0;font-size:19px;line-height:1.5;font-weight:700") for r in rows)]))
+            out.append(Node("div", WARN, [_h4(name, AMBER, "0 0 6px"),
+                                          *(_p(r.kids, "margin:0;font-weight:700") for r in rows)]))
         elif name:
             point, rest = _first_sentence(rows[0]) if name == "為什麼重要" else (None, rows[0].kids)
-            out.append(Node("div", CARD, [_h4(name, NAVY, "0 0 4px"), _p([_bold([point])], "margin:0")]) if point else _h4(name))
+            out.append(Node("div", CARD, [_h4(name, NAVY, "0 0 6px"), _p([point], "margin:0")]) if point else _h4(name))
             paint = _colour if name == "市場反映了多少" else list
             out += [_p(paint(kids)) for kids in ([rest] if rest else []) + [r.kids for r in rows[1:]]]
         elif _heavy(kid):
-            out.append(Node("h3", f"margin:0 0 10px;font-size:22px;line-height:1.4;color:{INK}", kid.kids))
+            out.append(Node("h3", f"margin:0 0 12px;font-size:{HEAD_PX}px;line-height:1.4;color:{INK}", kid.kids))
         else:
             out.append(_meta(kid) if _is_meta(kid) else kid)
-    return Node("div", f"margin:0 0 26px;padding:0 0 22px;border-bottom:1px solid {LINE}", out, **({"data_item": "1"} if item else {}))
+    return Node("div", ITEM, _near(out), **({"data_item": "1"} if item else {}))
 
 
 def _table(node: Node, big: bool = False, today: str = "") -> Node:
@@ -192,7 +199,7 @@ def _table(node: Node, big: bool = False, today: str = "") -> Node:
         if cells and cells[0].name == "td" and cells[0].attrs.get("colspan"):
             cells[0].css = {"background": TINT, "font-weight": "700", "color": NAVY}
         elif big and len(cells) > 1 and cells[1].name == "td":
-            cells[1].css.update({"font-size": "22px", "line-height": "1.2"})
+            cells[1].css.update({"font-size": f"{HEAD_PX}px", "line-height": "1.4"})
             for name in cells[0].all("b"):
                 name.css["font-size"] = "17px"
         if today and cells and cells[0].name == "td" and cells[0].text().startswith(f"{today}（"):    # 12/1 不可連 12/10 一起標
@@ -207,31 +214,31 @@ def _links(rows: list) -> list:
         text = link.text()
         m = re.match(r"(.+?)\s?(- (?:(?! - ).)+)$", text, re.S)
         kids = [m[1], Node("br"), Node("small", f"font-size:13px;color:{SUB}", [m[2][2:]])] if m else [text]
-        out.append(Node("div", f"padding:9px 0;border-bottom:1px solid {LINE};line-height:1.55",
+        out.append(Node("div", f"padding:6px 0;border-bottom:1px solid {LINE}",
                         [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs.get("href", ""))]))
     return out
 
 
 def _tag(kids: list) -> Node:
-    return Node("div", f"display:inline-block;margin:12px 0 0;padding:1px 8px;background:{TINT};border-radius:4px;font-size:13px;font-weight:700;color:{NAVY}", kids)
+    return _h4(kids, NAVY, "24px 0 0")
 
 
 # ---------- 各段 ----------
 
 def _weather(node: Node) -> Node:
     tables = [k for k in node.tags() if k.name == "table"]
-    node.css = Node("div", f"margin:12px 0 0;padding:10px 0 0;border-top:4px solid {NAVY};line-height:1.6").css
+    node.css = Node("div", f"margin:12px 0 0;padding:12px 0 0;border-top:4px solid {NAVY}").css
     for row in tables[0].all("tr") if tables else []:
         cells = row.tags()
         if len(cells) > 1:
-            cells[1].css["font-size"] = "19px"
+            cells[1].css["font-size"] = f"{ITEM_PX}px"
         for cell in cells:
             cell.css.pop("font-size", None) if cell is not cells[1 if len(cells) > 1 else 0] else None
     for kid in node.tags():
         links = kid.all("a")
         if kid.name == "div" and links and links[0].text().startswith("⚠"):
-            kid.css = Node("div", f"{WARN};line-height:1.5;font-size:15px").css
-            kid.css["margin"] = "8px 0"
+            kid.css = Node("div", f"{WARN};font-size:15px").css
+            kid.css["margin"] = "6px 0"
             for link in links:
                 link.css["color"] = AMBER
     return node
@@ -254,7 +261,7 @@ def _minute(blocks: list, later: list) -> list:
                 if said.startswith("夜盤"):
                     out.append(_note(kid.kids))
                     continue
-                later.append(_p(kid.kids, f"margin:0 0 10px;{LONG_NOTE}"))
+                later.append(_p(kid.kids, f"margin:0 0 12px;{LONG_NOTE}"))
                 weak = "。".join(s for s in said.split("。") if _WEAK.search(s))
                 if weak:                       # 輸給最簡單的猜法時,警語留在表格正下方
                     out.append(_note([f"{weak}。"]))
@@ -262,26 +269,26 @@ def _minute(blocks: list, later: list) -> list:
         elif block.attrs.get("data-block") == "conclusion":
             for i, kid in enumerate(block.tags()):
                 if _heavy(kid):
-                    out.append(Node("h3", f"margin:26px 0 12px;font-size:24px;line-height:1.4;color:{INK}", kid.kids))
+                    out.append(Node("h3", f"margin:24px 0 12px;font-size:{HEAD_PX}px;line-height:1.4;color:{INK}", kid.kids))
                 elif i == 1 and _px(kid) == "15px":
                     out.append(Node("div", CARD, [_p(_colour(kid.kids), "margin:0")]))
                 else:
                     out.append(_meta(kid) if _is_meta(kid) else _p(_colour(kid.kids)))
         elif _heavy(block) and block.css.get("color") == NAVY:
-            out.append(_h4(block.kids, NAVY, "26px 0 8px"))
+            out.append(_h4(block.kids, NAVY, "24px 0 6px"))
         elif (m := re.match(r"(\d)\.\s", text)) and block.tags() and block.tags()[0].name == "b":
             title, *rest = block.kids
             title.kids = [re.sub(r"^\d\.\s*", "", title.kids[0]) if isinstance(title.kids[0], str) else title.kids[0], *title.kids[1:]]
-            out.append(_row(f"{m[1]}.", [title, Node("br"), *rest], "26", f"font-size:22px;line-height:1.3;font-weight:700;color:{NAVY}"))
+            out.append(_row(f"{m[1]}.", [title, Node("br"), *rest], "26", f"font-weight:700;color:{NAVY}"))
         else:
             out.append(_p(block.kids) if block.name == "div" and _px(block) == "17px" else block)
     return out
 
 
-def _row(label: str, kids: list, width: str, css: str, gap: int = 14) -> Node:
+def _row(label: str, kids: list, width: str, css: str, gap: int = 12) -> Node:
     """左邊一個編號或類別,右邊一段字。"""
     return Node("table", "width:100%", [Node("tr", {}, [Node("td", {**Node("td", css).css, "padding": "0"}, [label], width=width),
-                                                          Node("td", f"padding:0 0 {gap}px 10px", kids)], valign="top")], role="presentation")
+                                                          Node("td", f"padding:0 0 {gap}px 6px", kids)], valign="top")], role="presentation")
 
 
 def _headlines(sections: list) -> list:
@@ -291,8 +298,8 @@ def _headlines(sections: list) -> list:
         short = next((v for k, v in _NEWS.items() if name == k), "")
         title = next((k for b in blocks if b.attrs.get("data-item") for k in b.tags() if _heavy(k)), None) if short else None
         if title is not None and _long(title) >= 8:
-            rows.append(_row(short, [title.text()], "36", f"font-weight:700;color:{NAVY}", 8))
-    return [_h4("其他要聞", NAVY, "26px 0 8px"), *rows] if len(rows) > 1 else []
+            rows.append(_row(short, [title.text()], "36", f"font-weight:700;color:{NAVY}", 6))
+    return [_h4("其他要聞", NAVY, "24px 0 6px"), *rows] if len(rows) > 1 else []
 
 
 def _market(blocks: list) -> list:
@@ -307,7 +314,7 @@ def _market(blocks: list) -> list:
         elif block.name == "div" and _px(block) in ("16px", "17px"):
             watch = block.tags() and block.tags()[0].name == "b" and block.kids[0] is block.tags()[0]
             out.append(Node("div", CARD, [_p(_colour(block.kids), "margin:0")]) if first and not watch
-                       else _p(block.kids if watch else _colour(block.kids), "margin:16px 0 18px" if watch else P))
+                       else _p(block.kids if watch else _colour(block.kids), "margin:18px 0" if watch else P))
             first = False
         else:
             out.append(block)
@@ -316,8 +323,8 @@ def _market(blocks: list) -> list:
 
 def _band(node: Node) -> Node:
     title, *rest = node.tags()
-    return Node("div", f"margin:44px 0 0;padding:14px 16px;background:{BAND};border-top:4px solid {NAVY};border-bottom:4px solid {NAVY}",
-                [Node("b", f"font-size:22px;line-height:1.4;color:{NAVY}", title.kids), *(Node("div", "font-size:15px", r.kids) for r in rest)], data_core="1")
+    return Node("div", f"margin:48px 0 0;padding:12px;background:{TINT};border-top:4px solid {NAVY}",
+                [Node("b", f"font-size:{HEAD_PX}px;line-height:1.4;color:{NAVY}", title.kids), *(Node("div", "font-size:15px", r.kids) for r in rest)], data_core="1")
 
 
 def _news(name: str, blocks: list) -> list:
@@ -328,19 +335,18 @@ def _news(name: str, blocks: list) -> list:
             items = block.tags()
             if all(not i.attrs.get("data-item") for i in items) and name != "敘事變化":
                 rows = [_p(i.kids, "margin:0") for i in items]
-                if out and out[-1].css.get("background") == TINT:
-                    out[-1].kids += rows
-                else:
-                    out.append(Node("div", CARD, rows))
-                for row in out[-1].tags()[1:]:
-                    row.css = Node("p", f"margin:10px 0 0;padding:10px 0 0;border-top:1px solid {EDGE}").css
+                for row in rows:
+                    row.css = Node("p", f"margin:0;padding:6px 0;border-bottom:1px solid {LINE}").css
+                out += rows
                 continue
             for item in items:
                 body, meta = (item.tags(), []) if item.attrs.get("data-item") else ([item], [])
                 body, meta = [k for k in body if not _is_meta(k)], [k for k in body if _is_meta(k)]
-                out.append(Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}",
-                                [*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)], data_item="1"))
+                out.append(Node("div", ITEM,
+                                _near([*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)]), data_item="1"))
         elif block.attrs.get("data-item"):
+            if out and out[-1].css.get("padding") == "6px 0":      # 觀察點清單與第一則新聞之間
+                out[-1].css["margin"] = "0 0 24px"
             out.append(_story(block, lead and "把握：低" not in block.text()))
             lead = False
         elif _px(block) == "13px" and block.text().startswith("※"):
@@ -370,21 +376,21 @@ def _podcast(blocks: list) -> list:
     for block in blocks:
         kids = block.tags()
         if "border-bottom" not in block.css or len(kids) < 2:
-            out.append(_note(block.kids, "margin:0 0 14px") if _px(block) == "13px" else block)
+            out.append(_note(block.kids, "margin:0 0 18px") if _px(block) == "13px" else block)
             continue
         show, sep, episode = kids[0].text().partition("　")
-        rows = [Node("div", NOTE, [_bold([show], NAVY), sep + episode]), Node("h3", f"margin:2px 0 8px;font-size:19px;line-height:1.45;color:{INK}", kids[1].kids)]
+        rows = [Node("div", NOTE, [_bold([show], NAVY), sep + episode]), Node("h3", f"margin:0 0 6px;font-size:{ITEM_PX}px;line-height:1.4;color:{INK}", kids[1].kids)]
         for kid in kids[2:]:
             if kid.name == "ul":
                 kid.css = Node("ul", "margin:0 0 12px;padding-left:20px").css
                 for item in kid.tags():
-                    item.css = {"margin": "0 0 8px"}
+                    item.css = {"margin": "0 0 6px"}
             else:
                 kid.css = {"margin": "0"}
                 for b in kid.all("b"):
                     b.css = {"color": UP if "看多" in b.text() else DOWN if "看空" in b.text() else INK}
             rows.append(kid)
-        out.append(Node("div", f"margin:0 0 22px;padding:0 0 16px;border-bottom:1px solid {LINE}", rows))
+        out.append(Node("div", ITEM, rows))
     return _close(out)
 
 
@@ -402,7 +408,7 @@ def _sports(blocks: list) -> list:
                 won = [b.text() for b in kid.all("b")]
                 team = [_bold([m[n]]) if m[n] in won else m[n] for n in (2, 4)]
                 scores.append(Node("tr", f"border-bottom:1px solid {LINE}", [
-                    Node("td", f"font-size:13px;line-height:1.35;color:{SUB}", [m[1]], width="13%"), Node("td", {}, [team[0]], align="right", width="35%"),
+                    Node("td", f"font-size:13px;color:{SUB}", [m[1]], width="13%"), Node("td", {}, [team[0]], align="right", width="35%"),
                     Node("td", {}, [_bold([m[3]])], align="center", width="17%"), Node("td", {}, [team[1]])]))
                 continue
             if scores:
@@ -414,17 +420,18 @@ def _sports(blocks: list) -> list:
                 if len(books) == 1:            # 每一場都寫同一家運彩:移到小標下寫一次
                     out.append(Node("div", NOTE, [f"賭盤來源：{books.copy().pop()}"]))
                     for line in box.all("div"):
+                        line.css.pop("margin-left", None)
                         line.kids = [_BOOK.sub("", k) if isinstance(k, str) else k for k in line.kids]
             elif kid.name == "ul":
                 out += _links(kid.all("a"))
             elif kid.name == "span":
                 out.append(Node("div", NOTE, [kid.text().strip("　 ")]))
             elif "dashed" in kid.css.get("border-bottom", ""):
-                kid.css = Node("div", f"padding:9px 0;border-bottom:1px solid {LINE};font-size:15px;line-height:1.55").css
+                kid.css = Node("div", f"padding:6px 0;border-bottom:1px solid {LINE};font-size:15px").css
                 out.append(kid)
             else:
-                kid.css["margin"] = "14px 0 0"
-                kid.css.update({"font-size": "15px", "line-height": "1.6"})
+                kid.css["margin"] = "12px 0 0"
+                kid.css.update({"font-size": "15px", "line-height": "1.7"})
                 out.append(kid)
         if scores:
             out.append(Node("table", "width:100%;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;border-collapse:collapse", scores, cellpadding="5"))
@@ -476,7 +483,7 @@ def _ranking(blocks: list) -> list:
             out.append(_h4(block.kids))
         elif block.all("table") and _px(block.tags()[0]) == "13px":
             title, *_, note = block.tags()
-            out += [_h4(title.kids, NAVY, "0 0 4px"), _table(block.all("table")[0]), _note(note.kids)]
+            out += [_h4(title.kids, NAVY, "0 0 6px"), _table(block.all("table")[0]), _note(note.kids)]
         else:
             out.append(_note(block.kids) if _px(block) == "13px" else block)
     return out
@@ -516,7 +523,7 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
     if name == "市場數字":
         return _market(blocks)
     if name.startswith("接下來的日子"):
-        return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:-8px 0 8px") if _px(b) == "13px" else b for b in blocks]
+        return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:0 0 6px") if _px(b) == "13px" else b for b in blocks]
     for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", _local)):
         if name.startswith(start):
             return build(blocks)
@@ -571,6 +578,10 @@ def restyle(root: Node) -> Node:
             out += [_h4("開盤預估怎麼算、準不準"), *later]
             later = []
     cell.kids = [*out, *([_h4("開盤預估怎麼算、準不準"), *later] if later else [])]
+    _snap(cell)
+    _lift(cell)
+    for frame in root.all("table"):                 # 信末沒有字的灰條
+        frame.kids = [r for r in frame.kids if not (isinstance(r, Node) and r.name == "tr" and not r.text().strip() and len(r.all()) == 1)]
     if written - _letters(cell.kids):          # 逐段比對之外再比一次整封:段落之間的字也不可漏
         raise ValueError("text_lost")
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}

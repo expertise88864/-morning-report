@@ -7,7 +7,6 @@ import pytest
 import brief_blocks as bb
 import email_content_audit as ea
 import email_mobile
-import email_style_dictionary as styles
 import morning_report as mr
 import render_utils as ru
 import report_polish as polish
@@ -83,9 +82,8 @@ def test_the_sunday_digest_has_no_core_and_keeps_its_structure():
                                          "<h2>接下來的日子</h2>字", week_review_html="<h2>本週預測回顧</h2>字<h2>本週回顧與下週展望</h2>" + "字" * 90)
     shown = polish.display_pass(page)
     assert "本週回顧與下週展望" in shown and "核心到這裡" not in shown and "重點約" not in shown
-    assert mr._RUN_MANIFEST["llm"]["email_html"]["structure_inline"] == "structural"
-    heads = re.findall(r"<h2\b[^>]*>", _no_sheet(page))
-    assert len(heads) >= 5 and all("font-weight:700" in h for h in heads)
+    assert mr._RUN_MANIFEST["llm"]["email_html"]["styles"] == "inline"
+    assert "<style" not in shown and shown.count("<h2") >= 5 and shown.count("border-radius:0 0 8px 8px") == shown.count("<h2")
 
 
 def test_a_minus_sign_never_starts_a_line():
@@ -96,36 +94,13 @@ def test_a_minus_sign_never_starts_a_line():
 STYLE = "margin:0 0 20px;border-bottom:1px solid #c5ced8;color:#b4232a;font-weight:700;padding:2px 3px 4px;letter-spacing:0;"
 
 
-def _page(count):
-    return "<html><head></head><body>" + f'<div style="{STYLE}">上漲</div>' * count + "</body></html>"
-
-
-def _no_sheet(page):
-    return re.sub(r"<style.*?</style>", "", page, flags=re.S)
-
-
 def test_structure_survives_when_the_mail_app_drops_the_stylesheet():
+    """Gmail 展開被剪的信、列印,或用非 Google 帳號登入 iOS App 時會拿掉整個 <style>:樣式都要在行內。"""
     manifest = {}
-    page = _no_sheet(ea.build("", _page(40), manifest, ru.compact_inline_styles))
+    page = ea.build("", '<html><head></head><body data-brief="1">' + f'<div style="{STYLE}">上漲</div>' * 40 + "</body></html>", manifest, ru.compact_inline_styles)
     for kept in ("font-weight:700", "color:#b4232a", "border-bottom:1px solid #c5ced8", "margin:0 0 20px"):
         assert page.count(kept) == 40, kept
-    assert manifest["llm"]["email_html"]["structure_inline"] == "structural"
-
-
-def test_a_long_letter_keeps_less_inline_so_gmail_does_not_clip_it(monkeypatch):
-    sizes = {n: len(ea.finalize("", ru.compact_inline_styles(_page(400), keep=k), {}, k).encode())
-             for n, k in (("structural", styles.structural), ("headings_only", styles.headings_only), ("", None))}
-    assert sizes["structural"] > sizes["headings_only"] > sizes[""]
-    monkeypatch.setattr(ea, "INLINE_LIMITS", (("structural", 10**9), ("headings_only", 10**9)))
-    page = ea.build("", _page(400), {}, ru.compact_inline_styles, sizes[""] + 1)     # 會刪內容的模式:先放棄行內樣式
-    assert len(page.encode()) == sizes[""]
-    for limits, expected in (((sizes["structural"] - 1, sizes["headings_only"]), "headings_only"),
-                             ((1, 1), "")):
-        manifest = {}
-        monkeypatch.setattr(ea, "INLINE_LIMITS", tuple(zip(("structural", "headings_only"), limits)))
-        page = ea.build("", _page(400), manifest, ru.compact_inline_styles)
-        assert manifest["llm"]["email_html"]["structure_inline"] == expected and len(page.encode()) == sizes[expected]
-        assert _no_sheet(page).count("上漲") == 400
+    assert "<style" not in page and manifest["llm"]["email_html"]["styles"] == "inline"
 
 
 @pytest.mark.parametrize("summary, want", [

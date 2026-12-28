@@ -87,7 +87,7 @@ def test_final_price_table_is_not_mobile_cards(monkeypatch):
     assert len(table.find_all("tr")) == 5
     assert all(len(row.find_all(["td", "th"])) == 3 for row in table.find_all("tr"))   # 12-22:手機上七欄太擠,次要數字改放第二行
     assert "120.54" in table.text and "2,440" in table.text
-    assert soup.select('table[role="presentation"].mail-reading')
+    assert "<style" not in markup and "class=" not in markup      # 12-28:樣式全寫在行內
 
 
 def test_dependency_canary_installs_shared_development_requirements():

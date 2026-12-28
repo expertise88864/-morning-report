@@ -171,7 +171,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _LLM_EVENT_TYPES,  # noqa: F401 — re-export:相容 mr.* 讀取
     _validate_llm_events,
 )
-import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
+import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
@@ -14946,7 +14946,7 @@ def _render_ma200_html(status: dict) -> str:
     """長線趨勢參考:核心持股站上/跌破 200 日均線(波段觀點,非買賣訊號)。無資料回空。"""
     if not status:
         return ""
-    rows = []   # 一檔一小段,接成一行(2026-12-25 樣張)
+    rows = []   # 一檔一行(2026-12-28:接成一行時數字會掉到下一行)
     for _sym, v in status.items():
         # 顯示列移除、資料照抓(與 WTI/BTC/DXY/銅同一個處置):00631L 仍在
         # `MA200_STATUS` 裡餵 evidence packet 與 prompt,只是不再單獨渲染
@@ -14966,7 +14966,7 @@ def _render_ma200_html(status: dict) -> str:
     if not rows:
         return ""
     return ('<div style="font-size:15px;line-height:1.7;margin:14px 0;"><b>長線趨勢參考(200 日均線)</b><br>'
-            + "；".join(rows) + '</div>')
+            + "<br>".join(rows) + '</div>')
     # 註:回測背景(抗回撤定位/槓桿長抱風險)保留在 fetch_ma200_status docstring,
     # 信件註腳依使用者要求(2026-07-14)移除。
 
@@ -21767,21 +21767,11 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         adv = breadth.get("advance", 0)
         dec = breadth.get("decline", 0)
         unch = breadth.get("unchanged", 0)
-        adv_ratio = breadth.get("advance_ratio", 0)
-        b_color, b_label = _polish.breadth_label(adv_ratio)   # 上漲多 = 紅 (台股慣例); 下跌多 = 綠
         # 標示資料所屬 session:颱風臨時休市/連假後「昨日」其實是數天前的收盤,不標會誤導
         _lts = str(quotes.get("LAST_TRADING_SESSION") or "")
-        _lts_label = f"(上一交易日 {_lts[5:].replace('-', '/')} 收盤)" if len(_lts) == 10 else ""
-        breadth_html = f"""
-        <div style="background:#f1f5f9;border-radius:10px;padding:14px 18px;margin:12px 0;">
-          <div style="font-size:13px;color:#475569;font-weight:700;margin-bottom:6px;">大盤成交額與市場廣度{_lts_label}</div>
-          <div style="font-size:14px;color:#0f172a;line-height:1.7;">
-            {_polish.taiex_card_text(taiex_pred, quotes.get('TAIEX_SESSION_PCT'))}成交金額 <b>{quotes.get('TAIEX_SESSION_VALUE_YI') or breadth.get('total_value_yi',0):,.0f} 億</b><br>
-            上漲 <b style="color:#dc2626;">{adv}</b>・下跌 <b style="color:#16a34a;">{dec}</b>・平盤 {unch} 檔<br>
-            上漲佔比 <b style="color:{b_color};">{adv_ratio:.1f}%</b>，{b_label}{_fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION"))}{_drivers.card(quotes)}
-          </div>
-        </div>
-        """
+        breadth_html = _charts.breadth(int(adv), int(unch), int(dec), _lts[5:].replace("-", "/") if len(_lts) == 10 else "", (
+            f"{_polish.taiex_card_text(taiex_pred, quotes.get('TAIEX_SESSION_PCT'))}成交金額 <b>{quotes.get('TAIEX_SESSION_VALUE_YI') or breadth.get('total_value_yi', 0):,.0f} 億</b>"
+            + _fresh.margin_card_text(quotes.get("MARGIN"), quotes.get("LAST_TRADING_SESSION")) + _drivers.card(quotes)))
         # 類股熱度(前 5 熱門產業):附掛在廣度卡內。「九、其他類股」的行情觀察條目引用
         # 此表 → 讀者看得到出處(先前 LLM 引 [類股熱度表] 但信裡沒有,形同隱形來源)。
         # 純渲染 quotes["SECTOR_HEAT"](main 已算好,零網路);無資料自動略過。
@@ -21879,7 +21869,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                                _yield_curve_read(macro).get("detail", "")),   # 美債白話判讀與資料日
                               _facts.sentences(quotes.get("MARKET_FACTS")))
     # 預測市場快照(Polymarket;2026-07-16 使用者要求「預測層面資訊」。顯示用不入模型)
-    macro_table_html = (market_html + _polish.daily_chart(quotes, report_date)   # 一句「值得留意」(長條圖 2026-12-26 拿掉)
+    macro_table_html = (market_html + _polish.daily_chart(quotes, report_date) + breadth_html + ma200_html   # 一句「值得留意」;漲跌家數與 200 日線也是市場數字
                         + _render_poly_pulse_html(quotes.get("POLY_PULSE") or [], stance=stance))
     # Forecast Ledger 記分卡:批#26 使用者要求自信件移除顯示——帳本仍在後台
     # 累積結算(state/forecast_ledger.json),要恢復顯示改 True 即可。
@@ -22199,8 +22189,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         看到的都是**實際會寄出的大小** —— 否則溢位邏輯會照著虛胖的數字去砍
         區塊,而那些區塊其實塞得下。
         """
-        return _build_email(analysis, _theme.apply(_assemble_raw()), _RUN_MANIFEST, compact_inline_styles,
-                            float("inf") if overflow_mode == "full" else LIMIT_KB * 1024)
+        return _build_email(analysis, _links.apply(_theme.apply(_assemble_raw()), quotes.get("SHORT_LINKS")), _RUN_MANIFEST, compact_inline_styles)
 
     def _assemble_raw() -> str:
         return f"""<!DOCTYPE html>
@@ -22232,10 +22221,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
             {scenario_html}
 
             {macro_table_html}
-
-            {breadth_html}
-
-            {ma200_html}
             <!--NUM_END-->
 
             {event_timeline_html}
@@ -25096,6 +25081,10 @@ def _phase_render(ctx) -> Optional[int]:
     except Exception as e:      # noqa: BLE001 — 晨報不可斷
         print(f"[render] 來源連結索引建置失敗(改無連結): {e}", file=sys.stderr)
         quotes["NEWS_LINK_INDEX"] = []
+    try:
+        quotes["SHORT_LINKS"] = _links.find(quotes, analysis, news, lambda xs: _legacy_actor_guard.resolve(xs, _run_seconds_left, 180))
+    except Exception as e:      # noqa: BLE001 — 還原不了就沿用轉址
+        print(f"[render] 連結縮短略過: {type(e).__name__}", file=sys.stderr)
     import weather_dedupe
     weather_dedupe.refetch(quotes, fetch_weather, [n for n, _, _ in WEATHER_LOCATIONS])   # 開場被限流時,組信前再抓一次(12-23 實信)
     _recording.save("render", quotes=quotes, fair=fair, predictions=predictions, analysis=analysis, report_date=report_date, mode=mode)

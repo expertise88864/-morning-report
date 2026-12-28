@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections import defaultdict
 from html.parser import HTMLParser
 import re
-from typing import Callable
 
 
 _NAME = re.compile(r"<[A-Za-z][A-Za-z0-9:-]*")
@@ -18,22 +17,6 @@ _KEEP = {"font-size", "line-height", "text-align", "display", "visibility",
          "opacity", "white-space", "height", "max-height", "overflow",
          "width", "vertical-align"}
 _AttrSpan = tuple[int, int, int, int, str]
-_Keep = Callable[[str, str], bool] | None
-_SIGNAL = {"#b4232a", "#1c7a4a", "#12305a"}      # 漲、跌、標題
-
-
-def headings_only(name: str, value: str) -> bool:
-    """最少要留的:標題粗細、區塊上方的粗線、紅綠與標題色。"""
-    return (name == "font-weight" and value not in ("normal", "400") or name == "border-top"
-            or name == "color" and value in _SIGNAL)
-
-
-def structural(name: str, value: str) -> bool:
-    """再加上分隔線與段落間距:樣式表被拿掉時,版面仍和原本差不多。
-
-    Gmail 在收件者展開被剪的信、列印,或用非 Google 帳號登入 iOS App 時會拿掉整個 <style>。
-    """
-    return headings_only(name, value) or name in ("border-bottom", "margin")
 
 
 def _attrs(tag: str) -> dict[str, _AttrSpan] | None:
@@ -85,7 +68,7 @@ def _attrs(tag: str) -> dict[str, _AttrSpan] | None:
     return result
 
 
-def _split_style(value: str, *, protected_table: bool, pinned: _Keep = None) -> tuple[str, str]:
+def _split_style(value: str, *, protected_table: bool) -> tuple[str, str]:
     # Skip syntax whose declaration boundaries are not unambiguous.
     if protected_table:
         return value, ""
@@ -113,17 +96,15 @@ def _split_style(value: str, *, protected_table: bool, pinned: _Keep = None) -> 
         color = raw.strip().lower()
         required = (name in _KEEP or (name == "color" and
                     (color not in _DARK_INK or paired_background))
-                    or (light_ink and name.startswith("background"))
-                    or pinned and pinned(name, color))
+                    or (light_ink and name.startswith("background")))
         (keep if required else move).append(part.strip() + ";")
     return "".join(keep), "".join(move)
 
 
 class _Collector(HTMLParser):
-    def __init__(self, html: str, keep: _Keep = None):
+    def __init__(self, html: str):
         super().__init__(convert_charrefs=False)
         self.html = html
-        self.keep = keep
         self.lines = [0]
         for match in re.finditer("\n", html):
             self.lines.append(match.end())
@@ -156,7 +137,7 @@ class _Collector(HTMLParser):
         raw_style = raw[style[2]:style[3]]
         if values.get("style") != raw_style:
             return
-        retained, moved = _split_style(raw_style, protected_table=protected, pinned=self.keep)
+        retained, moved = _split_style(raw_style, protected_table=protected)
         if moved:
             self.groups[moved].append((offset, raw, parsed, retained))
 
@@ -185,11 +166,11 @@ def _rewrite(raw: str, attrs: dict[str, _AttrSpan], kept: str, name: str) -> str
     return raw
 
 
-def compact(html: str, keep: _Keep = None) -> str:
+def compact(html: str) -> str:
     """Use a class only when exact UTF-8 savings beat its rule and wrapper."""
     if not html or not re.search(r"</head\s*>", html, re.I):
         return html
-    parser = _Collector(html, keep)
+    parser = _Collector(html)
     parser.feed(html)
     parser.class_names.update(re.findall(r"\.([zZ]\d+)\b", html))
     replacements = []

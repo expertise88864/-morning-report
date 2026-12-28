@@ -244,7 +244,7 @@ def test_rearranged_news_is_still_remembered_for_the_next_day(tmp_path, linked_b
     shown = "## 八、科技板塊脈動\n" + ITEM + "\n\n## 九、其他類股資訊\n- " + ITEM.replace("2330", "2454") + "\n"
     quotes = {"MACRO": {}, "NEWS_MEMORY": [{"url": "https://x.example/a"}]}
     page = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, shown, "2026-12-22", "每日報")
-    assert page.count('data-item="1"') == 2
+    assert page.count("data-item=1") == 2
     # 模型沒有自己附網址時,由寄出的信裡取回
     text = shown if linked_by_model else shown.replace("(https://x.example/a)", "")
     context = {"text": text, "news": [{"link": "https://x.example/a"}], "date": "2026-12-22", "origin": "legacy_primary"}

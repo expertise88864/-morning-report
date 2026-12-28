@@ -10,6 +10,7 @@ import html as htmllib
 import sys
 
 import bar_gaps
+import mail_charts
 import second_source
 import tw_holidays
 from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
@@ -224,7 +225,8 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
     return ("<h2>市場數字</h2>" + note
             + table(("", "收盤", "1 日", "5 日", "今年"), body, "30%", even=True)
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
-                      for n in ("利率的變化以 bp 表示，1bp＝0.01 個百分點", *notes, second_source.note(quotes)) if n))
+                      for n in ("利率的變化以 bp 表示，1bp＝0.01 個百分點", *notes, second_source.note(quotes)) if n)
+            + mail_charts.position(groups, quotes.get("MARKET_HISTORY") or {}))
 
 
 def prompt_block(quotes: dict) -> str:

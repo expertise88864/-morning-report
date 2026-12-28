@@ -131,18 +131,17 @@ def test_heading_in_css_is_not_a_visible_section_and_card_loss_is_detected():
     assert audit.audit(expected, empty)["missing_sections"] == [ar.SECTION_OTHER]
 
 
-def test_trim_budget_includes_mobile_markup_not_just_the_raw_table(monkeypatch):
+def test_trim_budget_measures_the_finished_mail(monkeypatch):
     from test_golden_faults import _golden_quotes
     monkeypatch.setenv("EMAIL_OVERFLOW_MODE", "trim")
     monkeypatch.setattr(mr, "_RUN_MANIFEST", {})
     monkeypatch.setattr(mr, "_DEGRADED_STEPS", [])
     monkeypatch.setattr(mr, "_render_journals_html",
                         lambda *a, **k: "JOURNAL_SENTINEL" + table(5, 70))
-    # The 2026-12-22 layout is smaller, so the filler grew from 16000 to 18000 characters.
-    # Before the fix, the raw candidate fits 95 KB but becomes 106.8 KB after
-    # adding mobile cell labels. With correct sizing the optional table is cut.
+    # The fixture must exceed 95 KB with the optional table and fit without it
+    # (96.8 KB vs 77.7 KB, 2026-12-28: styles are inline, no mobile cell labels).
     html = mr.render_html(_golden_quotes(), {"error": "fixture"}, {"error": "fixture"},
-                          "## 八、科技板塊脈動\n" + "測" * 18000, "2026-09-06", "每日報")
+                          "## 八、科技板塊脈動\n" + "測" * 24000, "2026-09-06", "每日報")
     assert "JOURNAL_SENTINEL" not in html
     assert len(html.encode("utf-8")) <= 95 * 1024
     assert mr._RUN_MANIFEST["llm"]["email_html"]["html_bytes"] == len(html.encode("utf-8"))
@@ -152,7 +151,7 @@ def test_weekend_and_minimal_renderer_diagnostics_describe_returned_html(monkeyp
     monkeypatch.setattr(mr, "_RUN_MANIFEST", {})
     html = mr.render_weekend_digest_html("2026-09-06", table(), "", "", "", "")
     diag = mr._RUN_MANIFEST["llm"]["email_html"]
-    assert diag["mobile"] == "enhanced" and diag["html_bytes"] == len(html.encode("utf-8"))
+    assert diag["styles"] == "inline" and diag["html_bytes"] == len(html.encode("utf-8"))
     assert diag["gmail_safety_margin_bytes"] == 95 * 1024 - diag["html_bytes"]
     minimal = mr._render_minimal_html({}, {}, {}, "## 九、其他類股資訊\n傳導:A → B。",
                                       "2026-09-06", "每日報")
@@ -185,7 +184,7 @@ def test_production_sized_report_reaches_final_html_without_missing_sectors(monk
                         min(reader_selection.FRONT_LIMIT_TECH, tech))   # 10-29:科技 6、其他 10
     assert diag["chain_counts"][ar.SECTION_OTHER] == {"expected": shown_o, "html": shown_o}
     assert diag["chain_counts"][ar.SECTION_TECH] == {"expected": shown_t, "html": shown_t}
-    assert 'id="morning-mobile"' in html
+    assert "<style" not in html and diag["styles"] == "inline"
     # 2026-10-19 使用者:比照備援 —— 沒有總經段、讀者看不到箭頭與「本報解讀」標籤。
     assert html.index(ar.SECTION_TECH) < html.index(ar.SECTION_OTHER)
     assert ar.SECTION_MACRO not in html

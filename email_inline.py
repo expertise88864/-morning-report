@@ -2,30 +2,50 @@
 
 Gmail 在幾種情況會拿掉整個 `<style>`(iPhone 上用非 Google 帳號開信、展開被剪的信、列印);原本的段距與連結顏色
 都放在裡面,拿掉後段落黏在一起、標題變成藍色。這裡只留行內樣式:和外層相同、會自動繼承的就不再寫一次。
-只改 `style`、`class` 與可省略的引號,不碰文字、網址與標籤順序;標籤沒有成對時放棄,由呼叫端用舊的做法。
+`parse` 與 `dump` 也給 `mail_design` 用。標籤沒有成對就丟 ValueError,由呼叫端寄原本的版本。
 """
 from __future__ import annotations
 
 import re
 
-_SKIP = re.compile(r"<!--.*?-->|<(style|script|title|pre|textarea)\b[^>]*>.*?</\1\s*>", re.S | re.I)
-_TAG = re.compile(r"""<(/?)([A-Za-z][A-Za-z0-9]*)((?:"[^"]*"|'[^']*'|[^'">])*)>""")
-_ATTR = re.compile(r"""\s+([^\s=/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?""")
+_TOKEN = re.compile(r"""<!--.*?-->|<!doctype[^>]*>|<(style|script)\b[^>]*>.*?</\1\s*>|<(/?)([A-Za-z][A-Za-z0-9]*)((?:"[^"]*"|'[^']*'|[^'">])*)>""", re.S | re.I)
+_ATTR = re.compile(r"""\s*([^\s=/>]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?""")
 _VOID = frozenset("br img hr meta link input col wbr".split())
 _INHERIT = frozenset({"color", "font-size", "line-height", "font-weight", "font-variant-numeric", "font-family", "text-align",
                       "white-space", "text-autospace", "letter-spacing", "border-collapse"})
+_BOLD = {"font-size", "font-weight"}
 #: 瀏覽器對這些標籤有自己的預設值,不會沿用外層的
-_OWN = {"a": {"color"}, "b": {"font-weight"}, "strong": {"font-weight"}, "h1": {"font-size", "font-weight"}, "h2": {"font-size", "font-weight"},
-        "h3": {"font-size", "font-weight"}, "h4": {"font-size", "font-weight"}, "th": {"font-weight", "text-align"}, "small": {"font-size"},
-        # 有些閱讀環境的表格不沿用外層的字級與顏色:表格自己寫一次,裡面的格子再沿用
-        "table": {"color", "font-size", "line-height", "font-weight", "text-align"}}
-_RESET = {"font-size": "17px", "line-height": "1.7", "color": "#16202e"}
+_OWN = {"a": {"color"}, "b": {"font-weight"}, "strong": {"font-weight"}, "h1": _BOLD, "h2": _BOLD, "h3": _BOLD, "h4": _BOLD,
+        "th": {"font-weight", "text-align"}, "small": {"font-size"}, "table": {"border-collapse"}}
+#: 有些閱讀環境的表格不沿用外層的字級與顏色:最外層以外的表格自己寫一次,裡面的格子再沿用
+_TABLE = ("font-size", "line-height", "color")
 _BARE = re.compile(r"[^\s\"'=<>`&]+")
-_WEIGHT = {"normal": "400", "bold": "700"}
+_WEIGHT = {"normal": "400", "bold": "700", "600": "700"}
 _ZERO = re.compile(r"(?<![\w.])0px\b")
 
 
-def _declarations(css: str) -> dict:
+class Node:
+    """一個標籤:名稱、屬性、樣式與內容(文字或標籤)。"""
+    __slots__ = ("name", "attrs", "css", "kids")
+
+    def __init__(self, name: str, css=None, kids=(), **attrs):
+        self.name, self.attrs, self.kids = name, {k.rstrip("_").replace("_", "-"): v for k, v in attrs.items()}, list(kids)
+        self.css = declarations(css) if isinstance(css, str) else dict(css or {})
+
+    def tags(self) -> list:
+        return [k for k in self.kids if isinstance(k, Node)]
+
+    def all(self, *names: str) -> list:
+        out = []
+        for kid in self.tags():
+            out += ([kid] if not names or kid.name in names else []) + kid.all(*names)
+        return out
+
+    def text(self) -> str:
+        return "".join(k.text() if isinstance(k, Node) else "" if k.startswith("<") else k for k in self.kids)
+
+
+def declarations(css: str) -> dict:
     out: dict = {}
     for part in re.split(r";(?![^()]*\))", css.replace("&quot;", "'")):
         name, sep, value = part.partition(":")
@@ -34,59 +54,73 @@ def _declarations(css: str) -> dict:
             out.pop(name, None)
             value = _ZERO.sub("0", value.strip())
             out[name] = _WEIGHT.get(value, value) if name == "font-weight" else value
-    return _margins(out)
+    for side, at in (("margin-top", 0), ("margin-bottom", 2)):      # `margin:0 0 8px;margin-top:4px` 併成一個
+        if side in out and "margin" in out and list(out).index(side) > list(out).index("margin"):
+            box = out["margin"].split()
+            box = {1: box * 4, 2: box * 2, 3: [*box, box[1] if len(box) > 1 else "0"]}.get(len(box), box)
+            box[at] = out.pop(side)
+            out["margin"] = " ".join(box[:3] if box[1] == box[3] else box)
+    return out
 
 
-def _margins(css: dict) -> dict:
-    """`margin:0 0 8px;margin-top:4px` 併成一個。"""
-    for side, at in (("margin-top", 0), ("margin-bottom", 2)):
-        if side in css and "margin" in css and list(css).index(side) > list(css).index("margin"):
-            box = css["margin"].split()
-            box = {1: box * 4, 2: box * 2, 3: [*box, box[-2]] if len(box) == 3 else box}.get(len(box), box)
-            box[at] = css.pop(side)
-            css["margin"] = " ".join(box[:3] if box[1] == box[3] else box)
-    return css
+def parse(html: str) -> Node:
+    root, at = Node(""), 0
+    stack = [root]
+    for tag in _TOKEN.finditer(html):
+        if tag.start() > at:
+            stack[-1].kids.append(html[at:tag.start()])
+        at = tag.end()
+        if not tag[3]:                       # 註解、樣式表與文件宣告照原樣
+            stack[-1].kids.append(tag[0])
+            continue
+        name = tag[3].lower()
+        if stack[-1].name == "li" and (name == "li" and not tag[2] or tag[2] and name in ("ul", "ol")):
+            stack.pop()                      # `</li>` 可以省略
+        if tag[2]:
+            if stack[-1].name != name:
+                raise ValueError(f"unbalanced:{name} in {stack[-1].name}")
+            stack.pop()
+            continue
+        node = Node(name)
+        for key, value in _ATTR.findall(tag[4]):
+            value = value[1:-1] if value[:1] in "\"'" else value
+            if key.lower() == "style":
+                node.css = declarations(value)
+            elif key.lower() != "class":
+                node.attrs[key.lower()] = value
+        stack[-1].kids.append(node)
+        if name not in _VOID:
+            stack.append(node)
+    if len(stack) != 1:
+        raise ValueError(f"unclosed:{stack[-1].name}")
+    root.kids.append(html[at:])
+    return root
 
 
 def _quote(value: str) -> str:
-    return value if _BARE.fullmatch(value) and not value.endswith("/") else f'"{value}"' if '"' not in value else f"'{value}'"
+    return value if _BARE.fullmatch(value) and not value.endswith("/") else f"'{value}'" if '"' in value else f'"{value}"'
+
+
+def dump(node, around=None, tables: int = 0) -> str:
+    """寫回 HTML;和外層相同的樣式不寫。"""
+    if not isinstance(node, Node):
+        return node
+    around = {k: v for k, v in (around or {"font-weight": "400"}).items() if k not in _OWN.get(node.name, ())}
+    css = dict(node.css)
+    if node.name == "table":
+        tables += 1
+        if tables > 2:                       # 前兩層是整封信的外框
+            css = {**{k: around.pop(k) for k in _TABLE if k in around}, **css}
+    inside = {**around, **{k: v for k, v in css.items() if k in _INHERIT}}
+    body = "".join(dump(k, inside, tables) for k in node.kids)
+    if not node.name:
+        return body
+    style = ";".join(f"{k}:{v}" for k, v in css.items() if k not in _INHERIT or around.get(k) != v)
+    attrs = "".join(f" {k}={_quote(str(v))}" if str(v) else f" {k}" for k, v in node.attrs.items())
+    return (f"<{node.name}{attrs}" + (f" style={_quote(style)}" if style else "") + ">"
+            + ("" if node.name in _VOID else f"{body}</{node.name}>"))
 
 
 def apply(html: str) -> str:
-    """回全部寫在行內的版本;標籤不成對就丟出 ValueError。"""
-    html = re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.S | re.I)
-    kept: list[str] = []
-
-    def hold(match):
-        kept.append(match[0])
-        return f"\x00{len(kept) - 1}\x00"
-    html = _SKIP.sub(hold, html)
-    stack: list[tuple[str, dict]] = [("", {"font-weight": "400"})]
-    out, at = [], 0
-    for tag in _TAG.finditer(html):
-        out.append(html[at:tag.start()])
-        at, name = tag.end(), tag[2].lower()
-        if (name == "li" and not tag[1] or tag[1] and name in ("ul", "ol")) and stack[-1][0] == "li":
-            stack.pop()                  # `</li>` 可以省略(精簡時會拿掉)
-        if tag[1]:
-            if stack[-1][0] != name:
-                raise ValueError(f"unbalanced:{name} in {stack[-1][0]} at {tag.start()}")
-            stack.pop()
-            out.append(tag[0])
-            continue
-        attrs = [(m[1].lower(), (m[2] or "").strip("\"'") if m[2] else None) for m in _ATTR.finditer(tag[3])]
-        css = _declarations(next((v for k, v in attrs if k == "style" and v), ""))
-        around = {k: v for k, v in stack[-1][1].items() if k not in _OWN.get(name, ())}
-        if name == "table":              # 表格重寫外層的字級、行高與顏色,格子才沿用得到
-            for key, value in _RESET.items():
-                css.setdefault(key, stack[-1][1].get(key, value))
-        inside = {**around, **{k: v for k, v in css.items() if k in _INHERIT}}
-        css = {k: v for k, v in css.items() if k not in _INHERIT or around.get(k) != v}
-        style = ";".join(f"{k}:{v}" for k, v in css.items())
-        text = "".join(f" {k}" if v is None else f" {k}={_quote(v)}" for k, v in attrs if k not in ("style", "class"))
-        out.append(f"<{name}{text}" + (f" style={_quote(style)}" if style else "") + ">")
-        if name not in _VOID and not tag[3].rstrip().endswith("/"):
-            stack.append((name, inside))
-    if len(stack) != 1:
-        raise ValueError(f"unclosed:{stack[-1][0]}")
-    return re.sub("\x00(\\d+)\x00", lambda m: kept[int(m[1])], "".join(out) + html[at:])
+    """樣式表拿掉、每個標籤只留需要的行內樣式;文字、網址與順序不變。"""
+    return dump(parse(re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.S | re.I)))

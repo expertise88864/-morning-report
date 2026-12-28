@@ -52,9 +52,10 @@ def display_pass(html: str) -> str:
     補「把握」與「未核實」的說明。失敗就寄原信。"""
     try:
         import brief_blocks
+        import mail_design
         out = brief_blocks.plain_headings(str(html or ""))   # 2026-12-22 新版:隱藏過的段落讓編號跳號,標題改不編號
         out = out.replace("新聞清單", "新聞")
-        return _TECH_H.sub(lambda m: m[1] + _GRADE_NOTE, out, count=1)
+        return mail_design.apply(_TECH_H.sub(lambda m: m[1] + _GRADE_NOTE, out, count=1))
     except Exception as exc:  # noqa: BLE001 - 晨報不可斷
         print(f"::warning::display_pass_failed:{type(exc).__name__}", flush=True)
         return html

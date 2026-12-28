@@ -1662,7 +1662,7 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _STYLE_ATTR_RE = re.compile(r"""\sstyle=(['"])(.*?)\1""", re.S)
 
 
-def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES, keep=None) -> str:
+def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES) -> str:
     """把重複的 inline style 收斂成 `<style>` 裡的 class(批#103)。
 
     2026-08-01 實測:一封信 106.8 KB,其中 **55.3 KB(52%)是 inline style
@@ -1676,7 +1676,6 @@ def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES, keep
     它是純字串重寫、可以逐元素驗證等價,而散在各處的改動沒辦法。
 
     只重寫標籤內的 `style=` 屬性;可見文字裡剛好出現同樣字元的地方不會被碰到。
-    `keep(名稱, 值)` 回 True 的宣告也留在行內(結構用的樣式,見 `email_style_dictionary.structural`)。
     """
     if not html or "<head>" not in html:
         return html
@@ -1693,8 +1692,7 @@ def compact_inline_styles(html: str, min_uses: int = _STYLE_CLASS_MIN_USES, keep
     def retained(value):
         return "".join(p.strip() + ";" for p in value.split(";")
                        if p.partition(":")[0].strip().lower() in
-                       {"font-size", "text-align", "line-height"}
-                       or keep and keep(p.partition(":")[0].strip().lower(), p.partition(":")[2].strip().lower()))
+                       {"font-size", "text-align", "line-height"})
 
     worth = sorted((v for v, n in counts.items() if n >= min_uses),
                    key=lambda v: (-len(v) * counts[v], v))

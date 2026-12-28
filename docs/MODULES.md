@@ -310,6 +310,10 @@ HTML 元件、手機閱讀與信件大小。
 | [`email_mobile`](../email_mobile.py) | 手機窄螢幕的閱讀加強;原始內容完整保留 |
 | [`email_markup`](../email_markup.py) | 移除 HTML 排版用的多餘空白;不刪減內容、不改樣式 |
 | [`email_size`](../email_size.py) | 信件超過約 100KB 那天才精簡體育快訊 |
+| [`email_inline`](../email_inline.py) | 信件樣式全部寫在行內,靠繼承省大小 |
+| [`mail_design`](../mail_design.py) | 寄出去的那一份套上手機閱讀版型 |
+| [`mail_charts`](../mail_charts.py) | 信裡的兩張小圖:一年裡的位置、漲跌家數 |
+| [`link_shorten`](../link_shorten.py) | 寄信前把還留著的 Google 新聞轉址換成原文網址 |
 | [`email_style_dictionary`](../email_style_dictionary.py) | 把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積 |
 | [`email_syntax_compact`](../email_syntax_compact.py) | 寄出前最後一道 HTML 語法精簡,做法保守、不動內容 |
 | [`email_content_audit`](../email_content_audit.py) | 直接檢查最後寄出的 HTML 內容是否齊全,不只看模型或 Markdown 階段的計數 |

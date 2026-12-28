@@ -126,8 +126,8 @@ _FIGURE = r"[+-]?\d+(?:,\d{3}(?!\d))*(?:\.\d+)?"
 _TOKEN = re.compile(_FIGURE + r"|[^\W\d_]")
 _DATED = re.compile(r"\d{4}-\d{1,2}-\d{1,2}|\d+(?:\s*[年月日時分](?!增|減)|[/:]\d+)+")
 #: 只認整個漲跌詞,不認單字:「高通」的高、「多家」的多都不是方向(外審 PR #137)
-_MOVE = re.compile(r"(?P<d>跌|減|降|下滑|走低|走弱|回落|重挫|賣超|淨賣|淨空|空單|負|萎縮|縮小|縮減|衰退|低於)|"
-                   rf"(?P<u>漲|增|升|走高|走強|反彈|買超|淨買|淨多|多單|擴大|成長|高於)|(?P<n>{_FIGURE})")
+_MOVE = re.compile(r"(?P<d>跌|減|降|下滑|[收走]低|走弱|收黑|回落|重挫|賣超|淨賣|淨空|空單|負|萎縮|縮小|縮減|衰退|低於)|"
+                   rf"(?P<u>漲|增|升|[收走]高|走強|收紅|反彈|買超|淨買|淨多|多單|擴大|成長|高於)|(?P<n>{_FIGURE})")
 
 
 def _half(text: str) -> str:
@@ -166,16 +166,16 @@ def _spans(quote: str, sources: str) -> str:
 
 
 def _same_direction(new: str, said: str, sources: str, old: str) -> bool:
-    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。原句沒提到的數字,方向要和舊句相同。"""
+    """原句寫 -0.90%,改好的句子不可以變成 +0.90% 或「上漲 0.90%」;反過來也一樣。原句沒提到的數字,方向要和舊句相同。
+    資料有正負號而新句看不出方向時也不改:保留原句比猜對方向安全(外審 PR #137 第三輪)。"""
     quoted, exact, before = _signs(said), _signs(_spans(said, sources)), _signs(old)
     for number, wrote in _signs(new).items():
         known = {s for s in exact.get(number, set()) if s in ("+", "-")} or (quoted if number in quoted else before).get(number, set()) - {""}
         if len(known) != 1:
             continue
-        sign = next(iter(known))
-        for mine in wrote:
-            if sign == "-" and mine not in ("-", "d") or sign == "+" and mine in ("-", "d") or sign == "d" and mine in ("+", "u") or sign == "u" and mine in ("-", "d"):
-                return False
+        fits = {"-", "d"} if known & {"-", "d"} else {"+", "u"}
+        if not wrote <= fits | ({""} if known & {"d", "u"} else set()):      # 「投信買超 134 張」→「投信只有 134 張」沒有改方向
+            return False
     return True
 
 

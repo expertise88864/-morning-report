@@ -11696,8 +11696,9 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
             f"⚠ {_us_session.status_text(us_hol)}:US 最新收盤 = {us_hol.get('actual_date')}"
             f"({us_hol.get('actual_weekday')}),距今日預期 US 交易日"
             f" {us_hol.get('expected_session_date') or us_hol.get('expected_date')}。\n"
-            f"→ 資料延遲不可寫成休市。信上只寫「美股某日休市，最近一次收盤是某日」，不可寫「新鮮度」「stale」「只信台股本地訊號」這類內部用語。\n"
-            f"→ 立場評分中所有美股維度**必須給 0 分並標 [stale]**(見 R13 鐵律),信心等級強制改「低」。"
+            + ("→ 信上只寫「美股某日休市，最近一次收盤是某日」" if us_hol.get("detected") else "→ 這不是休市，是資料還沒更新：信上只寫「美股行情還沒更新，最近一次收盤是某日」")
+            + "，不可寫「新鮮度」「stale」「只信台股本地訊號」這類內部用語。\n"
+            "→ 立場評分中所有美股維度**必須給 0 分並標 [stale]**(見 R13 鐵律),信心等級強制改「低」。"
         )
     else:
         us_holiday_block = "（美股基準行情日期驗證通過；其他來源仍須依各自日期與資料品質判讀。）"
@@ -11968,7 +11969,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【夜盤台指期（Task B，最直接領先指標）】
 {night_block}
-※ 夜盤交易 14:45 - 翌日 05:00。上面的交易時間是今天清晨剛收時，才是大盤開盤方向的最強訊號；隔了週末或休市，之後的消息它沒有反映。
+※ 上面的交易時間是今天清晨剛收時，才是大盤開盤方向的最強訊號；隔了週末或休市，之後的消息它沒有反映。
 
 【加權指數預測（Task A，美股訊號重縮放 + 夜盤台指期）】
 {taiex_pred_block}

@@ -5,6 +5,7 @@ import sys
 from bs4 import BeautifulSoup
 
 import fallback_recap as fr
+import plain_terms
 from brief_blocks import reading
 from render_utils import _md_to_html
 
@@ -43,7 +44,7 @@ def _plain(html):
     soup = BeautifulSoup(html, 'html.parser')
     for node in soup(['script', 'style', 'head']):
         node.decompose()
-    return re.sub(r'\s+', '', soup.get_text())
+    return re.sub(r'\s+', '', plain_terms.strip(soup.get_text()))   # 信裡補了名詞白話(12-28),模型原文沒有
 
 
 def prompt_section(quotes, sanitize):

@@ -21,6 +21,7 @@ prompt SHA 與 `tests/test_contract_snapshots.py` 的行為雜湊都沒有變 �
 混進日期或筆數就永遠打不中快取(見 `test_the_stable_prefix_carries_no_daily_values`)。
 """
 from __future__ import annotations
+from cause_rule import WRITING as CAUSE_WRITING
 from news_impact import WRITING as NEWS_IMPACT_WRITING
 from finance_editorial import WRITING as FINANCE_WRITING
 from reader_fact_labels import WRITING as FACT_WRITING
@@ -240,7 +241,7 @@ beta 係數、樣本數、`method` 欄位、「資料不足退回簡化版」這
 **輸出的第一行必須就是下面這個標題**。標題之前**不得**有任何問候語、日期行、預測附註或前言(2026-09-03 使用者:「早安,交易日…2330 預測:…採簡化版,僅供參考」整段刪除)—— 那些不是分析,而且 R18 早就禁止內部試算進信。Python 端會把第一個標題之前的文字整段丟掉,寫了也不會進信。
 
 ## 七、昨夜三大重點
-**恰好 3 則,照最後「版面定案」的標籤格式寫:前兩則寫完整,第三則寫短**(2026-12-25 使用者選定的樣張)。「發生什麼」第一句寫今天的新事實,有前情時放第二句(R16)。
+**照最後「版面定案」的標籤格式寫 3 則,每則都寫滿五個標籤**(2026-12-25 樣張;第三則也寫滿是 2026-12-28 使用者同意)。「發生什麼」第一句寫今天的新事實,有前情時放第二句(R16)。
 
 **每則都要回答三件事**(2026-11-02 使用者:「文字都少少一段而已」):
 ① 發生什麼 + 關鍵數字 + 來源;② 為什麼重要(這件事改變了什麼);
@@ -332,7 +333,7 @@ QQQ／ADR 漲等等),我要的是真正國際上昨夜三大發生的重大事�
 若清單指出未提供可核實時間的事件，照實說明日曆涵蓋限制；不得改寫成「無重大事件」。
 七天行事曆或新聞提到的事件若只有「盤後／收盤」等時間，列為時間待確認，
 不可自訂時刻塞進精確 48 小時情境，也不可因未入清單就宣稱不存在。"""
-LEGACY_RULES += NEWS_IMPACT_WRITING
+LEGACY_RULES += NEWS_IMPACT_WRITING + CAUSE_WRITING
 LEGACY_RULES += FINANCE_WRITING
 LEGACY_RULES += FACT_WRITING
 LEGACY_RULES += EDITORIAL_WRITING
@@ -397,6 +398,6 @@ LUNA_WRITING = """# 寫作
 - 不得描述你的推理過程或思考步驟。要的是結論與它的證據，不是自述。
 - 不得為了湊滿欄位而編造內容。沒有就給空陣列，並在 `data_gaps` 說明。
 - 不得把外文標題原封不動貼進輸出，也不得只丟一串數字就當成分析。"""
-LUNA_WRITING += NEWS_IMPACT_WRITING
+LUNA_WRITING += NEWS_IMPACT_WRITING + CAUSE_WRITING
 LUNA_WRITING += FINANCE_WRITING
 LUNA_WRITING += FACT_WRITING

@@ -53,11 +53,11 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "reader_price_causality_guard conclusion_guard figure_guard record_words stance_authority stance_score_alignment stance_score_claims "
      "quality_rejection_detail llm_postprocess"),
     ("9. 觀察點與備援延續", "昨天說要觀察的事,今天有沒有交代。",
-     "call_ledger data_watch legacy_watch watch_assessment watch_expiry fallback_delivered fallback_recap fallback_recap_runtime "
+     "call_ledger news_corrections data_watch legacy_watch watch_assessment watch_expiry fallback_delivered fallback_recap fallback_recap_runtime "
      "fallback_watch_gap"),
     ("10. 給讀者的文字整理", "標題、排序、用語與來源連結;不改證據、不改分數。",
      "analysis_render analysis_render_depth card_curation editorial_priority reader_editorial reader_fact_labels "
-     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read prose_lint one_event ahead econ_dates base_rates podcast_card weather_card market_table period_card outlook_2027 tsmc_day cpi_day fed_day big_day revenue_table forecast_review report_polish report_tidy news_heading industry_class "
+     "reader_prose reader_revision reader_selection brief_theme brief_blocks deep_read prose_lint cause_rule plain_terms one_event ahead econ_dates base_rates podcast_card weather_card market_table period_card outlook_2027 tsmc_day cpi_day fed_day big_day revenue_table forecast_review report_polish report_tidy news_heading industry_class "
      "company_profiles econ_terms sector_readout top5_readout content_overlap source_link_policy source_placement "
      "session_wording traditional_guard prose_join weekend_quality journal_selection weather_dedupe weather_cwa"),
     ("11. Email 版面", "HTML 元件、手機閱讀與信件大小。",

@@ -302,6 +302,9 @@ MODULE_CEILINGS = {
     "news_research_runtime.py": 250,
     "week_review.py": 295,   # 日期規則、讀者用語與「標題：內文」格式(2026-12-27);前值 260
     "call_ledger.py": 420,   # 判斷記下來、隔天用收盤價對答案(2026-12-27)
+    "plain_terms.py": 85,   # 名詞第一次出現補白話(2026-12-28)
+    "news_corrections.py": 80,   # 新聞寫錯時公開更正,只由人登錄(2026-12-28)
+    "cause_rule.py": 50,   # 漲跌原因要寫是誰說的(2026-12-28)
     "index_drivers.py": 115,   # 誰推動指數與櫃買(2026-12-28)
     "market_rules.py": 70,   # 平盤以下能不能放空(2026-12-28)
     "nowcast.py": 105,   # 克里夫蘭聯準銀行的通膨即時估計(2026-12-28)

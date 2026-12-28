@@ -174,7 +174,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, market_table as _mt   # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read, econ_dates, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
@@ -22111,7 +22111,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
     # 七段照標籤寫時排成深度解讀與一分鐘版的三件事;沒照格式寫就留在下面,照一般段落顯示。
-    analysis_for_render, _top = deep_read.take(analysis_for_render)
+    analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
     summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
     quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
     _trusted = collected_urls(quotes)
@@ -24792,6 +24792,7 @@ def _phase_events_and_models(ctx) -> None:
     quotes["MARKET_RULES"] = _rules.load(_http_get, quotes, str(target_session_date or ""))
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
     _judged.look_back(quotes, now_tpe, _http_get)   # 上一封的判斷與預告的數據對答案(12-27)
+    news_corrections.attach(quotes["CALL_REVIEW"], now_tpe.date().isoformat(), EMAIL_ARCHIVE_DIR, quotes.get("HISTORY"))
     quotes["NOWCAST"] = _nowcast.load(_http_get, quotes, now_tpe, _data_watch.upcoming(quotes, now_tpe))   # 通膨公布前後才讀
     quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,

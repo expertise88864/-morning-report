@@ -234,6 +234,7 @@
 | 模組 | 負責什麼 |
 |---|---|
 | [`call_ledger`](../call_ledger.py) | 判斷帳本:記住每天信上的兩個判斷,到期前用收盤價對答案,看錯就在下一封的前段寫「看錯了」和原因 |
+| [`news_corrections`](../news_corrections.py) | 新聞寫錯時公開更正 |
 | [`data_watch`](../data_watch.py) | 重大美國數據:公布前一定列出三種情況,公布後隔天一定對照結果 |
 | [`legacy_watch`](../legacy_watch.py) | 備援路徑的觀察點跨日追蹤 |
 | [`watch_assessment`](../watch_assessment.py) | 觀察點檢討不完整時的保守顯示方式,共用且不改 state |
@@ -262,6 +263,8 @@
 | [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的手機排版 |
 | [`deep_read`](../deep_read.py) | 深度解讀與一分鐘版 |
 | [`prose_lint`](../prose_lint.py) | 文風與「還沒完成寫成完成」的檢查 |
+| [`cause_rule`](../cause_rule.py) | 漲跌的原因要寫出是誰說的 |
+| [`plain_terms`](../plain_terms.py) | 專有名詞第一次出現時,由程式補一句固定的白話 |
 | [`one_event`](../one_event.py) | 同一件事全信只寫一次、每則不過長 |
 | [`ahead`](../ahead.py) | 接下來的日子:未來三週的行事曆 |
 | [`econ_dates`](../econ_dates.py) | 未來三週的美國與台灣重要經濟數據:公布日與前值 |

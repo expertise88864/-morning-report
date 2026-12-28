@@ -18,6 +18,7 @@ import re
 
 import brief_blocks as bb
 import data_watch
+import news_corrections
 from brief_theme import NAVY, SUB
 
 #: 鍵 → (顯示名, 認得的寫法, 單位, 價位的最小刻度)。鍵與 `MARKET_HISTORY` 相同。
@@ -260,7 +261,8 @@ def said(quotes: dict, headline: str, today_calls: list, now: dt.datetime) -> di
     """這封信要存進歷史、給下一封對照的內容。"""
     try:
         return {"headline": _plain(headline)[:80], "calls": carried(quotes.get("CALL_REVIEW") or {}, today_calls) + today_calls,
-                "data_watch": data_watch.remember(quotes, now)}
+                "data_watch": data_watch.remember(quotes, now), "terms": quotes.get("TERMS_TOLD") or [],
+                "corrected": [f["key"] for f in (quotes.get("CALL_REVIEW") or {}).get("news_fixes") or []]}
     except Exception as exc:  # noqa: BLE001 - 記不住也要能寄信
         print(f"::warning::call_said_failed:{type(exc).__name__}", flush=True)
         return {}
@@ -339,6 +341,9 @@ def prompt_block(quotes: dict, clean) -> str:
                            "不辯解也不道歉;事件條件就寫今天的新聞顯示發生了沒有。今天的判斷和上次方向不同時,在根據裡寫是哪個新證據改變看法。")
         for fix in (quotes.get("CALL_REVIEW") or {}).get("fixes") or []:
             parts.append("【更正（程式會印在信的前段,正文用正確的數字）】" + _fix(fix))
+        told = [clean(news_corrections.text(f), 160) for f in (quotes.get("CALL_REVIEW") or {}).get("news_fixes") or []]
+        if told:
+            parts.append("【更正（程式會印在信的前段,正文不可再寫錯）】\n" + _quoted(told))
         table = _menu(quotes, today)
         if table:
             parts.append("【看錯條件可用的價位（由過去一年的波動算出,五個交易日內有機會發生;請在範圍內挑,太遠或已經成立的會被程式換掉）】\n" + table)
@@ -398,7 +403,8 @@ def front(result: dict | None, reasons: dict) -> str:
     """信的前段:看錯的判斷與更正。沒有就什麼都不印。"""
     result = result or {}
     wrong = [c for c in result.get("calls") or [] if c["status"] == "wrong"][:MAX_WRONG]
-    fixes = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 12px;">{htmllib.escape(_fix(f))}</div>' for f in result.get("fixes") or [])
+    told = [_fix(f) for f in result.get("fixes") or []] + [news_corrections.text(f) for f in result.get("news_fixes") or []]
+    fixes = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 12px;">{htmllib.escape(t)}</div>' for t in told)
     return _box("上次看錯了", "".join(_line(c, reasons) for c in wrong)) + _box("更正", fixes)
 
 

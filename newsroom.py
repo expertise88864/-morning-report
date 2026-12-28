@@ -19,6 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import brief_blocks
+import cause_rule
 import deep_read
 import legacy_evidence as _lev
 import one_event
@@ -41,7 +42,7 @@ _HEAD = re.compile(rf"(?m)^#{{1,3}}\s*(?=({_CN})、|昨日觀察點回顧|觀察
 _UNIT = re.compile(r"^\s*【(\d{1,3})】\s*", re.M)
 
 ORDER = ("七", "七之二", "七之三", "七之四", "八", "九", "十", "昨日觀察點回顧", "觀察觸發點", "十一", "十二")
-NEED = {"七": 3, "七之二": 3, "八": 3, "九": 3}   # 少於這個則數就不是一封完整的信
+NEED = {"七": 2, "七之二": 3, "八": 3, "九": 3}   # 少於這個則數就不是一封完整的信
 MOST = {"七": 3, "七之二": 8, "八": 7, "九": 10, "十": 3}
 DESKS = (("七",), ("七之二",), ("八",), ("九",), ("十", "七之三", "七之四", "昨日觀察點回顧", "觀察觸發點"))
 POLISHED = ("七", "七之二", "七之四", "八", "九", "十")
@@ -114,7 +115,7 @@ PLAN = """
 選題｜九｜航運｜全球：…｜[N41]｜…
 選題｜十｜…｜[N52]｜…
 
-則數:七恰好 3 則(最重要的在前)、七之二 6～8 則、八 5～6 則、九 8～10 則且至少 6 個產業、十 0～2 則。
+則數:七 3 則(最重要的在前;連假後找不到第三件有新事實的事才 2 則)、七之二 6～8 則、八 5～6 則、九 8～10 則且至少 6 個產業、十 0～2 則。
 「七」的每一則後面都接一行「看法」,第一欄照抄那一則的第一個編號。反駁的事實要在新聞清單裡找,可以是別家報導;整份清單都沒有,那兩欄就寫「無」。
 素材不夠就少選,不要湊數。編號照抄新聞前面的 [N編號],同一件事有多家報導就都列出來,最多 4 個。
 """
@@ -530,7 +531,7 @@ class Desk:
             title = re.match(r"\s*(?:[-*]\s+)?(?:【[^】]*】\s*)?\*\*(.+?)\*\*", unit)
             if name in ("七之二", "八", "九", "十") and title and brief_blocks.name_only(title[1]):
                 issues.setdefault(number, []).append("標題只寫了名稱,改成寫出發生什麼變化(25 字內)")
-            for wrong in self._style(name, unit, number):
+            for wrong in self._style(name, unit):
                 issues.setdefault(number, []).append(wrong)
         for number, notes in _repeats(units).items():
             issues.setdefault(number, []).extend(notes)
@@ -563,14 +564,14 @@ class Desk:
             out[name] = head + "\n" + ("\n" if name in ("七", "七之四") else "\n\n").join(rows)
         return out
 
-    def _style(self, name: str, unit: str, number: int) -> list:
+    def _style(self, name: str, unit: str) -> list:
         """程式看得出來的寫法問題;每則最多三句,才不會蓋過事實問題。"""
         top = name == "七"
         title = re.search(r"重點[^｜|]{0,3}[｜|]([^｜|\n]+)" if top else r"\*\*(.+?)\*\*", unit)
         body = _ID.sub("", unit[title.end():] if title else unit)
-        gaps = [f"缺「{x}」這一格" for x in deep_read.LABELS if x not in _labels(unit)] if top and number <= 2 else []
+        gaps = [f"缺「{x}」這一格" for x in deep_read.LABELS if x not in _labels(unit)] if top else []
         told = " ".join(self._describe(i) for i in dict.fromkeys(_ID.findall(unit)) if _lev.known(i))
-        return [*prose_lint.unfinished(title[1].strip() if title else "", body, told), *gaps, *prose_lint.notes(unit)][:3]
+        return [*prose_lint.unfinished(title[1].strip() if title else "", body, told), *gaps, *cause_rule.notes(unit), *prose_lint.notes(unit)][:3]
 
     def choose(self, current: str, usable: bool = True) -> str:
         """等流程跑完,驗收後回要寄的那一份;`usable` 是現行版有沒有寫成。"""

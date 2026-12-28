@@ -15,6 +15,7 @@ import re
 from brief_blocks import name_only
 from brief_theme import DOWN, FONT, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
+import mail_figures
 import mail_spec
 import mail_tables
 from mail_spec import AMBER, HEAD_PX, ITEM_PX, TINT, WARM
@@ -619,7 +620,7 @@ def _checked(name: str, blocks: list, today: str, later: list) -> list:
     return before
 
 
-def restyle(root: Node) -> Node:
+def restyle(root: Node, figures: dict | None = None) -> Node:
     cell = next(n for n in root.all("td") if n.attrs.get("lang"))
     written = _letters([cell])
     flat, sections, front = _flat(cell), [], []
@@ -652,6 +653,7 @@ def restyle(root: Node) -> Node:
     _tables(cell)
     mail_spec.run(cell)
     mail_tidy.run(root, cell)
+    mail_figures.place(root, cell, figures)
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
     return root
 
@@ -673,12 +675,12 @@ def _tables(cell: Node) -> None:
     cell.kids = mail_tables.accuracy(out)
 
 
-def apply(html: str) -> str:
+def apply(html: str, figures: dict | None = None) -> str:
     """寄出前最後一步;不是這種版面(沒有信頭標記)或出任何錯都回原信。"""
     if "data-brief" not in html:
         return html
     try:
-        out = dump(restyle(parse(re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.S | re.I))))
+        out = dump(restyle(parse(re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.S | re.I)), figures))
         return mail_tidy.fit(re.sub(r"\s*\n\s*", "\n", out))
     except Exception as exc:  # noqa: BLE001 - 版面不可讓晨報斷
         print(f"::warning::mail_design_failed:{type(exc).__name__}", flush=True)

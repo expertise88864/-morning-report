@@ -47,7 +47,7 @@ _GRADE_NOTE = ('<div style="font-size:13px;line-height:1.6;color:#5b6675;margin:
 _TECH_H = re.compile(r"(<h[1-6]\b[^>]*>\s*科技(?:板塊脈動)?(?:(?!</h[1-6]>).)*</h[1-6]>)", re.S)
 
 
-def display_pass(html: str) -> str:
+def display_pass(html: str, figures: dict | None = None) -> str:
     """只用在寄出去的那份(存檔與跨日回顧靠內部段落名,外審 PR #41):標題去掉編號、換掉寫稿用語、
     補「把握」與「未核實」的說明。失敗就寄原信。"""
     try:
@@ -55,7 +55,7 @@ def display_pass(html: str) -> str:
         import mail_design
         out = brief_blocks.plain_headings(str(html or ""))   # 2026-12-22 新版:隱藏過的段落讓編號跳號,標題改不編號
         out = out.replace("新聞清單", "新聞")
-        return mail_design.apply(_TECH_H.sub(lambda m: m[1] + _GRADE_NOTE, out, count=1))
+        return mail_design.apply(_TECH_H.sub(lambda m: m[1] + _GRADE_NOTE, out, count=1), figures)
     except Exception as exc:  # noqa: BLE001 - 晨報不可斷
         print(f"::warning::display_pass_failed:{type(exc).__name__}", flush=True)
         return html

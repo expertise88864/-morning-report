@@ -39,7 +39,7 @@ def measure(history: list | None, pct: float | None) -> dict:
         if len(picked) >= MIN_SAMPLES:
             result = [m for _, m in picked]
             return {"level": level, "up": pct > 0, "n": len(result), "since": picked[0][0],
-                    "rises": sum(m > 0 for m in result), "median": statistics.median(result), "worst": min(result),
+                    "rises": sum(m > 0 for m in result), "moves": result, "median": statistics.median(result), "worst": min(result),
                     "usual": round(sum(m > 0 for _, m in moves) / len(moves) * 100)}
     return {}
 

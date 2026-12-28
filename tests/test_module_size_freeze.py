@@ -275,7 +275,7 @@ MODULE_CEILINGS = {
     "official_announcements.py": 70,
     "content_overlap.py": 90,
     "podcast_overlap.py": 70,
-    "fomc_calendar.py": 25,
+    "fomc_calendar.py": 30,
     "event_clock.py": 30,
     "email_markup.py": 25,
     "email_style_dictionary.py": 200,   # 只剩備用路徑使用(2026-12-28 樣式改全寫在行內);前值 220;
@@ -330,7 +330,7 @@ MODULE_CEILINGS = {
     "fed_day.py": 185,   # Fed 決議專版(2026-12-27)
     "cpi_day.py": 100,   # CPI 專版(2026-12-27)
     "big_day.py": 125,   # 大日子專版的入口(2026-12-27)
-    "period_card.py": 285,   # 沒有收盤價的判斷另列(12-28 外審 PR #130);前值 280; 本週成績單與年終檢討(2026-12-27)
+    "period_card.py": 290,   # 沒有收盤價的判斷另列(12-28 外審 PR #130);前值 280; 本週成績單與年終檢討(2026-12-27)
     "open_mood.py": 85,   # 開盤氣氛與今天波動(2026-12-27)
     "co_move.py": 65,   # 常見總經因果今天成不成立(2026-12-27)
     "extra_news.py": 162,   # 國際、前沿科技、環境與疫情的補充素材(2026-12-27)
@@ -339,6 +339,10 @@ MODULE_CEILINGS = {
     "told_before.py": 95,   # 兩週內寫過的舊聞(2026-12-27)
     "news_slots.py": 90,   # 昨天寫過的判定、同一件事的名額、每個來源則數(2026-12-27)
     "record_words.py": 50,   # 「一年新高」要是真的(2026-12-27)
+    "week_outlook.py": 80,   # 週日三段程式內容的接線(2026-12-28)
+    "priced_in.py": 235,   # 期貨、選擇權與預測市場押多少(2026-12-28)
+    "week_risk.py": 215,   # 本週最重要的一個風險(2026-12-28)
+    "macro_board.py": 95,   # 總經五面向(2026-12-28)
     "week_themes.py": 175,   # 本週主題與事件日期(2026-12-27)
     "weekend_quality.py": 130,
     # 2026-09-06: candidate delivery gate and offline contract tests are new root

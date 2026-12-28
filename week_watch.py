@@ -62,9 +62,18 @@ def ladder(get, series: str, month: dt.date) -> list:
             rows.append((float(m["floor_strike"]), (bid + ask) / 2))
             volume += float(m.get("volume_fp") or 0)
     rows.sort()
-    # 門檻越高機率要越低;只有兩端沒人交易的地方(不到一成、超過九成)容許報價跳動
-    falling = all(b[1] <= a[1] or b[1] < .1 or a[1] > .9 for a, b in zip(rows, rows[1:]))
-    return rows if volume >= FEW and len(rows) >= 4 and falling and rows[0][1] > .5 > rows[-1][1] else []
+    # 門檻越高機率要越低。反過來超過 3 個百分點的整題不用;更小的報價跳動,只留中間仍然遞減的那一段
+    if volume < FEW or any(b[1] - a[1] > .03 for a, b in zip(rows, rows[1:])):
+        return []
+    cross = [i for i, (a, b) in enumerate(zip(rows, rows[1:])) if a[1] >= .5 > b[1]]
+    if len(cross) != 1:
+        return []
+    first, last = cross[0], cross[0] + 1
+    while first and rows[first - 1][1] >= rows[first][1]:
+        first -= 1
+    while last + 1 < len(rows) and rows[last + 1][1] <= rows[last][1]:
+        last += 1
+    return rows[first:last + 1] if last - first >= 3 else []
 
 
 def middle(rows: list, rounded: bool) -> float | None:
@@ -102,10 +111,11 @@ def _jobs(get, when: dt.datetime, upcoming: list) -> dict:
     bet = f"預測市場押約 {_wan(round(middle(rows, False) / 1e4))} 萬人" + (f"、失業率 {rate:.1f}%" if rate is not None else "") if rows else ""
     if rows:
         low, high = min(rows, key=lambda r: abs(r[1] - .7)), min(rows, key=lambda r: abs(r[1] - .3))
-        lo, hi, (strong, soft) = low[0] / 1e4, high[0] / 1e4, data_watch._MOVES["growth"]
+        # 市場賭的是「高於 2.5 萬」;官方以 0.1 萬人為單位公布,所以中間那格從 2.6 萬起,三格不重疊
+        lo, hi, (strong, soft) = round(low[0] / 1e4 + .1, 1), high[0] / 1e4, data_watch._MOVES["growth"]
         if lo < hi:
             item |= {"scenes": [(f"高於 {_wan(hi)} 萬", _odds(high[1]), strong[1]), (f"{_wan(lo)}～{_wan(hi)} 萬", _odds(low[1] - high[1]), "影響有限，回到原本的主線"),
-                                (f"低於 {_wan(lo)} 萬", _odds(1 - low[1]), soft[1])],
+                                (f"{_wan(low[0] / 1e4)} 萬以下", _odds(1 - low[1]), soft[1])],
                      "bet": f"{_wan(round(middle(rows, False) / 1e4))} 萬", "watch": {"lo": lo, "hi": hi, "unit": " 萬人", "series": "Non-Farm Employment Change"}}
     return item | {"facts": "｜".join(x for x in (_last(upcoming, "JOBS"), bet or "沒有可靠的市場預期") if x),
                    "tail": "2026 年 8～11 月的四次非農，每次都落在公布前市場押的中間範圍之外，不要把中間那格當成預測。" if rows else ""}
@@ -173,7 +183,7 @@ def _numbers(row: dict, item: dict | None) -> str:
     note = str(row.get("note") or "")
     found = re.finditer(r"(核心|存款利率)?\s*(新增|減少|月增|月減|年增|年減|季增年率)?\s*(-?[\d.]+)\s*(萬|%)", note.partition("前值")[2])
     # 市場押的是年增率,物價的上次也要拿年增率來比(外審 PR #147)
-    hit = next((h for h in found if row.get("code") != "CPI" or str(h[2]).startswith("年")), None)
+    hit = next((h for h in found if "CPI" not in (row.get("code"), (item or {}).get("code")) or str(h[2]).startswith("年")), None)
     out = []
     if hit:
         what = "" if hit[4] == "萬" else (hit[1] or "") + (hit[2] or "")
@@ -187,8 +197,12 @@ def week_rows(upcoming: list, today: dt.date) -> list:
     return [e for e in upcoming or [] if today < e["date"] <= today + dt.timedelta(days=7)]
 
 
+#: 官方日程抓不到、只剩當週日曆時,哪一列才是同一個數字(月增、核心、失業率、ADP 都不是)
+_OUTSIDE = {"JOBS": r"^\[USD\] Non-?Farm Employment", "CPI": r"^\[USD\] CPI y/y"}
+
+
 def _item_of(row: dict, items: list) -> dict | None:
-    return next((i for i in items if i["date"] == row["date"] and (row.get("code") == i["code"] or econ_dates.same(i, row) or i["code"] == "TSMC" and "台積電" in str(row.get("title")) and "營收" in str(row.get("title")))), None)
+    return next((i for i in items if i["date"] == row["date"] and (row.get("code") == i["code"] or re.search(_OUTSIDE.get(i["code"], "$^"), str(row.get("title"))) or i["code"] == "TSMC" and "台積電" in str(row.get("title")) and "營收" in str(row.get("title")))), None)
 
 
 def starred(row: dict, items: list, titles: list) -> bool:

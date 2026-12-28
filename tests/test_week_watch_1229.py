@@ -56,8 +56,8 @@ def _text(html):
 def test_the_thresholds_come_from_the_prediction_market():
     tsmc, jobs = ww.events(_get(), SUNDAY, UPCOMING)
     assert (tsmc["title"], jobs["title"]) == ("台積電 12 月營收", "美國 12 月非農就業")
-    assert jobs["watch"] == {"lo": 2.5, "hi": 12.5, "unit": " 萬人", "series": "Non-Farm Employment Change"} and jobs["bet"] == "8 萬"
-    assert [s[:2] for s in jobs["scenes"]] == [("高於 12.5 萬", "機率約三成"), ("2.5～12.5 萬", "機率約四成"), ("低於 2.5 萬", "機率約三成")]
+    assert jobs["watch"] == {"lo": 2.6, "hi": 12.5, "unit": " 萬人", "series": "Non-Farm Employment Change"} and jobs["bet"] == "8 萬"
+    assert [s[:2] for s in jobs["scenes"]] == [("高於 12.5 萬", "機率約三成"), ("2.6～12.5 萬", "機率約四成"), ("2.5 萬以下", "機率約三成")]
     text = _text(ww.item_html(jobs))
     assert "上次 減少 0.6 萬人、失業率 4.0%｜預測市場押約 8 萬人、失業率 4.0%" in text and "經濟學家" not in text
     assert "這是聯準會 1/28 決定利率之前，最後一份就業報告。" in text
@@ -66,7 +66,8 @@ def test_the_thresholds_come_from_the_prediction_market():
 
 
 @pytest.mark.parametrize("get", [_get(spread=.3), _get(volume=10), _get(month="26NOV"), _get(odds={}),
-                                 _get(odds={"KXPAYROLLS": [(0, .5), (1, .9), (2, .1), (3, .05)]}), _get(odds={"KXPAYROLLS": [(0, .8), (1, .48), (2, .52), (3, .2)]})])
+                                 _get(odds={"KXPAYROLLS": [(0, .5), (1, .9), (2, .1), (3, .05)]}), _get(odds={"KXPAYROLLS": [(0, .8), (1, .48), (2, .52), (3, .2)]}),
+                                 _get(odds={"KXPAYROLLS": [(0, .91), (1, .99), (2, .6), (3, .3), (4, .05)]})])
 def test_a_thin_market_gives_no_threshold(get):
     jobs = ww.events(get, SUNDAY, UPCOMING)[1]
     assert "沒有可靠的市場預期" in jobs["facts"] and "watch" not in jobs and "scenes" not in jobs
@@ -80,6 +81,23 @@ def test_only_the_volume_of_usable_quotes_counts():
     assert ww.ladder(get, "KXU3", dt.date(2026, 12, 1)) == []
     rows[0]["volume_fp"] = 900000
     assert len(ww.ladder(get, "KXU3", dt.date(2026, 12, 1))) == 4
+
+
+def test_small_jumps_at_the_ends_are_left_out():
+    odds = {"KXU3": [(3.6, .96), (3.7, .98), (3.8, .9), (3.9, .82), (4.0, .3), (4.1, .05), (4.2, .02), (4.3, .04)]}
+    rows = ww.ladder(_get(odds=odds), "KXU3", dt.date(2026, 12, 1))
+    assert [k for k, _ in rows] == [3.7, 3.8, 3.9, 4.0, 4.1, 4.2]
+
+
+def test_only_the_yearly_cpi_row_matches_when_the_official_dates_are_missing():
+    day = dt.date(2027, 1, 10)
+    outside = [{"date": dt.date(2027, 1, 13), "title": t, "note": "前值 0.3%", "impact": "high"} for t in ("[USD] Core CPI m/m", "[USD] CPI m/m", "[USD] CPI y/y")]
+    items = ww.events(_get(), day, [])
+    assert [bool(ww._item_of(r, items)) for r in outside] == [False, False, True]
+    assert ww._numbers(outside[2], items[0]) == "<b>市場押年增 3.3%</b>" and "市場押" not in ww._numbers(outside[0], None)
+    jobs = ww.events(_get(), SUNDAY, [])
+    others = [{"date": dt.date(2027, 1, 8), "title": t} for t in ("[USD] ADP Non-Farm Employment Change", "[USD] Unemployment Rate")]
+    assert not any(ww._item_of(r, jobs) for r in others)
 
 
 def test_cpi_is_compared_with_last_years_rate_only():
@@ -109,7 +127,7 @@ def test_the_outside_calendar_does_not_hide_the_official_rows():
 
 
 def test_the_preview_and_the_answer_use_the_same_edges():
-    for value, verdict in ((125, "在範圍內"), (126, "高於範圍"), (25, "在範圍內"), (24, "低於範圍")):
+    for value, verdict in ((125, "在範圍內"), (126, "高於範圍"), (26, "在範圍內"), (25, "低於範圍")):
         rows = [r for r in ww.record([], ww.events(_get(), SUNDAY, UPCOMING), [], SUNDAY) if r["code"] == "JOBS"]
         done, _ = ww.settle(rows, NOW + dt.timedelta(days=7), _get(fred=f"observation_date,x\n2026-12-01,{value}"))
         assert done[0][3] == verdict
@@ -149,7 +167,7 @@ def test_next_sunday_says_what_really_happened():
     later = NOW + dt.timedelta(days=7)
     fred = "observation_date,x\n2026-11-01,-6\n2026-12-01,140"
     done, left = ww.settle(rows, later, _get(fred=fred, revenue=[{"公司代號": "2330", "資料年月": "11512", "營業收入-當月營收": "560000000"}]))
-    assert [d[1:] for d in done] == [("5,143～5,779 億元", "5,600 億元", "在範圍內"), ("2.5～12.5 萬人", "14.0 萬人", "高於範圍")] and left == []
+    assert [d[1:] for d in done] == [("5,143～5,779 億元", "5,600 億元", "在範圍內"), ("2.6～12.5 萬人", "14.0 萬人", "高於範圍")] and left == []
     assert "上次說要看的事：2 件有結果" in ww.answers(done) and ww.answers([]) == ""
     assert ww.promised(rows, SUNDAY + dt.timedelta(days=7)) == ["1/10（日）管制到期：看有沒有延長。"] and ww.promised(rows, SUNDAY) == []
     done, left = ww.settle(rows, later, _get(fred="observation_date,x\n2026-11-01,-6"))          # 官方還沒更新:說明,留到下週

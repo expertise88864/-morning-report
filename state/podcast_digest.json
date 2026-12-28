@@ -905,6 +905,100 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2465132238",
+        "title": "2026/12/28(一)2026封關周 台股力拚4萬點?金管會出手 2027槓桿牛市迎考驗?【早晨財經速解讀】",
+        "title_key": "20261228一2026封關周台股力拚4萬點金管會出手2027槓桿牛市迎考驗早晨財經速解讀",
+        "published": "Mon, 28 Dec 2026 01:06:56 +0000",
+        "processed_at": "2026-12-28T18:32:03Z",
+        "digest": {
+          "headline": "主持人認為2026高估值修正後，股市短期區間盤整",
+          "brief": [
+            "2026高估值集體回歸：原物料漲30.4%、比特幣跌43%，符合每三年修正慣性。",
+            "市場恐過度外推獲利：標普2026 EPS估從4.1%上修至15.9%，主持人憂下修加速。",
+            "AI利空在供給不足：美中晶片管制最大變數在中方反制，ASML中國營收占比估降至15%以下。"
+          ],
+          "summary_points": [
+            "主持人認為2026年不是庫存循環，而是高估值集體回歸：大宗商品年初至今漲30.4%、價值股漲23.7%，但比特幣跌43%、成長股跌3.1%，符合每三年修正慣性。",
+            "主持人警告市場可能過度外推景氣高峰獲利：新興市場過去12個月EPS年增60%、明年市場估30%，標普2026 EPS預估從年初4.1%上修至15.9%，股價反身性恐使EPS下修快於預期。",
+            "主持人指出AI利空多來自算力供給不足而非需求不足；美中晶片管制法案生效後最大不確定性在中方反制，預估ASML中國營收占比從20%下季降至15%以下。",
+            "主持人觀察科技族群內部輪動：博通ASIC侵蝕輝達定價權、亞馬遜逼近前高，價值股跑贏成長股26.3個百分點，屬防禦性輪動而非系統性撤出。",
+            "主持人操作主張以被動指數為主、恐慌時加碼；避險基金今年平均僅4.2%跑輸大盤，且十年債買權未平倉從6千口暴增至230萬口，市場避險AI泡沫破滅。"
+          ],
+          "tickers": [
+            {
+              "name": "輝達",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為輝達短期受市值與流動性壓抑不期待大漲，但200週均線有支撐；博通ASIC恐侵蝕其定價權。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "不過對於輝達來說我不期待他大漲,因為他市值體量很大,市場現在流動性有點收縮喔,然後又是聖誕新年這種量縮格局喔,他能夠穩盤就不錯了喔",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "博通",
+              "code": "AVGO",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為博通反彈強勁，ASIC客製化AI晶片可望侵蝕輝達定價權，受惠雲端巨頭降成本需求。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "他只要持續獲得那些大型雲端業者的新增的算力訂單,就有機會去侵蝕揮達長期享有的定價權",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "亞馬遜",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為亞馬遜少數不破底、逼近歷史前高，突破後可能成為防禦性指標或新一輪輪動領頭。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "重點是他突破了,市場就繼續去找理由了",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "艾司摩爾",
+              "code": "ASML",
+              "market": "US",
+              "direction": "bearish",
+              "reason": "主持人預估受美中晶片出口管制與維修服務限制影響，ASML中國營收占比將從20%下季降至15%以下。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "愛斯文爾現在的營收大概有20%來自於中國,我們預估很快的在下個季度,很有可能會衰退到15%以下",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "主持人認為美股短期在成交量未放大前仍為區間盤整，聯準會利率預期與股市形成循環；2026年高估值修正後，需等本益比下滑吸引價值買盤。",
+          "action_view": "主持人主張以被動指數為主、恐慌時加碼，鋼桿只用來「超車」而非「飆車」，等待每年2-3次中期回調或每3年系統性修正再進場。",
+          "notable_quote": "好公司不代表任何價位都是好投資,看好趨勢是一回事,你買對價格,這是另外一回事的喔",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "好公司不代表任何價位都是好投資,看好趨勢是一回事,你買對價格,這是另外一回事的喔"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2463308520",
         "title": "2026/12/24(四)中美休戰延長 年底聖誕劫 多頭能翻身?台股月線連三黑 美股到底了?【早晨財經速解讀】",
         "title_key": "20261224四中美休戰延長年底聖誕劫多頭能翻身台股月線連三黑美股到底了早晨財經速解讀",
@@ -1694,108 +1788,6 @@
             "attributed": 1,
             "non_investment": 0,
             "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-10T22:16:33Z"
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2453494428",
-        "title": "2026/12/9(三)輝達連五跌 台股還有救?升息在即 美股扛得住【早晨財經速解讀】",
-        "published": "Wed, 09 Dec 2026 17:10:47 +0000",
-        "processed_at": "2026-12-09T23:09:31Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為美股與台股量縮、追價意願弱，紐約證交所與那斯達克創新低家數已連69日超過創新高家數，逼近2008年金融海嘯的71日；若本週續弱，將超越2022年以來市場廣度最差水準，近期反彈多為空單回補而非真正買盤。",
-            "主持人指出輝達出口管制風暴升溫：紐時報導某AI算力公司多位現/離職主管疑為中國情報線民且公司可能為轉運高階AI晶片而成立；黃仁勳與法務長提特證詞出現三點落差，加上台灣基隆地檢署起訴輝達台灣資深經理並查扣約50台B300晶片AI伺服器，市場壓力將擴及下游伺服器廠。",
-            "主持人認為Watch法案等新管制將從最上游材料設備到最下游AI模型權重全面限制，迫使各國選邊；但他提醒不要只看表面因果，中國國產替代（華為、記憶體廠）會加速，第二、三層連鎖反應可能與靜態推論不同。",
-            "主持人以微軟AI執行長蘇萊曼稱「刻意落後前沿模型2到3個月、不搶第一」為例，認為未來AI競爭會更重視CP值/性價比，企業投入更謹慎，未必需要維持最先進模型。",
-            "主持人指出台灣出口規模已超越日本，並歸因於美中貿易戰供應鏈移轉；出口管制短期衝擊台廠，但中長期反使台廠鑲嵌美國供應鏈，不算大利空。同時台灣11月CPI年增2.53%連7月破2%，台灣央行可能才要開始升息，他建議低強度、安撫性談話並小升半碼。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為輝達在出口管制聽證、證詞落差與台灣走私案等不確定性下，股價連續下跌、反彈疲弱，市場壓力大。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "輝達已經連續五天下跌了,大家一直很關注現在聽證會到底還會釋出什麼樣的訊息",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "美超微",
-              "code": "SMCI",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人認為輝達出口管制風暴下，下游伺服器廠美超微同樣難以置身事外，會承受壓力。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "可是輝達都那樣,你就是美超微不會有一點壓力嗎?為什麼華碩?為什麼仁寶?為什麼技嘉要馬上發送去呢?",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "華碩",
-              "code": "2357",
-              "market": "TW",
-              "direction": "bearish",
-              "reason": "主持人點名華碩等下游廠商在出口管制風暴中遲早被牽連，必須因應新的出口限制，股價可能受壓。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "可是輝達都那樣,你就是美超微不會有一點壓力嗎?為什麼華碩?為什麼仁寶?為什麼技嘉要馬上發送去呢?",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "仁寶",
-              "code": "2324",
-              "market": "TW",
-              "direction": "bearish",
-              "reason": "主持人點名仁寶等下游廠商在出口管制風暴中遲早被牽連，必須因應新的出口限制，股價可能受壓。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "可是輝達都那樣,你就是美超微不會有一點壓力嗎?為什麼華碩?為什麼仁寶?為什麼技嘉要馬上發送去呢?",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "技嘉",
-              "code": "2376",
-              "market": "TW",
-              "direction": "bearish",
-              "reason": "主持人點名技嘉等下游廠商在出口管制風暴中遲早被牽連，必須因應新的出口限制，股價可能受壓。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "可是輝達都那樣,你就是美超微不會有一點壓力嗎?為什麼華碩?為什麼仁寶?為什麼技嘉要馬上發送去呢?",
-                "direction": "bearish"
-              }
-            }
-          ],
-          "market_view": "主持人認為目前美股與台股量縮、買盤追價意願弱，市場廣度惡化接近2008年與2022年水準，正在等待FOMC是否釋放流動性訊號；台灣則因通膨升溫，央行可能才要開始升息，與全球降息預期形成時間差。",
-          "action_view": "主持人建議等待FOMC及出口管制進展，勿因短線空單回補反彈就追價；思考出口管制時要看第二、三層連鎖反應，而非靜態因果。",
-          "notable_quote": "所以我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層,第三層的連鎖反應",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "所以我們投資也是,就不要只思考低層的因果關係,也要思考一下第二層,第三層的連鎖反應"
-          },
-          "direction_quality": {
-            "attributed": 5,
-            "non_investment": 0,
-            "unverified": 0,
             "invalid": 0
           }
         },
@@ -12129,6 +12121,114 @@
   "afterwork": {
     "name": "下班經濟學",
     "episodes": [
+      {
+        "guid": "c6d8b9ce-add7-42cc-9b07-0fe09f671096",
+        "title": "【下班經濟學_股票】39歲才開戶，只花4年財富自由！V大年領股利200萬：全靠這招「一魚三吃」獲利術！ft. V大",
+        "title_key": "下班經濟學股票39歲才開戶只花4年財富自由v大年領股利200萬全靠這招一魚三吃獲利術ftv大",
+        "published": "Mon, 28 Dec 2026 10:00:00 GMT",
+        "processed_at": "2026-12-28T18:35:50Z",
+        "digest": {
+          "headline": "Vida稱一魚三吃四年財富自由，今年收入上看300萬",
+          "brief": [
+            "Vida以「一魚三吃」操作，今年截至10月收入突破250萬元，全年希望上看300萬元。",
+            "股災採階梯加碼：跌5%投10%、跌10%投20%、跌15%投30%、跌20%打完40%。",
+            "股票質押只借三成、維持率逾300%；2023年金融股急殺操作價差約100萬元。"
+          ],
+          "summary_points": [
+            "Vida的「一魚三吃」策略以金融股核心持股領現金股利、衛星持股滾股票股利，股災時再質押核心持股借款賺價差；今年截至10月收入已逾250萬元，全年希望上看300萬元。",
+            "股災加碼採階梯式：下跌5%投入10%資金、10%投入20%、15%投入30%、20%把剩下40%打完；反彈時金融股漲逾約5%股息殖利率就分批賣出，不猜高低點。",
+            "股票質押只借抵押市值的30%，初始維持率維持300%以上；她舉例400萬元股票借120萬元，維持率333%，市值腰斬仍有167%，遠高於130%至140%斷頭線；2023年3月矽谷銀行事件急殺時買進中信金、元大金、國泰金、富邦金，價差約100萬元、銀行利息約10.5萬元。",
+            "她不買高股息ETF，認為選股邏輯可能納入重挫的高息股，且有管理費與買賣成本，配息含資本利得與收益平準金，用10%殖利率規劃退休恐高估現金流。",
+            "她模擬28歲上班族僅50萬元存款、每月存1萬元，傳統5%殖利率要32年才退休，若用12.5%的「一魚三吃」累積可18年退休，等於提早14年。 "
+          ],
+          "tickers": [
+            {
+              "name": "富邦金",
+              "code": "2881",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "列為核心持股，提供退休現金流，也是股災質押借款的抵押品。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "中信金",
+              "code": "2891",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "列為核心持股，並在2023年金融股急殺時買進賺價差。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "元大金",
+              "code": "2885",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "列為核心持股，並在2023年金融股急殺時買進賺價差。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "國泰金",
+              "code": "2882",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "2023年矽谷銀行事件金融股下殺時買進，參與反彈價差。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "玉山金",
+              "code": "2884",
+              "market": "TW",
+              "direction": "bullish",
+              "reason": "2020年除息日以28.9元買進，回頭看認為當時便宜，強調不怕買在高點。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "譬如說28.9元的玉山金,但是現在回頭看,28.9元的玉山金根本便宜到不行,因為它都已經四五十塊了",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "",
+          "quote_evidence": {
+            "version": 1,
+            "status": "unverified",
+            "quote": ""
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 4,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "8e3bfa4d-b632-4f53-9631-ff6273bbe8c6",
         "title": "【下班經濟學_商戰】全台只剩6間店，它憑什麼身價200億？揭手搖飲霸主的賺錢秘辛！ft.黃世聰",

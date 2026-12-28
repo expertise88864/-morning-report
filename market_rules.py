@@ -17,7 +17,11 @@ _WRONG = re.compile(r"回補|軋空|認輸|放空意願|看空的?(?:人|力道)
 _DENIED = re.compile(r"不能|不可|不得|不應|不宜|不要|不代表|不等於|不表示|不算|不是|並非|並不|無法|未必|難以|別[把將]")
 _HEAD = re.compile(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?(?:\*\*[^*\n]+(?:[：:]\*\*\s*|\*\*(?:[：:]\s*|\s+)))?")      # 粗體後面有冒號或空白才是標題
 _FIGURE = re.compile(r"\d\s*(?:%|％|億|萬|張|口|點|元|檔|家|倍)")
-_VIEW = re.compile(r"[偏看翻轉做利][多空]|有利|不利|樂觀|悲觀|轉強|轉弱|反彈|支撐|後市|行情|續漲|止跌")
+_VIEW = re.compile(r"[偏看翻做利][多空]|有利|不利|樂觀|悲觀|後市")
+#: 漲跌的字要看是已經發生還是預期:「加權昨日反彈 2%」是事實,「反彈看 5%」是看法
+_MOVE = re.compile(r"[轉走][強弱多空]|反彈|支撐|行情|續[漲跌]|止跌")
+_DONE = re.compile(r"昨|上週|上周|前一?日|週[一二三四五]|\d+/\d+|當天|收[盤在漲跌高低]|已")
+_AHEAD = re.compile(r"看|將|可望|有望|預期|預估|若|會|今[天日]|明[天日]|本週|下週|上看|目標|空間")
 _FUTURES = re.compile(r"期貨|台指|期指|未平倉|口")
 
 
@@ -81,7 +85,7 @@ def _facts_only(m: re.Match) -> str:
     head, end = _HEAD.match(whole)[0], whole[-1] if whole[-1] in "。；" else ""
     if _SHORT.search(head) and _WRONG.search(head) and not _DENIED.search(head):      # 標題本身就是那句解讀:標題也拿掉
         rest, mark = whole[len(head):], re.match(r"\s*(?:[-*•]\s+|#+\s+|\d+[.、]\s*)?", head)[0]
-        if not _FIGURE.search(rest) or _VIEW.search(rest):      # 後面寫出帶單位的數字、又沒有下結論的才是另一件事實
+        if not _FIGURE.search(rest) or _VIEW.search(rest) or (_MOVE.search(rest) and (_AHEAD.search(rest) or not _DONE.search(rest))):      # 後面寫出帶單位的數字、又沒有下結論的才是另一件事實
             return mark
         whole, head = mark + rest, mark
         if not _SHORT.search(rest) or not _WRONG.search(rest):

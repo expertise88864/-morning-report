@@ -120,16 +120,24 @@ def numbered(text: str) -> str:
                      if i % 2 == 0 and len(p.strip()) >= 8 and not p.lstrip().startswith(("#", ">")))
 
 
-#: 一個數字(連正負號與千分位)或一個字;日期裡的「-」與數字後面的逗號都不算進數字
-_TOKEN = re.compile(r"(?<!\d)[+-]?\d+(?:,\d{3}(?!\d))*(?:\.\d+)?|[^\W\d_]")
+#: 一個數字(連正負號與千分位)或一個字;數字後面的逗號不算進數字。「S&P500-0.90%」的負號要留著,只有日期的「-」不算
+_ISO = re.compile(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)")
+_FIGURE = r"[+-]?\d+(?:,\d{3}(?!\d))*(?:\.\d+)?"
+_TOKEN = re.compile(_FIGURE + r"|[^\W\d_]")
 _DATED = re.compile(r"\d{4}-\d{1,2}-\d{1,2}|\d+(?:\s*[年月日時分](?!增|減)|[/:]\d+)+")
-_DOWN, _UP = re.compile(r"跌|減|降|低|少|負|賣|空|縮|衰"), re.compile(r"漲|增|升|高|多|正|買|擴")
+#: 只認整個漲跌詞,不認單字:「高通」的高、「多家」的多都不是方向(外審 PR #137)
+_MOVE = re.compile(r"(?P<d>跌|減|降|下滑|走低|走弱|回落|重挫|賣超|淨賣|淨空|空單|負|萎縮|縮小|縮減|衰退|低於)|"
+                   rf"(?P<u>漲|增|升|走高|走強|反彈|買超|淨買|淨多|多單|擴大|成長|高於)|(?P<n>{_FIGURE})")
+
+
+def _half(text: str) -> str:
+    """正負號統一成半形,日期的「-」換成空白。"""
+    return _ISO.sub(r"\1 \2 \3", re.sub("[−－](?=\\d)", "-", re.sub("＋(?=\\d)", "+", str(text or ""))))
 
 
 def _tokens(text: str) -> list:
     """比對用的字與數字:標點不算;正負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
-    plain = re.sub("[−－](?=\\d)", "-", re.sub("＋(?=\\d)", "+", str(text or "")))
-    return [p.replace(",", "") for p in _TOKEN.findall(plain)]
+    return [p.replace(",", "") for p in _TOKEN.findall(_half(text))]
 
 
 def _flat(text: str) -> str:
@@ -138,13 +146,14 @@ def _flat(text: str) -> str:
 
 
 def _signs(text: str) -> dict:
-    """數字 → 方向:有正負號就照寫;沒有就看同一個分句的漲跌字眼(小寫 u、d 代表推論);看不出來是空字串。"""
+    """數字 → 方向:有正負號就照寫;沒有就看同一個分句裡、數字前面最近的漲跌詞(小寫 u、d);沒有漲跌詞是空字串。"""
     out: dict = {}
     for clause in re.split(r"[，。；、｜|\n]|,(?!\d{3}(?!\d))", _DATED.sub(" ", text)):
-        down, up = bool(_DOWN.search(clause)), bool(_UP.search(clause))
-        for token in _tokens(clause):
-            if token[-1].isdigit():
-                out.setdefault(token.lstrip("+-"), set()).add(token[0] if token[0] in "+-" else "du"[up] if down != up else "")
+        near = ""
+        for m in _MOVE.finditer(_half(clause)):
+            near = near if m["n"] else m.lastgroup or ""
+            if m["n"]:
+                out.setdefault(m["n"].lstrip("+-").replace(",", ""), set()).add(m["n"][0] if m["n"][0] in "+-" else near)
     return out
 
 

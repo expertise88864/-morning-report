@@ -281,18 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "外資台指期淨空能否由 -98,603 口續收斂至 -9 萬口以內(觀察期:5 天內)",
-   "trigger_full": "外資台指期淨空能否由 -98,603 口續收斂至 -9 萬口以內(觀察期:5 天內)",
-   "trigger_key": "t7af479cb23973f1a",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w228",
-   "status": "open",
-   "created": "2026-12-24",
-   "last_reviewed": "2026-12-29",
-   "deadline": "2026-12-29"
-  },
-  {
    "trigger": "中國是否在法案送簽後公告稀土或磷化銦出口新限制，並以 1 月 27 日鎵、鍺暫緩期限是否展延作為第二個確認點（觀察期：5 天內）",
    "trigger_full": "中國是否在法案送簽後公告稀土或磷化銦出口新限制，並以 1 月 27 日鎵、鍺暫緩期限是否展延作為第二個確認點（觀察期：5 天內）",
    "trigger_key": "t17a2203c5e763858",
@@ -301,7 +289,7 @@
    "watch_id": "w230",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "2026-12-29",
+   "last_reviewed": "2026-12-30",
    "deadline": "2026-12-30"
   },
   {
@@ -313,7 +301,7 @@
    "watch_id": "w231",
    "status": "open",
    "created": "2026-12-25",
-   "last_reviewed": "2026-12-29",
+   "last_reviewed": "2026-12-30",
    "deadline": "2026-12-30"
   },
   {
@@ -325,7 +313,7 @@
    "watch_id": "w233",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "2026-12-29",
+   "last_reviewed": "2026-12-30",
    "deadline": "2027-01-02"
   },
   {
@@ -337,7 +325,7 @@
    "watch_id": "w235",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "2026-12-29",
+   "last_reviewed": "2026-12-30",
    "deadline": "2027-01-02"
   },
   {
@@ -349,7 +337,7 @@
    "watch_id": "w236",
    "status": "open",
    "created": "2026-12-29",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-30",
    "deadline": "2026-12-30"
   },
   {
@@ -361,7 +349,7 @@
    "watch_id": "w237",
    "status": "open",
    "created": "2026-12-29",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-30",
    "deadline": "2027-01-03"
   },
   {
@@ -373,39 +361,32 @@
    "watch_id": "w238",
    "status": "open",
    "created": "2026-12-29",
-   "last_reviewed": "",
+   "last_reviewed": "2026-12-30",
    "deadline": "2027-01-03"
   }
  ],
  "watch_seq": 238,
  "legacy_report": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**高盛調高台積電目標價至 3,500 元，ADR 目標價 700 美元**：高盛維持台積電買進評等，將 2330 目標價由 3,300 元上修至 3,500 元，ADR 目標價從 660 美元調高至 700 美元。這與漲價傳聞同樣指向台積電 2027 年定價能力，但外資 30 日仍賣超 2330 達 16.4 萬張，昨日也賣超 806 張。目標價上修尚未扭轉外資籌碼流向。接下來看：1 月 14 日法說會前外資賣超是否收斂。 **[A 級・信心:中]**　[ETtoday 財經](https://finance.ettoday.net/news/3295712)",
+    "statement": "**台積電明年先進製程傳漲價 5% 至 10%**：IC 設計廠第 4 季起陸續接到台積電（2330，全球晶圓代工龍頭）通知明年調漲代工價，市場傳先進製程漲幅 5% 至 10%，依客戶與下單量而異。台積電不評論價格，稱定價依策略導向。漲價能否轉成 2027 年毛利上修，要看客戶組合與認列時點，公司未給明年毛利率指引。接下來看：1 月 14 日法說會是否揭露定價與毛利展望。 **[A 級・信心:中]**　[科技新報](https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/)",
     "source_urls": [
-     "https://finance.ettoday.net/news/3295712"
+     "https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/"
     ]
    },
    {
-    "statement": "**長鑫存儲遭美國防部除名，美光與 SK 海力士 ADR 盤中跌 3% 至 5%**：美國國防部在聯邦公報預先公開文件，決定將中國最大 DRAM（動態隨機存取記憶體）廠長鑫存儲移出中國軍事企業名單，29 日正式刊登，美光（MU，美國記憶體廠）與 SK 海力士（韓國記憶體廠）ADR 盤中跌 3% 至 5%。長鑫第三季全球 DRAM 營收市占 9%，高於去年同期 5%，南亞科（2408，台灣 DRAM 廠）僅 2%，對台廠偏競爭壓力而非轉單利多。接下來看：12 月 29 日聯邦公報正式刊登後，長鑫是否再依其他理由列入名單。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6707191)",
+    "statement": "**矽晶圓與 MLCC 接棒漲價**：高盛估 2027 年底 AI 對美國核心通膨貢獻降至約 0.15 個百分點，前提是記憶體漲勢放緩；但環球晶（6488，全球主要矽晶圓廠）已預期 2027 年各尺寸矽晶圓調漲，日本 11 月 MLCC 出口均價年增 35% 創新高。村田產能利用率達 95%，擬於 2027 年 4 至 6 月對大型客戶反映漲價，成本壓力正擴散到記憶體之外。接下來看：2027 年第一季電子產品價格是否如高盛所估回升。 **[A 級・信心:中高]**　[鉅亨美股](https://news.cnyes.com/news/id/6707677)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6707191"
+     "https://news.cnyes.com/news/id/6707677"
     ]
    },
    {
-    "statement": "**經濟部矽光子國家隊成軍，上詮切入台積電 CPO 生態系**：經濟部 28 日攜手 20 家台廠發表 3.2Tbps 矽光子（用半導體製程做光通訊）模組，上詮（3363，光通訊連接器廠）切入台積電 COUPE 與 CPO（共同封裝光學）生態系。全球光傳輸市場估從今年 8,600 億元增至 2031 年 1.7 兆元，但這是長期目標，還不是台廠今年營收。接下來看：2029 年 12.8Tbps 模組目標是否如期完成。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6706722) [自由財經](https://ec.ltn.com.tw/article/paper/1784019)",
+    "statement": "【金融｜台灣】**壽險子公司投資公建，金管會擬免逐案審查**：金管會將新增保險業 100% 持有的公共與社會福利投資事業，未來投資公建可依公司治理內部審核，免逐案報核准。公建風險係數 1.28%，可望提升壽險資金投入效率與誘因。預計 2027 年 1 月間實施，細節仍待討論。接下來看：2027 年 1 月金管會正式公告的辦法內容。 **[A 級・信心:中-高]**　[中央社財經](https://www.cna.com.tw/news/afe/202612290324.aspx)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6706722",
-     "https://ec.ltn.com.tw/article/paper/1784019"
-    ]
-   },
-   {
-    "statement": "**美銀砍輝達目標價至 180 美元，2027 首選晶片股排除輝達**：美銀將輝達（NVDA，全球 AI GPU 龍頭）目標價由 280 美元下修至 180 美元，降幅 36%，仍維持買進，2027 年首選改列博通（AVGO，客製化 AI 晶片廠）、美光等五檔。美銀認為 AI 資本支出 2027 年初可能放緩，費半還可能再跌至 8,000 至 8,500 點。輝達評價修正可能擴散到 2330 與 AI 供應鏈，但台積電漲價與 97% 利用率可部分緩衝。接下來看：2027 年第一季費半是否落底。 **[A 級・信心:中]**　[鉅亨網](https://news.cnyes.com/news/id/6707175)",
-    "source_urls": [
-     "https://news.cnyes.com/news/id/6707175"
+     "https://www.cna.com.tw/news/afe/202612290324.aspx"
     ]
    }
   ]

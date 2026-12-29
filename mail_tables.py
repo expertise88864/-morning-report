@@ -435,7 +435,7 @@ def _apart(node: Node) -> str:
 def _facts(blocks: list, merge: bool) -> tuple[Counter, set]:
     """數字(連次數)與出現過的字。日期本來就要合併;`merge` 時整數也可以,百分比與小數仍要逐個都在。"""
     text = re.sub(r"[\s\u00a0,、；・　]|&nbsp;", " ", "".join(map(_apart, blocks)).replace("−", "-").replace(",", ""))
-    plain = re.sub(r"\d{1,2}/\d{1,2}", " ", text)
+    plain = re.sub(r"\d{1,2}/\d{1,2}|(?<!\d)76\s?人", " ", text)      # 「費城76人」是隊名,勝率併進對戰表後只寫一次(12-30)
     numbers = re.findall(r"\d+\.\d+|\d+(?=%)" if merge else r"\d+(?:\.\d+)?", plain)
     return Counter(numbers), set(re.findall(r"\d{1,2}/\d{1,2}|\d+(?:\.\d+)?|[^\s\d.%]", text))
 

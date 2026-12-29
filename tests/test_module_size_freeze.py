@@ -228,7 +228,7 @@ MODULE_CEILINGS = {
     "one_event.py": 95,   # 同一件事只寫一次、過長縮短(2026-12-25)
     "ahead.py": 162,   # 台積電 12 月營收(12-29);前值 160; 稀土管制到期、指數季度調整(12-28);前值 145;   # 未來三週行事曆(2026-12-25)
     "base_rates.py": 78,   # 大漲大跌隔天的歷史對照(2026-12-25)
-    "podcast_card.py": 42,   # 每日信的 Podcast 短卡(2026-12-25)
+    "podcast_card.py": 48,   # 標題的倍數以寫出年份的重點為準(2026-12-30);前值 42;每日信的 Podcast 短卡(2026-12-25)
     "weather_card.py": 74,   # 信首天氣,對齊的小表格(2026-12-25 使用者:天氣排版不好)
     "taifex_night.py": 115,   # 夜盤台指期的備援(2026-12-26 使用者同意找其他來源)
     "taifex_open.py": 95,   # 期交所官網擋程式時改用官方開放資料(2026-12-26 實信)
@@ -236,7 +236,7 @@ MODULE_CEILINGS = {
     "official_quotes.py": 310,   # 個股行情的日期核對與歷史修復(2026-12-22)
     "tw_holidays.py": 120,   # OpenAPI 缺當年時改查證交所網站、信頭休市說明(2026-12-25 實信);前值 60;   # 證交所休市日表(2026-10-26);上一個交易日(2026-11-18 連假累計)
     "conclusion_guard.py": 45,
-    "local_news_routing.py": 55,   # +分類尾綴去重(2026-10-26)
+    "local_news_routing.py": 64,   # 同一篇掛兩個版面只留一則(2026-12-30);前值 55;+分類尾綴去重(2026-10-26)
     "local_news_event_dates.py": 30,
     "company_ingress.py": 35,
     "scenario_window.py": 85,
@@ -289,7 +289,7 @@ MODULE_CEILINGS = {
     "link_shorten.py": 40,   # Google 新聞轉址換成原文(2026-12-28)
     "email_syntax_compact.py": 130,
     "reader_fact_labels.py": 65,
-    "news_display_quality.py": 129,   # 疫情要真的講疫病(2026-12-29);前值 128; +標題日期過期、補充池與例行公告(2026-10-29)
+    "news_display_quality.py": 130,   # 交通異動要真的講交通(2026-12-30);前值 129;疫情要真的講疫病(2026-12-29);前值 128; +標題日期過期、補充池與例行公告(2026-10-29)
     "news_memory_selection.py": 60,
     "news_memory.py": 330,
     "news_research_context.py": 310,
@@ -322,9 +322,9 @@ MODULE_CEILINGS = {
     "futures_desk.py": 115,   # 外資台指期淨空的方向與投信並列(2026-12-28)
     "market_facts.py": 145,   # 外資與投信等量對作(12-28);前值 110;   # 法人買賣超與 2 年期、實質利率(2026-12-27)
     "reading_guide.py": 60,   # 讀多久與核心分界(2026-12-27)
-    "newsroom_checks.py": 213,   # 查核自己算百分比、ADR 方向要有漲跌(2026-12-29);前值 210; 169→200:更正結論時核對數字方向,正負號要從資料找回來(外審 PR #137)   # 原句比對保留正負號與小數點、方向不可反(補審 PR #136);前值 158;換句前後括號要一致(外審 PR #136);前值 150;查核、潤稿、結論核對(2026-12-28 由 newsroom 拆出)
-    "figure_wording.py": 75,   # 算錯的百分比、看錯的期間、沒根據的 ADR 方向(2026-12-29)
-    "prose_lint.py": 71,   # 只刪整句都是「看不出量級」的半句(補審 PR #136);前值 70;文風與「還沒完成寫成完成」(2026-12-28)
+    "newsroom_checks.py": 214,   # 反面證據要真的反面(2026-12-30);前值 213;查核自己算百分比、ADR 方向要有漲跌(2026-12-29);前值 210; 169→200:更正結論時核對數字方向,正負號要從資料找回來(外審 PR #137)   # 原句比對保留正負號與小數點、方向不可反(補審 PR #136);前值 158;換句前後括號要一致(外審 PR #136);前值 150;查核、潤稿、結論核對(2026-12-28 由 newsroom 拆出)
+    "figure_wording.py": 90,   # 欄位說法與英文指標換成白話(2026-12-30);前值 75;算錯的百分比、看錯的期間、沒根據的 ADR 方向(2026-12-29)
+    "prose_lint.py": 95,   # 同一則內重複的句子(2026-12-30);前值 71;只刪整句都是「看不出量級」的半句(補審 PR #136);前值 70;文風與「還沒完成寫成完成」(2026-12-28)
     "reaction_table.py": 50,   # 近五日反應表與類股近五日(2026-12-28)
     "night_clock.py": 85,   # 夜盤的真正交易時間與「還沒有價格反映過」(2026-12-28 實信)
     "news_graphic.py": 275,   # 新聞配圖試行:逐條核對,只記錄(2026-12-28 使用者同意)
@@ -613,7 +613,7 @@ MODULE_CEILINGS = {
     "payload_compact.py": 215,   # 2026-08-08:top_events dict 形狀修正 + 註解(外審 P1-3)
     "repair_contract_context.py": 70,
     "quality_rejection_detail.py": 30,
-    "sports_news_selection.py": 75,
+    "sports_news_selection.py": 85,   # 同一筆交易只佔一則(2026-12-30);前值 75
     "tennis_news_context.py": 45,
     "fallback_recap.py": 100,
     "fallback_recap_runtime.py": 65,

@@ -10,6 +10,11 @@ def strip_category(title: str) -> str:
     return re.sub(r"\s*-\s*\S{1,8}新聞\s*$", "", str(title or ""))
 
 
+def core(title: str) -> str:
+    """拿掉「- 日報 - 工商時報」這類尾綴,只留標題本身。"""
+    return re.sub(r"\s+", "", re.split(r"\s*[-|｜]\s+|\s+[-|｜]\s*", str(title or ""))[0])
+
+
 def region_relevant(title: str, tokens: tuple[str, ...]) -> bool:
     probe = re.sub(r"中科院|最大里|十大里", "", title)
     return any(token in probe for token in tokens)
@@ -37,15 +42,17 @@ def select(candidates: list, queries: list, per_label: int, *, is_dup, seen_entr
         if target not in buckets or not relevant(target, title) or not relevant(target, full):
             continue
         buckets[target].append({k: v for k, v in item.items() if k != "raw"})
-    out, seen, awards = {}, [], set()
+    out, seen, awards, cores = {}, [], set(), set()
     for label, items in buckets.items():
         kept = []
         for item in items:
             if len(kept) >= limits[label]:
                 break
             award = award_key(item["title"])
-            if is_dup(item["title"], seen) or (award is not None and award in awards):
+            own = core(item["title"])       # 同一篇掛在兩個版面(12-30「台中六建商新案單價站上8字頭」)
+            if (len(own) >= 8 and own in cores) or is_dup(item["title"], seen) or (award is not None and award in awards):
                 continue
+            cores.add(own)
             kept.append(item)
             if award is not None:
                 awards.add(award)

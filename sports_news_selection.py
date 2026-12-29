@@ -29,6 +29,22 @@ def stale_scorecard(title: str, today: dt.date) -> bool:
     return (today - event).days > 7
 
 
+_DEAL = re.compile(r"交易|送走|換來|換回|換得|簽下|簽約|加盟|轉隊")
+_TEAMS = re.compile("老鷹|塞爾提克|籃網|黃蜂|公牛|騎士|獨行俠|金塊|活塞|勇士|火箭|溜馬|快艇|湖人|灰熊|熱火|公鹿|灰狼|鵜鶘|尼克|雷霆|魔術|76人|太陽|拓荒者|國王|馬刺|暴龍|爵士|巫師"
+                    "|道奇|洋基|大都會|紅襪|藍鳥|光芒|金鶯|守護者|老虎|皇家|雙城|白襪|太空人|水手|遊騎兵|運動家|天使|勇士|費城人|馬林魚|國民|釀酒人|小熊|紅雀|海盜|紅人|教士|巨人|響尾蛇|落磯")
+
+
+def one_deal(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """同一隊的同一筆交易只留寫得最完整的一則,其餘排到最後,別的消息不夠時才用(12-30:三則都是勇士換戴維斯)。"""
+    told, spare = [], []
+    for row in sorted(rows, key=lambda r: -len(re.sub(r"\s+-\s+.*$", "", r["title"]))):
+        teams = set(_TEAMS.findall(row["title"])) if _DEAL.search(row["title"]) else set()
+        if any(teams & old for old in told):
+            spare.append(row)
+        told.append(teams)
+    return [r for r in rows if r not in spare] + [r for r in rows if r in spare]
+
+
 def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
            limit: int = 3, *, tennis_results=None, topic: str = "") -> tuple[list[dict[str, str]], dict[str, int]]:
     """挑選體育新聞:排除過期、重複與已有結果的預告;同時回傳各類排除的數量。"""
@@ -60,6 +76,6 @@ def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
                            "published_at": published.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%m/%d %H:%M 台北') if published else ''})
     distinct = unique(candidates)
     report["duplicates"] = len(candidates) - len(distinct)
-    chosen = distinct[:max(0, limit)]
+    chosen = one_deal(distinct)[:max(0, limit)]
     report["selected"] = len(chosen)
     return chosen, report

@@ -43,11 +43,13 @@ def public_sections(markdown: str, obj=None, packet=None) -> str:
     tensions and watch reviews stay in JSON/ledger (still validated), not in 八/九.
     """
     import legacy_layout
+    import legacy_watch
     from reader_editorial import OUTLOOK_HEADING
     obj = obj or {}   # legacy 路徑只傳 markdown(不可少:conclusion 要讀 obj)
     hidden = {"資料缺口", "本段的保留事項", "證據衝突與調和", "昨日觀察點回顧"}
     integrated = {"情境與觸發條件", "觀察觸發點"}
     # 11-12:回顧列(- [w68] …)寫錯段落也不進信;分段之前拿掉,併入展望的段落才讀不到(外審 PR #52)
+    markdown = legacy_watch.lift(markdown)
     markdown = re.sub(r"(?m)^[ \t]*[-*][ \t]+\[w\d{1,6}\].*\n?", "", markdown)
     sections = re.split(r"(?m)^(?=#{2,3} )", markdown)
     kept, additions = [], []

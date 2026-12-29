@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import html as htmllib
+import re
 
 from brief_theme import LINE, SUB
 
@@ -16,8 +17,16 @@ _SIDES = (("bullish", "看多"), ("bearish", "看空"))
 def _names(digest: dict, side: str) -> str:
     from podcast_stance import direction
     return "、".join(dict.fromkeys(
-        f"{t.get('name')}（{str(t.get('code')).strip()}）" if str(t.get("code") or "").strip() else str(t.get("name") or "")
+        f"{t.get('name')}（{code}）" if (code := str(t.get("code") or "").strip()) and code not in str(t.get("name")) else str(t.get("name") or "")
         for t in digest.get("tickers") or [] if isinstance(t, dict) and t.get("name") and direction(t) == side))
+
+
+def _base_year(headline: str, points: list) -> str:
+    """標題寫「今年 35 倍」,重點寫的是「2024 年的 35 倍」:以寫出年份的那一句為準(12-30 實信)。"""
+    def fix(m: re.Match) -> str:
+        years = {y for p in points for y in re.findall(rf"(20\d\d)\s?年的?\s?{re.escape(m[1])}\s?倍", str(p))}
+        return f"{years.pop()} 年的 {m[1]} 倍" if len(years) == 1 else m[0]
+    return re.sub(r"(?:今年|去年|目前)的?\s?(\d+(?:\.\d+)?)\s?倍", fix, headline)
 
 
 def render(episode: dict, age: str, max_points: int = POINTS) -> str:
@@ -25,7 +34,7 @@ def render(episode: dict, age: str, max_points: int = POINTS) -> str:
     import brief_blocks
     digest = episode.get("digest") or {}
     show, name = str(episode.get("show") or ""), str(episode.get("title") or "")
-    headline = str(digest.get("headline") or "").strip()
+    headline = _base_year(str(digest.get("headline") or "").strip(), digest.get("summary_points") or [])
     small = htmllib.escape(show + (f"　{name}" if headline else "")) + age
     points = "".join(f"<li style='margin:0 0 8px;'>{brief_blocks.point(str(p))}</li>"
                      for p in (digest.get("summary_points") or [])[:min(max_points, POINTS)])

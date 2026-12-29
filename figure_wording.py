@@ -18,6 +18,11 @@ _SCALE = {"萬億": 1e12, "兆": 1e12, "億": 1e8, "萬": 1e4}
 _SPAN = re.compile(r"(外資|投信|自營商|法人)\s?(\d{1,2}) 日(?=\s?(?:仍|還|累[計積]|合計|淨|[買賣]超))")
 _ADR = re.compile(r"[，、]\s*(?:以|來)?(?:確認|驗證|反映)\s*(?:台積電|TSM)?\s*ADR\s*(?:的)?(偏多|偏空|走強|走弱)(?:的)?(?:傳導|訊號|方向|效應)?(?=[，。；（(\n]|$)")
 
+#: 模型照抄提示詞裡的欄位說法與指標名稱(12-30 實信)
+_OPEN = re.compile(r"(?:2330|台積電(?:（2330[^（）]*）)?)\s*今[日天]的?(?:模型)?(?:主要)?參考(?:價位?)?\s*[約為是]?\s*(\d[\d,]*\.\d+)\s*元")
+_JOINT = re.compile(r"(?:類股相關結構壓縮(?:訊號)?(?:出現)?[，：]?\s*)?Absorption Ratio\s*(?:近期)?(?:的)?標準化偏移\s*[達為]?\s*\+?(\d+(?:\.\d+)?)\s*(?:σ|個標準差)")
+_TAG = re.compile(r"[，、；]\s*這個(?:部位|數字)只是規模標記")
+
 
 def _value(number: str, unit: str) -> tuple[float, str]:
     scale = next((k for k in _SCALE if unit.startswith(k)), "")
@@ -60,13 +65,19 @@ def adr(text: str, pct) -> str:
     return _ADR.sub(lambda m: m[0] if (pct >= 0.3 if m[1] in ("偏多", "走強") else pct <= -0.3) else "", text)
 
 
+def plain(text: str) -> str:
+    """欄位說法與英文指標換成讀者看得懂的話;開盤價寫到小數點後兩位沒有意義。"""
+    text = _OPEN.sub(lambda m: f"本報估 2330 今天開盤約 {float(m[1].replace(',', '')):,.0f} 元", text)
+    return _TAG.sub("", _JOINT.sub(lambda m: f"類股同漲同跌的程度高於平常 {m[1]} 個標準差", text))
+
+
 def apply(text: str, quotes=None, today: dt.date | None = None) -> str:
     """寄出前的一步;失敗就用原文。"""
     try:
         quotes = quotes or {}
         day = today or dt.date.fromisoformat(str(quotes.get("REPORT_DAY") or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date())[:10])
         row = quotes.get("TSM") or {}
-        return adr(spans(percents(str(text or "")), day), None if row.get("stale") else row.get("change_pct"))
+        return adr(spans(percents(plain(str(text or ""))), day), None if row.get("stale") else row.get("change_pct"))
     except Exception as exc:   # noqa: BLE001 - 少改幾個字不可讓晨報斷
         print(f"::warning::figure_wording_failed:{type(exc).__name__}", flush=True)
         return text

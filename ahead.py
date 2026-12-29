@@ -148,7 +148,7 @@ def render(items: list[dict]) -> str:
     import econ_terms
     body = []
     for row in items:
-        title = econ_terms.annotate(str(row.get("title") or ""))
+        title = econ_terms.annotate(str(row.get("title") or "").replace("（台北時間）", "").replace("FOMC 會議紀要", "聯準會會議紀要"))
         why = econ_terms.explain(str(row.get("title") or ""))   # 這是什麼數據、看什麼(2026-08-27 使用者)
         note = "　".join(x for x in (str(row.get("time") or ""), econ_terms.annotate(str(row.get("note") or "")), why) if x)
         small = f'<div style="font-size:13px;line-height:1.6;color:{SUB};">{htmllib.escape(note)}</div>' if note else ""

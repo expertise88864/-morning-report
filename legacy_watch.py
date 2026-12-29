@@ -54,6 +54,24 @@ def _section(text: str, heading: str) -> str:
     return ""
 
 
+#: 觀察點固定用「(觀察期:…)」收尾
+_LOOSE = re.compile(r"(?m)^[ \t]*[-*][ \t]+(?!\[w\d)[^\n]+[（(]觀察期[:：][^）)\n]*[）)][ \t。]*(?:\n|$)")
+
+
+def lift(text: str) -> str:
+    """12-28、12-30 實信:模型漏寫段名,觀察點接在「十、台灣本地動態」底下。搬回自己的段落,帳本與版面都認得。"""
+    text = str(text or "")
+    if _section(text, TRIGGER_HEADING).strip():
+        return text
+    found = [m[0].strip() for m in _LOOSE.finditer(text)]
+    if not found:
+        return text
+    block = f"## {TRIGGER_HEADING}\n" + "\n".join(found) + "\n\n"
+    rest = _LOOSE.sub("", text)
+    end = re.search(r"(?m)^#{2,3} (?:十一、|我的明確立場)", rest)
+    return rest[:end.start()] + block + rest[end.start():] if end else rest.rstrip() + "\n\n" + block
+
+
 def _horizon(line: str) -> str:
     period = (re.search(r"觀察期[:：]\s*([^)）]*)", line) or [None, ""])[1]
     return next((h for pattern, h in _HORIZON if re.search(pattern, period)), "")
@@ -62,7 +80,7 @@ def _horizon(line: str) -> str:
 def parse(text: str) -> dict:
     """模型寫的兩段 → `carry_watch` 吃的 `watch_triggers` / `watch_review`。"""
     from legacy_evidence import known
-    triggers = []
+    text, triggers = lift(text), []
     for line in re.findall(r"(?m)^\s*[-*]\s+(.+)$", _section(text, TRIGGER_HEADING)):
         trigger = re.sub(r"\[N\d{1,4}\]", "", line).strip()
         if trigger and not _PRIVATE.search(trigger) and len(triggers) < MAX_NEW:

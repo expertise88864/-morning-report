@@ -155,6 +155,8 @@ def render(history: list | None, current: list, report_day: str, last_session: s
         under = (htmllib.escape(etf_note) if name == "00662" else f"{'四種算法' if name == '台積電' else '區間'} {_price(span[0])}–{_price(span[1])}"
                  if len(span) == 2 and all(isinstance(v, (int, float)) for v in span) else "")
         ready = bool(prev and pred)
+        if ready and name == "台積電" and under and not min(span) <= pred <= max(span):      # 12-30:2,135 不在 2,034–2,127 裡
+            under += "（未修正）；預估另加近期誤差修正"
         body.append((f"<b>{htmllib.escape(name)}</b>" + _small(under if ready else htmllib.escape(reason)),
                      f"<b>{_price(pred)}</b>" if ready else "–",
                      _cell((pred / prev - 1) * 100, False) + _small(f"昨收 {_price(prev)}") if ready else _small(f"昨收 {_price(prev)}") if prev else "–"))

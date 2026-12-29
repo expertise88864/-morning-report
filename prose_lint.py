@@ -50,9 +50,26 @@ def trim(text: str) -> str:
     return _GIVEN.sub(lambda m: m[1] if _EMPTY.fullmatch(m[0][len(m[1]):]) else m[0], text)
 
 
+def repeated(text: str) -> str:
+    """同一則裡幾乎一樣的兩句,回後面那句(12-30:「投書警告…削弱台海嚇阻」在兩格各寫一次)。"""
+    seen: list = []
+    for line in re.split(r"[。\n]", re.sub(r"\[[^\]]*\](?:\([^)]*\))?", "", text)):
+        if re.match(r"\W*重點|\s*\*\*[^*]+\*\*\s*$", line):       # 標題本來就會和第一句說同一件事
+            continue
+        said = re.sub(r"[\W_]", "", re.sub(r"^[^｜|]{0,12}[｜|]", "", line))
+        grams = {said[i:i + 2] for i in range(len(said) - 1)}
+        if len(said) >= 20:
+            if any(len(grams & old) >= 0.5 * min(len(grams), len(old)) for old in seen):
+                return line.strip()
+            seen.append(grams)
+    return ""
+
+
 def notes(text: str) -> list[str]:
     """這一則要潤稿改的寫法,每種一句。"""
     out = [why.format(m[0]) for pattern, why in RULES if (m := pattern.search(text))]
+    if again := repeated(text):
+        out.insert(0, f"「{again[:24]}…」和同一則前面那句說的是同一件事,刪掉或改寫成新的內容")
     if any(not _DATED.search(m[1]) for m in _WATCH.finditer(text)):
         out.append("最後一句沒有日期、門檻或事件;寫出來,寫不出就刪掉整句")
     return out

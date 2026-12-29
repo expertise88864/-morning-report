@@ -23,7 +23,8 @@ def _roc(day: str) -> str:
     return f"{int(day[:4]) - 1911}{day[5:7]}{day[8:10]}"
 
 
-def drivers(rows: list | None, listed: dict | None, close: float | None, pct: float | None, session: str, tsmc: list | None = None) -> dict:
+def drivers(rows: list | None, listed: dict | None, close: float | None, pct: float | None, session: str, tsmc: list | None = None,
+            index: list | None = None) -> dict:
     """`{"points", "tsmc", "rest"}`:加權漲跌點數、台積電貢獻點數、其他股票合計漲跌 %。任何一項對不上回空字典。
 
     `tsmc` 是台積電的 [(日期, 收盤)];證交所的「漲跌」在除息日是和參考價比,和前一天收盤對不上時整句不寫。
@@ -31,6 +32,10 @@ def drivers(rows: list | None, listed: dict | None, close: float | None, pct: fl
     if not (rows and listed and close and pct is not None and len(session) == 10):
         return {}
     before = close / (1 + pct / 100)
+    closes = sorted((str(d)[:10], float(v)) for d, v in index or [])      # 漲跌幅只有兩位小數,回推會差 1 點(12-30:904 寫成 905)
+    exact = next((v for d, v in reversed(closes) if d < session), None)
+    if exact and any(d == session for d, _ in closes) and abs(exact / before - 1) < 0.0002:
+        before = exact
     total = moved = 0.0
     own = None
     for row in rows:
@@ -74,7 +79,8 @@ def load(get, quotes: dict, rows: list | None, listed: dict | None) -> dict:
     session, pct = str(quotes.get("LAST_TRADING_SESSION") or "")[:10], quotes.get("TAIEX_SESSION_PCT")
     out: dict = {}
     for name, step in (("drivers", lambda: drivers(rows, listed, (quotes.get("TAIEX_PRED") or {}).get("last_close"), pct, session,
-                                                   (quotes.get("MARKET_HISTORY") or {}).get("2330"))),
+                                                   (quotes.get("MARKET_HISTORY") or {}).get("2330"),
+                                                   (quotes.get("MARKET_HISTORY") or {}).get("TAIEX"))),
                        ("otc", lambda: otc(get, session, pct))):
         try:
             out[name] = step()

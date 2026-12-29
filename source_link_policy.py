@@ -23,11 +23,14 @@ def collected_urls(quotes: dict) -> set[str]:
     extra = quotes.get("EXTRA_NEWS")
     rows = [row for part in (extra.values() if isinstance(extra, dict) else ()) if isinstance(part, list) for row in part if isinstance(row, dict)]
     rows += [row["zh"] for row in rows if isinstance(row.get("zh"), dict)]
-    urls.update(str(row[key]) for row in rows + cited_items() for key in ("link", "url", "resolved_url") if row.get(key))
+    urls.update(row[key] for row in rows for key in ("link", "url", "resolved_url") if isinstance(row.get(key), str) and row[key])
+    cited = quotes.get("CITED_URLS")
+    urls.update(u for u in (cited if isinstance(cited, list) else ()) if isinstance(u, str) and u)
     return urls
 
 
-def cited_items() -> list[dict]:
-    """今天給過編號的素材:引用的編號只會換成這些素材自己的網址,所以一定是程式抓到的。"""
-    import legacy_evidence
-    return [row for row in legacy_evidence._REGISTRY.values() if isinstance(row, dict)]
+def note_cited(quotes, text: str, registry: dict) -> None:
+    """引用編號只會換成當天素材自己的網址;把信裡用到的記下來,排版時才認得(AI 模型目錄這類不在新聞清單裡的)。"""
+    if isinstance(quotes, dict):
+        found = {str(row.get("link") or row.get("url") or "") for row in registry.values() if isinstance(row, dict)}
+        quotes["CITED_URLS"] = sorted(u for u in found if u and f"]({u})" in text)

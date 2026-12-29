@@ -9,6 +9,7 @@ import econ_dates
 import figure_wording as fw
 import index_drivers
 import journal_selection
+import legacy_actor_guard
 import legacy_evidence
 import mail_figures
 import mail_tables
@@ -24,6 +25,9 @@ DAY = dt.date(2026, 12, 29)
 @pytest.mark.parametrize("said, left", [
     ("AI 相關發債 2027 年約 9,400 億美元，高於今年約 6,500 億美元，增幅約 25%。", "AI 相關發債 2027 年約 9,400 億美元，高於今年約 6,500 億美元。"),
     ("目標價由 3,300 元上修至 3,500 元（漲幅 12%）。", "目標價由 3,300 元上修至 3,500 元。"),
+    ("目標價由 3,300 元上修至 3,500 元（漲幅 12%，維持買進）。", "目標價由 3,300 元上修至 3,500 元（維持買進）。"),
+    ("目標價由 3,300 元上修至 3,500 元，漲幅 12%，維持買進。", "目標價由 3,300 元上修至 3,500 元，維持買進。"),
+    ("營收由 900 增至 1,200 億元，增幅 80%。", "營收由 900 增至 1,200 億元。"),
     ("（目標價由 3,300 元上修至 3,500 元，漲幅 12%）。", "（目標價由 3,300 元上修至 3,500 元）。"),
 ])
 def test_wrong_percentage_is_removed(said, left):
@@ -34,6 +38,8 @@ def test_wrong_percentage_is_removed(said, left):
     "目標價由 280 美元下修至 180 美元，降幅 36%，仍維持買進",
     "從 22.83 美元跌到 9.38 美元，跌幅約 59%。",
     "道瓊大漲 1,186 點至 39,381.46 點、漲幅 3.11%。",
+    "營收由 900 增至 1,200 億元，增幅 33%。",             # 單位只寫一次
+    "資本支出從 6,500 上修至 9,400 億美元，增幅約 45%。",
     "營收由 9,000 萬元增至 1.2 億元，增幅 33%。",
     "營收由 100 億美元增至 3,300 億元，增幅 5%。",      # 幣別不同,不能算
     "2027 年 9,400 億美元，高於今年 6,500 億美元，增幅約 45%。",
@@ -87,9 +93,10 @@ def test_sentence_title_is_not_a_name():
 
 
 def test_lede_drops_the_format_label():
-    for label in ("理由｜", "**理由**｜", "**理由**：", "理由："):
+    for label in ("理由｜", "**理由**｜", "**理由**：", "理由：", "**理由：**", "**理由｜**"):
         assert ">錢的方向" in brief_blocks.lead("標題", f"{label}錢的方向與夜盤方向相反。")
-    assert "**" not in brief_blocks.lead("標題", "**理由｜錢的方向與夜盤方向相反。**")
+    for whole in ("**理由｜錢的方向與夜盤方向相反。**", "**理由｜偏多。**"):
+        assert "**" not in (out := brief_blocks.lead("標題", whole)) and "理由" not in out
 
 
 def test_term_with_its_full_name_is_not_explained_again():
@@ -114,11 +121,20 @@ def test_item_that_says_nothing_new_is_skipped_only_when_enough_remain():
 
 
 def test_supplementary_sources_are_linkable():
+    quotes = {"EXTRA_NEWS": {"world": [{"link": "https://a.example/1", "zh": {"link": "https://b.example/2"}}, {"link": ["x"]}], "cdc": []}}
+    registry = {"N1": {"link": "https://openrouter.ai/x"}, "N2": {"link": "https://unused.example/"}}
+    source_link_policy.note_cited(quotes, "Kimi 上架 [OpenRouter](https://openrouter.ai/x)", registry)
+    assert source_link_policy.collected_urls(quotes) == {"https://a.example/1", "https://b.example/2", "https://openrouter.ai/x"}
+
+
+def test_cited_items_reach_the_link_list_through_the_real_path():
     legacy_evidence.reset()
-    legacy_evidence.tag({"link": "https://openrouter.ai/x", "title": "模型"})
-    quotes = {"EXTRA_NEWS": {"world": [{"link": "https://a.example/1", "zh": {"link": "https://b.example/2"}}], "cdc": []}}
     try:
-        assert source_link_policy.collected_urls(quotes) == {"https://a.example/1", "https://b.example/2", "https://openrouter.ai/x"}
+        number = legacy_evidence.tag({"link": "https://openrouter.ai/x", "title": "Kimi K3.2 Flash 上架", "source_name": "OpenRouter"}).strip()
+        quotes = {"REPORT_DAY": "2026-12-29"}
+        out = legacy_actor_guard.correct_reader_claims(f"## 八、科技板塊脈動\n**Kimi 上架**：Kimi K3.2 Flash 上架。[OpenRouter]{number}",
+                                                       [], origin=next(iter(legacy_actor_guard._LEGACY)), manifest={}, quotes=quotes)
+        assert "](https://openrouter.ai/x)" in out and quotes["CITED_URLS"] == ["https://openrouter.ai/x"]
     finally:
         legacy_evidence.reset()
 

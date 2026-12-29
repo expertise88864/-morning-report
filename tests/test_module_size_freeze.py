@@ -199,7 +199,7 @@ MODULE_CEILINGS = {
     "gnews_resolve.py": 152,   # Google 新聞轉址還原成原文網址(2026-12-22)
     "release_series.py": 245,   # 定期公布的數據附上前幾期(使用者 2026-12-22:前後期比較);外審 PR #97 補年份、變動量、預測與 ADP 的判斷
     "source_depth.py": 99,   # 內文摘錄與「僅標題」標示(2026-12-22)
-    "legacy_actor_guard.py": 113,   # 重算百分比(2026-12-29);前值 112; +行事曆日期核對、同一件事只寫一次(2026-12-25 樣張);前值 104; +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
+    "legacy_actor_guard.py": 115,   # 重算百分比(2026-12-29);前值 112; +行事曆日期核對、同一件事只寫一次(2026-12-25 樣張);前值 104; +接上連結還原、僅標題標示(2026-12-22);前值 68;  # Only evidence-bound correction, not open-ended prose rewriting.
     "price_reaction_guard.py": 52,  # Preserve quoted/source text while qualifying a price-cause claim.
     "news_taxonomy_guard.py": 30,  # Accounting phrase is not a new earnings event.
     "prose_join.py": 25,
@@ -323,7 +323,7 @@ MODULE_CEILINGS = {
     "market_facts.py": 145,   # 外資與投信等量對作(12-28);前值 110;   # 法人買賣超與 2 年期、實質利率(2026-12-27)
     "reading_guide.py": 60,   # 讀多久與核心分界(2026-12-27)
     "newsroom_checks.py": 213,   # 查核自己算百分比、ADR 方向要有漲跌(2026-12-29);前值 210; 169→200:更正結論時核對數字方向,正負號要從資料找回來(外審 PR #137)   # 原句比對保留正負號與小數點、方向不可反(補審 PR #136);前值 158;換句前後括號要一致(外審 PR #136);前值 150;查核、潤稿、結論核對(2026-12-28 由 newsroom 拆出)
-    "figure_wording.py": 70,   # 算錯的百分比、看錯的期間、沒根據的 ADR 方向(2026-12-29)
+    "figure_wording.py": 75,   # 算錯的百分比、看錯的期間、沒根據的 ADR 方向(2026-12-29)
     "prose_lint.py": 71,   # 只刪整句都是「看不出量級」的半句(補審 PR #136);前值 70;文風與「還沒完成寫成完成」(2026-12-28)
     "reaction_table.py": 50,   # 近五日反應表與類股近五日(2026-12-28)
     "night_clock.py": 85,   # 夜盤的真正交易時間與「還沒有價格反映過」(2026-12-28 實信)

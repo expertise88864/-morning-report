@@ -9,7 +9,7 @@ import datetime as dt
 import re
 
 _NUM, _UNIT = r"\d[\d,]*(?:\.\d+)?", r"(?:萬億|兆|億|萬)?\s?(?:美元|歐元|日圓|英鎊|人民幣|元)?"
-_SAID = rf"(?P<cut>\s*[，、（(]\s*(?P<way>增幅|漲幅|降幅|跌幅)\s*(?:約|達|為|逾|近|高達)*\s*(?P<pct>{_NUM})\s*[%％](?P<shut>[）)]?))(?=[，。；、\n）)]|$)"
+_SAID = rf"(?P<cut>\s*[，、（(]\s*(?P<way>增幅|漲幅|降幅|跌幅)\s*(?:約|達|為|逾|近|高達)*\s*(?P<pct>{_NUM})\s*[%％](?:(?P<tail>[）)]|[，、]\s*)|(?=[。；\n]|$)))"
 #: 「A 高於(今年約) B,增幅 X%」:B 是基準
 _OVER = re.compile(rf"(?P<new>{_NUM})\s?(?P<u1>{_UNIT})\s*[，、]?\s*(?:高於|多於|低於|少於)[^，。；、\d]{{0,8}}(?P<old>{_NUM})\s?(?P<u2>{_UNIT}){_SAID}")
 #: 「從 A 下修至 B,降幅 X%」:A 是基準。沒有「從、由」的「漲 1,186 點至 39,381 點」不是這個意思
@@ -25,16 +25,20 @@ def _value(number: str, unit: str) -> tuple[float, str]:
 
 
 def _check(m: re.Match) -> str:
-    (new, kind), (old, base) = _value(m["new"], m["u1" if m.re is _OVER else "u2"]), _value(m["old"], m["u2" if m.re is _OVER else "u1"])
+    u1, u2 = m["u1"].strip() or m["u2"].strip(), m["u2"].strip() or m["u1"].strip()      # 「900 增至 1,200 億元」:單位只寫一次
+    (new, kind), (old, base) = _value(m["new"], u1 if m.re is _OVER else u2), _value(m["old"], u2 if m.re is _OVER else u1)
     if not old or (kind and base and kind != base):
         return m[0]
     real, said = abs(new - old) / old * 100, float(m["pct"].replace(",", ""))
     # 原始數字常是約略值,四捨五入會差一點;差到 3 個百分點又超過一成五才算寫錯
     if abs(real - said) <= max(3, real * 0.15):
         return m[0]
+    whole, tail = m["cut"], m["tail"] or ""
+    opened = whole.lstrip()[0] in "（("
+    if opened and not tail:              # 括號沒有收尾,不動
+        return m[0]
     print(f"[figures-check] 百分比和前面兩個數字對不上,刪掉:寫 {said:g}%,算出 {real:.0f}%", flush=True)
-    whole = m["cut"]
-    keep = whole[-1] if whole.endswith(("）", ")")) and not whole.lstrip().startswith(("（", "(")) else ""
+    keep = tail if not opened else "" if tail in "）)" else "（"      # 「（漲幅 12%，維持買進）」→「（維持買進）」
     return m[0][:len(m[0]) - len(whole)] + keep
 
 

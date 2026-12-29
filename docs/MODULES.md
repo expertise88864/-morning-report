@@ -268,6 +268,7 @@
 | [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的手機排版 |
 | [`deep_read`](../deep_read.py) | 深度解讀與先看這裡 |
 | [`prose_lint`](../prose_lint.py) | 文風與「還沒完成寫成完成」的檢查 |
+| [`figure_wording`](../figure_wording.py) | 新聞裡算錯的百分比、會看錯的期間與沒有根據的方向詞,寄出前由程式改掉 |
 | [`cause_rule`](../cause_rule.py) | 漲跌的原因要寫出是誰說的 |
 | [`plain_terms`](../plain_terms.py) | 專有名詞第一次出現時,由程式補一句固定的白話 |
 | [`one_event`](../one_event.py) | 同一件事全信只寫一次、每則不過長 |

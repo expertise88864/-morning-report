@@ -39,4 +39,6 @@ def clean_zh(text: str) -> str:
     """拿掉譯者的「語義待摘要確認」提示,只留原文術語(11-10);提示單獨在括號裡時連括號一起拿掉,
     不留「Smoke（）」這種空括號(11-22 實信)。"""
     text = re.sub(r"[，；,;]?\s*語義待摘要確認", "", str(text or ""))
+    # 標題寫明是癌症診斷之後,survival 就是存活;其他情況仍保留原文(12-29)
+    text = re.sub(r"((?:癌|瘤|淋巴瘤)[^，。：]{0,8}診斷後)的?\s*survival\b", r"\1的存活", text)
     return re.sub(r"[（(]\s*[）)]", "", text).strip()

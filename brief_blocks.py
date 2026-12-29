@@ -44,7 +44,7 @@ _CROSS = re.compile(r"^[\s>*\-•]*跨市場\s*\**\s*[｜|:：]\s*(.+)$")
 _SCENE = re.compile(r"^[\s>*\-•]*情境\s*[一二三1-3]?\s*\**\s*[｜|]\s*(.+)$")
 #: 模型常把「判斷」換成自己的主題(2026-12-23 實信:「- 加權與 2330 今日位置｜…」),照樣要認得。
 _ROW = re.compile(r"^[\s>]*([-*•]\s+|\d+(?:[、)]\s*|\.(?!\d)\s*))?\**([^|｜\s][^|｜]*[｜|].+)$")
-_LABEL_PREFIX = re.compile(r"^(?:結論|理由|根據|反面證據|看錯的?條件|什麼情況代表看錯)\s*[:：]\s*")
+_LABEL_PREFIX = re.compile(r"^(?:\*\*(?=[^*]{1,9}\*\*))?(?:結論|理由|根據|反面證據|看錯的?條件|什麼情況代表看錯)(?:\*\*)?\s*[:：｜|]\s*")
 _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
 #: 標題與判斷不寫操作指令(2026-12-27 使用者:「不再寫『降槓桿』這類動作」)。
 ACTION = re.compile(r"槓桿|[加減]碼|不追|追價|追高|觀望|逢[低高]|停[損利]|布局|進場|出場|抱緊|[買賣]進|賣出")
@@ -152,7 +152,7 @@ def lead(summary: str, rest: str, label: str = "", forecast: str = "") -> str:
     lines, sources = [], []
     for line in str(rest or "").split("\n"):
         line, names = _cut_sources(re.sub(r"^[\s>]*(?:[-*•]\s+)?", "", line))
-        lines, sources = lines + [line.strip()], sources + names
+        lines, sources = lines + [_LABEL_PREFIX.sub("", line.strip())], sources + names      # 12-29:導言出現「理由｜」
     body = "".join(f'<div style="font-size:17px;line-height:1.7;margin-bottom:16px;">{ln}</div>'
                    for line in lines if line for ln in paragraphs(_inline(line))) + _source_line(sources)
     if forecast and (head or body):
@@ -283,6 +283,8 @@ _NAME_ONLY_MAX, _MOVED_MAX = 24, 46
 def name_only(title: str) -> bool:
     """標題只寫了公司或族群名稱,沒說發生什麼事(12/23～12/26 的科技與類股標題多半如此)。"""
     bare = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", "", re.sub(r"<[^>]+>|\*\*", "", str(title or ""))).strip(" ：:")
+    if "，" in bare and len(bare) >= 10:      # 「日本教育大臣因募款爭議請辭，替高市內閣拆彈」是一句話,不是名稱(12-29)
+        return False
     return bool(bare) and not bare.startswith("AI 模型競賽") and len(bare) <= _NAME_ONLY_MAX and not _HAPPENS.search(bare)
 
 

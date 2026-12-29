@@ -174,9 +174,11 @@ def after(cell: Node, data: dict) -> bool:
 _SHORT = (("台股與美股休市", "台美休市", None), ("台股休市", "台股休市", None), ("美股休市", "美股休市", None),
           ("台灣消費者物價", "台灣 CPI", True), ("美國消費者物價", "美國 CPI", True), ("非農", "美國非農", True), ("個人消費支出", "美國 PCE", True),
           ("生產者物價", "美國 PPI", False), ("零售銷售", "美國零售", False), ("職缺", "美國職缺", False), ("歐洲央行", "歐洲央行", True),
-          ("景氣燈號", "景氣燈號", False), ("台灣採購經理人", "台灣 PMI", False), ("進出口", "台灣出口", False), ("外銷訂單", "外銷訂單", True),
+          ("景氣燈號", "景氣燈號", False), ("台灣採購經理人", "台灣 PMI", False), ("製造業採購經理人", "美製造業", False), ("服務業採購經理人", "美服務業", False),
+          ("民間就業", "美國 ADP", False), ("月營收", "台積營收", True), ("進出口", "台灣出口", False), ("外銷訂單", "外銷訂單", True),
           ("會議紀要", "Fed 紀要", True), ("FOMC", "Fed 利率", True), ("台積電法說", "台積法說", True), ("季度調整", "指數調整", False),
-          ("稀土管制", "稀土管制", True), ("關係企業管制", "關係企業", True), ("美國國內生產毛額", "美國 GDP", False), ("台灣國內生產毛額", "台灣 GDP", True), ("台灣GDP", "台灣 GDP", True), ("美國GDP", "美國 GDP", False))
+          ("稀土管制", "稀土管制", True), ("關係企業管制", "關係企業", True), ("美國國內生產毛額", "美國 GDP", False), ("台灣國內生產毛額", "台灣 GDP", True), ("台灣GDP", "台灣 GDP", True), ("美國GDP", "美國 GDP", False),
+          ("美國CPI", "美國 CPI", True), ("美國PCE", "美國 PCE", True), ("美國PPI", "美國 PPI", False))
 
 
 def events(rows: list, today: dt.date) -> dict:

@@ -89,7 +89,7 @@ def text(data: dict | None) -> str:
     if d:
         way = "漲" if d["points"] >= 0 else "跌"
         same = d["points"] * d["tsmc"] >= 0
-        own = f"台積電一檔就占約 {abs(d['tsmc']):,} 點" if same else f"台積電反而{'拉高' if d['tsmc'] > 0 else '拖累'}約 {abs(d['tsmc']):,} 點"
+        own = "台積電平盤，沒有影響指數" if not d["tsmc"] else f"台積電一檔就占約 {abs(d['tsmc']):,} 點" if same else f"台積電反而{'拉高' if d['tsmc'] > 0 else '拖累'}約 {abs(d['tsmc']):,} 點"
         rest = "幾乎沒有漲跌" if abs(d["rest"]) < 0.05 else f"合計{'上漲' if d['rest'] > 0 else '下跌'}約 {abs(d['rest']):.1f}%"
         out.append(f"加權{way} {abs(d['points']):,} 點，{own}；其他股票{rest}。")
     if o:

@@ -18,6 +18,8 @@ SHORT = 30                  # 太短的句子不拿來比,否則只共用公司�
 LIMIT, KEEP = 240, 4        # 目標 80～150 字;超過 LIMIT 才整理,留前 KEEP 句
 _CAVEAT = re.compile(r"未證實|尚未|還沒|傳出|否認|不代表|不等於|預估|推論|未核實")
 _WATCH = re.compile(r"^\**(?:接下來看|觀察重點|後續要看)")
+#: 自己寫明今天沒有新事實的那一則(12-29 實信:「今日無新增事實;接下來看…」)。寫稿規則本來就是沒有新事實就略過。
+_NOTHING = re.compile(r"今[日天](?:尚|還)?(?:無|沒有|沒)(?:任何)?新(?:增|的)?(?:事實|進展|內容|消息)")
 _TRAIL = re.compile(r"(?:\s*\**\[[AB] 級[^\]\n]*\]\**|\s*\[[^\]\n]+\]\(https?://[^)\s]+\))+\s*$")
 
 
@@ -67,10 +69,14 @@ def _apply(text: str, manifest: dict | None) -> str:
             continue
         kept, removed = [], []
         # 沒有空行分隔的清單也要逐則看
-        for para in (p for p in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]\s|\*\*|【|\d+[.、]\s))", body.strip("\n")) if p.strip()):
+        paras = [p for p in re.split(r"\n\s*\n|\n(?=\s*(?:[-*]\s|\*\*|【|\d+[.、]\s))", body.strip("\n")) if p.strip()]
+        for para in paras:
             urls, marks = set(_URL.findall(para)), _grams(para)
             if urls and len(marks) >= SHORT and any(
                     urls & u and len(marks & m) >= SAME * min(len(marks), len(m)) for u, m in seen if len(m) >= SHORT):
+                removed.append(para)
+                continue
+            if _NOTHING.search(para) and len(paras) - len(removed) > 3:
                 removed.append(para)
                 continue
             short = shorten(para)

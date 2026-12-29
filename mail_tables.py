@@ -179,6 +179,12 @@ _PIECE = re.compile(r"(\S+) ([\d,.]+(?: 億)?)\s*[（ ]?([+-][^）]*)?）?$")
 _ABOVE = re.compile(r"\s*(.+?) (站上|跌破) ([+-][\d.]+%)")
 
 
+def _pieces(box: Node) -> list[str]:
+    """一項一段:可能用換行、全形空格或分號隔開。"""
+    text = "".join("　" if isinstance(k, Node) and k.name == "br" else k.text() if isinstance(k, Node) else k for k in box.kids)
+    return [x.strip() for x in re.split(r"　|；(?=\d)", text) if x.strip()]
+
+
 def market(blocks: list) -> list:
     """百分比寫在表頭一次,只有「1 日」加粗,眼睛有一條主線;成交、融資與均線改成一列一項。"""
     table, rows = _first_table(blocks), []
@@ -198,13 +204,15 @@ def market(blocks: list) -> list:
     for block in list(blocks):
         if block.attrs.get("data-chart") and "成交金額" in block.text():
             box = block.tags()[-1]
-            text = "".join("　" if isinstance(k, Node) and k.name == "br" else k.text() if isinstance(k, Node) else k for k in box.kids)
-            found = [_PIECE.match(x.strip()) for x in text.split("　") if x.strip()]
-            block.kids[block.kids.index(box)] = _table([], [_tr([_left(m[1]), _td(f"<b>{m[2]}</b>"), _td(m[3] or "", _tone(m[3]) if m[3] and "%" in m[3] else "")])
-                                                            for m in found], ";margin:6px 0 0")
+            pieces = _pieces(box)
+            found = [m for m in map(_PIECE.match, pieces) if m]
+            # 「誰推動指數」與市場規則是整句話,放在表格下面(12-29 實信:整段因此退回舊版面)
+            at = block.kids.index(box)
+            block.kids[at:at + 1] = [_table([], [_tr([_left(m[1]), _td(f"<b>{m[2]}</b>"), _td(m[3] or "", _tone(m[3]) if m[3] and "%" in m[3] else "")])
+                                                 for m in found], ";margin:6px 0 0"), *(_note(x) for x in pieces if not _PIECE.match(x))]
         elif block.name == "p" and block.text().startswith("長線趨勢參考"):
             title = block.tags()[0].text()
-            found = [_ABOVE.match(x) for x in block.text()[len(title):].split("；")]
+            found = [_ABOVE.match(x) for x in _pieces(block)[1:]]
             at = blocks.index(block)
             blocks[at:at + 1] = [_h4(title), _table([], [_tr([_left(m[1]), _td(m[2]), _td(f"<b>{m[3]}</b>", _tone(m[3]))]) for m in found])]
     return blocks

@@ -54,6 +54,8 @@ def explain(text: str, known: set | None = None) -> tuple[str, list]:
                 continue
             if (any(a <= m.start() < b for a, b in shut) or line[m.end():m.end() + 1] in tuple("量額順")
                     or cuts and "。" not in line[cuts[-1][0]:m.start()]):
+                if line[:m.start()].endswith(("（", "(")) and re.search(r"[\u4e00-\u9fff][（(]$", line[:m.start()]):
+                    seen.add(term)       # 「上海出口集裝箱運價指數（SCFI，…）」前面就是中文全名,後面不必再解釋
                 continue                 # 標題、引號、括號裡,「投片量」中間,或同一句已經補過:等下一次出現
             seen |= {term, _SAME.get(term, term)}
             if _TOLD_BEFORE.search(line[:m.start()]) or re.search(re.escape(term) + _TOLD_AFTER.pattern, whole) or len(said) + 2 > left:

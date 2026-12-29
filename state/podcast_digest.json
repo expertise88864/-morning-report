@@ -12646,6 +12646,56 @@
     "name": "Semi Doped",
     "episodes": [
       {
+        "guid": "Buzzsprout-20335893",
+        "title": "How We Started Semi Doped Before We Ever Met in Person",
+        "title_key": "howwestartedsemidopedbeforeweevermetinperson",
+        "published": "Tue, 29 Dec 2026 12:00:00 -0800",
+        "processed_at": "2026-12-29T21:03:54Z",
+        "digest": {
+          "headline": "年末輕鬆特輯：主持人回顧 SemiDope 創立歷程，本集不含投資分析",
+          "brief": [
+            "主持人重提舊文觀點：CUDA 的領先並非無法跨越，挑戰者應先讓 LLM 在自家硬體上跑起來。",
+            "本集為歲末閒聊特輯，主持人分享 Substack 寫作與創立 podcast 的過程；2027 年將改以技術教學搭配新聞解讀。",
+            "節目提到，固定發文節奏能避免過量產出，也提醒內容創作者要拿捏頻率。"
+          ],
+          "summary_points": [
+            "主持人回顧早期文章的核心論點：CUDA 的龐大生態固然領先，但在 LLM 成為殺手級應用後，挑戰者（AMD 或新創）只要先把 PyTorch／LLM 跑通在自家硬體上，機會仍比市場當時給的評價大。",
+            "主持人反思內容創作節奏，認為固定發文頻率是雙向節制工具；今年各自寫了八十多篇反而過量，將在 2027 年減量並提高每篇研究深度。",
+            "2027 年節目規劃以「技術教學式單集」與「重大事件即時解讀」混搭，並在自身深度不足的題目上找專家對談。"
+          ],
+          "tickers": [
+            {
+              "name": "超微半導體 AMD",
+              "code": "AMD",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人重提舊文觀點，認為 CUDA 不是無法跨越的護城河，AMD 的機會比當時市場給的評價大；但這是技術競爭力的看法，不是股票推薦。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "CUDA has a big time head start, but if I was in this industry, I would just focus on make LLMs run on your hardware, focus on nothing else",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "CUDA has a big time head start, but if I was in this industry, I would just focus on make LLMs run on your hardware, focus on nothing else",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "CUDA has a big time head start, but if I was in this industry, I would just focus on make LLMs run on your hardware, focus on nothing else"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 1,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "Buzzsprout-20309415",
         "title": "How Crusoe Fits a 1,000-GPU AI Data Center in a Shipping Container",
         "title_key": "howcrusoefitsa1000gpuaidatacenterinashippingcontainer",

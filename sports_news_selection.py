@@ -41,7 +41,8 @@ def one_deal(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         teams = set(_TEAMS.findall(row["title"])) if _DEAL.search(row["title"]) else set()
         if any(teams & old for old in told):
             spare.append(row)
-        told.append(teams)
+        else:                # 只記留下來的:備用那則順帶提到的球隊,不可擋掉別的交易(外審 PR #149)
+            told.append(teams)
     return [r for r in rows if r not in spare] + [r for r in rows if r in spare]
 
 

@@ -67,7 +67,7 @@ def lift(text: str) -> str:
     if not found:
         return text
     block = f"## {TRIGGER_HEADING}\n" + "\n".join(found) + "\n\n"
-    rest = _LOOSE.sub("", text)
+    rest = re.sub(rf"(?m)^#{{2,3}} {TRIGGER_HEADING}[ \t]*\n\s*(?=#|\Z)", "", _LOOSE.sub("", text))      # 空的段名拿掉,才不會有兩個(外審 PR #149)
     end = re.search(r"(?m)^#{2,3} (?:十一、|我的明確立場)", rest)
     return rest[:end.start()] + block + rest[end.start():] if end else rest.rstrip() + "\n\n" + block
 

@@ -54,6 +54,13 @@ def test_lift_leaves_everything_else_alone(text):
     assert legacy_watch.lift(text) == text
 
 
+def test_lift_replaces_an_empty_heading():
+    text = "## 觀察觸發點\n\n" + TAIWAN + END
+    out = legacy_watch.lift(text)
+    assert out.count("## 觀察觸發點") == 1 and legacy_watch.lift(out) == out and "## 十、台灣本地動態" in out
+    assert len(legacy_watch.parse(text)["watch_triggers"]) == 2
+
+
 def test_lift_without_a_stance_section_appends_at_the_end():
     assert legacy_watch.lift("## 八、科技\n內容\n" + WATCH).rstrip().endswith("（觀察期：5 天內）")
 
@@ -102,6 +109,7 @@ def test_same_local_story_in_two_editions_is_kept_once():
 def test_traffic_column_is_about_traffic():
     assert not relevant("交通異動", "行政執行署臺中分署暨廉政署中部地區調查組合併辦公大樓 明日開工動土典禮 - 鏡週刊Mirror Media")
     assert relevant("交通異動", "台中台74線驚現「障礙賽」！粉紅色塑膠籃散落車道 - newsdaily.tw")
+    assert relevant("交通異動", "台74線 9月24日夜間施工") and relevant("交通異動", "國1彰化段明起夜間封閉施工")
     assert relevant("交通異動", "國道1號雲林段11月30日起分三階段施工")
 
 
@@ -113,6 +121,11 @@ def test_one_trade_takes_one_slot_when_there_is_other_news():
     chosen = [r["title"] for r in sports_news_selection.select(rows, now, topic="NBA")[0]]
     assert sum("勇士" in t for t in chosen) == 1 and titles[3] in chosen and titles[4] in chosen
     assert len(sports_news_selection.select(rows[:3], now, topic="NBA")[0]) == 3     # 沒有別的消息時照樣三則
+
+
+def test_a_spare_story_does_not_block_another_teams_trade():
+    rows = [{"title": t} for t in ("NBA》湖人與太陽談交易 - UDN", "快訊／NBA驚天交易　勇士送走追夢綠換來明星長人「一眉」戴維斯 - ETtoday", "NBA》勇士從湖人交易換來戴維斯 送走格林 - TSNA")]
+    assert [r["title"][:6] for r in sports_news_selection.one_deal(rows)] == ["NBA》湖人", "快訊／NBA", "NBA》勇士"]
 
 
 def test_field_names_and_statistics_become_plain_words():

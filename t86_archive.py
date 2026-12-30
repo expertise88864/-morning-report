@@ -44,8 +44,14 @@ def check(payload, day: str) -> list[dict]:
 
 
 def read(path: Path) -> list[dict]:
-    with gzip.open(path, "rt", encoding="utf-8") as f:
-        return check(json.load(f), Path(path).name[:10].replace("-", ""))
+    """讀一天的存檔;壓縮壞掉、格式不對、內容不合都丟 ValueError,呼叫端只要接一種。"""
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return check(json.load(f), Path(path).name[:10].replace("-", ""))
+    except ValueError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - zlib.error、少一格的列都不是 ValueError(外審 PR #151)
+        raise ValueError(f"t86_archive:{type(exc).__name__}") from exc
 
 
 def _save(root: Path, day: str, rows: list[dict]) -> None:
@@ -67,8 +73,8 @@ def rows(day: str, fetch, root: Path, today: str) -> list[dict]:
     if usable and _file(root, day).exists():
         try:
             return read(_file(root, day))
-        except (OSError, EOFError, ValueError, KeyError, TypeError) as exc:
-            print(f"::warning::t86_archive_unreadable:{day}:{type(exc).__name__}", file=sys.stderr)
+        except ValueError as exc:
+            print(f"::warning::t86_archive_unreadable:{day}:{exc}", file=sys.stderr)
     found = fetch(day)
     if usable and found:
         try:

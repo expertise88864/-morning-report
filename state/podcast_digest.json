@@ -3,6 +3,100 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "2b2a1583-1f43-4d9b-8235-1c297be21ea6",
+        "title": "EP727 | 🏈",
+        "title_key": "",
+        "published": "Wed, 30 Dec 2026 08:06:13 GMT",
+        "processed_at": "2026-12-30T09:07:17Z",
+        "digest": {
+          "headline": "主持人估AI非泡沫，不破底視為新波段",
+          "brief": [
+            "主持人估目前非AI泡沫，而是市場下修2028年成長率預期引發的修正，只要不破底就偏新波段。",
+            "載板設備商法說未見砍單，散熱股跌到十幾倍本益比且成長好，PEG便宜，具抄底機會。",
+            "EDA股大跌主因中國出口管制而非AI取代，Cadence、Synopsys可能錯殺，後續可留意修復。"
+          ],
+          "summary_points": [
+            "主持人判斷目前不是AI泡沫，而是市場下修2028年成長率／斜率預期引發的修正；只要大盤不破底，就偏向新波段起點，破底才重新思考劇本。",
+            "主持人認為台股基本面四支柱數字漂亮、估值不高，中國／香港對沖基金放空是錯誤，台股沒有太大問題。",
+            "主持人觀察載板設備商法說未見砍單，被動元件仍在漲價、SSD價格續跌；散熱族群跌到十幾倍本益比且成長好，PEG便宜，但須區分漲價故事與用量成長。",
+            "主持人指出EDA股大跌主因美國國會331-0通過對中出口管制（Cadence中國營收約二成、Synopsys約一成），AI取代EDA的擔憂屬過度反應，Synopsys未完成訂單創高、明年指引更高，可能錯殺。",
+            "主持人改變心態：市場反應節奏加快，AI agent／機器人題材可能提前拉一波，部分零組件可能一波走完；操作上以指數不破底為防守，重新布局新題材。"
+          ],
+          "tickers": [
+            {
+              "name": "Broadcom",
+              "code": "AVGO",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人持有並認為股價回到400美元後出現回穩跡象，未賣出。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "我本來以為說應該就完蛋了,但是我也不想把它賣掉。想說反正來都來就在那邊等待。",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Cadence Design Systems",
+              "code": "CDNS",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人認為大跌主因中國出口管制，AI取代擔憂屬錯殺，目前無證據掉營收或客戶。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "目前其實沒有任何的證據可以去佐證這些EDA公司他們有掉營收或是說掉客戶",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Synopsys",
+              "code": "SNPS",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人指出Synopsys未完成訂單創新高、明年指引高，認為EDA被錯殺。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "如果說我去看Synopsys的成績的話會知道他的未完成訂單才剛創新高然後明年的指引也是比今年還要來得高",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "宏碁",
+              "code": "2353",
+              "market": "TW",
+              "direction": "bearish",
+              "reason": "主持人提醒宏碁庫存超高且全為PC無AI伺服器，需謹慎。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "像宏碁庫存超高那真的要小心因為它全部都PC它沒有什麼AI伺服器",
+                "direction": "bearish"
+              }
+            }
+          ],
+          "market_view": "主持人認為台股基本面四支柱數字漂亮、估值不高，中國／香港對沖基金放空是錯的；目前修正屬下修2028成長率，不破底則偏新波段。",
+          "action_view": "操作上以技術面是否破底為防守；不破底則重新布局新題材，識別漲價故事與用量成長，避免用基本面追高。",
+          "notable_quote": "如果你要賭的話,我是不太會覺得這裡是AI的泡沫",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "如果你要賭的話,我是不太會覺得這裡是AI的泡沫"
+          },
+          "direction_quality": {
+            "attributed": 4,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "75cd35b2-8a0b-4079-976e-62282d0c8336",
         "title": "EP726 | 🎄",
         "title_key": "",
@@ -852,58 +946,64 @@
           }
         },
         "shown_at": "2026-11-21T22:11:08Z"
-      },
-      {
-        "guid": "6e0d7037-eff5-4cc1-917e-dc43ef5dedbc",
-        "title": "EP715 | 🥐",
-        "published": "Wed, 18 Nov 2026 07:04:56 GMT",
-        "processed_at": "2026-11-18T09:40:33Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為 NVIDIA 這次財報沒下修、反而擴大 buyback，代表新管理層決定踩煞車，這對 AI 供應鏈情緒不利，且後續空降管理者可能走 Tim Cook 路線放慢供應鏈迭代，導致 push out delay 機率大增。",
-            "主持人判斷老黃下台後，AI 的 FOMO 情緒與供應鏈短期通膨有機會降溫，但長期需求仍真，類似 202? 出現小洞後再向上；他提醒要檢視持股：若集單消失是否重擊財務，長期需求不變者才可續抱。",
-            "主持人目前操作轉為防守：拉高現金比例、嚴格守下檔，看不懂或持續虧損部位不再加碼，等整理明朗再進場；做多為主但不做空，並引用 Druckenmiller 觀點強調先守住淨值活下來。",
-            "主持人看好 AI 以外的增量市場，特別點名衛星（馬斯克持續發射）是第二、三增量市場；雖然近期衛星相對強但大盤弱勢下仍一起跌、只是跌較少，他仍認為是少數可識別的確定性方向。",
-            "主持人認為大盤已失去信心、回檔過深，短期難見新高、需整理；長線仍相信台股 6、7 萬點，但現在市場賣壓太重、融資槓桿爆倉風險高，反彈至大均線應先出。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為 NVIDIA 擴大 buyback 代表公司開始踩煞車，且後續空降管理者可能放慢供應鏈迭代與降本，對 AI 供應鏈情緒有負面影響，但未直接看空 NVIDIA 股價。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為近期大盤已失去信心、回檔過深，短期要看到新高不易，需時間整理；但長線仍相信台股會到 6、7 萬點，現階段反彈至大均線應先出。",
-          "action_view": "主持人在操作上轉為防守，做多為主但不做空，拉高現金比例、嚴格守下檔，看不懂或持續虧損部位不再加碼，等整理明朗後再進場，並優先找增量市場如衛星小量參與。",
-          "notable_quote": "現在就是一個你要活下來的時刻,你要去守住你淨值的時刻,你寧願放掉一些做多的機會,你要把淨值先守好",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "現在就是一個你要活下來的時刻,你要去守住你淨值的時刻,你寧願放掉一些做多的機會,你要把淨值先守好"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-18T22:17:38Z"
       }
     ]
   },
   "haojiao": {
     "name": "游庭皓的財經皓角",
     "episodes": [
+      {
+        "guid": "tag:soundcloud,2010:tracks/2466834324",
+        "title": "2026/12/30(三)標普死亡交叉 美債回5%!2027年資金大考驗 全球經濟被綁架?【早晨財經速解讀】",
+        "title_key": "20261230三標普死亡交叉美債回52027年資金大考驗全球經濟被綁架早晨財經速解讀",
+        "published": "Wed, 30 Dec 2026 01:09:10 +0000",
+        "processed_at": "2026-12-30T09:34:02Z",
+        "digest": {
+          "headline": "主持人：標普死亡交叉非續跌訊號，AI資本支出2028最危險",
+          "brief": [
+            "標普死亡交叉非續跌鐵證：2025年4月後SPY自490漲到770、漲逾57%。",
+            "AI資本支出2028年最危險：2027年估1.4兆美元、年增65%，2028年僅10%。",
+            "聯準會轉向需股價不漲、油價與DRAM/NAND報價降溫；AI融資成本11~16%撐不過兩三年。"
+          ],
+          "summary_points": [
+            "主持人認為標普500死亡交叉是落後指標，2025年4月上次出現後SPY從490漲到770、波段漲逾57%，死亡交叉未必代表新一波跌勢。",
+            "主持人認為美股反彈停滯主因是10年期公債殖利率回到5%左右（20年最高年底水準）；若明年底前殖利率脫離4.8%~5.1%區間，將決定美股破底或回升。",
+            "主持人預測AI資本支出警戒線在2028年：五大CSP+SpaceX 2027年資本支出估1.4兆美元、年增65%，但2028年增幅可能只剩10%甚至轉年減。",
+            "主持人認為聯準會明年能否結束緊縮，關鍵在股市不再上漲、油價回跌、DRAM/NAND與伺服器報價降溫；否則AI資料中心融資成本11~16%難以撐過兩三年。",
+            "主持人判斷AI泡沫若破滅會來自算力需求消失或供需極大鴻溝，不是供給問題；他把目前的AI債務等利空視為中期回調原因，非根本逆轉。"
+          ],
+          "tickers": [
+            {
+              "name": "SPDR S&P 500 ETF",
+              "code": "SPY",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為標普500死亡交叉未必代表新跌勢，上次2025年4月出現後SPY波段漲逾57%。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "死亡交叉其實算是落後指標,它未必代表新一輪跌勢的開始,但也有可能是前一波跌勢的結果而已",
+                "direction": "neutral"
+              }
+            }
+          ],
+          "market_view": "主持人認為，美股短線反彈已回收部分失土，標普500進到7400~7750套牢賣壓區，1月行情看能否突破；納指與費半因跌速快、套牢區較遠，仍有上攻空間。",
+          "action_view": "主持人提醒避開先有結論再找證據，操作上宜依高低基期調節；目前量縮，需等下週量能回溫再做方向。",
+          "notable_quote": "投資最忌諱的就是先有結論再找證據了",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "投資最忌諱的就是先有結論再找證據了"
+          },
+          "direction_quality": {
+            "attributed": 1,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "tag:soundcloud,2010:tracks/2465771496",
         "title": "2026/12/29(二)標普死亡交叉 川普對外開戰 對內失權?晶片走私風暴 台廠誰能全身而退?【早晨財經速解讀】",
@@ -1751,52 +1851,6 @@
             "attributed": 0,
             "non_investment": 0,
             "unverified": 2,
-            "invalid": 0
-          }
-        }
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2454698694",
-        "title": "2026/12/11(五)輝達跌回原形 老黃救不了股價?AI殺估值 下一步殺獲利?【早晨財經速解讀】",
-        "title_key": "20261211五輝達跌回原形老黃救不了股價ai殺估值下一步殺獲利早晨財經速解讀",
-        "published": "Fri, 11 Dec 2026 01:21:35 +0000",
-        "processed_at": "2026-12-11T07:25:51Z",
-        "digest": {
-          "summary_points": [
-            "主持人判斷這波回調是AI供給面（融資與電力）衝擊而非需求消失：新興雲端商因借不到錢停工，但七大巨頭仍發債投入，AI資本支出只是從極樂觀下修到中性緩增，不是衰退。",
-            "主持人以出口數據對比台韓，認為南韓股市今年大漲主要靠記憶體漲價（DRAM出口金額暴增、重量僅增5.6%），報價回檔時降溫風險高；台灣有AI伺服器實體出貨支撐，韌性較強。",
-            "主持人解析輝達黃仁勳國會聽證：承認晶片遭轉運中國、有台灣客戶踩出口紅線、未來部分海外系統不再賣斷，市場不買單且股價幾乎吐回就任後漲幅，擔憂出口管制風暴向台廠延伸。",
-            "主持人認為資料中心電力是長期供給瓶頸：美國資料中心用電預估2030年達108GW、為2025年39GW的1.8倍；台灣民生用電不缺但綠電不足、工業電價偏低，張忠謀與經濟部缺電爭議屬時間尺度分歧。",
-            "主持人提醒2025年以來首見非V轉的中期回調，長期投資需熬過類似2018年跌兩成、盤整一季甚至更久的循環；並告誡不要看到熟悉數字就套用舊邏輯（如只看出口金額、不看重量）。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為輝達受國會聽證、出口管制與AI融資壓力拖累，股價幾乎吐回就任後漲幅，但本身以ETF方式持有並稱信仰，未給明確買賣建議。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我們是主要買ETF不太買個股啦,給他一點信心嘛,這算是一種信仰,但是這種股價的跌幅喔,個股跌這麼重喔,照來講對於資產配置者不會有太大影響,可是全指股跌這麼重喔,他對於整個指數的市場壓力就會慢慢地呈現喔",
-                "direction": "neutral"
-              }
-            }
-          ],
-          "market_view": "主持人認為本波美股與台股重挫主要反映AI融資與電力等供給面衝擊，不是AI需求消失；台灣因出口結構以AI伺服器實體需求為主，相對韓國更具韌性，但2025年來首見非V轉的中期回調，需以2018年或更久的盤整心態應對。",
-          "action_view": "主持人僅表示自己主要買ETF，對輝達以信仰持有；並提醒2025年後首見非V轉、較長期的中期回調，操作上需以長期等待的心態應對。",
-          "notable_quote": "台北股市雖然這一波摔下來很重,可是台北股市現在是全球表現最為亮麗的市場,它的根本原因還是來自於,我們的出口不是像韓國一樣,單純來自於漲價潮,我們是來自於AI終端產品伺服器的一個整體需求",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "台北股市雖然這一波摔下來很重,可是台北股市現在是全球表現最為亮麗的市場,它的根本原因還是來自於,我們的出口不是像韓國一樣,單純來自於漲價潮,我們是來自於AI終端產品伺服器的一個整體需求"
-          },
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 0,
-            "unverified": 0,
             "invalid": 0
           }
         }

@@ -22,7 +22,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("1. 主流程", "把一天的工作串成八個階段;從 `main()` 與 `_PIPELINE` 讀起。",
      "morning_report app_context num_utils"),
     ("2. 新聞抓取與篩選", "決定去哪裡找新聞、哪些留下、哪些值得讀全文。",
-     "extra_news world_desk tech_desk told_before gnews_registry gnews_resolve fetch_plan fulltext_fetch source_depth source_text news_rules news_coverage "
+     "extra_news world_desk tech_desk told_before follow_up gnews_registry gnews_resolve fetch_plan fulltext_fetch source_depth source_text news_rules news_coverage "
      "news_display_quality news_staleness news_taxonomy_guard news_identity_guards news_ids announcement_filter "
      "official_announcements mover_news finance_editorial tw_policy_sources local_news_routing local_news_event_dates "
      "world_severity typhoon_staleness content_risk company_ingress"),

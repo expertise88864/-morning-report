@@ -223,6 +223,17 @@ def _judge(call: dict, quotes: dict, today: str) -> dict:
     return {"status": "open" if late <= 4 else "unknown"}
 
 
+_AIM = re.compile(r"(站上|站回|守住|守穩)\s*(\d{2},\d{3})\s*點")
+
+
+def _reached(call: dict, quotes: dict, today: str) -> str:
+    """判斷的標題自己寫了加權點位、而且最近收盤已經做到:12/29 說「收盤須站上 38,000 點」,當天就收 38,774。"""
+    aim, rows = _AIM.search(call.get("t") or ""), [r for r in _closes(quotes, "TAIEX", today) if r[0] >= call.get("on", "9")]
+    if call.get("status") != "open" or not aim or not rows or rows[-1][1] < float(aim[2].replace(",", "")):
+        return ""
+    return f"{_short(rows[-1][0])}收 {number(rows[-1][1])} 點，{'守在' if aim[1][0] == '守' else '已站上'} {aim[2]} 點{'之上' if aim[1][0] == '守' else ''}"
+
+
 def previous(history: list | None, today: str) -> dict:
     """上一封信的紀錄(同一天重跑不算上一封);兩週以前的不算。"""
     rows = [r for r in history or [] if isinstance(r, dict) and str(r.get("date") or "")[:10] < today]
@@ -238,6 +249,7 @@ def review(quotes: dict, today: str) -> dict:
         last = previous(quotes.get("HISTORY"), today)
         judged = [{**c, **_judge(c, quotes, today)} for c in last.get("calls") or [] if isinstance(c, dict) and c.get("t")]
         order = {"wrong": 0, "event": 1, "held": 2, "unknown": 3, "open": 4}
+        judged = [{**c, "seen": _reached(c, quotes, today)} for c in judged]
         out["calls"] = [{**c, "no": n} for n, c in enumerate(sorted(judged, key=lambda c: order[c["status"]]), 1)]
         out["fixes"] = corrections(quotes, today)
         print("[calls] 上次判斷的結果 " + (" ".join(f"{c['no']}={c['status']}" for c in out["calls"]) or "沒有紀錄")
@@ -319,6 +331,8 @@ def _outcome(call: dict) -> str:
     if call["status"] == "unknown":
         return "查不到到期前的收盤價，無法核對。"
     due = _date(call.get("due"))
+    if due and call.get("seen"):
+        return f"{call['seen']}；看錯的條件是{_sentence(call)}，還沒到期。"
     return f"還沒有結果，條件是{_sentence(call)}。" if due else f"還沒有結果，條件是{call.get('w') or '事件'}。"
 
 
@@ -392,6 +406,7 @@ def _line(call: dict, reasons: dict) -> str:
         body = f"{said}條件是{htmllib.escape(call.get('w') or '事件')}。{why}"
     else:
         body = f"{said}{htmllib.escape(_outcome(call))}"
+    body = re.sub(r"還沒有結果|這次沒有看錯|看錯了(?=。)|(?:已站上|守在) [\d,]+ 點(?:之上)?", r"<b>\g<0></b>", body, count=1)      # 結果要一眼看到
     return f'<div style="font-size:17px;line-height:1.7;margin:0 0 12px;">{body}</div>' + bb._source_line(sources)
 
 

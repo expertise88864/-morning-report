@@ -23,6 +23,7 @@
 | [`world_desk`](../world_desk.py) | 國際素材:Google 新聞「世界」主題英文版與法廣中文,依嚴重度排序,英文先找中文報導 |
 | [`tech_desk`](../tech_desk.py) | 前沿科技素材:一般新聞每天四五百則搶 30 格,AI、資安、晶片管制常排不進去 |
 | [`told_before`](../told_before.py) | 這則新聞最近兩週寫過沒有、當時怎麼說 |
+| [`follow_up`](../follow_up.py) | 前幾封信說過什麼、請讀者等什麼、追過哪些大事:今天寫稿時要接得上 |
 | [`gnews_registry`](../gnews_registry.py) | 所有 Google 新聞查詢的登記表 |
 | [`gnews_resolve`](../gnews_resolve.py) | 把 Google 新聞的轉址還原成原始文章網址 |
 | [`fetch_plan`](../fetch_plan.py) | 安排哪些新聞要抓全文,時間優先分給重要事件 |

@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, sunday_page as _sunday, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, sunday_page as _sunday, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, follow_up as _follow, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, measure as _measure_email, _estimated_email_kb
@@ -2815,13 +2815,15 @@ def fetch_twse_institutional() -> dict[str, dict]:
     # 先試主站 (依日期往前)，主站不行再試 OpenAPI
     for date_str in candidates:
         try:
-            rows = _twse_main_api(date_str)
+            rows = _polish.twice(lambda day=date_str: _twse_main_api(day))
             if rows:
                 used_endpoint = "main"
                 used_date = date_str
                 break
         except Exception as e:
-            print(f"[twse] 主站 {date_str} 失敗: {e}", file=sys.stderr)
+            # 連不上不等於沒開盤;往前找會拿舊資料當昨天(12/01 有 42 檔方向相反)。證交所明確回「沒有資料」才往前。
+            print(f"[twse] 主站 {date_str} 失敗: {e};不改用更早的日子", file=sys.stderr)
+            break
 
     if not rows:
         try:
@@ -2979,6 +2981,7 @@ def fetch_twse_institutional_cumulative(days_back: int = 30,
     today = dt.datetime.now(TPE).date()
     cum: dict[str, dict] = {}
     days_collected = 0
+    missed: list[str] = []
 
     # 往前抓 days_back * 1.5 個自然日（含週末）;先暫存 (date, foreign, invest, dealer) 由舊到新
     daily_buffer: dict[str, list[dict]] = {}
@@ -2994,7 +2997,9 @@ def fetch_twse_institutional_cumulative(days_back: int = 30,
             rows = _twse_main_api(date_str)
             if not rows:
                 continue
-        except Exception:
+        except Exception as e:
+            missed.append(date_str)      # 缺了這一天,更早的日子就不能接上去算「連買幾天」
+            print(f"[twse] 30 日累積缺 {date_str}: {type(e).__name__}", file=sys.stderr)
             continue
 
         # 一次性偵測欄位（同 fetch_twse_institutional 的邏輯，但精簡）
@@ -3039,7 +3044,7 @@ def fetch_twse_institutional_cumulative(days_back: int = 30,
             entry["dealer_cum"] += de
             entry["days"] += 1
             # 最近 K 天保留逐日序列(供 streak 計算)。此處用 days_collected 索引保證遠到近
-            if days_collected < keep_recent_days:
+            if days_collected < keep_recent_days and not missed:
                 daily_buffer.setdefault(code, []).append({
                     "date": date_str,
                     "foreign": f,
@@ -7636,6 +7641,7 @@ def calc_absorption_ratio(model_history: list[dict], window: int = 60,
         "n_factors": last[2],
         "asof": panel[-1][0],
         "sample_days": len(ar_series),
+        **_follow.standing(ar_series, short_win, long_mean, long_std),   # 亮了幾個交易日、比五個交易日前高或低
     }
 
 
@@ -9844,8 +9850,7 @@ def detect_market_alerts(quotes: dict, fair: dict, predictions: dict, taifex_oi:
             "title": "系統性風險上升（類股相關結構壓縮）",
             "detail": (f"Absorption Ratio 近期標準化偏移 +{z:.1f}σ"
                        f"(AR={absorp.get('ar')}、{absorp.get('n_assets')}檔取前{absorp.get('n_factors')}主成分)。"
-                       f"前幾主成分吃下的變異佔比快速上升 → 全市場連動性增強、分散避險效果下降,"
-                       f"小衝擊易全面擴散;Kritzman 實證此訊號常領先大盤回檔。"),
+                       f"白話:類股同漲同跌的程度高於平常,分散的效果變差。{_follow.standing_note(absorp)}"),
         })
 
     # 3. 外資台指期淨空：日變化與現貨對照是相異指標。
@@ -10657,14 +10662,19 @@ def _format_event_scenarios(calendar: Optional[list],
     return ("\n".join(rows) if rows else f"（{NO_VERIFIED_EVENTS}）") + format_uncertain(calendar, now_tpe, _et.annotate)
 
 
-def _format_narrative_delta(history: Optional[list], today: Optional[str] = None) -> str:
+def _format_narrative_delta(history: Optional[list], today: Optional[str] = None, letters: Optional[list] = None) -> str:
     """G4:取最近一份歷史(=昨日報)的立場 + 重點事件,逐字整理成「昨日敘事回顧」供 prompt
     做「昨日 vs 今日」差分。history 為時間升冪(最新在末)。無可用紀錄回固定佔位字串。
     防幻覺:只整理 history 原文,不新增判讀(判讀交給 LLM)。
 
     today('YYYY-MM-DD'):今日報告日期。**嚴格排除 date >= today 的 entry**——同日重跑
     (手動 dispatch / retry / DRY_RUN 後正式跑)會把「今天早上的報告」存進 history,不排除
-    就會被當成「昨日」拿今天比今天、產生假的強化/推翻(Codex review)。"""
+    就會被當成「昨日」拿今天比今天、產生假的強化/推翻(Codex review)。
+
+    letters(12-30):上一封信真的寫過的話,有就用它。`critical_news` 是抓到的外電標題,信上不一定
+    寫過 —— 12/30 因此出現三行前一天沒寫過的「昨日…」。"""
+    if said := _follow.previous(letters or [], _external_text):
+        return said + "\n" + _follow.asked(letters or [], _external_text)
     hist = [h for h in (history or []) if isinstance(h, dict)]
     if today:
         hist = [h for h in hist if str(h.get("date") or "")[:10] < today]
@@ -11267,6 +11277,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     given = [*crit_news, *high_news, *norm_news, *(n for *_, n in (lines[:42] if company_news else [])), *(n for rows in sector_news.values() for n in rows[:6])]
     news_block += _extra.blocks(extra, news, given, _world_cat_of, told,
                                 _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
+    news_block += _follow.blocks(quotes.get("TOLD_BEFORE") or [], news, _legacy_actor_guard.tag, _external_text, _legacy_actor_guard.excerpt)
 
     # 批#16:AI 前沿模型動態(新模型/跑分排名/API 定價,供「八、科技板塊」
     # 的『AI 模型競賽』條目取材;標題與模型 id 均為外部字串,一律過 sanitizer)
@@ -11312,7 +11323,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
                    + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY"), _external_text) +
-                   "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE +
+                   "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE + _follow.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
     # 類股熱度表(本報自算的行情數據,非外部文字 → 置於圍欄外;
@@ -11346,7 +11357,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                 f"投信{s['invest_lot']:+6.0f}張{_facts.mark(s)} "
                 f"自營{s['dealer_lot']:+6.0f}張 "
                 f"總{s['total_lot']:+8.0f}張 | "
-                f"30日外資{s.get('foreign_30d_lot',0):+8.0f}張 "
+                f"近30個交易日外資累計{s.get('foreign_30d_lot',0):+8.0f}張 "
                 f"30日投信{s.get('invest_30d_lot',0):+6.0f}張 |{mcap_str}{rev_str}{mh_str} {s['desc']}"
             )
         tw0050_block = "\n".join(rows)
@@ -11401,7 +11412,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                     f"過熱{(s.get('ranking_components') or {}).get('overheat_penalty',0):+4.1f}) "
                     f"[籌{comp.get('chips',0):.0f}/動{comp.get('momentum',0):.0f}/"
                     f"營{comp.get('revenue',0):.0f}/EPS{comp.get('eps',0):.0f}] | "
-                    f"昨日法人{tot_lot:+.0f}張 30日外資{f30:+.0f}張 外連{fs:+d}投連{is_:+d} "
+                    f"昨日法人{tot_lot:+.0f}張 近30個交易日外資累計{f30:+.0f}張 外連{fs:+d}投連{is_:+d} "
                     f"大戶ΔWoW{_f(wow,'%')} 站隊{sm.get('score',0)} | "
                     f"5日{_f(p5,'%')} MA20{_f(d20,'%')} 相對同業{_f(rel,'%')} "
                     f"量比{(f'{vr20:.2f}x' if vr20 else '-')} 借券回補{_f(scr,'%')} | "
@@ -11825,7 +11836,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
     import news_research_runtime as _research
     research_block = _research.legacy(quotes, news, sanitize=_external_text)
     narrative_delta_block = _format_narrative_delta(
-        quotes.get("HISTORY"), today=dt.datetime.now(TPE).strftime("%Y-%m-%d"))
+        quotes.get("HISTORY"), today=dt.datetime.now(TPE).strftime("%Y-%m-%d"), letters=quotes.get("LETTERS"))
     from fallback_recap_runtime import prompt_section as _fallback_context
     narrative_delta_block += _fallback_context(quotes, _external_text)
     # 批#41:行政院公報一手法令原文進 prompt,供「十之二、重大政策深度解析」——
@@ -11987,7 +11998,8 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 【市場警告訊號（Task H）】
 {alerts_block}
-※ 如有 red 級警告，必須在「我的明確立場」段顯著提及，並說明它對判斷的影響。
+※ 如有 red 級警告，必須在「我的明確立場」段提及，並說明它對判斷的影響。寫明「已亮 N 個交易日」的警告不是今天的新消息：
+  照寫天數與升降，不可寫成剛發生，也不可當成判斷的主要根據。
 
 【美股交易日狀態（影響全部美股訊號可信度）】
 {us_holiday_block}
@@ -12068,12 +12080,13 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
 {story_block}{research_block}
 
-對照上方昨日紀錄與今日的新聞/數據,用 **≤5 行**說明:昨日的哪些判斷/事件今日被**強化**
+對照上方昨日紀錄與今日的新聞/數據,用 **≤5 行**說明:上一封信的哪些判斷/事件今日被**強化**
 (有新證據支持)、哪些被**推翻/降溫**(出現反向證據);判斷方向和昨日相反時,補一句「為何轉變」,寫新的事件與證據,不寫「立場」「計分」。**標籤要和內容一致**:標「強化」的條目,寫的必須是昨日判斷被今日證據加強;昨日判斷被削弱或反轉就標「降溫」,不可標強化卻寫降溫(2026-11-04 實信)。
 **只寫今日真的有新證據的項目**:沒有新證據的項目**整條不要出現**;
 全部都沒有新證據時**整段省略**。
-**鐵則**:昨日部分只能引用上方【昨日本報敘事回顧】確有的內容,**不可**替昨日補記它沒說過的話;今日部分必須引用今日新聞/數據。
-昨日事件多半是**外電原始標題**,寫進信裡時要照 R10c **翻成中文轉述**——轉述只能改語言,不能改意思,也不能補上原標題沒有的內容。
+**鐵則**:昨日部分只能引用上方【上一封晨報】(沒有時是【昨日本報敘事回顧】)確有的內容,寫成「M/D 我們寫…,現在…」,**不可**替昨日補記它沒說過的話;今日部分必須引用今日新聞/數據。
+結論和上一封相反時(例如上一封寫「將簽署」、今天是「不簽署」),**一定要寫一行**交代改了什麼、為什麼。
+上方若是**外電原始標題**,寫進信裡時要照 R10c **翻成中文轉述**——轉述只能改語言,不能改意思,也不能補上原標題沒有的內容。
 每條變化都要說清楚**為什麼算強化或降溫**(新證據是什麼、它跟昨日的判斷怎麼對上),不可以只丟一個數字就當作理由(R6c)。
 上方整段是佔位字串「(無昨日紀錄可對照)」時,本段整段省略(不要寫「無昨日紀錄可對照」佔一行)。
 
@@ -13626,7 +13639,8 @@ def call_llm_analysis(quotes: dict, fair: dict, predictions: dict,
     """Run report generation inside one shared wall-clock budget."""
     global _LLM_DEADLINE, _REPAIR_ROUND_DEADLINE
     previous_deadline = _LLM_DEADLINE
-    _LLM_DEADLINE = time.monotonic() + max(1.0, LLM_TOTAL_TIMEOUT_SECONDS)
+    # 寫稿時限也受整班剩餘時間約束(週日版早就這樣):前面慢了,寧可用備援稿,也要留時間排版寄信
+    _LLM_DEADLINE = time.monotonic() + max(1.0, min(LLM_TOTAL_TIMEOUT_SECONDS, _run_seconds_left() - 240.0))
     try:
         text = _call_llm_analysis_impl(
             quotes, fair, predictions, news, tw0050, calibration)
@@ -24989,6 +25003,7 @@ def _phase_llm_analysis(ctx) -> None:
         quotes["EVENT_CALENDAR"] = _polish.drop_reported_earnings(quotes.get("EVENT_CALENDAR"), news, now_tpe.date())
         quotes["NEWS_REPORTED"] = _polish.load_previous(EMAIL_ARCHIVE_DIR, now_tpe.date())
         quotes["TOLD_BEFORE"] = _told.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
+        quotes["LETTERS"] = _follow.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
         quotes["YEAR_FACTS"] = _period.year_facts(_http_get, now_tpe.year - 1) if _period.is_year_end(now_tpe.date()) else {}
         quotes["EVIDENCE_PREDICTIONS"] = predictions   # 自家預測值也是資料,不算查無來源
     except Exception as e:

@@ -122,6 +122,7 @@ PLAN = """
 主軸｜一句話,40 字內,寫出「什麼變了、對台股代表什麼」;今天真的沒有單一主軸就寫「今天沒有單一主軸」
 主軸證據｜[N3][N8]
 反面｜最能反駁主軸的一個事實,40 字內｜[N9]
+原因｜昨晚美股漲跌,收盤報導列出的每一個原因,各 15 字內,用「、」隔開｜[N4];沒有收盤報導就寫「沒有」
 橋｜連起其中兩則的共同點,必須是同一家公司、同一個日期、同一個數字或同一項政策,20 字內｜[N3][N21];找不到就寫「沒有」
 選題｜七｜事件,25 字內,寫主體與變化｜[N12][N15]｜這一則要替讀者回答的問題,30 字內
 看法｜[N12]｜你的判斷,45 字內,寫結果與多久內看得到｜最能反駁它的一個事實,40 字內｜[N9]｜出現什麼就改變看法,30 字內,要有日期、數字或事件
@@ -132,13 +133,18 @@ PLAN = """
 
 則數:七 3 則(最重要的在前;連假後找不到第三件有新事實的事才 2 則)、七之二 6～8 則、八 5～6 則、九 8～10 則且至少 6 個產業、十 0～2 則。
 「七」的每一則後面都接一行「看法」,第一欄照抄那一則的第一個編號。反駁的事實要在新聞清單裡找,可以是別家報導;整份清單都沒有,那兩欄就寫「無」。
+「七」的門檻:要有已經發生的新事實(決定、數據、行動、公告)。評論、社論、讀者投書不能單獨成立,只能當「反駁的事實」或放「七之二」;半年前就有的威脅也不算新事實。
+「還在進行的大事」每一件都要處理:選進某一段,或另寫一行「不選｜事件｜理由,20 字內」。
+「產業報價」:「八」或「九」至少選一則,換掉較弱的一則(「AI 模型競賽」那則不可換掉)。
+「前幾封信請讀者等的事」有新聞回答時,那一則的「要回答」寫「回答 M/D 問的:…」。今天的事和上一封寫的相反(將簽→不簽),也要選,「要回答」寫「交代 M/D 的說法改了什麼」。
+找反駁的事實時,先看同一件事裡走勢相反的族群或公司:誰反而受惠、誰沒有跟著跌。
 素材不夠就少選,不要湊數。編號照抄新聞前面的 [N編號],同一件事有多家報導就都列出來,最多 4 個。
 """
 
 
 def parse_plan(text: str, known, need: dict = NEED) -> dict:
     """稿單 → `{"line", "against", "topics": [{"section", "title", "ids", "ask"}]}`。"""
-    plan, used = {"line": "", "against": "", "proof": [], "counter": [], "bridge": "", "topics": []}, set()
+    plan, used = {"line": "", "against": "", "proof": [], "counter": [], "bridge": "", "topics": [], "reasons": "", "passed": []}, set()
     rows, views = [], {}
     for raw in str(text or "").splitlines():
         cells = _cells(raw)
@@ -147,6 +153,10 @@ def parse_plan(text: str, known, need: dict = NEED) -> dict:
         elif cells[0] == "反面" and len(cells) > 1:
             plan["against"] = cells[1][:80]
             plan["counter"] = [i for i in dict.fromkeys(_ID.findall(raw)) if known(i)][:2]
+        elif cells[0] == "原因" and len(cells) > 1 and _ID.search(raw) and "沒有" not in cells[1][:3]:
+            plan["reasons"] = cells[1][:120]
+        elif cells[0] == "不選" and len(cells) > 2:
+            plan["passed"].append(f"{cells[1][:30]}:{cells[2][:40]}")
         elif cells[0] == "橋" and len(cells) > 2:
             plan["bridge"], plan["bridge_ids"] = cells[1][:40], [i for i in dict.fromkeys(_ID.findall(raw)) if known(i)][:2]
         elif cells[0] == "看法" and len(cells) >= 6 and (first := _ID.findall(cells[1])):
@@ -233,6 +243,7 @@ def _materials(ids, describe) -> str:
 
 def _brief(plan: dict) -> str:
     return (f"今天的主軸:{plan['line']}\n" + (f"最強的反面證據:{plan['against']}\n" if plan["against"] else "")
+            + (f"收盤報導列出的美股漲跌原因:{plan['reasons']}。寫到昨晚美股或費半為什麼漲跌時要列全,不可只挑一個。\n" if plan.get("reasons") else "")
             + "新聞之間有共同的公司、日期、數字或政策才連起來,而且直接寫出那個共同點;沒有就各寫各的,不要提主軸。")
 
 
@@ -261,7 +272,7 @@ def writer_prompt(parts: dict, plan: dict, sections: tuple, describe, day: dt.da
             + "\n\n# 總編的稿單\n" + _brief(plan) + "\n" + (listed or "(這幾段沒有指定選題)")
             + ("\n\n# 這幾則的素材\n" + _materials(ids, describe) if ids else "")
             + f"\n\n═══ 你的工作 ═══\n只寫{names}。每一則照稿單的順序寫,不加稿單以外的事件;"
-            "「要回答」的問題要在內文裡答完;有「看法」的,寫進「為什麼重要」第一句,反證寫進「另一種可能」,改變看法的條件寫進「接下來看」,素材不支持就照素材改。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
+            "「要回答」的問題要在內文裡答完;有「看法」的,寫進「為什麼重要」第一句,反證寫進「另一種可能」,改變看法的條件寫進「接下來看」,素材不支持就照素材改。「要回答」寫了「回答 M/D 問的」或「交代 M/D 的說法」時,用一句話寫「M/D 本報問…,現在…」或「M/D 我們寫…,現在…」。數字只能來自這一則引用的素材或上面的行情資料,引用寫成 [媒體名][N編號]。"
             "素材只有標題的,只寫標題寫明的事實。標題不用讀者還沒看過的英文縮寫(法案、機構、技術),寫它的中文意思,例如「晶片管制法案」。" + free
             + "\n從 `## ` 標題開始輸出,標題照規格的段名(拿掉後面的說明),不要其他說明文字。"
             + news_graphic.ask(sections[0], day))
@@ -526,7 +537,7 @@ class Desk:
     def _run(self) -> str:
         parts = split_prompt(self._prompt)
         plan = self._must("plan", lambda: parse_plan(self._send(self._prompt + PLAN), _lev.known, self._need), min(RETRY_NEEDS, self._left() / 2))
-        self._note(line=plan["line"], proof=len(plan["proof"]), topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
+        self._note(line=plan["line"], reasons=plan["reasons"], passed=plan["passed"][:5], proof=len(plan["proof"]), topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
         wanted = [*plan["proof"], *plan["counter"], *(i for t in plan["topics"] for i in [*t["ids"][:2], *t.get("but_ids", [])[:1]])]
         self._note(fetched=self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH)))
         sections = self._write(parts, plan)
@@ -606,9 +617,9 @@ class Desk:
         top = name == "七"
         title = re.search(r"重點[^｜|]{0,3}[｜|]([^｜|\n]+)" if top else r"\*\*(.+?)\*\*", unit)
         body = _ID.sub("", unit[title.end():] if title else unit)
-        gaps = [f"缺「{x}」這一格" for x in deep_read.LABELS if x not in _labels(unit)] if top else []
+        gaps = [f"缺「{x}」這一格" for x in deep_read.LABELS if x not in _labels(unit)] + deep_read.vague(unit) if top else []
         told = " ".join(self._describe(i) for i in dict.fromkeys(_ID.findall(unit)) if _lev.known(i))
-        return [*prose_lint.unfinished(title[1].strip() if title else "", body, told), *gaps, *cause_rule.notes(unit), *prose_lint.notes(unit)][:3]
+        return [*prose_lint.unfinished(title[1].strip() if title else "", body, told), *gaps, *cause_rule.notes(unit), *cause_rule.missing(unit), *prose_lint.notes(unit)][:3]
 
     def choose(self, current: str, usable: bool = True) -> str:
         """等流程跑完,驗收後回要寄的那一份;`usable` 是現行版有沒有寫成。"""

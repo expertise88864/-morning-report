@@ -88,7 +88,7 @@ def test_t86_retries_once_then_gives_up(monkeypatch):
     monkeypatch.setattr(mr, "_twse_main_api", failing)
     monkeypatch.setattr(mr, "_twse_openapi", failing)
     assert mr.fetch_twse_institutional() == {}
-    assert waits == [180] and len(calls) == 10         # (4 個日期 + OpenAPI) × 2 輪
+    assert waits == [180] and len(calls) == 6          # (同一天兩次 + OpenAPI) × 2 輪;連不上不往更早的日子找(12/01 用到舊資料)
     assert mr.fetch_twse_institutional() == {} and waits == [180]
 
 
@@ -103,7 +103,7 @@ def test_t86_recovers_after_the_wait(monkeypatch):
 
     def main_api(_):
         state["n"] += 1
-        if state["n"] <= 4:
+        if state["n"] <= 2:
             raise ValueError("not json")
         return rows
 

@@ -110,6 +110,15 @@ def big_move_line(pct: float | None, breadth: dict | None, when: str = "昨日")
 _T86_RETRIED: list = []
 
 
+def twice(fetch):
+    """同一天的資料抓兩次,第二次的錯誤照丟。"""
+    try:
+        return fetch()
+    except Exception as exc:  # noqa: BLE001 - 再試一次
+        print(f"[twse] 第一次失敗,同一天再試一次:{type(exc).__name__}", flush=True)
+        return fetch()
+
+
 def wait_once_for_t86(host_stats: dict | None = None, seconds: int = 180) -> bool:
     """法人資料全端點失敗時整班只等一次(11-06 實信:06:08 異常、之後恢復)。測試環境不等。"""
     import os

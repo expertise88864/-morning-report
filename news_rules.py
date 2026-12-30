@@ -281,6 +281,17 @@ FED_OFFICIALS = [
 ]
 
 
+#: 常見姓氏單獨出現不算:12/28 軍艦 Hershel "Woody" Williams 讓兩則古巴新聞被當成聯準會消息
+COMMON_SURNAMES = {"Williams", "Jefferson", "Bowman", "Cook", "Waller", "Barr", "Daly", "Logan", "Schmid"}
+FED_CONTEXT = ["Fed", "Federal Reserve", "FOMC", "聯準會", "聯儲", "interest rate", "rate cut", "rate hike", "inflation", "monetary policy", "利率", "通膨"]
+
+
+def _fed_official(text: str) -> Optional[str]:
+    """文字提到的聯準會官員;常見姓氏要同時有聯準會或利率的字詞。"""
+    names = FED_OFFICIALS if _matches_any(text, FED_CONTEXT) else [n for n in FED_OFFICIALS if n not in COMMON_SURNAMES]
+    return _matches_any(text, names)
+
+
 FED_EVENTS = [
     "FOMC", "聯準會", "Federal Reserve", "Fed minutes", "Fed Funds",
     "rate decision", "升息", "降息", "利率決議", "點陣圖", "dot plot",
@@ -380,7 +391,7 @@ def classify_news_importance(news: list[dict]) -> list[dict]:
         text = f"{n.get('title','')} {n.get('summary','')}"
         n["source_grade"] = _news_source_grade(n)
 
-        fed_hit = _matches_any(text, FED_OFFICIALS) or _matches_any(text, FED_EVENTS)
+        fed_hit = _fed_official(text) or _matches_any(text, FED_EVENTS)
         econ_hit = _matches_any(text, ECON_DATA)
         geo_crit_hit = _matches_any(text, GEOPOLITICAL_CRITICAL)
         geo_hit = geo_crit_hit or _matches_any(text, GEOPOLITICAL)

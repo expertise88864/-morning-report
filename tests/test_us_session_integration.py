@@ -176,7 +176,7 @@ def test_stale_quotes_are_not_presented_as_today_in_either_email_table(monkeypat
         assert "19.876" not in output
 
 
-def test_email_subject_qualifies_stale_quote_without_sending(monkeypatch):
+def test_email_subject_never_carries_a_stale_quote(monkeypatch):
     q = quotes()
     q["QQQ"].update(stale=True, change_pct=19.876)
     seen = []
@@ -187,7 +187,7 @@ def test_email_subject_qualifies_stale_quote_without_sending(monkeypatch):
                           pending_state_entry={}, quotes=q, report_date="2026-10-09",
                           analysis="", news=[], mark_phase=lambda *a: None)
     assert mr._phase_deliver(ctx) == 0
-    assert "行情未更新" in seen[0] and "19.876" not in seen[0]
+    assert seen[0] == "台股晨報 10/9（五）"      # 2026-12-30 起主旨寫當天的事,不再放美股漲跌;信裡仍寫「行情未更新」
 
 
 def test_missing_adr_and_qqq_explain_unavailable_predictions_but_keep_0050():

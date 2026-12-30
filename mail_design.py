@@ -20,6 +20,8 @@ import mail_spec
 import mail_tables
 from mail_spec import AMBER, HEAD_PX, ITEM_PX, TINT, WARM
 import mail_tidy
+import mail_wayfinding
+import mail_wide
 import reading_guide
 
 _NEWS = {"世界大事": "世界", "科技": "科技", "其他類股": "類股", "台灣": "台灣"}
@@ -239,6 +241,12 @@ def _table(node: Node, big: bool = False, today: str = "") -> Node:
 _KIND = re.compile(r"\s*(?:(?:- ?|\|)\s*[\u4e00-\u9fffA-Z]{2,8}\s*|[｜│]\s*(?:籃球|棒球|網球|中華職棒|美國職籃|美國職棒)\s*)+$")
 
 
+def _underlined(said: str) -> list:
+    """媒體名加底線:和「來源:」同一種可以點的記號(2026-12-30 使用者同意);後面的時間與分類不加。"""
+    name, gap, rest = said.partition("　")
+    return [Node("u", None, [name]), gap + rest] if name.strip() else [said]
+
+
 def _links(rows: list, media: bool = True) -> list:
     """一行一則的連結清單:標題 17px 一行,媒體與時間另起一行小字。文獻標題沒有媒體名,`media=False` 不拆。"""
     out = []
@@ -249,9 +257,9 @@ def _links(rows: list, media: bool = True) -> list:
         kind = _KIND.search(title) if m else None
         if kind and len(title) - len(kind[0]) >= 8:
             title, said = title[:kind.start()], said + "　" + "・".join(x for x in re.split(r"\s*[-|｜│]\s*", kind[0]) if x.strip())
-        kids = [title, Node("br"), Node("small", f"font-size:13px;color:{SUB}", [said])] if m else [text]
+        kids = [title, Node("br"), Node("small", f"font-size:13px;color:{SUB}", _underlined(said))] if m else [text]
         out.append(Node("div", f"padding:6px 0;border-bottom:1px solid {LINE}",
-                        [Node("a", f"color:{INK};text-decoration:none", kids, href=link.attrs["href"])] if link.attrs.get("href") else kids))
+                        [Node("a", f"color:{INK};text-decoration{':none' if m else '-color:#9aa7b5'}", kids, href=link.attrs["href"])] if link.attrs.get("href") else kids))
     return out
 
 
@@ -654,7 +662,9 @@ def restyle(root: Node) -> Node:
     mail_spec.run(cell)
     mail_tidy.run(root, cell)
     cell.css = Node("td", f"padding:12px 6px 24px;font-size:17px;line-height:1.7;color:{INK};text-autospace:normal").css | {"font-family": FONT}
-    mail_figures.place(root, cell)                 # 一定是最後一步:放圖時量的就是寄出的大小
+    mail_wayfinding.add(cell)
+    mail_figures.place(root, cell)                 # 先放圖,剩下的大小才給電腦兩欄
+    mail_wide.widen(root, cell)                    # 一定是最後一步:量的就是寄出的大小
     return root
 
 

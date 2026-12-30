@@ -12,6 +12,8 @@ from urllib.parse import urlsplit
 
 _TPE = dt.timezone(dt.timedelta(hours=8))
 _KEEP_DAYS = 35
+#: 這一班各盤的選項名稱 {網址: {代號: 名稱}};存檔只有代號,畫圖時要對回名稱
+NAMES: dict = {}
 
 
 def _prob(value):
@@ -140,6 +142,7 @@ def _render(rows, days, today):
     for row in rows:
         url = row["source_url"]
         displayed = row["outcomes"][:row.get("display_limit")]
+        NAMES[url] = {option.get("hist_key", option["name"]): option["name"] for option in row["outcomes"]}
         keys = {option.get("hist_key", option["name"]) for option in displayed}
         row["detail"] = _detail(row, yesterday.get(url, {}))
         row["compared"] = bool(keys.intersection(yesterday.get(url, {})))

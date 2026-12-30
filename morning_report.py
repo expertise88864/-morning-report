@@ -171,7 +171,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _LLM_EVENT_TYPES,  # noqa: F401 — re-export:相容 mr.* 讀取
     _validate_llm_events,
 )
-import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, mail_figures as _pictures, market_table as _mt  # noqa: E401 - 新版版面(2026-12-22)
+import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, mail_figures as _pictures, mail_subject as _inbox, market_table as _mt  # noqa: E401 - 新版版面(2026-12-22)
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
@@ -6888,6 +6888,7 @@ def _feedparser_parse_url_with_timeout(url: str, timeout: int = 12):
 STORY_LEDGER_FILE = STATE_ROOT / "story_ledger.json"
 NEWS_MEMORY_DIR = STATE_ROOT / "news_memory"
 T86_DIR = STATE_ROOT / "t86"
+FOREIGN_FLOWS_FILE = STATE_ROOT / "foreign_flows.json"
 
 POLICY_KEYWORDS_FILE = STATE_ROOT / "policy_keywords.json"
 POLICY_KEYWORDS_KEEP = 4000      # 上限:超過則丟最舊(公報每日約 100 個詞)
@@ -10515,7 +10516,7 @@ def _state_push_paths() -> list[str]:
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
             str(CORPORATE_ACTION_FILE),   # 批#82:暫停交易/復牌史。TWTAWU 是**快照**,不跨日累積則結算當下查不到
-            str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
+            str(FOREIGN_FLOWS_FILE), str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
     # **登記要讓掃描守衛看得見**:`test_every_state_path_is_registered_for_push`
     # 只掃這一支的 body 找 `str(常數)`。先前把它藏在 `_with_quarantine()` 裡,
     # 守衛於是說這個 state 檔沒有登記 —— 而它是對的:登記在別的函式裡,
@@ -21425,7 +21426,7 @@ def _render_minimal_html(quotes: dict, fair: dict, predictions: dict,
     return _finalize_email(analysis, (
         "<div style=\"font-family:-apple-system,'Noto Sans TC',sans-serif;"
         "max-width:680px;margin:0 auto;padding:16px;color:#1f2937;\">"
-        f"<h2 style=\"color:#b45309;\">美股晨報 {_h.escape(str(report_date))}"
+        f"<h2 style=\"color:#b45309;\">台股晨報 {_h.escape(str(report_date))}"
         f"（{_h.escape(str(mode))}・極簡版）</h2>"
         "<p style=\"background:#fef3c7;border-left:4px solid #f59e0b;padding:10px;"
         "font-size:13px;\">今日主渲染發生例外,已自動退化為極簡版以確保晨報不中斷;"
@@ -22122,7 +22123,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 七段照標籤寫時排成深度解讀與「先看這裡」的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
     summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
-    quotes["SAID"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE))
+    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
         deep_read.render(_big.attach(_top, quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
@@ -22189,17 +22190,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 
     # 收件匣預覽文字(preheader):Gmail/iOS 主旨後那行灰字。不設則抓到信首(天氣/MARKET BRIEF 等
     # 雜訊)。放當日最重要數字,一眼可判今日盤勢。隱私:僅公開預測(加權/2330/0050/00662),絕無持股。
-    def _ph_num(v, nd=0):
-        return f"{v:,.{nd}f}" if isinstance(v, (int, float)) else None
-    _taiex_ph = (quotes.get("TAIEX_PRED") or {}).get("pred_open")
-    _ph_bits = [b for b in (
-        (f"加權預估 {_ph_num(_taiex_ph)}" if _ph_num(_taiex_ph) else None),
-        (f"2330 {_ph_num(_p_mid)}" if _ph_num(_p_mid) else None),
-        (f"0050 {_ph_num(_t_pred, 2)}" if _ph_num(_t_pred, 2) else None),
-        (f"00662公允 {_ph_num(_f_price, 2)}" if _ph_num(_f_price, 2) else None),
-        _mood.short(quotes),
-    ) if b]
-    preheader = _htmllib.escape("　".join(_ph_bits) or f"美股晨報 {report_date}")
+    preheader = _inbox.hidden(_inbox.preview([("加權估", _tx_pred, _tx_last, 0), ("2330", _p_mid, _p_last, 0),
+                                              ("0050", _t_pred, _t_last, 2), ("00662", _f_price, _f_last, 2)], _mood.short(quotes)))
 
     def _assemble() -> str:
         """組裝、壓掉重複 style 並套用手機排版;尺寸判斷要量真正會寄的 HTML。
@@ -22216,10 +22208,10 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>美股晨報 {report_date}</title>
+  <title>{_inbox.NAME} {report_date}</title>
 </head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f1f5f9;opacity:0;">{preheader}</div>
+  {preheader}
   <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;">
     <tr>
       <td align="center" style="padding:0;">
@@ -22405,7 +22397,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
           f"移除區塊={'、'.join(dropped) if dropped else '無'}", file=sys.stderr)
     # 回報實際顯示的 Podcast 集,供寄信後只標記這些為 shown(被砍/縮掉的集留待下次再出現)。
     quotes["PODCAST_SHOWN_EPISODES"] = podcast_eps[:podcast_shown_n]
-    _pictures.remember(quotes, report_date, POLY_PULSE_HISTORY_FILE)   # 圖在寄出那一刻才放;上面決定要不要精簡時不含圖
+    _pictures.remember({**quotes, "MID_2330": _p_mid}, report_date, POLY_PULSE_HISTORY_FILE)   # 圖在寄出那一刻才放;上面決定要不要精簡時不含圖
     _measure_email(_RUN_MANIFEST, html)
     return html
 
@@ -23507,7 +23499,7 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
                                local_news_html: str = "",
                                policy_analysis_html: str = "",
                                week_review_html: str = "",
-                               polymarket_html: str = "") -> str:
+                               polymarket_html: str = "", preheader: str = "") -> str:
     """週日綜合輕量信:天氣/政策解析/一週總覽到成績單(`week_review_html`,行事曆在裡面)/預測市場/在地/Podcast/體育/文獻。
 
     段落順序是 2026-08-23 使用者定的,2026-12-28 使用者同意行事曆移到「下週關注」之後;有測試釘住,不要調動。
@@ -23532,7 +23524,7 @@ def render_weekend_digest_html(report_date: str, weather_html: str,
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>週日綜合 {report_date}</title>
 </head>
-<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">{_inbox.hidden(preheader)}
   <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;">
     <tr>
       <td align="center" style="padding:0;">
@@ -23732,13 +23724,14 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
     # 平常由「下週關注」的行事曆取代;那一段沒寫出來時才單獨放
     calendar_html = "" if f"<h3>{_sunday.CALENDAR}</h3>" in week_review_html else _safe_block("接下來的日子", ahead.render, upcoming)
     local_news_html = _render_local_news_html(local_news or {})
+    subject, preheader = _inbox.sunday(week_review_html, report_date, _sunday.soon())
     html = render_weekend_digest_html(
         report_date, weather_html, sports_html, podcast_html,
         journals_html, calendar_html,
         local_news_html=local_news_html,
         policy_analysis_html=policy_analysis_html,
         week_review_html=week_review_html,
-        polymarket_html=polymarket_html)
+        polymarket_html=polymarket_html, preheader=preheader)
     _pictures.remember({**_wx, "MARKET_HISTORY": _period.closes()}, report_date, podcasts=PODCAST_DIGEST_FILE, week=_sunday.figures())
     _measure_email(_RUN_MANIFEST, html)
 
@@ -23761,7 +23754,6 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
 
     _mark_phase("週末:渲染")
 
-    subject = f"📰 週日綜合 {report_date} | 本週回顧 / Podcast / 體育 / 醫界"
     # 寄信成功後才標記 podcast 已顯示(避免漏寄)。週日不寫入預測歷史:weekend 筆記的
     # target_session_date 會指向週一,與週六晨報的「週一預測」撞號,save_history_state
     # 去重時會誤刪週六的真實預測紀錄。因此這裡 entry=None,只單獨 push podcast 狀態檔。
@@ -24801,7 +24793,8 @@ def _phase_events_and_models(ctx) -> None:
     # 把 universe snapshot 也塞進 quotes,讓 render_html 可以畫「籌碼悄悄站隊 Top 10」
     quotes["TW_UNIVERSE_SNAPSHOT"] = tw0050
     quotes["BREADTH"] = breadth
-    quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date(), tw0050)
+    quotes["MARKET_FACTS"] = _facts.fetch(_http_get, str(quotes.get("LAST_TRADING_SESSION") or ""), now_tpe.date(), tw0050,
+                                          (FOREIGN_FLOWS_FILE, _atomic_write_text, (quotes.get("MARKET_HISTORY") or {}).get("TAIEX")))
     quotes["INDEX_DRIVERS"] = _drivers.load(_http_get, quotes, _fetch_twse_stock_day_all(), _get_twse_listing_basics_cached())   # 誰推動指數(12-28)
     quotes["MARKET_RULES"] = _rules.load(_http_get, quotes, str(target_session_date or ""))
     quotes["RANGE_0050"] = _mood.fetch(lambda code: _splits.history(yf, code, period="3y", auto_adjust=False), now_tpe.date())
@@ -25334,7 +25327,7 @@ def _phase_deliver(ctx) -> int:
     _write_run_manifest(now_tpe, report_kind=_rq.MORNING_REPORT)
 
     # 10. 寄信
-    subject = f"📈 美股晨報 {report_date} | QQQ {_us_session.subject_change(quotes['QQQ'])} / TSM {_us_session.subject_change(quotes['TSM'])}"
+    subject = _inbox.weekday(quotes, report_date)
     # SMTP 成功後才把本次 Podcast 標成已顯示並 push 所有 state。
     # 若 state push 失敗，下次最多重複寄送，不會發生未寄出卻永久消失。
     deliver_report(

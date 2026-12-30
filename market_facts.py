@@ -9,23 +9,28 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import io
+import json
 import re
 import sys
+from pathlib import Path
 
 from econ_dates import FRED
 
 TWSE = "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&type=day"
 _SERIES = ("DGS2", "DGS10", "DFII10")
 _STALE_DAYS = 7
+#: 外資近 8 個交易日的圖要用;多留幾天供核對。一班最多補三天
+_KEEP, _FILL = 20, 3
+_WHO = ("外資", "投信", "自營商")
 
 
 def _amount(text) -> float:
     return float(str(text).replace(",", ""))
 
 
-def flows(get, session: str) -> dict:
-    """上一個交易日全市場三大法人買賣超(億元);日期對不上 `session` 就不用。"""
-    data = get(TWSE, timeout=15, headers={"User-Agent": "Mozilla/5.0"}).json()
+def flows(get, session: str, asked: bool = False) -> dict:
+    """上一個交易日全市場三大法人買賣超(億元);日期對不上 `session` 就不用。`asked`:指定日期(補過去缺的那一天)。"""
+    data = get(TWSE + (f"&dayDate={session[:10].replace('-', '')}" if asked else ""), timeout=15, headers={"User-Agent": "Mozilla/5.0"}).json()
     day = str(data.get("date") or "")
     day = f"{day[:4]}-{day[4:6]}-{day[6:8]}"
     if data.get("stat") != "OK" or not session or day != session[:10]:
@@ -36,6 +41,29 @@ def flows(get, session: str) -> dict:
     # 各項加起來要等於官方合計:欄位改版時寧可不寫。「外資自營商」不可加進來 —— 證交所附註:
     # 「因外資自營商買賣金額已計入自營商買賣金額,故不納入三大法人買賣金額之合計數計算」
     return {"date": day, **out} if abs(sum(out.values()) - net["合計"]) < 0.5 else {}
+
+
+def past(get, now: dict, sessions: list, path, write) -> dict:
+    """近 20 個交易日的三大法人 {日期: {外資, 投信, 自營商}},存在 `path`;`sessions` 裡缺的向證交所補。"""
+    try:
+        rows = json.loads(Path(path).read_text(encoding="utf-8"))
+        kept = {d: r for d, r in rows.items() if dt.date.fromisoformat(d) and set(r) == set(_WHO) and all(type(v) in (int, float) for v in r.values())}
+    except (OSError, ValueError, AttributeError, TypeError):
+        kept = {}
+    before = dict(kept)
+    kept[now["date"]] = {k: round(now[k], 2) for k in _WHO}
+    for day in [d for d in sessions[-8:] if d not in kept and d < now["date"]][-_FILL:]:
+        try:
+            found = flows(get, day, asked=True)
+        except Exception as exc:  # noqa: BLE001 - 補不到就明天再補,圖從缺口之後畫
+            print(f"[market-facts] {day} 法人補抓失敗: {type(exc).__name__}", file=sys.stderr)
+            break
+        if found:
+            kept[day] = {k: round(found[k], 2) for k in _WHO}
+    kept = {d: kept[d] for d in sorted(kept)[-_KEEP:]}
+    if kept != before:
+        write(path, json.dumps(kept, ensure_ascii=False, indent=1) + "\n")
+    return kept
 
 
 def rates(get, today: dt.date) -> dict:
@@ -77,13 +105,19 @@ def offsets(rows: list | None) -> dict:
             "names": [str(r.get("name") or r.get("code")) for _, r in both[:3]]}
 
 
-def fetch(get, session: str, today: dt.date, rows: list | None = None) -> dict:
+def fetch(get, session: str, today: dt.date, rows: list | None = None, store: tuple | None = None) -> dict:
+    """`store`:(存檔路徑, 寫檔函式, 加權的收盤 [(日期, 收盤)]);沒給就不留逐日紀錄。"""
     out = {"offsets": offsets(rows)}
     for name, work in (("flows", lambda: flows(get, session)), ("rates", lambda: rates(get, today))):
         try:
             out[name] = work()
         except Exception as exc:  # noqa: BLE001 - 少一句不可讓晨報斷
             print(f"[market-facts] {name} 抓取失敗: {type(exc).__name__}", file=sys.stderr)
+    if store and out.get("flows"):
+        try:
+            out["past"] = past(get, out["flows"], [str(r[0]) for r in store[2] or []], store[0], store[1])
+        except Exception as exc:  # noqa: BLE001 - 少一張圖不可讓晨報斷
+            print(f"[market-facts] 法人逐日紀錄失敗: {type(exc).__name__}", file=sys.stderr)
     return {k: v for k, v in out.items() if v}
 
 

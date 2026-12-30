@@ -253,6 +253,7 @@ flowchart LR
 | `week_watch.json` | 週日說下週要看的事與門檻，下個週日用官方數字對答案 |
 | `news_memory/` | 有日期、有來源的原始報導；不存模型寫的結論 |
 | `t86/` | 每個交易日的三大法人買賣超；過去的日子不再重抓 |
+| `foreign_flows.json` | 近 20 個交易日全市場三大法人買賣超（億元），畫「外資近 8 天」用 |
 | `podcast_digest.json` | Podcast 摘要，以及哪些已經顯示過 |
 | `run_manifest.json` | 每次執行的耗時、來源狀況、模型用量與費用 |
 | `delivery_receipt.json` | 今天是否已寄出 |

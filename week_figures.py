@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime as dt
 import statistics
 
-from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
+from brief_theme import BAR, BAR_UP, DOWN, INK, LINE, SUB, UP
 from mail_figures import _DAYS, _NOTE, _figure, _signed, _table
 
 HEAD = f'style="{_NOTE};border-bottom:1px solid {INK}"'
@@ -27,7 +27,7 @@ def move(value: float | None, rate: bool = False, bold: bool = True) -> str:
 def _bar(value: float, scale: float, zero: float) -> str:
     """從 `zero`(%)往左右長的橫條;`scale` 是一單位佔幾 %。"""
     width = max(1, abs(value) * scale)
-    return f'<div style="margin-left:{zero if value >= 0 else max(0, zero - width):.0f}%;width:{width:.0f}%;height:14px;background:{UP if value >= 0 else DOWN}"></div>'
+    return f'<div style="margin-left:{zero if value >= 0 else max(0, zero - width):.0f}%;width:{width:.0f}%;height:14px;background:{BAR_UP if value >= 0 else DOWN}"></div>'
 
 
 def _ruler(values: list) -> tuple:
@@ -69,10 +69,10 @@ def others(rows: list, year: str) -> str:
         word = _WORDS.get(r["key"])
         extra = f'<div style="{_NOTE}">{word[r["week"] < 0]}</div>' if word and round(r["week"] or 0, 1) else ""
         body += (f'<tr valign=top {ROW}>{_name(r)}'
-                 f'<td style="padding:8px 3px 3px"><div style=background:{LINE}><div style="margin-left:{min(.93, r["place"]) * 100:.0f}%;width:7%;height:14px;background:{NAVY}"></div></div>'
+                 f'<td style="padding:8px 3px 3px"><div style=background:{LINE}><div style="margin-left:{min(.93, r["place"]) * 100:.0f}%;width:7%;height:14px;background:{BAR}"></div></div>'
                  f'<table role=presentation cellpadding=0 cellspacing=0 style="width:100%;{_NOTE}"><tr><td>{r["low"]:,.{digits}f}{unit}</td><td align=right>{r["high"]:,.{digits}f}{unit}</td></tr></table></td>'
                  f'<td align=right>{move(r["week"], r["rate"])}{extra}</td><td align=right>{move(r["ytd"], r["rate"], False)}</td></tr>')
-    return _figure(_others_title(rows), "深色塊是現在的位置，每一列只和自己比。利率 1bp＝0.01 個百分點", _table(body, pad=2))
+    return _figure(_others_title(rows), "藍色塊是現在的位置，每一列只和自己比。利率 1bp＝0.01 個百分點", _table(body, pad=2))
 
 
 def _others_title(rows: list) -> str:
@@ -149,7 +149,7 @@ def sectors(found: dict, total: float) -> str:
     big, body = max(abs(v) for v in [rest, *(r[1] for r in keep)]), ""
     for name, points, _, pct in [*keep, ("其他類股合計", rest, None, None)]:
         colour = UP if points > 0 else DOWN
-        bar = f'<div style="width:{max(2, round(abs(points) / big * 100))}%;height:14px;background:{colour};margin:0 0 0 {"auto" if points < 0 else "0"}"></div>'
+        bar = f'<div style="width:{max(2, round(abs(points) / big * 100))}%;height:14px;background:{BAR_UP if points > 0 else DOWN};margin:0 0 0 {"auto" if points < 0 else "0"}"></div>'
         small = f'<span style="{_NOTE}"> {_signed(pct, 1)}%</span>' if pct is not None else ""
         body += (f'<tr><td width=42% style="padding:3px 0">{name}{small}</td><td width=20% style="border-right:1px solid {INK}">{bar if points < 0 else ""}</td>'
                  f'<td width=20%>{bar if points >= 0 else ""}</td><td width=18% align=right><b style=color:{colour}>{_signed(points)}</b></td></tr>')
@@ -161,3 +161,43 @@ def usual_day(closes: list) -> float | None:
     year = closes[-253:]
     moves = [abs(b[1] / a[1] - 1) * 100 for a, b in zip(year, year[1:])]
     return statistics.median(moves) if len(moves) > 100 else None
+
+
+def months(closes: list, today: dt.date, name: str = "加權", count: int = 12) -> str:
+    """這一年每個月漲跌:每月第一個週日放一次(2026-12-30 使用者同意)。15 日以前不畫當月:只有幾天的月份不該和整個月並排。"""
+    end: dict = {}
+    for day, value in closes:
+        end[day[:7]] = (day, value)
+    now = today.isoformat()[:7]
+    keys = [k for k in sorted(end) if k < now or k == now and today.day > 15][-count - 1:]
+    if len(keys) < 7:
+        return ""
+    rows = [(k, (end[k][1] / end[p][1] - 1) * 100) for p, k in zip(keys, keys[1:])]
+    n, values = len(rows), [round(v, 1) for _, v in rows]
+    scale = 90 / ((max(0, *values) + max(0, *(-v for v in values))) or 1)
+
+    def cell(v: float, top: bool) -> str:
+        if (v >= 0) != top:
+            return "<td></td>"
+        bar = f'<div style="margin:0 3px;height:{max(2, round(abs(v) * scale))}px;background:{BAR_UP if v > 0 else DOWN if v < 0 else SUB}"></div>'
+        return f"<td>{_signed(v) + bar if top else bar + _signed(v)}</td>"
+    body = ("<tr valign=bottom>" + "".join(cell(v, True) for v in values) + f"</tr><tr><td colspan={n} style=height:1px;background:{INK}></td></tr>"
+            + "<tr valign=top>" + "".join(cell(v, False) for v in values) + f"</tr><tr style=color:{SUB}>" + "".join(f"<td>{int(k[5:])}</td>" for k, _ in rows) + "</tr>")
+    best, worst = max(rows, key=lambda r: r[1]), min(rows, key=lambda r: r[1])
+    last = end[keys[-1]][0]
+    note = ("一根是一個月，漲跌 %。" + (f"最好 {int(best[0][5:])} 月 {_signed(best[1], 1)}%，" if best[1] > 0 else "") + f"最差 {int(worst[0][5:])} 月 {_signed(worst[1], 1)}%"
+            + (f"；{int(last[5:7])} 月算到 {int(last[5:7])}/{int(last[8:10])}" if keys[-1] == now else ""))
+    whole = rows[0][0][5:] == "01" and n == 12
+    return _figure(_months_title(f"{name} {rows[0][0][:4]} 年" if whole else f"{name}近 {n} 個月", values, (end[keys[-1]][1] / end[keys[0]][1] - 1) * 100),
+                   note, _table(body, 13, css=";text-align:center"))
+
+
+def _months_title(span: str, values: list, total: float) -> str:
+    n, up, way = len(values), values[-1] > 0, "漲" if values[-1] > 0 else "跌"
+    run = next((i for i, v in enumerate(reversed(values)) if v * (1 if up else -1) <= 0), n)
+    title = f"{span}{'漲' if total > 0 else '跌'} {abs(total):.1f}%" if abs(total) >= .05 else f"{span}幾乎沒漲沒跌"
+    if run == n:
+        return f"{title}，每個月都{way}"
+    if run >= 3:
+        return title + (f"，但最近 {run} 個月連{way}" if up != (total > 0) else f"，最近 {run} 個月都在{way}")
+    return f"{title}，{sum(v > 0 for v in values)} 個月漲、{sum(v < 0 for v in values)} 個月跌"

@@ -14,11 +14,12 @@ import json
 import re
 
 from base_rates import measure
-from brief_theme import DOWN, INK, LINE, NAVY, SUB, UP
+from brief_theme import BAR, BAR_UP, DOWN, INK, LINE, NAVY, SUB, UP
 from email_inline import Node, dump, parse
 from mail_spec import TINT
 import mail_tidy
 from podcast_stance import consensus
+from polymarket_pulse_history import NAMES
 
 #: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信;排好版之後不會再加東西,留 3KB
 LIMIT = 99_000
@@ -131,7 +132,7 @@ def weather(cell: Node, data: dict) -> bool:
 
     def bar(d: tuple) -> str:
         return (f"<div style=height:{round((high - d[2]) * scale)}px></div>{d[2]}"
-                f'<div style="width:14px;height:{max(4, round((d[2] - d[1]) * scale))}px;margin:0 auto;background:{NAVY}"></div>{d[1]}')
+                f'<div style="width:14px;height:{max(4, round((d[2] - d[1]) * scale))}px;margin:0 auto;background:{BAR}"></div>{d[1]}')
     label = f"<td align=left style={_NOTE}>"
     body = (f"<tr style={_NOTE}><td width=13%></td>{tds([_DAYS[d[0].weekday()] for d in days])}</tr><tr valign=top>{label}氣溫</td>{tds([bar(d) for d in days])}</tr>"
             f"<tr>{label}雨 %</td>" + tds(["–" if d[3] is None else f"<b>{d[3]}</b>" if d[3] >= 50 else str(d[3]) for d in days]) + "</tr>")
@@ -156,7 +157,7 @@ def after(cell: Node, data: dict) -> bool:
 
     def half(side: list, up: bool) -> str:
         blank = f"<td colspan={n - len(side)}></td>" if n > len(side) else ""
-        bars = "".join(f"<td><div style=height:{max(2, round(abs(m) * scale))}px;background:{UP if up else DOWN}></div></td>" for m in side)
+        bars = "".join(f"<td><div style=height:{max(2, round(abs(m) * scale))}px;background:{BAR_UP if up else DOWN}></div></td>" for m in side)
         return f'<tr valign={"bottom" if up else "top"}>{blank + bars if up else bars + blank}</tr>'
     chart = _table(half(moves[len(falls):], True) + f"<tr><td colspan={n} style=height:1px;background:{INK}></td></tr>" + half(falls, False), 1, 1)
     words = [f"<td style=color:{DOWN}>沒漲 {len(falls)} 次，最差 {_signed(moves[0], 1)}%</td>" if falls else "",
@@ -166,6 +167,14 @@ def after(cell: Node, data: dict) -> bool:
     title = f"{kind}後隔天，{n} 次有 {again} 次續{kind[-1]}" if again * 2 >= n else f"{kind}後隔天，{n} 次有 {n - again} 次{'沒有續漲' if found['up'] else '反彈'}"
     return _put(parent, node, _figure(title, f"加權單日{kind[-1]} {found['level']:g}% 以上的隔天，一條是一次；平常隔天漲的機會 {found['usual']}%",
                                       chart + _table(f"<tr>{''.join(words)}</tr>"), "12px 0"))
+
+
+def bounds(cell: Node, data: dict) -> bool:
+    """離看錯還有多遠:放在「上次的判斷」後面、第一個判斷前面。"""
+    import daily_figures
+    first = next((b for b in _blocks(cell, "今天的判斷") if b.name == "h3" or b.all("h3")), None)
+    page = daily_figures.bounds(daily_figures.targets(data.get("calls"), data.get("markets"), data.get("opens") or {}, data["today"])) if first else ""
+    return bool(page) and _put(cell, first, page, after=False)
 
 
 # ---------- 接下來的日子:三週月曆 ----------
@@ -281,6 +290,16 @@ def heat(cell: Node, data: dict) -> bool:
     return True
 
 
+def money(cell: Node, data: dict) -> bool:
+    """外資近 8 個交易日;存滿 5 天以前畫當天三大法人。投信與自營商寫在同一句話裡(2026-12-30 使用者同意)。"""
+    import daily_figures
+    facts, series = data.get("facts") or {}, (data.get("markets") or {}).get("TAIEX")
+    last = str((facts.get("flows") or {}).get("date") or "")
+    parent, node = _holder(_blocks(cell, "市場數字"), "扣掉後外資" if facts.get("offsets") else "全市場法人")
+    page = daily_figures.foreign(daily_figures.sessions(facts.get("past"), series, last), (facts.get("offsets") or {}).get("外資") or 0) if last and node else ""
+    return _put(parent or cell, node, page) if page else flows(cell, data)
+
+
 def flows(cell: Node, data: dict) -> bool:
     """三大法人買賣超;有大額對作的日子,下面再畫扣掉之後的。買賣不是漲跌,不用紅綠。"""
     facts = data.get("facts") or {}
@@ -302,7 +321,7 @@ def flows(cell: Node, data: dict) -> bool:
     def line(name: str, v: float) -> str:
         width = max(2, abs(v) * scale)
         start = left * scale - (width if v < 0 else 0)
-        return (f'<tr><td>{name}</td><td><div style="margin-left:{min(98, max(0, start)):.0f}%;width:{width:.0f}%;height:16px;background:{NAVY if v > 0 else BLUE}"></div></td>'
+        return (f'<tr><td>{name}</td><td><div style="margin-left:{min(98, max(0, start)):.0f}%;width:{width:.0f}%;height:16px;background:{BAR if v > 0 else BLUE}"></div></td>'
                 f"<td align=right><b>{_signed(v)}</b></td></tr>")
     foreign, now = money["外資"], rest[0][1] if rest else 0
     if rest:
@@ -345,7 +364,7 @@ def odds(cell: Node, data: dict) -> bool:
     def whole(v: float) -> int:
         return int(v + .5)
     bars = "".join('<td valign=bottom>–</td>' if v is None else
-                   f'<td valign=bottom style="padding:0 8px"><b>{whole(v)}%</b><div style=height:{max(2, round(v * .84))}px;background:{NAVY if d == end else BLUE}></div></td>' for d, v in zip(days, values))
+                   f'<td valign=bottom style="padding:0 8px"><b>{whole(v)}%</b><div style=height:{max(2, round(v * .84))}px;background:{BAR if d == end else BLUE}></div></td>' for d, v in zip(days, values))
     names = "".join(f"<td>{'今天' if d == end else f'{d.month}/{d.day}'}</td>" for d in days)
     what = f"{link.text()}{re.sub(r'(?<=息)(?=[0-9])', ' ', choice).replace('碼+', ' 碼以上').replace('碼', ' 碼').replace('  ', ' ')}的機率"
     first, last = whole(values[0]), whole(values[-1])
@@ -358,6 +377,19 @@ def odds(cell: Node, data: dict) -> bool:
         title = f"{what}，4 週來都在 {last}% 上下"
     return _put(cell, blocks[0], _figure(title, "Polymarket 的下注價格，每週同一天；長條從 0 開始",
                                         _table(f'<tr align=center>{bars}</tr><tr align=center style="color:{SUB};border-top:1px solid {INK}">{names}</tr>', 13)), after=False)
+
+
+def lead(cell: Node, data: dict) -> bool:
+    """AI 模型競賽這一個月:第一名換人或變動很大的日子才有,放在那張表後面。信裡沒有這一盤就不放。"""
+    import daily_figures
+    blocks, now = _blocks(cell, "預測市場"), data.get("today")
+    link = next((a for b in blocks for a in b.all("a") if "which-company-has-best-ai-model-end-of-" in a.attrs.get("href", "") and "年底最佳 AI 模型" in a.text()), None)
+    if link is None or not now:
+        return False
+    url = link.attrs["href"]
+    days = {d: markets[url] for d, markets in ((data.get("odds") or {}).get("days") or {}).items() if url in markets}
+    page = daily_figures.lead(days, (data.get("names") or {}).get(url) or {}, now)
+    return bool(page) and _put(cell, blocks[-1], f'<div style="margin:24px 0 0">{page}</div>')
 
 
 # ---------- 資金輪動:表內長條 ----------
@@ -376,7 +408,7 @@ def rotation(cell: Node, data: dict) -> bool:
         return False
     for row, value in zip(rows, values):
         if value:
-            row[0].kids += parse(f"<div style=width:{max(2, round(abs(value) / top * 100))}%;height:8px;background:{UP if value > 0 else DOWN}></div>").kids[:-1]
+            row[0].kids += parse(f"<div style=width:{max(2, round(abs(value) / top * 100))}%;height:8px;background:{BAR_UP if value > 0 else DOWN}></div>").kids[:-1]
     note.kids.append("。長條是 5 日中位漲跌")
     return True
 
@@ -404,7 +436,7 @@ def outlook(cell: Node, data: dict) -> bool:
     for name, low, high, span, when in rows:
         below = max(0, min(now, high) - low) / (high - low) * 100
         body += (f'<tr valign=top style="border-bottom:1px solid {LINE}"><td>{name}</td><td><div style="margin:4px {100 - at(high):.0f}% 2px {at(low):.0f}%;background:{BLUE}">'
-                 f"<div style=margin-left:{below:.0f}%;height:14px;background:{NAVY}></div></div>" + (f"<div style={_NOTE}>{when}</div>" if when else "") + f"</td><td align=right>{span}</td></tr>")
+                 f"<div style=margin-left:{below:.0f}%;height:14px;background:{BAR}></div></div>" + (f"<div style={_NOTE}>{when}</div>" if when else "") + f"</td><td align=right>{span}</td></tr>")
     under = sum(r[1] < now for r in rows)
     title = f"{len(rows)} 家有 {under} 家估的低點，比現在還低" if under else "各家估的低點都比現在高"
     _put(cell, table, _figure(title, f"每一條是一家的區間；顏色交界是 {day.month}/{day.day} 收盤 {now:,.0f}，交界左邊是比現在低的部分", _table(body, pad=4), "0"))
@@ -421,7 +453,7 @@ def views(cell: Node, data: dict) -> bool:
 
     def box(css: str, count: int = 1) -> str:
         return f'<span style="display:inline-block;width:12px;height:12px;margin:0 3px 0 0;{css}"></span>' * count
-    kinds = (("看多", f"background:{NAVY}"), ("中性", f"background:{LINE}"), ("看空", f"border:2px solid {NAVY};width:8px;height:8px"))
+    kinds = (("看多", f"background:{BAR}"), ("中性", f"background:{LINE}"), ("看空", f"border:2px solid {BAR};width:8px;height:8px"))
     body = ""
     for name, *sides in rows:
         who = "；".join(f"{word} {'、'.join(map(htmllib.escape, side))}" for (word, _), side in zip(kinds, sides) if side)
@@ -456,7 +488,8 @@ def week(cell: Node, data: dict, at: int) -> bool:
 # ---------- 放進信裡 ----------
 
 #: 由重要到次要;信太大時從後面開始不放
-FIGURES = (*((f"week{i + 1}", partial(week, at=i)) for i in range(5)), ("weather", weather), ("heat", heat), ("rotation", rotation), ("flows", flows), ("odds", odds), ("after", after), ("calendar", calendar),
+FIGURES = (*((f"week{i + 1}", partial(week, at=i)) for i in range(5)), ("weather", weather), ("heat", heat), ("rotation", rotation), ("bounds", bounds), ("flows", money), ("odds", odds), ("after", after),
+           ("calendar", calendar), ("lead", lead),
            ("outlook", outlook), ("views", views))
 _KEPT: dict = {}
 
@@ -471,7 +504,8 @@ def remember(quotes: dict, report_date: str, odds=None, podcasts=None, week: lis
     try:
         today = _day(report_date)
         kept = {"today": today, "weather": quotes.get("WEATHER"), "history": quotes.get("HISTORY"), "pct": quotes.get("TAIEX_SESSION_PCT"),
-                "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds), "week": week}
+                "markets": quotes.get("MARKET_HISTORY"), "facts": quotes.get("MARKET_FACTS"), "odds": _saved(odds), "week": week, "names": dict(NAMES),
+                "calls": (quotes.get("SAID") or {}).get("calls"), "opens": {"TAIEX": (quotes.get("TAIEX_PRED") or {}).get("pred_open"), "2330": quotes.get("MID_2330")}}
         _KEPT.update(kept)
         if podcasts:                                # 只有這一項要整理,壞了不可連累前面的
             _KEPT["views"] = consensus(_saved(podcasts), today)

@@ -11,6 +11,7 @@ import re
 
 INK, SUB, LINE, NAVY = "#16202e", "#5b6675", "#c5ced8", "#12305a"     # 分隔線在深色模式也要看得見(2026-12-27)
 UP, DOWN, PALE = "#b4232a", "#1c7a4a", "#f5f7fa"   # 台股慣例:紅漲綠跌
+BAR, BAR_UP = "#2f6fb5", "#c93a42"   # 圖裡的色塊:Android 深色模式會把深藍、深紅壓到幾乎看不見(2026-12-30 使用者同意)
 PALETTE = frozenset({INK, SUB, LINE, NAVY, UP, DOWN, PALE, "#ffffff"})
 H2 = (f"margin:44px 0 16px;padding:14px 0 0;border-top:3px solid {NAVY};color:{NAVY};"
       "font-size:22px;font-weight:700;line-height:1.35;")

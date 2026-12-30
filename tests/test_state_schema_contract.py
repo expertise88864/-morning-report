@@ -548,6 +548,13 @@ def _v_nonempty_rows(rows):
     assert rows, "是空的"
 
 
+def _v_foreign_flows(days):
+    assert days, "是空的"
+    for day, row in days.items():
+        _dt.date.fromisoformat(day)
+        assert set(row) == {"外資", "投信", "自營商"} and all(isinstance(v, (int, float)) and abs(v) < 5000 for v in row.values()), day      # 億元
+
+
 #: 每個 state 檔都要對上一條 —— 而且 validator **會被真的呼叫**
 #: (`test_every_contract_is_actually_executed`)。
 STATE_CONTRACTS = {
@@ -573,6 +580,7 @@ STATE_CONTRACTS = {
     "history.json": Contract(list, _v_nonempty_rows),
     "cpbl_venues.json": Contract(dict, _v_nonempty_mapping),
     "gooaye_radar.json": Contract(dict, _v_nonempty_mapping),
+    "foreign_flows.json": Contract(dict, _v_foreign_flows),
     "deepseek_canary.json": Contract(dict, _v_nonempty_mapping),
     "history_index.jsonl": Contract("jsonl", _v_nonempty_rows),
 }

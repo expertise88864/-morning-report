@@ -331,6 +331,10 @@ HTML 元件、手機閱讀與信件大小。
 | [`mail_tidy`](../mail_tidy.py) | 寄出前最後的整理:只省標籤與樣式,看得到的字、連結與畫面不變 |
 | [`mail_charts`](../mail_charts.py) | 信裡的兩張小圖:一年裡的位置、漲跌家數 |
 | [`mail_figures`](../mail_figures.py) | 寄出那一刻才放進信裡的小圖 |
+| [`daily_figures`](../daily_figures.py) | 平日的三張圖:離看錯還有多遠、外資近 8 個交易日、AI 模型競賽這一個月 |
+| [`mail_wide`](../mail_wide.py) | 電腦上並排、手機不變:只用一個行內樣式 `columns` |
+| [`mail_wayfinding`](../mail_wayfinding.py) | 寄出前加的路標:「核心到這裡」之後每一段的段號、目錄上的同一個號碼、信末的結束記號 |
+| [`mail_subject`](../mail_subject.py) | 信件主旨與收件匣預覽:當天的事寫最前面,報名與日期放最後 |
 | [`link_shorten`](../link_shorten.py) | 寄信前把還留著的 Google 新聞轉址換成原文網址 |
 | [`email_style_dictionary`](../email_style_dictionary.py) | 把重複的行內樣式集中到信件開頭的樣式表,縮小信件體積 |
 | [`email_syntax_compact`](../email_syntax_compact.py) | 寄出前最後一道 HTML 語法精簡,做法保守、不動內容 |

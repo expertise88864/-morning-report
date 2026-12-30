@@ -282,7 +282,8 @@ class Overview:
         span = f"{short(min(b for b, _ in bases))} 收盤到 {short(max(e for _, e in bases))} 收盤" if len(bases) == 1 else "上週最後收盤到這週最後收盤"
         makers = (("stocks", lambda: fig.stocks(self.stocks, self.label, span)),
                   ("daily", lambda: fig.daily(week.get("days") or {}, week.get("start"), self.closes.get("SOX") or [], self.monday, fig.usual_day(self.closes.get("TAIEX") or []))),
-                  ("sectors", lambda: fig.sectors(week.get("move") or {}, total)), ("others", lambda: fig.others(self.others, self.label)))
+                  ("sectors", lambda: fig.sectors(week.get("move") or {}, total)), ("others", lambda: fig.others(self.others, self.label)),
+                  ("months", lambda: fig.months(self.closes.get("TAIEX") or [], self.sunday) if self.sunday.day <= 7 else ""))
         out = []
         for name, make in makers:
             try:
@@ -290,8 +291,10 @@ class Overview:
             except Exception as exc:  # noqa: BLE001 - 一張圖畫不出來就留原本的表格
                 print(f"[week-overview] {name} 畫不出來: {type(exc).__name__}", flush=True)
                 page = ""
-            if page:
+            if page and name in PARTS:
                 out.append((PARTS[name], page))
+            elif page and out and out[0][0] == PARTS["stocks"]:          # 每月第一個週日:接在「股市這一週」那張圖下面
+                out[0] = (out[0][0], out[0][1] + page)
         return out
 
     def render(self, drivers: str) -> str:

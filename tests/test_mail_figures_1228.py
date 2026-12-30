@@ -100,7 +100,7 @@ def test_every_outcome_after_a_big_move_is_one_bar():
     page, shown, before = _place(f"<h2>今天的判斷</h2><div><h3>1. 甲</h3><p>歷史對照　{said}。</p><div>看錯的條件</div></div>", "after", history=history, pct=2.06)
     assert shown and "大漲後隔天，20 次有 15 次續漲" in page
     assert "沒漲 5 次，最差 −1.5%" in page and "漲 15 次，最好 +1.0%" in page
-    assert page.count("background:#b4232a></div>") == 15 and page.count("background:#1c7a4a></div>") == 5
+    assert page.count("background:#c93a42></div>") == 15 and page.count("background:#1c7a4a></div>") == 5
     assert page.index(said) < page.index("大漲後隔天") < page.index("看錯的條件")
 
 
@@ -231,7 +231,7 @@ def test_rotation_bars_follow_the_sector_moves():
     body = ("<h2>台股波段觀察名單</h2><h4>近 5 日資金輪動</h4><div>各類股中位漲幅</div><table><tr><th>類股</th><th>5 日</th><th>檔數</th><th>占比</th></tr><tr><td colspan=4>▲ 比大盤強</td></tr>"
             "<tr><td><b>電子通路業</b></td><td><b>+12.0%</b></td><td>2/3</td><td>1.9%</td></tr><tr><td><b>半導體業</b></td><td><b>−6.0%</b></td><td>5/19</td><td>27.7%</td></tr></table>")
     page, shown, _ = _place(body, "rotation")
-    assert shown and re.findall(r"width:(\d+)%;height:8px;background:(#\w+)", page) == [("100", "#b4232a"), ("50", "#1c7a4a")]
+    assert shown and re.findall(r"width:(\d+)%;height:8px;background:(#\w+)", page) == [("100", "#c93a42"), ("50", "#1c7a4a")]
 
 
 def test_outlook_ranges_keep_every_word_of_the_table():

@@ -168,12 +168,15 @@ def test_the_editor_lists_every_reason_and_every_skipped_story():
 
 
 def test_a_level_already_reached_is_said_so():
-    call = {"t": "台股反彈要站上 38,000 點才算延續", "on": "2026-12-29", "status": "open"}
+    call = {"t": "台股反彈要站上 38,000 點才算延續", "on": "2026-12-29", "status": "open", "m": "TAIEX"}
     closes = {"MARKET_HISTORY": {"TAIEX": [["2026-12-28", 37869.0], ["2026-12-29", 38774.0]]}}
     said = call_ledger._reached(call, closes, "2026-12-30")
     assert "38,774" in said and "已站上 38,000 點" in said
     assert call_ledger._reached({**call, "t": "台股要站上 39,000 點"}, closes, "2026-12-30") == ""
     assert call_ledger._reached({**call, "t": "外資還沒有回來"}, closes, "2026-12-30") == ""
+    # 別的指數的點位不可拿加權來對(外審 PR #150)
+    assert call_ledger._reached({**call, "m": "NDX", "t": "須站上 25,000 點才算轉強"}, closes, "2026-12-30") == ""
+    assert call_ledger._reached({**call, "t": "那斯達克100 需站上 25,000 點,台股才穩"}, closes, "2026-12-30") == ""
 
 
 def test_the_fixture_archive_keeps_the_real_misses():

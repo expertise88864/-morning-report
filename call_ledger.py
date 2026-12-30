@@ -224,12 +224,13 @@ def _judge(call: dict, quotes: dict, today: str) -> dict:
 
 
 _AIM = re.compile(r"(站上|站回|守住|守穩)\s*(\d{2},\d{3})\s*點")
+_ELSEWHERE = re.compile(r"那斯達克|那指|NDX|QQQ|道瓊|標普|費半|費城|日經|恆生|上證|KOSPI|櫃買|期貨|台指期|夜盤", re.I)
 
 
 def _reached(call: dict, quotes: dict, today: str) -> str:
     """判斷的標題自己寫了加權點位、而且最近收盤已經做到:12/29 說「收盤須站上 38,000 點」,當天就收 38,774。"""
     aim, rows = _AIM.search(call.get("t") or ""), [r for r in _closes(quotes, "TAIEX", today) if r[0] >= call.get("on", "9")]
-    if call.get("status") != "open" or not aim or not rows or rows[-1][1] < float(aim[2].replace(",", "")):
+    if call.get("status") != "open" or call.get("m") != "TAIEX" or _ELSEWHERE.search(call.get("t") or "") or not aim or not rows or rows[-1][1] < float(aim[2].replace(",", "")):
         return ""
     return f"{_short(rows[-1][0])}收 {number(rows[-1][1])} 點，{'守在' if aim[1][0] == '守' else '已站上'} {aim[2]} 點{'之上' if aim[1][0] == '守' else ''}"
 

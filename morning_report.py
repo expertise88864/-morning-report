@@ -76,7 +76,7 @@ import run_quality as _rq
 import analysis_validate as _av
 import evidence_registry as _reg
 import top5_readout as _t5r
-import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, sunday_page as _sunday, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, follow_up as _follow, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
+import index_drivers as _drivers, market_rules as _rules, week_outlook as _week_outlook, nowcast as _nowcast, co_move as _co_move, night_clock as _night_clock, reaction_table as _reaction, open_mood as _mood, period_card as _period, sunday_page as _sunday, outlook_2027 as _outlook, revenue_table as _revenue, big_day as _big, extra_news as _extra, told_before as _told, follow_up as _follow, t86_archive as _t86, fair_00662 as _fair662, forecast_shadow as _shadow, market_facts as _facts, futures_desk as _futures, newsroom as _newsroom   # noqa: E401 - 行數上限
 import writing_rules as _wr
 from legacy_evidence import checker as _legacy_evidence_checker
 from email_content_audit import build as _build_email, finalize as _finalize_email, measure as _measure_email, _estimated_email_kb
@@ -2761,10 +2761,11 @@ def _to_float(v) -> Optional[float]:
 
 
 def _twse_main_api(date_str: str) -> list[dict]:
-    """
-    主要端點：TWSE 主站 fund/T86 (response=json)。
-    這個端點欄位名固定為中文格式：證券代號、外陸資買賣超股數、投信買賣超股數、自營商買賣超股數
-    """
+    """TWSE 主站 fund/T86。欄位名是中文（證券代號、外陸資／投信／自營商買賣超股數）；已收盤的日子用存檔。"""
+    return _t86.rows(date_str, _twse_t86, T86_DIR, dt.datetime.now(TPE).strftime("%Y%m%d"))
+
+
+def _twse_t86(date_str: str) -> list[dict]:
     url = (f"https://www.twse.com.tw/fund/T86?response=json"
            f"&date={date_str}&selectType=ALLBUT0999")
     headers = {
@@ -2974,9 +2975,7 @@ def fetch_twse_institutional_cumulative(days_back: int = 30,
     回傳：{ "2330": {"foreign_cum", "invest_cum", "dealer_cum", "days",
                        "daily": [{"date": "20260520", "foreign": +N, "invest": +N, "dealer": +N}, ...]},
             ... }
-    daily 最新在最後(時間升序)。
-
-    為避免請求量爆炸，只抓 target_codes 指定的股票（預設只給 0050 成分股用）。
+    daily 最新在最後(時間升序)。只留 target_codes 指定的股票。
     """
     today = dt.datetime.now(TPE).date()
     cum: dict[str, dict] = {}
@@ -6888,6 +6887,7 @@ def _feedparser_parse_url_with_timeout(url: str, timeout: int = 12):
 # 累積才有「連續劇」可言;不入 push 清單則 CI 每天都是第一天,敘事連續性歸零。
 STORY_LEDGER_FILE = STATE_ROOT / "story_ledger.json"
 NEWS_MEMORY_DIR = STATE_ROOT / "news_memory"
+T86_DIR = STATE_ROOT / "t86"
 
 POLICY_KEYWORDS_FILE = STATE_ROOT / "policy_keywords.json"
 POLICY_KEYWORDS_KEEP = 4000      # 上限:超過則丟最舊(公報每日約 100 個詞)
@@ -10515,7 +10515,7 @@ def _state_push_paths() -> list[str]:
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
             str(CORPORATE_ACTION_FILE),   # 批#82:暫停交易/復牌史。TWTAWU 是**快照**,不跨日累積則結算當下查不到
-            str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
+            str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
     # **登記要讓掃描守衛看得見**:`test_every_state_path_is_registered_for_push`
     # 只掃這一支的 body 找 `str(常數)`。先前把它藏在 `_with_quarantine()` 裡,
     # 守衛於是說這個 state 檔沒有登記 —— 而它是對的:登記在別的函式裡,

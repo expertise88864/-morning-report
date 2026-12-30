@@ -31,7 +31,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "entity_alias subject_identity story_ledger news_memory news_memory_selection news_research_context "
      "news_research_runtime news_temporal_context release_series week_review week_themes week_outlook priced_in week_risk macro_board news_slots"),
     ("4. 市場資料與交易日", "行情、總經、交易日曆,以及資料過期或缺漏時的補救。",
-     "us_market_session us_quote_backup us_quote_recovery us_earnings session_calendar tw_holidays official_quotes bar_gaps second_source index_open trading_halts "
+     "us_market_session us_quote_backup us_quote_recovery us_earnings session_calendar tw_holidays official_quotes t86_archive bar_gaps second_source index_open trading_halts "
      "corporate_splits futures_roll taiex_close market_fresh macro_observation_time fomc_calendar event_clock "
      "calendar_uncertainty scenario_window data_quality net_retry taifex_open taifex_night official_numbers sector_rotation market_facts futures_desk night_clock reaction_table co_move open_mood index_drivers market_rules nowcast"),
     ("5. 預測、計分與回測", "數值預測與選股研究;係數凍結,改動須有回測證據。",

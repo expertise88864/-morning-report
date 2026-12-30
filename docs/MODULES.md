@@ -93,6 +93,7 @@
 | [`session_calendar`](../session_calendar.py) | 交易日 / 預測目標日 / 突破追蹤 日期工具 |
 | [`tw_holidays`](../tw_holidays.py) | 台股休市日 |
 | [`official_quotes`](../official_quotes.py) | 個股行情的日期核對:用到的價格必須真的屬於上一個交易日 |
+| [`t86_archive`](../t86_archive.py) | 證交所三大法人買賣超(T86)的逐日存檔:已收盤的日子只抓一次 |
 | [`bar_gaps`](../bar_gaps.py) | 補上 Yahoo 日線漏掉的交易日 |
 | [`second_source`](../second_source.py) | 重要行情的第二來源核對 |
 | [`index_open`](../index_open.py) | 加權指數預測的對照值:開盤後第一分鐘(09:01)的指數 |

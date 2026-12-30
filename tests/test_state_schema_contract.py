@@ -629,15 +629,25 @@ def _v_news_partition(path):
         raise AssertionError(str(exc)) from exc
 
 
+def _v_t86_day(path):
+    """存檔與讀取端用同一套規則:日期、欄位、檔數、數字。"""
+    import t86_archive
+    try:
+        t86_archive.read(path)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise AssertionError(str(exc)) from exc
+
+
 STATE_PATTERNS = (
     ("emails/*.html.gz", _v_gzip_intact),          # 寄出信件存檔(去識別)
     ("model_history/*.json.gz", _v_model_partition),
     ("news_memory/*.json.gz", _v_news_partition),
+    ("t86/*.json.gz", _v_t86_day),                 # 三大法人逐日買賣超(2026-12-30)
 )
 
 # New source-only memory legitimately has no partition before first ingestion.
 # Its pattern and validator are exercised below even during that cold start.
-COLD_START_PATTERNS = {"news_memory/*.json.gz"}
+COLD_START_PATTERNS = {"news_memory/*.json.gz", "t86/*.json.gz"}
 
 #: 不是「跨日累積的 state」的東西(目前沒有;留這一格是為了讓豁免**顯式**)。
 STATE_EXEMPTIONS: dict = {}

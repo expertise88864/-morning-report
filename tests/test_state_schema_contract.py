@@ -642,7 +642,7 @@ def _v_t86_day(path):
     import t86_archive
     try:
         t86_archive.read(path)
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+    except ValueError as exc:
         raise AssertionError(str(exc)) from exc
 
 

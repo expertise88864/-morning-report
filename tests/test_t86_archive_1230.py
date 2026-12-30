@@ -1,6 +1,9 @@
 """法人逐日存檔:過去的日子只抓一次,存檔壞了或不完整就回頭抓。"""
 from __future__ import annotations
 
+import gzip
+import json
+
 import pytest
 
 import t86_archive as arc
@@ -46,6 +49,32 @@ def test_a_damaged_or_misfiled_archive_is_fetched_again(tmp_path):
     arc.rows("20261229", fetch, tmp_path, "20261230")
     arc.rows("20261228", fetch, tmp_path, "20261230")
     assert asked == ["20261229", "20261229", "20261228"]
+
+
+def _broken_middle(good):
+    raw = bytearray(good)
+    raw[len(raw) // 2:len(raw) // 2 + 40] = b"\xff" * 40      # 檔頭與長度都對,中間壞掉:zlib.error
+    return bytes(raw)
+
+
+def _packed(columns, rows):
+    return gzip.compress(json.dumps({"day": "20261229", "columns": columns, "rows": rows}).encode())
+
+
+COLUMNS = ["證券代號", "外陸資買賣超股數(不含外資自營商)", "投信買賣超股數", "自營商買賣超股數"]
+
+
+@pytest.mark.parametrize("damage", [_broken_middle, lambda _: _packed(COLUMNS, [[]] * 900), lambda _: _packed([None, 1, 2, 3], [["1101", "1", "1", "1"]] * 900),
+                                    lambda _: gzip.compress(b"[]"), lambda _: b"not gzip"])
+def test_any_kind_of_damage_is_fetched_again_and_repaired(tmp_path, damage):
+    asked, fetch = _fetcher(_rows())
+    arc.rows("20261229", fetch, tmp_path, "20261230")
+    path = tmp_path / "2026-12-29.json.gz"
+    path.write_bytes(damage(path.read_bytes()))
+    with pytest.raises(ValueError):
+        arc.read(path)
+    assert len(arc.rows("20261229", fetch, tmp_path, "20261230")) == 900 and len(asked) == 2
+    assert len(arc.read(path)) == 900      # 重抓之後存檔也修好了
 
 
 def test_errors_reach_the_caller(tmp_path):

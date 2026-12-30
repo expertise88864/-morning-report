@@ -1,52 +1,5 @@
 [
  {
-  "date": "2026-11-26",
-  "checks": {
-   "universe": true,
-   "institutional": true,
-   "revenue": true,
-   "liquidity": true,
-   "news": true,
-   "structured_events": true
-  },
-  "feeds": {
-   "search.cnbc.com": true,
-   "feeds.bloomberg.com": true,
-   "feeds.finance.yahoo.com": true,
-   "feeds.feedburner.com": true,
-   "www.federalreserve.gov": true,
-   "api.cnyes.com": true,
-   "openapi.twse.com.tw": true,
-   "news.ltn.com.tw": true,
-   "technews.tw": true,
-   "tw.stock.yahoo.com": true,
-   "money.udn.com": true,
-   "udn.com": true,
-   "www.scmp.com": true,
-   "asia.nikkei.com": true,
-   "feeds.bbci.co.uk": true,
-   "news.google.com": true
-  },
-  "queries": {
-   "Google-半導體": 20,
-   "Google-美股科技": 20,
-   "Google-Fed利率": 21,
-   "Google-台股大盤": 37,
-   "Google-地緣": 100,
-   "Google-半導體設備": 11,
-   "Google-能源電網": 38,
-   "Google-散熱": 6,
-   "Google-先進封裝": 12,
-   "Google-載板PCB": 5,
-   "Google-光通訊": 4,
-   "世界-國際大事": 100,
-   "世界-災難極端": 100,
-   "世界-科學太空": 100,
-   "世界-AI大事": 24
-  },
-  "drama": 0
- },
- {
   "date": "2026-11-27",
   "checks": {
    "universe": true,
@@ -1427,6 +1380,56 @@
    "世界-災難極端": 75,
    "世界-科學太空": 100,
    "世界-AI大事": 29
+  },
+  "drama": 0
+ },
+ {
+  "date": "2026-12-31",
+  "checks": {
+   "universe": true,
+   "institutional": true,
+   "revenue": true,
+   "liquidity": true,
+   "news": true,
+   "structured_events": true
+  },
+  "feeds": {
+   "search.cnbc.com": true,
+   "feeds.bloomberg.com": true,
+   "feeds.finance.yahoo.com": true,
+   "feeds.feedburner.com": true,
+   "www.federalreserve.gov": true,
+   "api.cnyes.com": true,
+   "openapi.twse.com.tw": true,
+   "news.ltn.com.tw": true,
+   "technews.tw": true,
+   "tw.stock.yahoo.com": true,
+   "money.udn.com": true,
+   "udn.com": true,
+   "www.scmp.com": true,
+   "asia.nikkei.com": true,
+   "feeds.bbci.co.uk": true,
+   "news.google.com": true
+  },
+  "queries": {
+   "Google-半導體": 47,
+   "Google-美股科技": 43,
+   "Google-Fed利率": 100,
+   "Google-台股大盤": 50,
+   "Google-地緣": 100,
+   "Google-貿易管制": 100,
+   "Google-半導體設備": 36,
+   "Google-能源電網": 35,
+   "Google-散熱": 32,
+   "Google-先進封裝": 40,
+   "Google-載板PCB": 65,
+   "Google-光通訊": 100,
+   "世界-國際大事": 100,
+   "世界-國際政局": 39,
+   "世界-國際外交": 69,
+   "世界-災難極端": 90,
+   "世界-科學太空": 100,
+   "世界-AI大事": 26
   },
   "drama": 0
  }

@@ -281,30 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "中國是否在法案送簽後公告稀土或磷化銦出口新限制，並以 1 月 27 日鎵、鍺暫緩期限是否展延作為第二個確認點（觀察期：5 天內）",
-   "trigger_full": "中國是否在法案送簽後公告稀土或磷化銦出口新限制，並以 1 月 27 日鎵、鍺暫緩期限是否展延作為第二個確認點（觀察期：5 天內）",
-   "trigger_key": "t17a2203c5e763858",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w230",
-   "status": "open",
-   "created": "2026-12-25",
-   "last_reviewed": "2026-12-30",
-   "deadline": "2026-12-30"
-  },
-  {
-   "trigger": "外資台指期淨未平倉能否從 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨未平倉能否從 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "tee538adba0237dcc",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w231",
-   "status": "open",
-   "created": "2026-12-25",
-   "last_reviewed": "2026-12-30",
-   "deadline": "2026-12-30"
-  },
-  {
    "trigger": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
    "trigger_full": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
    "trigger_key": "t6eeb65980b537a9a",
@@ -313,7 +289,7 @@
    "watch_id": "w233",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "2026-12-30",
+   "last_reviewed": "2026-12-31",
    "deadline": "2027-01-02"
   },
   {
@@ -325,32 +301,8 @@
    "watch_id": "w235",
    "status": "open",
    "created": "2026-12-28",
-   "last_reviewed": "2026-12-30",
+   "last_reviewed": "2026-12-31",
    "deadline": "2027-01-02"
-  },
-  {
-   "trigger": "加權指數今日開盤是否落在預估 38,104 點附近，並收盤站上 38,000 點（觀察期：今日）",
-   "trigger_full": "加權指數今日開盤是否落在預估 38,104 點附近，並收盤站上 38,000 點（觀察期：今日）",
-   "trigger_key": "t9a9f8045864ff084",
-   "why": "",
-   "horizon": "intraday",
-   "watch_id": "w236",
-   "status": "open",
-   "created": "2026-12-29",
-   "last_reviewed": "2026-12-30",
-   "deadline": "2026-12-30"
-  },
-  {
-   "trigger": "2330 能否在 5 日內站上 2,155 元，確認 ADR 偏多傳導（觀察期：5 天內）",
-   "trigger_full": "2330 能否在 5 日內站上 2,155 元，確認 ADR 偏多傳導（觀察期：5 天內）",
-   "trigger_key": "ta93dc81504f43e4c",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w237",
-   "status": "open",
-   "created": "2026-12-29",
-   "last_reviewed": "2026-12-30",
-   "deadline": "2027-01-03"
   },
   {
    "trigger": "費城半導體指數能否站上 10,050 點，帶動半導體類股回穩（觀察期：5 天內）",
@@ -361,32 +313,57 @@
    "watch_id": "w238",
    "status": "open",
    "created": "2026-12-29",
-   "last_reviewed": "2026-12-30",
+   "last_reviewed": "2026-12-31",
    "deadline": "2027-01-03"
+  },
+  {
+   "trigger": "外資現貨賣超是否再放大超過 164 億元，若連 2 日擴大代表前日單點作價失效(觀察期:5 天內)",
+   "trigger_full": "外資現貨賣超是否再放大超過 164 億元，若連 2 日擴大代表前日單點作價失效(觀察期:5 天內)",
+   "trigger_key": "t11188709603f8917",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w239",
+   "status": "open",
+   "created": "2026-12-31",
+   "last_reviewed": "",
+   "deadline": "2027-01-05"
+  },
+  {
+   "trigger": "費城半導體指數能否收復 9,700 點，站上才代表半導體賣壓緩和(觀察期:5 天內)",
+   "trigger_full": "費城半導體指數能否收復 9,700 點，站上才代表半導體賣壓緩和(觀察期:5 天內)",
+   "trigger_key": "t4e7ab76255a46a33",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w240",
+   "status": "open",
+   "created": "2026-12-31",
+   "last_reviewed": "",
+   "deadline": "2027-01-05"
+  },
+  {
+   "trigger": "VIX 是否站上 17.5，若是風險偏好轉弱會壓抑高評價電子股(觀察期:5 天內)",
+   "trigger_full": "VIX 是否站上 17.5，若是風險偏好轉弱會壓抑高評價電子股(觀察期:5 天內)",
+   "trigger_key": "tfe90ac596c300a51",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w241",
+   "status": "open",
+   "created": "2026-12-31",
+   "last_reviewed": "",
+   "deadline": "2027-01-05"
   }
  ],
- "watch_seq": 238,
+ "watch_seq": 241,
  "legacy_report": {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**台積電明年先進製程傳漲價 5% 至 10%**：IC 設計廠第 4 季起陸續接到台積電（2330，全球晶圓代工龍頭）通知明年調漲代工價，市場傳先進製程漲幅 5% 至 10%，依客戶與下單量而異。台積電不評論價格，稱定價依策略導向。漲價能否轉成 2027 年毛利上修，要看客戶組合與認列時點，公司未給明年毛利率指引。接下來看：1 月 14 日法說會是否揭露定價與毛利展望。 **[A 級・信心:中]**　[科技新報](https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/)",
+    "statement": "**第一季被動元件合約價漲幅分歧，集中在 AI 規格**：TrendForce 指出 2027 年第一季 MLCC（積層陶瓷電容）合約價漲幅從持平到季增逾 30%，日韓廠以控量取代漲價，產能優先保留給 AI 與長約客戶。 消費規 MLCC 已出現價格警訊，漲勢集中在 AI 規格而非全面上揚。 12/30 我們寫 MLCC 接棒漲價，現在確立漲價範圍較當時窄。接下來看：2027 年第一季合約價議價結果中，消費規是否出現下跌。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6709575) [科技新報](https://technews.tw/2026/12/30/1q27-mlcc-contract-pricing-divergence-consumer-spot-price-warning/)",
     "source_urls": [
-     "https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/"
-    ]
-   },
-   {
-    "statement": "**矽晶圓與 MLCC 接棒漲價**：高盛估 2027 年底 AI 對美國核心通膨貢獻降至約 0.15 個百分點，前提是記憶體漲勢放緩；但環球晶（6488，全球主要矽晶圓廠）已預期 2027 年各尺寸矽晶圓調漲，日本 11 月 MLCC 出口均價年增 35% 創新高。村田產能利用率達 95%，擬於 2027 年 4 至 6 月對大型客戶反映漲價，成本壓力正擴散到記憶體之外。接下來看：2027 年第一季電子產品價格是否如高盛所估回升。 **[A 級・信心:中高]**　[鉅亨美股](https://news.cnyes.com/news/id/6707677)",
-    "source_urls": [
-     "https://news.cnyes.com/news/id/6707677"
-    ]
-   },
-   {
-    "statement": "【金融｜台灣】**壽險子公司投資公建，金管會擬免逐案審查**：金管會將新增保險業 100% 持有的公共與社會福利投資事業，未來投資公建可依公司治理內部審核，免逐案報核准。公建風險係數 1.28%，可望提升壽險資金投入效率與誘因。預計 2027 年 1 月間實施，細節仍待討論。接下來看：2027 年 1 月金管會正式公告的辦法內容。 **[A 級・信心:中-高]**　[中央社財經](https://www.cna.com.tw/news/afe/202612290324.aspx)",
-    "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612290324.aspx"
+     "https://news.cnyes.com/news/id/6709575",
+     "https://technews.tw/2026/12/30/1q27-mlcc-contract-pricing-divergence-consumer-spot-price-warning/"
     ]
    }
   ]

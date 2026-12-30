@@ -87,7 +87,7 @@ def sunday(page: str, report_date: str, watch: list | None = None) -> tuple[str,
     """(主旨, 預覽)。`page` 是週日信的回顧段;`watch` 是下週有數字可以對的事 [{date, short}]。"""
     block = _LEAD.search(page or "")
     titles = [t for t in re.findall(r"<li><b>(.*?)</b>", block[1], re.S) if t != "還沒有答案"] if block else []
-    total = re.search(r"台股一週[漲跌平][^；。（<]*", page or "")
+    total = re.search(r"台股一週[漲跌持平][^；。（<]*", page or "")
     what = event("", titles) or (total[0].strip() if total else "")
     soon = "、".join(f"{r['date'].month}/{r['date'].day} {r['short']}" for r in (watch or [])[:3])
     said = "　".join(x for x in (total[0].strip() if total and total[0].strip() != what else "", f"下週：{soon}" if soon else "") if x)

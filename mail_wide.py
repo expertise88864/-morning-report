@@ -263,7 +263,8 @@ def _layout(kids: list, chosen: list) -> list:
     for name, blocks in parts[1:]:
         head, body = blocks[0], blocks[1:]
         tail = []
-        while body and body[-1].css.get("margin", "").startswith("48px"):       # 「核心到這裡」
+        # 「核心到這裡」、結束記號與程式狀況是整封信的,不屬於最後一段(外審 PR #152)
+        while body and (body[-1].css.get("margin", "").startswith("48px") or body[-1].text().lstrip().startswith("程式狀況")):
             tail.insert(0, body.pop())
         new = section(name, body) if any(c and name.startswith(c) for c in chosen) else text(body)
         if new and new[0].css.get("columns"):

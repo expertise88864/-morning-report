@@ -44,12 +44,16 @@ def flows(get, session: str, asked: bool = False) -> dict:
 
 
 def past(get, now: dict, sessions: list, path, write) -> dict:
-    """近 20 個交易日的三大法人 {日期: {外資, 投信, 自營商}},存在 `path`;`sessions` 裡缺的向證交所補。"""
+    """近 20 個交易日的三大法人 {日期: {外資, 投信, 自營商}},存在 `path`;`sessions` 裡缺的向證交所補。
+
+    只有檔案不存在才從空的開始;讀不動或內容不對就丟錯,不可以用幾天的新資料蓋掉原檔(外審 PR #152)。"""
     try:
-        rows = json.loads(Path(path).read_text(encoding="utf-8"))
-        kept = {d: r for d, r in rows.items() if dt.date.fromisoformat(d) and set(r) == set(_WHO) and all(type(v) in (int, float) for v in r.values())}
-    except (OSError, ValueError, AttributeError, TypeError):
+        kept = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
         kept = {}
+    if not isinstance(kept, dict) or not all(dt.date.fromisoformat(d) and isinstance(r, dict) and set(r) == set(_WHO)
+                                             and all(type(v) in (int, float) for v in r.values()) for d, r in kept.items()):
+        raise ValueError("foreign_flows:content")
     before = dict(kept)
     kept[now["date"]] = {k: round(now[k], 2) for k in _WHO}
     for day in [d for d in sessions[-8:] if d not in kept and d < now["date"]][-_FILL:]:

@@ -43,7 +43,7 @@ def targets(calls: list | None, markets: dict | None, opens: dict, today: dt.dat
 
 def bounds(rows: list) -> str:
     """一個市場一把尺:左端是「跌破」、右端是「站上」,藍色塊是開盤預估。昨收已經過線的那一邊不畫,文字那段會寫看錯了。"""
-    near, body, over = [], "", []
+    near, body, over, drawn = [], "", [], []
     for r in rows:
         last, est, sides = r["last"], r.get("est"), {}
         for side, crossed in (("below", lambda v: v >= last), ("above", lambda v: v <= last)):
@@ -51,6 +51,7 @@ def bounds(rows: list) -> str:
                 sides[side] = r[side]
         if not sides:
             continue
+        drawn.append(bool(est))
         away = {k: (v[0] / last - 1) * 100 for k, v in sides.items()}
         near += [(abs(v), r["name"], k, r.get("usual") or 0, sides[k][2]) for k, v in away.items()]
         over += [(r["name"], word, sides[k][0]) for k, word, past in (("below", "跌破", lambda v: est < v), ("above", "站上", lambda v: est > v))
@@ -74,7 +75,7 @@ def bounds(rows: list) -> str:
     gap, name, side, usual, who = min(near)
     title = (f"{over[0][0]}照預估開盤，就先{over[0][1]} {over[0][2]:,.0f} 的門檻" if over
              else f"{name}再{'跌' if side == 'below' else '漲'} {gap:.1f}%，{who}的判斷就算錯")
-    mark = "藍色塊是今天的開盤預估" if any(r.get("est") for r in rows) else "藍色塊是昨天收盤"
+    mark = "藍色塊是" + ("今天的開盤預估" if all(drawn) else "開盤預估，沒有預估的用昨收" if any(drawn) else "昨天收盤")
     return _figure(title, f"兩端是門檻，收盤過了就算看錯；{mark}" + (f"。{name}平常一天漲跌約 {usual:.1f}%" if usual else ""), _table(body))
 
 

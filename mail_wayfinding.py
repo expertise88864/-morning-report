@@ -46,5 +46,5 @@ def add(cell: Node) -> None:
         return
     where = "段號和第幾則就好，例如「4-1 寫錯」" if count else "段名和第幾則就好"
     said = f"今天的晨報到這裡，{count} 段都在。" if count else "今天的信到這裡。"
-    cell.kids.append(Node("div", f"margin:44px 0 0;padding:12px 0;border-top:4px solid {NAVY};font-size:15px;color:{SUB}",
+    cell.kids.append(Node("div", f"margin:48px 0 0;padding:12px 0;border-top:4px solid {NAVY};font-size:15px;color:{SUB}",
                           [Node("b", f"color:{NAVY}", [said]), Node("br"), f"哪一則寫錯、重複或特別有用，直接回信寫{where}。"]))

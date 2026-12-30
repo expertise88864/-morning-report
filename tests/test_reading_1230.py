@@ -56,6 +56,7 @@ def test_the_sunday_subject_uses_the_first_story_of_the_week():
     soon = [{"date": dt.date(2027, 1, 8), "short": "台積電營收"}, {"date": dt.date(2027, 1, 8), "short": "非農就業"}]
     assert ms.sunday(page, "2027-01-03 (Sun)", soon) == ("美國國會通過晶片管制法案｜週日綜合 1/3（日）", "台股一週跌 1.0%　下週：1/8 台積電營收、1/8 非農就業")
     assert ms.sunday(page.split("<h3>")[0], "2027-01-03", []) == ("台股一週跌 1.0%｜週日綜合 1/3（日）", "")
+    assert ms.sunday("<b>台股一週持平（+3 點）</b>", "2027-01-03", []) == ("台股一週持平｜週日綜合 1/3（日）", "")
     assert ms.sunday("", "2027-01-03", None) == ("週日綜合 1/3（日）", "")
 
 
@@ -109,6 +110,15 @@ def test_stories_sit_side_by_side_without_losing_a_word_or_a_link():
     assert [int(n) for n in re.findall(r"第 (\d) 則", page)] == [1, 2, 3, 4, 5]
 
 
+def test_the_end_mark_and_the_status_line_stay_below_the_last_section():
+    papers = "<h2>醫學文獻速報</h2>" + "".join(f"<h4>期刊 {n}</h4><p>論文</p>" for n in (1, 2, 3))
+    root, cell = _wide("<div>信頭</div>" + papers + '<div style="margin:20px 0 4px">程式狀況：甲</div>')
+    way.add(cell)
+    mail_wide.widen(root, cell)
+    kids = cell.tags()
+    assert kids[-3].css.get("columns") and [k.text()[:4] for k in kids[-2:]] == ["程式狀況", "今天的信"]
+
+
 def test_a_mail_that_is_too_large_stays_in_one_column(monkeypatch, capsys):
     root, cell = _wide("<div>信頭</div>" + STORIES)
     before = dump(root)
@@ -152,6 +162,13 @@ def test_an_estimate_beyond_the_line_leads_and_a_crossed_line_is_not_drawn():
     assert "加權照預估開盤，就先跌破 37,700 的門檻" in _text(df.bounds(df.targets(CALLS, _markets(), {"TAIEX": 37600}, DAY)))
     crossed = [{**CALLS[0], "lv": 38900.0}]
     assert df.bounds(df.targets(crossed, _markets(), {}, DAY)) == "" == df.bounds([])
+
+
+def test_the_marker_is_named_after_what_is_drawn():
+    only = [CALLS[-1]]
+    assert "藍色塊是昨天收盤" in _text(df.bounds(df.targets(only, _markets(), {"TAIEX": 38510}, DAY)))      # 加權沒有門檻、沒有畫
+    assert "沒有預估的用昨收" in _text(df.bounds(df.targets(CALLS, _markets(), {"TAIEX": 38510}, DAY)))
+    assert "藍色塊是今天的開盤預估" in _text(df.bounds(df.targets(CALLS, _markets(), {"TAIEX": 38510, "2330": 2135}, DAY)))
 
 
 def test_stale_closes_draw_nothing():
@@ -224,14 +241,21 @@ def test_missing_sessions_are_filled_from_the_exchange_a_few_at_a_time(tmp_path)
     assert kept["2026-12-24"] == {"外資": 3.0, "投信": 2.0, "自營商": 2.0} and kept[DAYS[-1]]["外資"] == 224.4
 
 
-def test_a_refused_day_or_a_broken_file_does_not_stop_the_mail(tmp_path, capsys):
-    path = tmp_path / "flows.json"
-    path.write_text("{壞掉", encoding="utf-8")
-
+def test_a_refused_day_still_keeps_today(tmp_path, capsys):
     def get(url, **_):
         raise OSError("refused")
-    kept = market_facts.past(get, {"date": DAYS[-1], "外資": 1.0, "投信": 1.0, "自營商": 1.0}, DAYS, path, lambda *a: None)
+    kept = market_facts.past(get, {"date": DAYS[-1], "外資": 1.0, "投信": 1.0, "自營商": 1.0}, DAYS, tmp_path / "flows.json", lambda *a: None)
     assert list(kept) == [DAYS[-1]] and "補抓失敗" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("content", ["{壞掉", "[]", '{"昨天": {}}', '{"2026-12-28": {"外資": 1.0}}', '{"2026-12-28": 3}'])
+def test_an_unreadable_record_is_reported_and_never_overwritten(tmp_path, capsys, monkeypatch, content):
+    path, saved = tmp_path / "flows.json", []
+    path.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(market_facts, "rates", lambda *a: {})
+    out = market_facts.fetch(lambda url, **_: _Reply("20261229"), DAYS[-1], DAY, None, (path, lambda *a: saved.append(a), CLOSES))
+    assert out["flows"]["外資"] == 3.0 and "past" not in out and not saved
+    assert "法人逐日紀錄失敗" in capsys.readouterr().err
 
 
 # ---------- AI 模型競賽 ----------

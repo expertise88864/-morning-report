@@ -122,7 +122,7 @@ def _named(title: str) -> str:
 
 
 def waiting(items: list[dict], now: dt.datetime, most: int = 3) -> str:
-    """先看這裡最後的「今天要等的」:到明天清晨六點為止、有公布時刻的大事;沒有就不出現。"""
+    """先看這裡最後的「今天要等的」:接下來 24 小時內、有公布時刻的大事;沒有就不出現。"""
     until, out = now + dt.timedelta(days=1), []
     for row in items:
         clock = re.match(r"(\d{1,2}):(\d{2})$", str(row.get("time") or ""))
@@ -157,14 +157,13 @@ def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc
                          "note": "" if text in _CONFIRMED else "依往例推估，正式日期以公司公告為準"})
     calls = {r["date"] for r in pool}
     pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)
-             and not ("法說" in str(e.get("title")) and _day(e.get("date")) in calls)]
+             and not (re.search(r"(?=.*法說)(?=.*(?:台積電|2330|TSMC))", str(e.get("title"))) and _day(e.get("date")) in calls)]
     pool += [*_DEADLINES, *_rebalance(today, end)]
     pool += _closures(today + dt.timedelta(days=1), end, names, us_closed)
     out: list[dict] = []
     for row in sorted((r for r in pool if r["date"] and today <= r["date"] <= end),
                       key=lambda r: (r["date"], str(r.get("time") or ""))):
-        # 新聞也寫了台積電法說:同一天只留程式排的那一列
-        if any(o["date"] == row["date"] and ("法說" in o["title"] and "法說" in row["title"] or o["title"] == row["title"]) for o in out):
+        if any(o["date"] == row["date"] and o["title"] == row["title"] for o in out):
             continue
         out.append(row)
     if len(out) > MAX_ROWS:       # 太多時先拿掉影響較小、日期較遠的;休市日與高衝擊事件留著

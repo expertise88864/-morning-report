@@ -179,3 +179,9 @@ def test_the_year_and_the_company_must_match(article, year, kept):
 
 def test_a_broken_row_never_reaches_the_mail():
     assert g.verify("前\n- 財測｜輝達｜1,450 億\n後", NEWS.get) == "前\n後" and g.take("前\n財測｜輝達\n後", {}) == "前\n後"
+
+
+def test_another_company_reporting_on_the_same_day_stays():
+    day = dt.date(2027, 1, 14)
+    dated = [{"date": day, "title": "台積電（2330）法說會公布展望"}, {"date": day, "title": "大立光法說會"}]
+    assert [r["title"] for r in ahead.rows(day, [], dated, {}, lambda d: "", ["2027-01-14"]) if r["date"] == day] == ["大立光法說會", "台積電法說會"]

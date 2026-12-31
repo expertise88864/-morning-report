@@ -215,7 +215,7 @@ def test_odd_state_costs_only_the_table(tmp_path, capsys, state):
     ("下一季營收｜1,450 億美元", "輝達預計第一季營收 1,450 億美元，優於市場預期的 1,400 億美元。", True),
     ("下一季營收｜1,400 億美元", "輝達預計第一季營收 1,450 億美元，優於市場預期的 1,400 億美元。", False),
     ("下一季營收｜1,300 億美元", "輝達第四季營收為 1,300 億美元，預計第一季營收 1,450 億美元。", False),    # 已經做到的
-    ("下一季毛利率｜71～72%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", True), ("下一季毛利率｜87%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", False),
+    ("下一季毛利率｜71～72%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", False), ("下一季毛利率｜87%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", False),
     ("下一季營收｜1,400 億美元", "輝達營收勝過市場預期的 1,400 億美元。", False), ("下一季營收｜1,400 億美元", "輝達營收勝過市場預期，達 1,400 億美元。", False),
     ("下一季營收｜1,158 億美元", "輝達營收 1,158 億美元優於市場預期。", False), ("下一季營收｜1,158 億美元", "輝達第三季營收 1,158 億美元優於預期，下季財測 1,300 億美元。", False),
     ("下一季營收｜1,158 億美元", "Nvidia revenue of $115.8 billion beat analysts' expectations.", False),
@@ -437,3 +437,44 @@ def test_other_currencies_are_not_dollars():
         assert not _kept("台積電", "2027 年資本支出｜700 億美元", f"台積電預計 2027 年資本支出 {money}。"), money
     assert not _kept("台積電", "2027 年資本支出｜700 億美元", "TSMC expects 2027 capital spending of NT$70 billion.")
     assert _kept("台積電", "2027 年資本支出｜700 億美元", "台積電預計 2027 年資本支出 700 億。")
+
+
+@pytest.mark.parametrize("unit", ["億", "億美元", "億美金", " 億美元"])
+@pytest.mark.parametrize("to", ["至", "到", "～", "-", " 至 ", "–"])
+@pytest.mark.parametrize("last", ["億美元", "億美金", "億"])
+def test_no_end_of_any_money_range_is_a_point(unit, to, last):
+    article = f"Meta 預計 2027 年資本支出介於 1,700 {unit}{to}1,900 {last}。"
+    assert not _kept("Meta", "2027 年資本支出｜1,700 億美元", article) and not _kept("Meta", "2027 年資本支出｜1,900 億美元", article)
+    assert _kept("Meta", "2027 年資本支出｜1,700～1,900 億美元", article)
+
+
+@pytest.mark.parametrize("period", ["2027 年第一季", "Q1 ", "上半年", "下一季"])
+@pytest.mark.parametrize("sep", ["，", "、", "，另外", "，且"])
+def test_the_period_carries_over_to_the_next_metric(period, sep):
+    assert not _kept("台積電", "2027 年美元營收成長｜30%", f"台積電預計 {period}毛利率 60%{sep}美元營收年增 30%。")
+    assert not _kept("台積電", "2027 年資本支出｜700 億美元", f"台積電預計 {period}毛利率 60%{sep}資本支出 700 億美元。")
+    assert _kept("台積電", "2027 年美元營收成長｜30%", f"台積電預計 {period}毛利率 60%{sep}2027 年美元營收年增 30%。")
+
+
+@pytest.mark.parametrize("item, article", [
+    ("下一季毛利率｜73%", "輝達預計 2027 年毛利率 73%。"), ("下一季毛利率｜73%", "輝達預計明年毛利率約 73%。"), ("下一季毛利率｜73%", "Nvidia expects 2027 gross margin of 73%."),
+    ("下一季營收｜1,450 億美元", "輝達預計下一季營收增加 1,450 億美元。"), ("下一季營收｜1,450 億美元", "Nvidia expects revenue to rise by $145 billion."),
+    ("下一季毛利率｜73%", "輝達預計下一季毛利率提高 73%。"), ("下一季營收｜1,450 億美元", "輝達預計下一季營收至少 1,450 億美元。"), ("下一季營收｜1,450 億美元", "輝達預計下一季營收 1,450 億美元以上。"),
+    ("下一季營收｜1,450 億美元", "若出口解禁，輝達預計下一季營收，若順利達 1,450 億美元。"), ("下一季營收｜1,450 億美元", "知情人士透露，輝達預計下一季營收 1,450 億美元。"),
+    ("下一季營收｜1,450 億美元", "輝達客戶甲骨文預計下一季營收 1,450 億美元。"), ("下一季營收｜1,450 億美元", "美光預計下一季營收 1,450 億美元。"),
+    ("下一季營收｜1,450 億美元", "輝達供應商預計下一季營收 1,450 億美元。"), ("下一季營收｜1,450 億美元", "輝達股價上漲，鴻海預計下一季營收 1,450 億美元。")])
+def test_other_things_that_look_like_the_figure(item, article):
+    assert not _kept("輝達", item, article, "輝達財報")
+
+
+def test_the_next_quarter_inside_a_year_is_fine():
+    assert _kept("輝達", "下一季毛利率｜73%", "輝達預計 2027 年第一季毛利率 73%。") and _kept("輝達", "下一季毛利率｜73%", "輝達 2027 會計年度下一季毛利率預計 73%。")
+    assert _kept("輝達", "下一季毛利率｜73%", "輝達預計下一季毛利率上調至 73%。") and _kept("輝達", "下一季毛利率｜73%", "美光之後，輝達預計下一季毛利率 73%。")
+
+
+def test_a_sentence_without_a_name_belongs_to_the_last_company_named():
+    say = "預計下一季營收 1,450 億美元。"
+    assert _kept("輝達", "下一季營收｜1,450 億美元", f"輝達公布財報。{say}", "輝達財報")
+    assert _kept("輝達", "下一季營收｜1,450 億美元", f"公司{say}", "輝達財報")
+    assert not _kept("輝達", "下一季營收｜1,450 億美元", f"輝達公布財報。美光也公布了財報。{say}", "輝達財報")
+    assert not _kept("輝達", "下一季營收｜1,450 億美元", f"Micron also reported results.\n公司{say}", "科技股財報")

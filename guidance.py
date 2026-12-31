@@ -76,9 +76,9 @@ _ID = re.compile(r"\[(N\d{1,4})\]")
 _AHEAD = re.compile(r"(?<![低高])估(?!值)|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
 #: 同一小句、數字前面有這些字,講的是上次的或拿來比的,不是公司這次說的
 _NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|曾|一度|過去|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
-                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|\bbeat|\btopp|\bmiss", re.I)
+                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|若(?!干)|如果|假如|假設|\bif\b|\bbeat|\btopp|\bmiss", re.I)
 #: 別人估的。後面要再出現「公司+預計」才算公司自己說的
-_OTHERS = re.compile(r"市場(?=[^，。\d]{0,24}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
+_OTHERS = re.compile(r"市場(?=[^，。\d]{0,24}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|消息人士|知情人士|據傳|傳出|外媒|sources|reportedly|people familiar|高盛|摩根|大摩|小摩"
                      r"|花旗|瑞銀|美銀|巴克萊|集邦|TrendForce|(?<![A-Za-z])IDC|Counterpoint|consensus|analysts?|Wall Street|the Street|LSEG|FactSet|Goldman|Morgan", re.I)
 _SAYS = r"預估|預計|預期|展望|財測|指引|目標|給出|表示|宣布|上看|expect|outlook|guid|forecast|project|anticipat|said|sees"
 
@@ -198,7 +198,7 @@ def _written(low: float, high: float, unit: str) -> re.Pattern:
             return rf"{_START}{first}\s*(?:{units})?{_TO}{sign}{last}\s*(?:{units})"
         return rf"{_START}{first}\s*(?:{units})(?!{_TO}{sign}\d)"
     if unit == MONEY:
-        return re.compile(one("億(?:美元|美金)?(?!元|圓|[新台臺]|人民|日|韓|歐|港)") + "|" + one(r"billion|bn\b|B\b", 10, r"(?:US)?\$?\s*"), re.I)
+        return re.compile(one("億(?:美元|美金)?(?!美|元|圓|[新台臺]|人民|日|韓|歐|港)") + "|" + one(r"billion|bn\b|B\b", 10, r"(?:US)?\$?\s*"), re.I)
     # 毛利率被稀釋「2%」就是 2 個百分點,兩種寫法都有;其餘項目的百分點是變動幅度,不是水準
     return re.compile(one(r"[%％]|percent\b" + (r"|個?百分點|percentage points?|ppts?\b" if unit == POINTS else "")), re.I)
 
@@ -263,7 +263,7 @@ _LOCAL = re.compile(r"新[台臺]幣|[台臺]幣|NT\$|NTD|TWD|New Taiwan|local c
 
 
 def _covers_part_of_a_year(own: str, tail: str) -> bool:
-    """最近講的期間是一季、半年或一個月,不是全年。「2027 年第一季」算一季,「第四季法說會說 2027 年…」算全年。"""
+    """整句到這個數字為止,最近講的期間是一季、半年或一個月,不是全年。「2027 年第一季」算一季,「第四季法說會說 2027 年…」算全年。"""
     part = list(_PART_YEAR.finditer(own))
     return bool(_PART_YEAR.search(tail)) or bool(part) and not _WHOLE_YEAR.search(re.sub(r"^\s*(?:of\s+)?(?:fiscal\s+)?二〇..", "", own[part[-1].end():]))
 
@@ -317,6 +317,17 @@ def _years(text: str, this_year: int) -> list[int]:
     return [int(m[1]) if m[1] else this_year + (1 if m[3] else -1 if m[4] else 0) for m in _YEAR.finditer(text)]
 
 
+#: 不在八家裡、但常和它們寫在同一篇的公司;最近提到的是它們,數字就不是這一家的
+_NEIGHBOURS = (r"美光|Micron|英特爾|(?<![A-Za-z])Intel(?![A-Za-z])|高通|Qualcomm|甲骨文|Oracle|蘋果|(?<![A-Za-z])Apple(?![A-Za-z])|特斯拉|Tesla|鴻海|廣達|緯創|緯穎|英業達|和碩|台達電|聯發科|聯電|日月光"
+               r"|三星|Samsung|海力士|Hynix|戴爾|(?<![A-Za-z])Dell(?![A-Za-z])|美超微|Supermicro|Super Micro|艾司摩爾|ASML|(?<![A-Za-z])Arm(?![A-Za-z])|安謀|邁威爾|Marvell|CoreWeave|Anthropic|OpenAI"
+               r"|SanDisk|鎧俠|Cisco|思科|Netflix|IBM|Palantir")
+_COMPANY = re.compile(f"{_ANYONE.pattern}|{_NEIGHBOURS}", re.I)
+_ALL_NAMES = re.compile(f"{_COMPANY.pattern}|供應商|客戶|對手|同業|夥伴|supplier|customer|rival", re.I)      # 同一句裡「輝達供應商預計」講的不是輝達
+#: 變動的幅度或上下限,不是水準
+_CHANGE = re.compile(r"(?:增加|減少|增|減|提高|提升|上調|下調|調高|調低|高出|多出|少了|縮減|擴大|成長|下滑|下降|\bby|rise|fall|drop)\s*了?\s*約?\s*(?:US)?\$?\s*$", re.I)
+_BOUND = re.compile(r"(?:至少|逾|不到|不超過|不低於|最多|最高|at least|up to|more than|less than|no more than|over|under)\s*(?:US)?\$?\s*$", re.I)
+
+
 def _stated(found: dict, article: dict, this_year: int) -> bool:
     """引用的新聞裡,有沒有公司自己這次說的這個數字。單位、指標、年份、是誰說的,四樣都要對上;分不清就當沒有。"""
     text = "\n".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
@@ -342,7 +353,7 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
 
     def said(before: str, after: str) -> bool:
         """最近提到的公司要是這一家;前面提過別人的估計,之後要有「公司+預計」。"""
-        names = _ANYONE.findall(before)
+        names = _ALL_NAMES.findall(before) or _COMPANY.findall(earlier)[-1:]      # 這句沒寫是誰,就看前面最近講到的那家
         if names and not re.fullmatch(words, names[-1], re.I):
             return False
         for other in _OTHERS.finditer(before):
@@ -366,8 +377,9 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             return ahead[0]
         return None
 
-    for written in re.split(r"[。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$)", text):
-        sentence = _without_dates(written)                        # 等長,位置和原文對得上;只有比年份時才看原文
+    earlier = sentence = ""
+    for written in re.split(r"([。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$))", text):
+        earlier, sentence = earlier + sentence, _without_dates(written)                        # 等長,位置和原文對得上;只有比年份時才看原文
         for m in _written(found["low"], found["high"], unit).finditer(sentence):
             before = sentence[:m.start()]
             start = max(before.rfind(c) for c in "，,；;") + 1
@@ -387,14 +399,19 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
                 continue
             figures = [f.end() for f in _FIGURE.finditer(before)]
             own = before[figures[-1] if figures else 0:]
-            if not item.startswith("下一季") and _covers_part_of_a_year(own, tail) or _credited_to_others(sentence[m.end():]):
+            if not item.startswith("下一季") and _covers_part_of_a_year(before, tail) or _credited_to_others(sentence[m.end():]):
                 continue
             if found["low"] == found["high"] and re.search(rf"\d\s*(?:{'億(?:美元|美金)?|billion|bn' if unit == MONEY else '[%％]|percent'})?{_TO}(?:US)?\$?\s*$", before, re.I):
                 continue                                      # 區間的上限,不是單一數字
+            grows = item.endswith("成長")
+            if not grows and _CHANGE.search(before) or _BOUND.search(before) or re.match(r"\s*(?:以上|以下|or more|or less)", tail, re.I):
+                continue
+            if item.startswith("下一季") and (years := list(_WHOLE_YEAR.finditer(before))) and not _QUARTER.search(before, years[-1].end()):
+                continue                                      # 「預計 2027 年毛利率 73%」不是下一季
             if "美元" in item and _LOCAL.search(own + tail):
                 continue
             grown = before[max(0, near.start() - 12):] if led else clause
-            if item.endswith("成長") and (not re.search(r"成長|年增|增長|grow|increase", grown, re.I) or re.search(r"季增|季成長|sequential", grown, re.I)):
+            if grows and (not re.search(r"成長|年增|增長|grow|increase", grown, re.I) or re.search(r"季增|季成長|sequential", grown, re.I)):
                 continue
             return True
     return False

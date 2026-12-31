@@ -73,12 +73,12 @@ _KEYS = ("company", "item", "year", "low", "high", "date")
 _LINE = re.compile(r"^\s*(?:[-*•]\s+)?\**財測\**\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*(?:[｜|]\s*(.*))?$")
 _ROW = re.compile(r"^\W*(?:\d+[.、)]\W*)?財測[^\w｜|]*[｜|]")        # 格式殘缺的也算,不能留在信裡
 _ID = re.compile(r"\[(N\d{1,4})\]")
-_AHEAD = re.compile(r"預估|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
+_AHEAD = re.compile(r"(?<![低高])估(?!值)|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
 #: 同一小句、數字前面有這些字,講的是上次的或拿來比的,不是公司這次說的
-_NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|高於|低於|優於|超過"
-                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed", re.I)
+_NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
+                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|\bbeat|\btopp|\bmiss", re.I)
 #: 別人估的。後面要再出現「公司+預計」才算公司自己說的
-_OTHERS = re.compile(r"市場(?=[^，。\d]{0,6}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
+_OTHERS = re.compile(r"市場(?=[^，。\d]{0,6}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
                      r"|花旗|瑞銀|美銀|巴克萊|集邦|TrendForce|(?<![A-Za-z])IDC|Counterpoint|consensus|analysts?|Wall Street|the Street|LSEG|FactSet|Goldman|Morgan", re.I)
 _SAYS = r"預估|預計|預期|展望|財測|指引|目標|給出|表示|宣布|上看|expect|outlook|guid|forecast|project|anticipat|said|sees"
 
@@ -206,7 +206,14 @@ _COUNTED = r"\s*(?:億|兆|萬|[%％]|billion|bn\b|B\b|million|trillion)"
 _YEAR = re.compile(rf"(?<![\d.$])(20\d\d)(?![\d.]|{_COUNTED}|{_TO}\$?[\d.]+{_COUNTED})|(今年|本年度|this year)|(明年|next year)|(去年|last year)", re.I)
 
 _FIGURE = re.compile(rf"\d{_COUNTED}", re.I)
-_BEAT = re.compile(r"(?:優於|高於|低於|超越|超過|勝過|符合|不及|beat|beats|topped|above|below|exceed\w*)[^，,\d]{0,12}$", re.I)
+_THAN = r"(?:優於|高於|低於|超越|超過|超乎|勝過|符合|不及|擊敗|beat(?:s|ing)?|topp(?:ed|ing)|miss(?:ed|es|ing)?|above|below|exceed\w*)"
+_BEAT = re.compile(rf"{_THAN}[^，,\d]{{0,12}}$", re.I)
+#: 「優於市場預期」「市場預期」裡的預期不是公司的展望
+_NOT_AHEAD = re.compile(rf"(?:{_THAN}|{_OTHERS.pattern})[^，,\d]{{0,16}}?(?:預期|預估|預測|財測|估計|expect\w*|estimat\w*|forecasts?|guidance)", re.I)
+
+
+def _outlook(text: str) -> bool:
+    return bool(_AHEAD.search(_NOT_AHEAD.sub("", text)))
 
 
 def _years(text: str, this_year: int) -> list[int]:
@@ -215,13 +222,16 @@ def _years(text: str, this_year: int) -> list[int]:
 
 def _stated(found: dict, article: dict, this_year: int) -> bool:
     """引用的新聞裡,有沒有公司自己這次說的這個數字。單位、指標、年份、是誰說的,四樣都要對上;分不清就當沒有。"""
-    text = " ".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
+    text = "\n".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
     _, words, items = COMPANIES[found["company"]]
     unit, metric = items[found["item"]]
     title, year, item = str(article.get("title") or ""), found["year"], found["item"]
     if not re.search(words, text, re.I) or not re.search(words, title, re.I) and _ANYONE.search(title):
         return False                                          # 標題只講別家公司
+
+    own_words = re.compile(rf"(?:{words}|公司|管理層|the company)\s*(?:則|自己|本身|管理層)?\s*(?:{_SAYS})", re.I)
+    outsider = any(not _BEAT.search(title[:m.start()]) for m in _OTHERS.finditer(title))      # 「外資：…」「小摩解密」整篇是別人的看法
 
     def dated(before: str, clause: str) -> bool:
         """數字前最近的年份要是這一年;前面沒寫看同一小句,再沒有才看整篇。"""
@@ -230,17 +240,17 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             return not year or own == [year]
         return year in _years(text, this_year) or year == this_year and bool(re.search(r"全年|full.year", text, re.I))
 
-    def said(before: str) -> bool:
+    def said(before: str, after: str) -> bool:
         """最近提到的公司要是這一家;前面提過別人的估計,之後要有「公司+預計」。"""
         names = _ANYONE.findall(before)
         if names and not re.fullmatch(words, names[-1], re.I):
             return False
         for other in _OTHERS.finditer(before):
-            if _BEAT.search(before[:other.start()]):
-                continue                                      # 「優於市場預期,預計…」是拿來比的,主詞還是公司
-            rest = re.split(r"[，,]", before[other.end():], maxsplit=1)
+            rest = re.split(r"[，,；;]", before[other.end():], maxsplit=1)
+            if _BEAT.search(before[:other.start()]) and len(rest) == 2 and _outlook(rest[1] + after):
+                continue                                      # 「優於市場預期，預計…」比完了,主詞還是公司
             # 「分析師表示，輝達…預計達」整句都是別人說的;「市場預期 1,400 億，輝達預計…」才換成公司說
-            if len(rest) < 2 or not _FIGURE.search(rest[0]) or not re.search(rf"(?:{words}|公司|管理層|the company)\s*(?:則|自己|本身|管理層)?\s*(?:{_SAYS})", rest[1], re.I):
+            if len(rest) < 2 or not _FIGURE.search(rest[0]) or not own_words.search(rest[1]):
                 return False
         return True
 
@@ -256,17 +266,18 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             return ahead[0]
         return None
 
-    for sentence in re.split(r"[。；！？\n]|\.\s+", text):
+    for sentence in re.split(r"[。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$)", text):
         for m in _written(found["low"], found["high"], unit).finditer(sentence):
             before = sentence[:m.start()]
-            start = max(before.rfind(c) for c in "，,") + 1
-            ahead = re.search(r"[，,]", sentence[m.end():])
+            start = max(before.rfind(c) for c in "，,；;") + 1
+            ahead = re.search(r"[，,；;]", sentence[m.end():])
             clause = sentence[start:m.end() + ahead.start() if ahead else None]
             after = clause[m.end() - start:]
+            tail = re.split(r"[\d、]", after)[0]                   # 後面隔著別的數字的「財測」講的是下一件事
             near = metric_of(before, start, after)
             led = near is not None and near.string is before
-            if (not near or near.lastgroup != metric or not (_AHEAD.search(before) or _AHEAD.search(clause))
-                    or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before)):
+            if (not near or near.lastgroup != metric or not (_outlook(before) or _outlook(tail)) or outsider and not own_words.search(before)
+                    or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before, tail)):
                 continue
             if led and re.search(r"\d[^|]*\|", before[near.end():]):
                 continue                                      # 對照表的第二欄是別家公司或別的一季

@@ -216,6 +216,14 @@ def test_odd_state_costs_only_the_table(tmp_path, capsys, state):
     ("下一季營收｜1,400 億美元", "輝達預計第一季營收 1,450 億美元，優於市場預期的 1,400 億美元。", False),
     ("下一季營收｜1,300 億美元", "輝達第四季營收為 1,300 億美元，預計第一季營收 1,450 億美元。", False),    # 已經做到的
     ("下一季毛利率｜71～72%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", True), ("下一季毛利率｜87%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", False),
+    ("下一季營收｜1,400 億美元", "輝達營收勝過市場預期的 1,400 億美元。", False), ("下一季營收｜1,400 億美元", "輝達營收勝過市場預期，達 1,400 億美元。", False),
+    ("下一季營收｜1,158 億美元", "輝達營收 1,158 億美元優於市場預期。", False), ("下一季營收｜1,158 億美元", "輝達第三季營收 1,158 億美元優於預期，下季財測 1,300 億美元。", False),
+    ("下一季營收｜1,158 億美元", "Nvidia revenue of $115.8 billion beat analysts' expectations.", False),
+    ("下一季營收｜1,158 億美元", "Nvidia posted revenue of $115.8 billion, topping Wall Street estimates.", False),
+    ("下一季營收｜1,300 億美元", "輝達第四季營收估1300億美元優於預期。", True),
+    ("下一季營收｜1,158 億美元", "輝達財報出爐！營收 1,158 億美元年增 103%、Q4 財測上看 1,300 億美元。", False),
+    ("下一季營收｜1,450 億美元", "法人看好輝達成長，獲利創高；初步指引上看營收 1,450 億美元。", False),
+    ("下一季營收｜1,450 億美元", "Revenue of $145 billion is expected by Nvidia next quarter.", True),
     # 哪個指標、什麼單位
     ("下一季毛利率｜73%", "Nvidia expects a gross margin of 71%, with 73% revenue growth.", False), ("下一季毛利率｜71%", "Nvidia expects a gross margin of 71%, with 73% revenue growth.", True),
     ("下一季毛利率｜73%", "Nvidia expects a gross margin of 71% and 73% year-over-year revenue growth.", False),
@@ -248,3 +256,14 @@ def test_years_segments_and_growth_are_told_apart(company, item, article, kept):
 @pytest.mark.parametrize("line", ["-財測｜輝達｜下一季營收｜1,450 億美元", "－ **財測**：｜輝達｜下一季營收", "1. 財測｜輝達", "｜財測｜輝達｜x｜y｜", "> - 財測 | 輝達"])
 def test_any_malformed_row_is_removed(line):
     assert g.verify(f"前\n{line}\n後", NEWS.get) == "前\n後" == g.take(f"前\n{line}\n後", {})
+
+
+def test_an_outside_forecast_article_needs_the_companys_own_words():
+    line = "- 財測｜台積電｜2027 年資本支出｜800～850 億美元｜[TVBS][N1]"
+    read = lambda title, text: bool(g.verify(line, {"N1": {"title": title, "fulltext": text}}.get, 2027))  # noqa: E731
+    assert not read("台積電法說登場！外資：資本支出不變", "2027 年資本支出指引來到 800 至 850 億美元。")
+    assert read("台積電法說登場！外資：資本支出不變", "台積電預計 2027 年資本支出 800 至 850 億美元。")
+    assert read("台積電財測優於市場預期", "2027 年資本支出指引來到 800 至 850 億美元。")
+    # 標題的「財測」不能替內文已經做到的數字背書
+    got = {"title": "輝達下季財測 1,300 億美元", "summary": "輝達第三季營收 1,158 億美元，年增 103%"}
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": got}.get, 2027)

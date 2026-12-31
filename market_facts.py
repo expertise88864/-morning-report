@@ -92,6 +92,20 @@ def _offset(row: dict) -> float:
     return foreign * close / 1e5
 
 
+def flows_missing(rows: list | None) -> bool:
+    """三大法人當天沒抓到:整個股票池的外資、投信、自營同時是 0(交易日不可能)。缺席不是 0。"""
+    seen = [r[k] for r in rows or [] for k in ("foreign_lot", "invest_lot", "dealer_lot") if r.get(k) is not None]
+    return bool(seen) and not any(seen)
+
+
+def flow_text(row: dict, missing: bool) -> str:
+    """寫稿資料裡每檔的當日法人買賣超。"""
+    if missing:
+        return "當日法人買賣超：資料缺席（不是 0，不可寫成沒有買賣）"
+    return (f"外資{row['foreign_lot']:+8.0f}張 投信{row['invest_lot']:+6.0f}張{mark(row)} "
+            f"自營{row['dealer_lot']:+6.0f}張 總{row['total_lot']:+8.0f}張")
+
+
 def mark(row: dict) -> str:
     return "（投信反向等量）" if _offset(row) else ""
 

@@ -32,6 +32,15 @@ class HistoryIntegrityError(RuntimeError):
     傳播中止,不得吞進報告文字後照常 commit(Codex r1 P2)。"""
 
 
+def is_session(day) -> bool:
+    """這一天可能是台股交易日嗎(只看週末)。2026-09-20 是星期日,當天的晨報卻把它存成一個交易日,
+    整筆是前一個交易日的複本;讀取與寫入都從這裡擋掉(使用者 2026-12-31 同意刪除)。"""
+    try:
+        return _dt.date.fromisoformat(str(day)).weekday() < 5
+    except ValueError:
+        return True                     # 日期格式壞掉由語意檢查去說,不在這裡默默丟掉
+
+
 def _canonical_payload(items: list) -> str:
     """分區的正規化 JSON(依日期排序、緊湊)——checksum 與寫入的共同基準;
     不比 gzip 位元組(OS header 跨平台不定)。"""
@@ -468,5 +477,47 @@ def load_model_history(legacy_file: Path = DEFAULT_LEGACY_FILE,
     # 統計會失真,fail-closed)。manifest 缺席(轉換期首跑)不擋,只驗結構。
     if strict:
         verify_history_integrity(partition_dir, strict=True)
+    merged = {day: row for day, row in merged.items() if is_session(day)}
     history = sorted(merged.values(), key=lambda item: item.get("session_date", ""))
     return history[-sessions:]
+
+def refresh_momentum(existing: dict[str, dict], trusted, sessions) -> int:
+    """由存著的收盤價重算 `day_pct`、`pct_5d`、`ma20_dist_pct`;回傳有變動或核對完的天數。
+
+    2026-12-31:45 天的錯價更正後,只有被更正的那一天重算,後面幾天的漲幅還留著舊值
+    (9.7% 的 5 日漲幅差超過 1 個百分點)。前一天是哪天看交易日曆 `sessions`,不看手上存了哪幾天:
+    中間缺一天時,用到那天的欄位維持原值;前 19 天都在才標記做完,否則下一班再來。
+    `trusted(record)` 為否的日子價格還沒核對過,同樣留到下一班。
+    """
+    known = [day for day in sessions or [] if is_session(day)]
+    if not known or not existing:
+        return 0
+    calendar = sorted({*known, *(day for day in existing if day > min(known))})
+    where = {day: at for at, day in enumerate(calendar)}
+    done = 0
+    for day, record in sorted(existing.items()):
+        if day not in where or record.get("momentum_checked") or not trusted(record):
+            continue
+        prior = [existing.get(d) for d in calendar[max(0, where[day] - 19):where[day]]]
+        whole = {n: len(prior) >= n and all(prior[-n:]) for n in (1, 5, 19)}
+        changed = False
+        for code, stock in (record.get("stocks") or {}).items():
+            close = stock.get("close")
+            closes = [((p.get("stocks") or {}).get(code) or (p.get("label_prices") or {}).get(code)
+                       or {}).get("close") if p else None for p in prior]
+            if not close:
+                continue
+            fresh = {}
+            if whole[1] and closes[-1]:
+                fresh["day_pct"] = round((close / closes[-1] - 1) * 100, 2)
+            if whole[5] and closes[-5]:
+                fresh["pct_5d"] = round((close / closes[-5] - 1) * 100, 2)
+            if whole[19] and all(closes):
+                fresh["ma20_dist_pct"] = round((close / ((sum(closes) + close) / 20) - 1) * 100, 2)
+            if any(stock.get(key) != value for key, value in fresh.items()):
+                stock.update(fresh)
+                changed = True
+        if whole[19]:
+            record["momentum_checked"] = True
+        done += changed or whole[19]
+    return done

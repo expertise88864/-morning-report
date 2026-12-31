@@ -260,6 +260,9 @@ def test_snapshot_compacts_news_evidence():
     assert "title" not in snap["2330"]["news_catalysts"][0]
 
 
+_JUNE = (1, 2, 3, 4, 5, 8, 9, 10)          # 2026 年 6 月的前 8 個交易日(週末不會存)
+
+
 def test_save_model_history_never_drops_by_size_and_merges_legacy(monkeypatch, tmp_path):
     """回歸(GPT-5.6 P0):大體積資料不再觸發「從最舊刪起」;legacy 單檔凍結唯讀,
     loader 合併讀取且分區同日優先;跨月資料分寫兩個分區。"""
@@ -268,10 +271,10 @@ def test_save_model_history_never_drops_by_size_and_merges_legacy(monkeypatch, t
     monkeypatch.setattr(mr, "MODEL_HISTORY_FILE", legacy)
     monkeypatch.setattr(mr, "MODEL_HISTORY_DIR", mh_dir)
     legacy.write_text(json.dumps([
-        {"session_date": "2026-05-30", "taiex_close": 99, "stocks": {}},
+        {"session_date": "2026-05-29", "taiex_close": 99, "stocks": {}},
         {"session_date": "2026-06-01", "taiex_close": 0, "stocks": {}},   # 分區應覆蓋此日
     ]), encoding="utf-8")
-    for day in range(1, 8):
+    for day in _JUNE[:7]:
         mr.save_model_history({
             "session_date": f"2026-06-{day:02d}",
             "taiex_close": 100 + day,
@@ -283,7 +286,7 @@ def test_save_model_history_never_drops_by_size_and_merges_legacy(monkeypatch, t
     assert (mh_dir / "2026-07.json.gz").exists()             # 跨月分寫
     history = mr.load_model_history()
     dates = [h["session_date"] for h in history]
-    assert dates == ["2026-05-30"] + [f"2026-06-{d:02d}" for d in range(1, 8)] + ["2026-07-01"]
+    assert dates == ["2026-05-29"] + [f"2026-06-{d:02d}" for d in _JUNE[:7]] + ["2026-07-01"]
     assert history[1]["taiex_close"] == 101                  # 分區覆蓋 legacy 同日
     assert legacy.read_text(encoding="utf-8")                # legacy 凍結未被改寫
     # 壞分區只略過該檔,其餘照常
@@ -1095,7 +1098,7 @@ def test_partition_boundary_month_keeps_out_of_view_records(monkeypatch, tmp_pat
     monkeypatch.setattr(mr, "MODEL_HISTORY_FILE", tmp_path / "legacy.json")
     monkeypatch.setattr(mr, "MODEL_HISTORY_DIR", mh_dir)
     monkeypatch.setattr(mr, "MODEL_HISTORY_SESSIONS", 3)   # loader 視圖只留最近 3 筆
-    for day in range(1, 9):   # 同一個月寫 8 天,每天一筆(模擬每日累積)
+    for day in _JUNE:         # 同一個月寫 8 天,每天一筆(模擬每日累積)
         mr.save_model_history(
             {"session_date": f"2026-06-{day:02d}", "taiex_close": 100 + day,
              "stocks": {}},
@@ -1103,11 +1106,11 @@ def test_partition_boundary_month_keeps_out_of_view_records(monkeypatch, tmp_pat
     part = mh_dir / "2026-06.json.gz"
     saved = json.loads(gzip.decompress(part.read_bytes()).decode("utf-8"))
     dates = [r["session_date"] for r in saved]
-    assert dates == [f"2026-06-{d:02d}" for d in range(1, 9)]   # 8 天全在磁碟
+    assert dates == [f"2026-06-{d:02d}" for d in _JUNE]   # 8 天全在磁碟
     assert [r["session_date"] for r in mr.load_model_history()] == dates[-3:]  # 視圖仍 3 筆
     # 內容未變的再存 → 不重寫(以解壓後 payload 比對,跨平台 gzip 位元組差異免疫)
     before = part.read_bytes()
-    mr.save_model_history({"session_date": "2026-06-08", "taiex_close": 108,
+    mr.save_model_history({"session_date": "2026-06-10", "taiex_close": 110,
                            "stocks": {}}, sessions_to_keep=3)
     assert part.read_bytes() == before
 

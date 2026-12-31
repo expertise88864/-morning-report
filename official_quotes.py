@@ -289,6 +289,8 @@ def repair(existing: dict[str, dict], get: Callable, errors: list) -> int:
         if wrong_prices:
             at = ordered.index(day)
             _repair_record(record, rows, [existing[d] for d in ordered[max(0, at - 19):at]])
+            for later in ordered[at + 1:at + 20]:
+                existing[later].pop("momentum_checked", None)   # 後面 19 天的漲幅與均線都用到這一天
         if wrong_prices or abs((record.get("taiex_close") or 0) - taiex) > 0.02:
             record["taiex_close"] = taiex
             fixed.append(day)

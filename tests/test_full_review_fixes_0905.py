@@ -125,11 +125,11 @@ def test_persisted_authority_never_falls_back_to_llm(monkeypatch, py, expected):
 
 @pytest.fixture
 def research_history(tmp_path, monkeypatch):
-    rows = [_row((dt.date(2026, 7, 1) + dt.timedelta(days=i)).isoformat(), i)
-            for i in range(40)]
+    days = [d for i in range(56) if (d := dt.date(2026, 7, 1) + dt.timedelta(days=i)).weekday() < 5]
+    rows = [_row(day.isoformat(), i) for i, day in enumerate(days)]      # 7/1 起 40 個平日,7 月 23 個
     legacy, parts = tmp_path / "legacy.json", tmp_path / "parts"
-    legacy.write_text(json.dumps(rows[:31]), encoding="utf-8")
-    _partition(parts, "2026-08.json.gz", rows[31:])
+    legacy.write_text(json.dumps(rows[:23]), encoding="utf-8")
+    _partition(parts, "2026-08.json.gz", rows[23:])
     mh.write_partition_manifest(parts)
     for module in (af, fi, oc):
         # Redirect paths but execute the real strict loader, not a canned result.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html as htmllib
+import os
 import re
 
 from brief_theme import SUB
@@ -15,7 +16,8 @@ from market_table import table
 
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK0001046179.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/1046179/"
-_HEADERS = {"User-Agent": "Morning Report Bot"}
+#: 證交會要求程式連線附聯絡方式;沿用主程式同一個環境設定(使用者 2026-12-31 同意),值不寫進程式與 log。
+_HEADERS = {"User-Agent": f"Morning Report Bot {os.environ.get('CONTACT_EMAIL') or os.environ.get('GMAIL_USER') or ''}".strip()}
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 _ORDER = ("first", "second", "third", "fourth")
 #: 公司對全年的說法不在新聞稿裡,只在法說口頭講;每年 1 月的前瞻要拿來對照。來源:2026-10-15 法說逐字稿。

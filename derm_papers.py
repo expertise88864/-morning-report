@@ -26,19 +26,29 @@ _TOPICS = ("dermatology", "dermatologic", "dermatitis", "eczema", "psoriasis", "
 FAILED: list = []
 NOTICES: list = []
 
+#: 明確寫隨機分派的才能叫隨機試驗;「非隨機」「準隨機」不算
+_RANDOMIZED = r"(?<!non-)(?<!non )(?<!not )(?<!quasi-)\brandomi[sz]ed\b"
 _KINDS = (
     ("指引", {"practice guideline", "guideline", "consensus development conference"},
      r"\bguidelines?\b|\bconsensus\b|\bposition (?:paper|statement)\b"),
-    ("隨機試驗", {"randomized controlled trial", "clinical trial, phase iii"},
-     r"\brandomi[sz]ed\b|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
+    ("試驗", {"randomized controlled trial", "clinical trial, phase iii"},
+     _RANDOMIZED + r"|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
     ("統合分析", {"meta-analysis", "systematic review", "network meta-analysis"}, r"\bmeta-analys[ei]s\b|\bsystematic review\b"),
     ("", set(), r"\bcohort\b|\bregistry\b|\bpopulation-based\b|\bnationwide\b|\bmulti-?cent(?:er|re)\b"),
 )
 
 
+def _trial(types: set, title: str) -> str:
+    """臨床試驗的說法:第三期不一定是隨機試驗(可能只有一組),沒寫隨機就不說隨機。"""
+    if "randomized controlled trial" in types or re.search(_RANDOMIZED, title, re.I):
+        return "隨機試驗"
+    return "第三期試驗" if "clinical trial, phase iii" in types or re.search(r"\bphase (?:3|III)\b", title, re.I) else "臨床試驗"
+
+
 def _rank(item: dict) -> tuple:
     """(排第幾, 類別的說法);社論、來函不管談的是什麼都排最後。"""
-    types = {str(t).casefold() for t in item.get("pubtype") or []}
+    kinds_said = item.get("pubtype") or []
+    types = {str(t).casefold() for t in (kinds_said if isinstance(kinds_said, list) else [kinds_said])}
     title = str(item.get("title") or "")
     if types & {"editorial", "letter", "news", "biography", "historical article"}:
         return len(_KINDS) + 2, ""
@@ -47,7 +57,7 @@ def _rank(item: dict) -> tuple:
         if n == 1 and pooled:
             continue
         if types & kinds or re.search(words, title, re.I):
-            return n, said
+            return n, _trial(types, title) if n == 1 else said
     return len(_KINDS) + ("case reports" in types), ""
 
 
@@ -90,9 +100,12 @@ def _week(get, term: str) -> tuple:
         return [], {}
     got = get(_EUTILS + "esummary.fcgi", params={"db": "pubmed", "id": ",".join(ids), "retmode": "json"}, timeout=20)
     records = _part(got, "result", dict)
-    if not any((records.get(pid) or {}).get("title") for pid in ids):
+    kept = {pid: records[pid] for pid in ids if isinstance(records.get(pid), dict)}
+    if len(kept) < len(ids):
+        print(f"[journals] {term[:40]} 有 {len(ids) - len(kept)} 篇的資料格式不對,略過", file=sys.stderr)
+    if not any(one.get("title") for one in kept.values()):
         raise ValueError("沒有標題")
-    return ids, records
+    return [pid for pid in ids if pid in kept], kept
 
 
 def _best(ids: list, records: dict, name: str, limit: int, seen: set, first: set = frozenset()) -> list:
@@ -113,19 +126,20 @@ def collect(get, journals: list, limit: int, emails: Path, now: dt.datetime, wid
     FAILED.clear()
     seen, out = listed_before(emails, now), []
     skin: list = []
-    records: dict = {}
+    big: list = []
     if wider:
         try:
             skin, records = _week(get, "({}) AND ({})".format(" OR ".join(f'"{j}"[ta]' for j in _WIDER_JOURNALS),
                                                               " OR ".join(f'"{t}"[ti]' for t in _TOPICS)))
+            elsewhere = [pid for pid in skin if str(records[pid].get("source") or "") != "N Engl J Med"]
+            big = _best(elsewhere, records, WIDER, limit + 1, seen)
             time.sleep(0.5)
         except Exception as e:      # noqa: BLE001 - 一格抓不到,其他照列
             print(f"[journals] {WIDER} 抓取失敗: {type(e).__name__}", file=sys.stderr)
             FAILED.append(WIDER)
     for short, journal in journals:
         if short == "NEJM" and wider:
-            elsewhere = [pid for pid in skin if str((records.get(pid) or {}).get("source") or "") != "N Engl J Med"]
-            out.extend(_best(elsewhere, records, WIDER, limit + 1, seen))
+            out.extend(big)
         try:
             ids, found = _week(get, f'"{journal}"[ta]')
             out.extend(_best(ids, found, short, limit, seen | {a["pmid"] for a in out}, set(skin) if short == "NEJM" else set()))
@@ -168,7 +182,7 @@ def safety_notices(get, emails: Path, now: dt.datetime, days: int = 30) -> list:
     try:
         rows = _part(get(_EMA, timeout=30), "data", list)
         seen = listed_before(emails, now)
-        for row in rows:
+        for row in (r for r in rows if isinstance(r, dict)):
             what = [t for t in str(row.get("dhpc_type") or "").split(";") if t and t != "Medicine shortage"]
             try:
                 day = dt.datetime.strptime(str(row.get("first_published_date")), "%d/%m/%Y").date()

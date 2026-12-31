@@ -16,7 +16,7 @@ import json
 import re
 
 import state_store
-from brief_theme import DOWN, UP
+from brief_theme import DOWN, SUB, UP
 from market_table import table
 
 _TPE = dt.timezone(dt.timedelta(hours=8))
@@ -245,10 +245,14 @@ def verdict(old: dict, new: dict, other_year: int = 0) -> str:
     return ("調" if low and high else ("下限" if low else "上限") + ("提" if up else "降")) + ("高" if up else "低")
 
 
-def _figure(row: dict, year: int = 0) -> str:
+def _figure(row: dict) -> str:
     low, high = (f"{row[k]:,g}" for k in ("low", "high"))
     unit = COMPANIES[row["company"]][2][row["item"]][0].replace(" 億美元", " 億").replace(" 個百分點", " 點")
-    return (f"{year} 年 " if year else "") + (low if low == high else f"{low}～{high}") + unit
+    return (low if low == high else f"{low}～{high}") + unit
+
+
+def _whole(row: dict) -> str:
+    return f'<span style="white-space:nowrap;">{_figure(row)}</span>'      # 「億」不掉到下一行
 
 
 def card(known: dict | None) -> tuple[str, str]:
@@ -256,22 +260,24 @@ def card(known: dict | None) -> tuple[str, str]:
     moved, same, names, shown = [], [], [], []
     rows = (known or {}).get("new") or []
     many = len({r["company"] for r in rows}) > 1
-    for new in rows:
+    for new in sorted(rows, key=lambda r: list(COMPANIES).index(r["company"])):
         old, year = _last(known["said"], new, new["date"])
         if not old:
             continue
         name = COMPANIES[new["company"]][0]
         names += [] if name in names else [name]
         shown.append(new)
-        label = (f"{name} " if many else "") + (f"{new['year']} 年" if new["year"] else "") + new["item"].replace("下一季海外廠", "海外廠")
+        label = (f"{new['year']} 年" if new["year"] else "") + new["item"].replace("下一季海外廠", "海外廠")
         said = verdict(old, new, year)
         if said == "沒變":
-            same.append(f"{label}（{_figure(new)}）")
+            same.append((f"{name} " if many else "") + f"{label}（{_figure(new)}）")
             continue
         colour = UP if said.endswith("高") else DOWN if said.endswith("低") else ""
         mark = f'<b style="color:{colour};">{said}</b>' if colour else f"<b>{said}</b>"
+        if many and (name,) not in moved:
+            moved.append((name,))
         moved.append((f"<b>{htmllib.escape(label)}</b><br>{mark}",
-                      *(f'<span style="white-space:nowrap;">{t}</span>' for t in (_figure(old, year), _figure(new)))))
+                      _whole(old) + (f'<div style="font-size:13px;color:{SUB};">{year} 年</div>' if year else ""), _whole(new)))
     if not names:
         return "", ""
     foot = "；".join(x for x in (
@@ -282,6 +288,12 @@ def card(known: dict | None) -> tuple[str, str]:
     return title, (f'<div style="font-size:17px;font-weight:700;line-height:1.5;margin:0 0 8px;">{title}</div>'
                    + (table(("", "上次說", "這次說"), moved, "40%") if moved else "")
                    + (f'<div style="font-size:15px;line-height:1.6;margin:8px 0 0;">{htmllib.escape(foot)}。</div>' if foot else ""))
+
+
+def others(lines: list | None, known: dict | None) -> list:
+    """台積電專版「法說會上還說了」裡,對照表已經有的項目不再列一次。"""
+    shown = [r["item"] for r in (known or {}).get("new") or [] if r["company"] == "TSM" and _last(known["said"], r, r["date"])[0]]
+    return [row for row in lines or [] if not any(item in row[0] or item == "美元營收成長" and "營收" in row[0] for item in shown)]
 
 
 def attach(items: list, known: dict | None) -> list:

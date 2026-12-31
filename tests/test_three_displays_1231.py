@@ -147,3 +147,21 @@ def test_the_seed_is_well_formed():
     assert all(item in g.COMPANIES[c][2] and low <= high and bool(year) != item.startswith("下一季") for c, item, year, low, high, _ in g.SEED)
     assert len({row[:3] for row in g.SEED}) == len(g.SEED)
     assert big_day.take("- 財測｜輝達｜下一季營收｜1,450 億美元｜x")[1] == []       # 和「法說」那一行互不混淆
+
+
+def test_several_companies_share_one_table_with_company_rows():
+    def new(company, item, year, low, high):
+        return {"company": company, "item": item, "year": year, "low": low, "high": high, "date": "2027-01-28"}
+    said = [dict(zip(g._KEYS, row)) for row in g.SEED]
+    title, html = g.card({"said": said, "new": [new("MSFT", "資本支出", 2026, 1700, 1700), new("META", "資本支出", 2027, 1800, 2000), new("META", "下一季營收", 0, 640, 670)]})
+    assert title == "Meta、微軟：這次和上次的說法差在哪" and html.count("<td colspan=3") == 1 and html.count("<table") == 1
+    assert "比 2026 年高" in html and ">2026 年</div>" in html and "沒變的：微軟 2026 年資本支出（1,700 億）" in html
+
+
+def test_the_call_page_does_not_repeat_the_table():
+    said = [dict(zip(g._KEYS, row)) for row in g.SEED]
+    new = [{"company": "TSM", "item": "資本支出", "year": 2027, "low": 700, "high": 740, "date": "2027-01-14"}]
+    lines = [("全年資本支出", "700～740 億美元"), ("全年美元營收成長", "約 30%"), ("海外擴廠", "亞利桑那第三座")]
+    assert g.others(lines, {"said": said, "new": new}) == lines[1:]
+    assert g.others(lines, {"said": said, "new": new + [new[0] | {"item": "美元營收成長", "low": 30, "high": 30}]}) == lines[2:]
+    assert g.others(lines, {}) == lines and g.others(None, None) == []

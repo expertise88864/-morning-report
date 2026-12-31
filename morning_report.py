@@ -22135,7 +22135,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         quotes.get("TOLD_BEFORE"), analysis_for_render, *(row for t in _top for _, row in t["rows"])), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
-        deep_read.render(_guide.attach(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _big_lines), quotes.get("GUIDANCE")), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+        deep_read.render(_guide.attach(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _guide.others(_big_lines, quotes.get("GUIDANCE"))), quotes.get("GUIDANCE")), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留

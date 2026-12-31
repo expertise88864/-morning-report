@@ -185,3 +185,16 @@ def test_another_company_reporting_on_the_same_day_stays():
     day = dt.date(2027, 1, 14)
     dated = [{"date": day, "title": "台積電（2330）法說會公布展望"}, {"date": day, "title": "大立光法說會"}]
     assert [r["title"] for r in ahead.rows(day, [], dated, {}, lambda d: "", ["2027-01-14"]) if r["date"] == day] == ["大立光法說會", "台積電法說會"]
+
+
+@pytest.mark.parametrize("state", [{"due": {"NVDA": "不是時間"}}, {"due": []}, {"said": [{"company": "NVDA"}]}, {"said": ["壞的"]}, {"said": [{"company": "NVDA", "item": "下一季營收", "year": 0, "low": "1", "high": 2, "date": "2027-02-18"}]}])
+def test_odd_state_costs_only_the_table(tmp_path, capsys, state):
+    path = tmp_path / "guidance_ledger.json"
+    path.write_text(json.dumps(state), encoding="utf-8")
+    quotes = {"GUIDANCE": g.load(path, {}, AFTER)}
+    if quotes["GUIDANCE"]:
+        assert quotes["GUIDANCE"]["today"] == {}                       # 空清單等於還沒有紀錄
+        return
+    assert "guidance_load_failed" in capsys.readouterr().out
+    assert g.rule(quotes["GUIDANCE"]) == "" and g.take("- 財測｜輝達｜下一季營收｜1,450 億美元｜x\n留下", quotes) == "留下"
+    assert g.note(quotes) == {} and g.save(path, g.note(quotes), lambda p, t: pytest.fail("不可覆寫")) == "沒有要記的"

@@ -90,13 +90,22 @@ def _due(quotes: dict, now: dt.datetime, meetings) -> dict:
 
 
 def load(path, quotes: dict, now: dt.datetime, meetings=()) -> dict:
-    """{due, said, today:{公司: 財報時間}}。狀態檔讀不動就只用底稿,而且這一班不存(`save` 會再讀一次、照樣拒絕)。"""
+    """{due, said, today:{公司: 財報時間}}。內容不對就整段不做(這一班也不存),不可讓晨報斷。"""
+    try:
+        return _load(path, quotes, now, meetings)
+    except Exception as exc:   # noqa: BLE001 - 少一張表不可讓晨報斷
+        print(f"::warning::guidance_load_failed:{type(exc).__name__}", flush=True)
+        return {}
+
+
+def _load(path, quotes: dict, now: dt.datetime, meetings) -> dict:
+    """狀態檔讀不動就只用底稿;`save` 會再讀一次、照樣拒絕覆寫。"""
     try:
         state, _ = state_store.load_json_state(path, expected=dict)
     except state_store.StateCorrupt as exc:
         print(f"::warning::guidance_state_unreadable:{type(exc).__name__}", flush=True)
         state = {}
-    said = [dict(zip(_KEYS, row)) for row in SEED] + [r for r in state.get("said") or [] if r.get("company") in COMPANIES]
+    said = [dict(zip(_KEYS, row)) for row in SEED] + [r for r in state.get("said") or [] if r["item"] in COMPANIES[r["company"]][2] and r["year"] >= 0 and 0 < r["low"] <= r["high"] and r["date"][:2] == "20"]
     before = {k: v for k, v in (state.get("due") or {}).items() if k in COMPANIES}
     # 先看已經過了的那一次,再換成下一次:公布當天行事曆就可能已經排到下一季
     today = {k: v for k, v in before.items() if dt.timedelta(0) < now - dt.datetime.fromisoformat(v) <= WINDOW}

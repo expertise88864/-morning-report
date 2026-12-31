@@ -358,6 +358,7 @@ HTML 元件、手機閱讀與信件大小。
 | [`podcast_prompt_context`](../podcast_prompt_context.py) | 在提示詞裡用並列的圍欄標示 Podcast 觀點,修復與備援提示共用 |
 | [`podcast_evidence`](../podcast_evidence.py) | 把 Podcast 觀點整理成有出處的對照素材;不當作市場事實 |
 | [`podcast_stance`](../podcast_stance.py) | 整理來賓對標的的立場並附出處;不作為市場判斷依據 |
+| [`claim_ledger`](../claim_ledger.py) | Podcast 對個股的看多看空:當下就記、只增不改,之後補上股價結果 |
 | [`podcast_quotes`](../podcast_quotes.py) | 確認節目金句逐字出自逐字稿;只證明有說過,不證明內容正確 |
 | [`podcast_topic`](../podcast_topic.py) | 偵測 Podcast 觀點與新聞主題明顯不符的情況;不判斷語意是否一致 |
 | [`podcast_overlap`](../podcast_overlap.py) | 挑選與晨報內容重複較少的 Podcast 觀點 |

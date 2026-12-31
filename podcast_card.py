@@ -12,13 +12,15 @@ from brief_theme import LINE, SUB
 
 POINTS = 3
 _SIDES = (("bullish", "看多"), ("bearish", "看空"))
+_WHO = (("host", "主持人"), ("guest", "來賓"))
 
 
-def _names(digest: dict, side: str) -> str:
+def _names(digest: dict, side: str, who: str = "host") -> str:
     from podcast_stance import direction
     return "、".join(dict.fromkeys(
         f"{t.get('name')}（{code}）" if (code := str(t.get("code") or "").strip()) and code not in str(t.get("name")) else str(t.get("name") or "")
-        for t in digest.get("tickers") or [] if isinstance(t, dict) and t.get("name") and direction(t) == side))
+        for t in digest.get("tickers") or [] if isinstance(t, dict) and t.get("name") and direction(t) == side
+        and (t.get("speaker") or "host") == who))             # 2026-12-31 以前的紀錄沒有說話者
 
 
 def _base_year(headline: str, points: list) -> str:
@@ -38,7 +40,8 @@ def render(episode: dict, age: str, max_points: int = POINTS) -> str:
     small = htmllib.escape(show + (f"　{name}" if headline else "")) + age
     points = "".join(f"<li style='margin:0 0 8px;'>{brief_blocks.point(str(p))}</li>"
                      for p in (digest.get("summary_points") or [])[:min(max_points, POINTS)])
-    sides = "　".join(f"<b>主持人{label}</b> {htmllib.escape(found)}" for side, label in _SIDES if (found := _names(digest, side)))
+    sides = "　".join(f"<b>{name}{label}</b> {htmllib.escape(found)}" for who, name in _WHO for side, label in _SIDES
+                    if (found := _names(digest, side, who)))
     return (f"<div style='margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid {LINE};'>"
             f"<div style='font-size:13px;line-height:1.5;color:{SUB};'>{small}</div>"
             f"<div style='font-size:17px;font-weight:700;line-height:1.5;margin:2px 0 8px;'>{htmllib.escape(headline or name)}</div>"

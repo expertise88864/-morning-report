@@ -169,6 +169,10 @@ notable_quote 與 stance_quote 必須逐字取自轉錄；含疑似辨識錯誤�
                "market": "TW 或 US", "direction": "bullish/bearish/neutral",
                "reason": "主持人對它的看法一句話",
                "stance_basis": "investment_view/non_investment/unclear",
+               "claim_type": "direction/level/condition/description",
+               "speaker": "host/guest/company",
+               "horizon": "說話者講的期限，例如 2027 年底前；沒講就空字串",
+               "condition": "說話者講的前提，例如 跌回 900 元以下才買；沒有就空字串",
                "stance_quote": "支持這項投資方向的逐字稿原文，8-600 字；沒有就空字串，不可翻譯或改寫"}],
   "market_view": "主持人對大盤/總經的整體看法,1-2 句;沒明確說或已在 summary_points 完整表達就寫空字串",
   "action_view": "主持人提到的操作思路(加碼/減碼/觀望/策略),1-2 句;沒有或已在 summary_points 完整表達就空字串",
@@ -179,6 +183,14 @@ notable_quote 與 stance_quote 必須逐字取自轉錄；含疑似辨識錯誤�
 stance_basis 僅在主持人明確討論公司投資價值、股價前景或買賣持有立場時用 investment_view。
 喜歡產品、買鞋、人物發言、反駁 AI 末日論、祝賀入選指數，不等於投資看多或看空，標 non_investment。
 不確定是否有投資立場時標 unclear；不可從正面或負面語氣自行推成股票方向。
+claim_type 只看 stance_quote 那一句：
+- direction：說話者現在明確說這檔股票會漲或會跌、值得買或該避開。
+- level：同上，而且講了時間或價位（例如 明年會落後其他大型科技股）。
+- condition：有前提才成立（例如 跌破年線才考慮買）；前提寫進 condition。
+- description：其餘都算，包括講過去的買賣或股價、公司體質或訂單好壞但沒說到股價或買賣、稱讚產品或執行長、轉述新聞或別人的看法、「不一定有負面影響」這類沒有方向的話。
+分不出來就寫 description；寧可漏掉，也不要替人表態。
+speaker：節目主持人寫 host，受訪者或外部來賓寫 guest，談自己任職公司的人寫 company；分不出主持人還是來賓就寫 guest。
+同一句話談到好幾家公司或整個族群，放進 summary_points，不要拆成好幾檔。
 stance_quote 是原文證據，可保留英文，不適用上方翻譯規則；reason 仍須繁體中文。
 tickers 收錄標準:節目中對特定公司(或 ETF)有「方向性討論」就收 —— 分析、看法、
 提及其利多利空都算,不限明確推薦;純粹一筆帶過的新聞播報才略過。

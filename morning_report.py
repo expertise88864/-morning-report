@@ -177,7 +177,8 @@ import official_quotes as _oq   # 個股行情的日期核對與歷史修復(202
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, derm_papers, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
-import week_themes as _week_themes   # 星期日回顧的主題與事件日期(2026-12-27)
+import claim_ledger as _claims
+import week_themes as _week_themes  # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
     _next_tw_weekday,   # 批#31:夜盤查詢需「當日或下一個台股平日」(週末報用下週一)
@@ -10521,7 +10522,7 @@ def _state_push_paths() -> list[str]:
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
             str(CORPORATE_ACTION_FILE),   # 批#82:暫停交易/復牌史。TWTAWU 是**快照**,不跨日累積則結算當下查不到
-            str(FOREIGN_FLOWS_FILE), str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
+            str(CLAIM_LEDGER_FILE), str(FOREIGN_FLOWS_FILE), str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
     # **登記要讓掃描守衛看得見**:`test_every_state_path_is_registered_for_push`
     # 只掃這一支的 body 找 `str(常數)`。先前把它藏在 `_with_quarantine()` 裡,
     # 守衛於是說這個 state 檔沒有登記 —— 而它是對的:登記在別的函式裡,
@@ -10629,6 +10630,10 @@ def persist_delivered_report_state(entry: Optional[dict],
     # push=False 給「自己另有 push 且刻意只推子集」的呼叫端(週末綜合報:不得把
     # history/model_history 帶進去,否則會與週六的『週一預測』撞 target 被去重誤刪)。
     if push:
+        try:
+            print("[claims] " + _claims.update(CLAIM_LEDGER_FILE, PODCAST_DIGEST_FILE, yf, _atomic_write_text))
+        except Exception as e:      # noqa: BLE001 — 後台紀錄,信已寄出;壞檔不覆寫,下一班再試
+            print(f"::warning title=claim-ledger::Podcast 主張紀錄這一班沒更新:{type(e).__name__}: {e}")
         _date_str = ((entry or {}).get("date")
                      or dt.datetime.now(TPE).strftime("%Y-%m-%d"))
         _git_commit_and_push_state(
@@ -19130,6 +19135,7 @@ POLY_HISTORY_FILE = STATE_ROOT / "poly_history.json"
 POLY_PULSE_HISTORY_FILE = STATE_ROOT / "poly_pulse_history.json"
 WEEK_RISK_FILE = STATE_ROOT / "week_risk.json"      # 週日寫過、還沒到期的風險
 WEEK_WATCH_FILE = STATE_ROOT / "week_watch.json"    # 週日說下週要看的事與門檻,下個週日對答案
+CLAIM_LEDGER_FILE = STATE_ROOT / "claim_ledger.json"    # Podcast 對個股的說法與之後的股價,只增不改
 POLY_HISTORY_KEEP_DAYS = 14   # 死盤(世足決賽後等)的紀錄修剪
 
 

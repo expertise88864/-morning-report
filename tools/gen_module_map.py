@@ -65,7 +65,7 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
      "email_content_audit email_quality_findings legacy_layout reading_guide"),
     ("12. Podcast", "獨立排程轉錄與摘要,晨報只讀結果。",
      "podcast_digest podcast_pick podcast_reupload podcast_dates podcast_input podcast_prompt_context podcast_evidence "
-     "podcast_stance podcast_quotes podcast_topic podcast_overlap podcast_comparison podcast_revision gooaye_radar"),
+     "podcast_stance claim_ledger podcast_quotes podcast_topic podcast_overlap podcast_comparison podcast_revision gooaye_radar"),
     ("13. 體育與預測市場", "只供顯示,不進任何投資模型。",
      "sports_season sports_quality sports_news_selection nba_scoreboard apbc tennis_market_context tennis_news_context "
      "polymarket_binary polymarket_outcomes polymarket_rates polymarket_pulse_history polymarket_local_elections"),

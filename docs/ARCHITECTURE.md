@@ -261,6 +261,7 @@ flowchart LR
 | `forecast_ledger.json` | 每筆預測的內容、版本與結算結果 |
 | `model_history/` | 每月一檔的市值前百大快照，供選股研究；保留 520 個交易日 |
 | `event_timeline.json`、`story_ledger.json` | 事件與題材的跨日發展 |
+| `claim_ledger.json` | Podcast 對個股的看多看空說法、原句、買進價與 5／20 日結果；只增不改，不在信裡排名 |
 | `week_watch.json` | 週日說下週要看的事與門檻，下個週日用官方數字對答案 |
 | `news_memory/` | 有日期、有來源的原始報導；不存模型寫的結論 |
 | `t86/` | 每個交易日的三大法人買賣超；過去的日子不再重抓 |

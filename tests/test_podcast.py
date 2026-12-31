@@ -11,7 +11,7 @@ def _supported(ticker):
     quote = {'bullish': '我看好這家公司的股價後續表現。',
              'bearish': '我看壞這家公司的股價後續表現。',
              'neutral': '我對這家公司維持中性的投資看法。'}[ticker['direction']]
-    return validate_ticker(dict(ticker, stance_basis='investment_view', stance_quote=quote), quote)
+    return validate_ticker(dict(ticker, stance_basis='investment_view', claim_type='direction', speaker='host', stance_quote=quote), quote)
 
 
 def _digest_state(processed_at: str) -> dict:

@@ -1,6 +1,8 @@
 """消息時鐘與存檔檢索(2026-12-31 使用者同意):時間先後由程式寫,查不準就不寫。"""
 import datetime as dt
 
+import pytest
+
 import deep_read
 import market_table
 import news_clock as nc
@@ -173,6 +175,10 @@ def test_last_weeks_release_is_not_this_weeks_news(monkeypatch):
     rows = [_row(_at(23, 21, 31), "美國初領失業金人數降至 21 萬人", "勞動市場仍穩"), _row(_at(30, 21, 31), "美國初領失業金人數降至 19 萬人", "勞動市場仍穩"), *FILLER]
     assert "12/30 21:31" in _clock(monkeypatch, rows, "美國初領失業金人數降至 19 萬人", "勞動市場仍穩")
     assert "12/2" not in _clock(monkeypatch, rows[:1] + FILLER, "美國初領失業金人數降至 19 萬人", "勞動市場仍穩")
+    # 五天內也可能有人回顧上一期:沒寫到這次的數字就不算
+    look_back = _row(_at(28, 9), "美國初領失業金人數降至 21 萬人", "勞動市場仍穩")
+    assert "12/30 21:31" in _clock(monkeypatch, [look_back, *rows], "美國初領失業金人數降至 19 萬人", "前一週是 21 萬人")
+    assert _clock(monkeypatch, [look_back, *FILLER], "美國初領失業金人數降至 19 萬人", "勞動市場仍穩").startswith("無法判斷")
     # 只在內文提到、又有更早的報導:分不清是哪一期,不寫
     assert _clock(monkeypatch, rows, "勞動市場還撐得住", "美國初領失業金人數降至 19 萬人").startswith("無法判斷")
 
@@ -215,3 +221,10 @@ def test_signs_units_and_negations_must_match_the_source():
     for bad in ("公司公布本季營收年增率為 3.4%，毛利率 45%", "公司公布本季營收 3.4%，毛利率 45%", "公司公布本季資本支出 600 億元", "公司公布本季資本支出 600 萬美元",
                 "董事會通過併購案，資本支出 600 億美元", "公司調降全年展望 2 個百分點", "公司調升全年展望 2%，毛利率 45%"):
         assert not ok(bad), bad
+
+
+@pytest.mark.parametrize("unit", ["日圓", "日元", "美元", "億美元", "億元", "人民幣", "萬人", "%", "個百分點", "碼", "倍", "桶"])
+def test_a_direction_is_checked_whatever_the_unit(unit):
+    source = f"公司宣布每股股利調升 20 {unit}，董事會同意。"
+    assert pc.true_to(f"公司宣布每股股利調升 20 {unit}", source, _numbers)
+    assert not pc.true_to(f"公司宣布每股股利調降 20 {unit}", source, _numbers)

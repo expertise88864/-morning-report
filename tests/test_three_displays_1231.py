@@ -484,6 +484,9 @@ def test_a_sentence_without_a_name_belongs_to_the_last_company_named():
     "若出口解禁，輝達預計下一季營收達 1,450 億美元。", "一旦出口解禁，輝達預計下一季營收達 1,450 億美元。", "輝達預計下一季營收達 1,450 億美元，前提是出口解禁。",
     "只要供貨順利，公司預計下一季營收 1,450 億美元。", "If export curbs are lifted, Nvidia expects revenue of $145 billion.", "Nvidia expects revenue of $145 billion if export curbs are lifted.",
     "Nvidia expects revenue of $145 billion, assuming no new tariffs.", "Nvidia expects revenue of $145 billion, assuming tariff rates remain unchanged.",
+    "Nvidia expects revenue of $145 billion, assuming exchange rates and tariff rates remain unchanged.",
+    "Nvidia expects revenue of $145 billion, assuming an exchange rate of 31.7 and no new tariffs.", "在匯率假設與關稅不變下，輝達預計下一季營收 1,450 億美元。",
+    "輝達假設匯率為 31.7 元且關稅不變，預計下一季營收 1,450 億美元。", "在匯率假設下，若關稅不變，輝達預計下一季營收 1,450 億美元。",
     "Nvidia expects revenue of $145 billion, assuming interest rates fall.", "Nvidia expects revenue of $145 billion, assuming export rules and exchange rates hold.",
     "Nvidia expects revenue of $145 billion on the assumption that tariffs ease.", "輝達假設關稅稅率不變，預計下一季營收 1,450 億美元。"])
 def test_conditional_figures_are_not_formal_guidance(article):
@@ -492,7 +495,8 @@ def test_conditional_figures_are_not_formal_guidance(article):
 
 def test_exchange_rate_assumptions_are_not_conditions():
     for article in ("在 1 美元兌 31.7 元的匯率假設下，台積電預計 2027 年資本支出 700 億美元。", "台積電假設匯率為 31.7 元，預計 2027 年資本支出 700 億美元。",
-                    "TSMC expects 2027 capital expenditures of $70 billion, assuming an exchange rate of 31.7."):
+                    "TSMC expects 2027 capital expenditures of $70 billion, assuming an exchange rate of 31.7.",
+                    "Based on the exchange rate assumption of 1 US dollar to 31.7 NT dollars, TSMC expects 2027 capital expenditures of $70 billion."):
         assert _kept("台積電", "2027 年資本支出｜700 億美元", article), article
 
 

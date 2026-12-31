@@ -225,6 +225,7 @@ def _without_dates(text: str) -> str:
     return _WHEN.sub(plain, _YEAR.sub(plain, text))
 
 
+_GAP = r"[^\S\n]"                                            # 只收同一行的空白:換行是標題和內文的界線
 _QUARTER = re.compile(r"第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|[一二三四]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
 
 
@@ -253,6 +254,8 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
     if not said or _DENIED.search(part[:said[-1].start()]):
         return False
     word = said[-1]
+    if len(_QUARTER.findall(part, word.end())) > 1:           # 「展望第四季 第三季營收…」:後面那一季講的是實績
+        return False
     figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= word.end()]
     if figures:
         own, earlier = part[figures[-1]:], part[:figures[-1]]
@@ -280,8 +283,8 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
     text = "\n".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
     # 「第 1 季」「2027 年 第一季」先收成沒有空白的寫法,中文字間的空白才能當成標題的斷句
-    text = re.sub(r"第\s*([1-4一二三四])\s*季(?:\s+(?=[\u4e00-\u9fff]))?", r"第\1季", re.sub(r"(?<=\d)\s+(?=[年月日])", "", text))
-    text = re.sub(r"(?<=[年度])\s+(?=第.季|\d)", "", text)
+    text = re.sub(rf"第{_GAP}*([1-4一二三四]){_GAP}*季(?:{_GAP}+(?=(?!第)[\u4e00-\u9fff]))?", r"第\1季", re.sub(rf"(?<=\d){_GAP}+(?=[年月日])", "", text))
+    text = re.sub(rf"(?<=[年度]){_GAP}+(?=第.季|\d)", "", text)
     _, words, items = COMPANIES[found["company"]]
     unit, metric = items[found["item"]]
     title, year, item = str(article.get("title") or ""), found["year"], found["item"]

@@ -347,3 +347,11 @@ def test_period_codes_never_hide_who_said_it(form, when):
 def test_period_codes_do_not_hide_the_guidance(when):
     for form in ("輝達預計 {0}營收 1,450 億美元。", "輝達 {0}營收財測 1,450 億美元。", "輝達展望{0}，營收約 1,450 億美元。", "輝達給出 {0}營收 1,450 億美元的財測。"):
         assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": form.format(when)}}.get, 2027), form.format(when)
+
+
+@pytest.mark.parametrize("title", ["輝達展望第四季", "輝達財測", "輝達預計", "輝達預估 2027 年", "輝達展望第 4 季", "輝達給出下一季指引", "輝達展望 2027 會計年度"])
+@pytest.mark.parametrize("told", ["第三季營收為 1,158 億美元", "第 3 季營收 1,158 億美元", "營收 1,158 億美元，年增 103%", "年度營收 1,158 億美元", "2026 年營收 1,158 億美元"])
+def test_the_title_never_vouches_for_a_figure_in_the_body(title, told):
+    for field in ("summary", "excerpt", "fulltext"):
+        assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": title, field: told + "。"}}.get, 2027)
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "輝達展望第四季 第三季營收 1,158 億美元"}}.get, 2027)

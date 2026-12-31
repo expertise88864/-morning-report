@@ -7601,6 +7601,42 @@
     "name": "科技報橘",
     "episodes": [
       {
+        "guid": "866d619e-7f08-4bdb-a534-85ed03f68dfd",
+        "title": "科技早餐 12/31｜MyData 近 46 萬戶資料恐外洩！2027 年搭載整新記憶體手機估逾 5,000 萬支",
+        "title_key": "科技早餐1231mydata近46萬戶資料恐外洩2027年搭載整新記憶體手機估逾5000萬支",
+        "published": "Wed, 30 Dec 2026 21:30:00 GMT",
+        "processed_at": "2026-12-31T00:36:56Z",
+        "digest": {
+          "headline": "AI 消耗記憶體產能，整新記憶體手機明年估破 5000 萬支",
+          "brief": [
+            "AI 消耗記憶體產能，售價低於 200 美元手機的記憶體與儲存晶片占物料成本，從 20% 升到 55%。",
+            "市場機構估，搭載整新記憶體的手機明年出貨將突破 5000 萬支，約占全球出貨近 5%。",
+            "數發部平台（buy data）遭入侵，近 46 萬戶戶籍資料可能外洩；今年多次檢測都未發現漏洞。"
+          ],
+          "summary_points": [
+            "AI 基礎建設大量消耗記憶體產能，並壓低成本導向手機的利潤。節目引述 CounterPoint 的數據：售價低於 200 美元機種的記憶體與儲存晶片，占物料成本比重由去年第三季的 20% 升至今年同期的 55%；主持人並指出這已改變消費電子的成本結構。",
+            "手機業者開始重新整理、檢測用過的記憶體零件再使用；CounterPoint 預估，搭載整新記憶體的智慧手機今年出貨約 2000 萬支，明年突破 5000 萬支、約占全球出貨 5%；主持人認為零組件再利用已從環保議題變成企業營運策略。",
+            "數位發展部（數發部）的「buy data」個人化資料自主運用平台（購買資料平台）發生資安事件，近 46 萬戶的戶籍資料可能遭不當讀取；該系統今年多次檢測皆未發現漏洞，事後改用另一款 AI 工具才辨識出弱點。主持人認為政府與企業須重新檢視既有資安檢測機制，而非只是增加資安工具。",
+            "Google 的獨立雲端測試環境在聖誕假期遭駭客入侵，兩款已公開的模型程式碼被竊。節目引述專家指出，若外洩內容涉及模型權重，駭客可能重現原本需大量資金與算力才能取得的成果；主持人歸結，如何保護研發與測試環境的智慧財產，已成 AI 開發商的競爭力課題。"
+          ],
+          "tickers": [],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "AI 不只改變消費電子產品的成本結構也讓零組件再利用從環保議題延伸為企業的營運策略",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "AI 不只改變消費電子產品的成本結構也讓零組件再利用從環保議題延伸為企業的營運策略"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "bdcc2b41-77e6-48f2-b5bb-fcdaa9e1248d",
         "title": "科技早餐 12/30｜台達電泰國擴產約 132 億元，布局 AI 基礎設施！AI 挑戰 NVIDIA 的 CUDA 優勢",
         "title_key": "科技早餐1230台達電泰國擴產約132億元布局ai基礎設施ai挑戰nvidia的cuda優勢",
@@ -8481,95 +8517,6 @@
           }
         },
         "shown_at": "2026-12-16T22:17:18Z"
-      },
-      {
-        "guid": "535f81af-ddb0-4144-bf07-c39291fce625",
-        "title": "科技早餐 12/16｜甲骨文雲基建營收暴增 146%！NEC 管理約 200 個 AI 員工",
-        "title_key": "科技早餐1216甲骨文雲基建營收暴增146nec管理約200個ai員工",
-        "published": "Tue, 15 Dec 2026 21:30:00 GMT",
-        "processed_at": "2026-12-16T03:30:14Z",
-        "digest": {
-          "summary_points": [
-            "主持人指出，一家美國雲端算力業者（節目轉錄名稱不清）財務長證實，美國管制「海外遠端算力存取」已讓部分合約被移出在手訂單（公司稱已靠重新簽約補足）；這表示出口管制影響已從晶片銷售延伸到雲端算力服務本身，是本期最值得注意的產業變化。",
-            "同一位業者上季資本支出達 308 億美元、自由現金流出現 244 億美元缺口，靠客戶預付款與規模 250 億美元的供應商融資安排來降低前期資金壓力；主持人據此提醒，對 AI 伺服器供應鏈而言，除了訂單規模，後續能否順利交付與如期收回貨款同樣是觀察重點。",
-            "NVIDIA 已通知中國客戶暫停 4 款符合美國出口規定的 AI 晶片出貨（原定本月小批量出貨的新款 RTX Pro 系列也取消），而字節跳動、Alibaba、騰訊先前合計已下訂超過 300 萬顆、總值逾 350 億美元；主持人認為合規 AI 晶片供貨接連出現變數，可能進一步加速中國科技大廠調整算力採購策略。",
-            "主持人以 NEC 為例說明企業 AI 勞動力的管理問題：AI 員工 4 個多月間由 17 個增至 200 個，原本約 40 小時的業務進度週報分析縮短至 30 分鐘；他認為當 AI 成為企業的數位勞動力，權限分配、成本控制與工作品質將成為管理 AI 員工的重要課題。",
-            "蘋果新一代 Siri 開始支援繁體中文，並首度在中國推出 Apple Intelligence（部分功能整合阿里通義千問，但不含新一代 Siri）；主持人解讀，這代表全球科技平台正依各市場監管環境與 AI 生態系採取不同部署策略，而對 Alibaba 而言，通義千問進入蘋果作業系統是接觸大量終端用戶的新管道。"
-          ],
-          "tickers": [
-            {
-              "name": "CoreWeave",
-              "code": "CRWV",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人點出這家雲端算力業者的出口管制衝擊（合約被移出在手訂單）與資本支出、自由現金流缺口及融資安排，屬於風險提醒而非明確多空表態。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "NVIDIA",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人聚焦中國客戶暫停 4 款合規 AI 晶片出貨一事，並認為供貨變數可能加速中國大廠調整算力採購，未給出明確方向判斷。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Alibaba",
-              "code": "BABA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人認為通義千問進入蘋果作業系統，為 Alibaba 取得接觸大量終端用戶的新管道，屬業務布局觀察而非股價看法。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Apple",
-              "code": "AAPL",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人把蘋果在繁中市場與中國市場不同的部署方式，當作「全球平台依監管環境與 AI 生態分區部署」的案例，未談投資價值。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "當 AI 成為企業的數位勞動力權限分配、成本控制以及工作品質也將成為管理 AI 員工的重要課題",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "當 AI 成為企業的數位勞動力權限分配、成本控制以及工作品質也將成為管理 AI 員工的重要課題"
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 2,
-            "unverified": 2,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-12-16T03:54:30Z"
       }
     ]
   },
@@ -8883,6 +8830,156 @@
   "allin": {
     "name": "All-In Podcast",
     "episodes": [
+      {
+        "guid": "c7643cfc-d503-4b5f-af4d-79f1d56d915d",
+        "title": "All-In's 2026 Bestie Awards and Reactions to the US bombing Cuba",
+        "title_key": "allins2026bestieawardsandreactionstotheusbombingcuba",
+        "published": "Wed, 30 Dec 2026 20:05:00 +0000",
+        "processed_at": "2026-12-31T00:58:59Z",
+        "digest": {
+          "headline": "主持人選記憶體三強寡占為年度最大贏家，Anthropic 超車 OpenAI",
+          "brief": [
+            "主持人指記憶體三強寡占是今年最大贏家，因 AI 需大量記憶體，股東報酬超過 Anthropic",
+            "Anthropic 超車 OpenAI：OpenAI 拿到用戶、Anthropic 拿到企業預算",
+            "Chamath 點名 SaaS 私募信貸最危險：Q2 抽樣已有 14% 軟體貸款被減記至少 20%"
+          ],
+          "summary_points": [
+            "主持人選出 2026 年最大商業贏家是記憶體三強寡占（SK 海力士、三星、美光），理由是任何 AI 應用都要消耗大量記憶體，其股東報酬甚至超過 Anthropic 的總市值創造。",
+            "Anthropic 今年正式超車 OpenAI：OpenAI 拿到的是用戶、Anthropic 拿到的是企業預算；Sacks 形容 Dario 的監管策略執行完美，並預測其正走向「前沿智慧壟斷」，主張政府應出手反制。",
+            "Chamath 點名 SaaS 私募信貸是現在最糟的位置：依摩根士丹利抽樣，Q2 已有 14% 的軟體貸款被減記至少 20%，AI 正在動搖「訂閱營收可長年耐久」這個放貸基礎。",
+            "比特幣被列為年度最大輸家：投機資金轉向、Michael Saylor 的財務工程把交易玩壞；一位主持人認為永遠不會再創新高，另一位則說若加密能證明 AI 破解不了就有機會回來，比特幣儲備公司更慘。",
+            "AI 基建的真正瓶頸在地方：今年 56 項資料中心地方公投有 53 項設限，Chamath 認為五位縣級委員掌握兆元級投資的生死，2027 年會要求更多讓利，但只要報酬夠好，讓利 5 至 20% 的交易仍會成立。"
+          ],
+          "tickers": [
+            {
+              "name": "美光 Micron",
+              "code": "MU",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人稱記憶體三強寡占為今年最大贏家，並把年度最佳 CEO 給美光的 Sanjay Mehrotra，盛讚其營收暴增與 87% 毛利率。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "It's Sanjay Marotra, the CEO of Micron. And this last quarter, I don't know if you guys saw this. I've never seen this before, a memory company. Prior year, they did $13.6 billion of revenue. Last quarter, they did $63.6 billion of revenue.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Anthropic",
+              "code": "",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人選它為年度最大商業贏家與最大驚奇，稱其今年超車 OpenAI，並以企業端變現取得預算。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think the biggest surprise was anthropic overtaking open AI. That did not happen until 2026.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "輝達 Nvidia",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "neutral",
+              "reason": "主持人認為今年股價被修理得很慘，但若以目前本益比且長期看好，或許可說是買點；他仍把執行長遭撤換和回鍋列為今年最大驚奇。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I'm going to go with Nvidia got absolutely put through the ringer this year. Look, ups and downs. But if you're a shareholder and you believe long-term, you know, maybe you could argue it's a good buy right now at the multiple it's trading at, but they got pretty beat up this year.",
+                "direction": "neutral"
+              }
+            },
+            {
+              "name": "Moderna",
+              "code": "MRNA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人選它為年度最大翻身股：個人化 mRNA 癌症疫苗三期成功，股價幾乎漲了十倍的級別。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I was going to pick Moderna. I'll pick Moderna. Kind of like a COVID darling that was left for dead in the public markets. People mostly wrote it off as something that was a phenomenon in the pandemic, and then not much else, but this successful Phase III trial with Merck for a personalized mRNA cancer vaccine, I think is a big deal in the stock, almost 10x.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "默克 Merck",
+              "code": "MRK",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "與 Moderna 合作的個人化 mRNA 癌症療法三期數據成功，被主持人列為今年最重要的科學突破之一。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "You had two companies, Merck and Moderna, and they reported successful phase three readouts for individualized mRNA based cancer therapies",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "特斯拉 Tesla",
+              "code": "TSLA",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人稱其自駕產品已到「很驚人」的程度、FSD 15 是遊戲規則改變者，並認為大眾低估了 Cybercab，看好明年放量。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "They just did a rollout in Miami and everyone went nuts for it. It's powered by, I guess, what are they on now? FSD 15, which is a game changer.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "CrowdStrike",
+              "code": "CRWD",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "主持人指資安產業正在爆發，CrowdStrike 執行長 George Kurtz 的經營表現是他年度最佳 CEO 的選擇之一，公司也是今年併購活躍買方。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think the cyber space, George Kurtz and Nikesh, I'm going to give my best CEO, not named Elon Musk to the two of them. Cyber is just on a tear. They've both done incredible jobs running CrowdStrike and Palo Alto Network.",
+                "direction": "bullish"
+              }
+            },
+            {
+              "name": "Palo Alto Networks",
+              "code": "PANW",
+              "market": "US",
+              "direction": "bullish",
+              "reason": "與 CrowdStrike 並列為主持人肯定的資安執行長，資安需求正強，公司也大幅併購擴張。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "attributed",
+                "quote": "I think the cyber space, George Kurtz and Nikesh, I'm going to give my best CEO, not named Elon Musk to the two of them. Cyber is just on a tear. They've both done incredible jobs running CrowdStrike and Palo Alto Network.",
+                "direction": "bullish"
+              }
+            }
+          ],
+          "market_view": "主持人認為 AI 消滅工作的末日論已被數據打臉：失業率維持在約 4.1% 的歷史低位，目前看到的是企業生產力與企圖心的提升，而非大規模裁員。",
+          "action_view": "主持人的操作思路是避開 SaaS 私募信貸這一端；Chamath 則看好 AI 能以數學方式驗證軟體，全球既有程式碼進入替換倒數，形容現在是「land grab time」，應盡快搶進。",
+          "notable_quote": "And so I think the worst place to be here is in private credit in many ways because you're at the beginning of this massive technical revolution and you have no idea what it's going to mean for the incumbent.",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "And so I think the worst place to be here is in private credit in many ways because you're at the beginning of this massive technical revolution and you have no idea what it's going to mean for the incumbent."
+          },
+          "direction_quality": {
+            "attributed": 8,
+            "non_investment": 0,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "51387285-5a73-4972-886b-9e527dc71192",
         "title": "Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
@@ -9666,131 +9763,6 @@
           }
         },
         "shown_at": "2026-11-08T22:16:36Z"
-      },
-      {
-        "guid": "e23cdf18-6528-458c-adff-dea4d619dcb3",
-        "title": "Elon Musk & Gwynne Shotwell on AI Risks and Peer Review, Starship, Terafab, SpaceX/Tesla Merger",
-        "published": "Tue, 15 Sep 2026 03:42:00 +0000",
-        "processed_at": "2026-09-15T07:15:04Z",
-        "digest": {
-          "summary_points": [
-            "太空算力是這集最實質的新商機：Shotwell 說電腦租賃（compute rental）生意好到「有點不好意思」、需求完全看不到下滑，每季有數百億美元在擴建；理由是地表蓋資料中心的土地會從每英畝 3,000 美元暴漲到 180,000 美元、許可與電力設備交期太長，而太空房地產免費、散熱免費、衛星可長時間對日發電；明年將發射 AI 算力衛星，2028-29 年可能出現付費客戶。",
-            "資本規劃：被問資本支出錢從哪來，Shotwell 回「以上皆是」（Starlink 現金流、舉債、市場），並明說不打算再發行新股；她強調 Starlink 全球滲透率只有 1.5-2%、對美軍業務的營收也還很小，後續成長空間仍大。",
-            "Starship 進度：第 14 次飛行是最後一次不嘗試回收飛船，若順利第 15 次會用發射塔臂「接住」飛船，她估首次就成功的機率 50-60%；目標今年底或明年初重飛飛船與推進器，2027 年達成完全且可快速重複使用，Falcon 9 不會立刻退役。",
-            "Terrafab 的戰略理由：怕台灣晶片哪天斷供，加上現有晶圓廠產能已滿、AI／機器人／車用邊緣算力需要更多供給，馬斯克稱「不建 Terrafab 就等於無法擴張」；先在奧斯汀與 Tesla 合建 R&D 廠（設備已下單）做 crawl 階段，明年年底前做出可用產品，並從供給幾乎不存在的封裝（packaging）切入。",
-            "AI 安全主張：馬斯克認為最立即可行的是讓主要 AI 公司（含中國）互相用對方的測試工具測模型、不要自己改自己的作業，並指產品責任法已經適用，若同業已判定不安全仍照樣發布，將面臨「大菸草等級」的巨額賠償與法律風險。"
-          ],
-          "tickers": [
-            {
-              "name": "SpaceX",
-              "code": "",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "Shotwell 對業務前景樂觀：Starlink 滲透率僅 1.5-2%、軍方業務空間大，太空算力租賃需求強勁且看不到下滑。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "So Starlink is definitely carrying its own weight, but we have a lot to go, right? Where our market penetration on Starlink is one and a half to 2% depending on which country you're in. So there's a lot of headroom there. Our revenue compared to what we do for the US military, our revenue is very small. So we expect lots of headroom there. But honestly right now, and it is a little embarrassing, but computer rental is a heck of a business.",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "EchoStar",
-              "code": "SATS",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "頻譜交易中拿了 SpaceX 股票作價，隨股價上漲拿到更好的條件，Shotwell 直言 Charlie「賺到了」，且是近 20 年的老客戶。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "with the stock increasing in price, it paid more, because there was some stock involved there. So Charlie did all right there. He's a very loyal customer, though. He's been a customer of SpaceX for almost 20 years.",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Tesla",
-              "code": "TSLA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "Shotwell 大讚 10/1 要發表的產品會「讓人震驚」，並參與奧斯汀 R&D 晶圓廠合作，但屬產品層面的興奮，不是投資評斷。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "But Elon showed it to me. And my mind went, boom. I have never seen something... What he's going to show on 10 01 by no exaggeration is going to blow people's minds.",
-                "direction": ""
-              }
-            },
-            {
-              "name": "xAI",
-              "code": "",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "Shotwell 坦言 xAI 人員流動大，已派 SpaceX 團隊進場補足缺口，整合尚未完成但比預期快。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "So the team, you know, there's been a lot of churn at XAI for sure. And SpaceXers have kind of marched in and helped out where there were significant gaps in that arena.",
-                "direction": ""
-              }
-            },
-            {
-              "name": "T-Mobile",
-              "code": "TMUS",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "目前衛星直連手機靠 T-Mobile 頻譜，但 Starlink 未來要改用自購的 EchoStar 頻譜，合作角色可能被稀釋。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "we have a direct-to-sell business right now through T-Mobile. I don't think they provision all their users with it, just the people that pay the most. But our plan is to leverage, instead of slices of T-Mobile spectrum or slices of other teleco spectrum across the globe, we want to leverage the one that we paid a lot of money for.",
-                "direction": ""
-              }
-            },
-            {
-              "name": "Anthropic",
-              "code": "",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "馬斯克認為 Anthropic 在安全上比 OpenAI 更用心，但也坦言其模型能力快速提升、令人擔憂。",
-              "stance_basis": "non_investment",
-              "direction_evidence": {
-                "version": 1,
-                "status": "non_investment",
-                "quote": "on balance, I think anthropic is... It puts more care into their safety than open AI. But even anthropic acknowledges that they are worried about their models.",
-                "direction": ""
-              }
-            },
-            {
-              "name": "OpenAI",
-              "code": "",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "馬斯克批評 OpenAI 這次代理測試的釋出方式「有點魯莽」，並主張同業互相測試模型而非自評。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "沒有給投資人買賣建議；公司策略上強調不再發行新股、資本支出以「以上皆是」（Starlink 現金流、舉債、市場資金）支應，並持續把各部門人力調去支援太空算力與 AI 業務。",
-          "notable_quote": "Starlink is definitely carrying its own weight, but we have a lot to go... But honestly right now, and it is a little embarrassing, but computer rental is a heck of a business.",
-          "direction_quality": {
-            "attributed": 1,
-            "non_investment": 2,
-            "unverified": 4,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-09-16T00:00:09Z"
       }
     ]
   },
@@ -12160,6 +12132,102 @@
   "afterwork": {
     "name": "下班經濟學",
     "episodes": [
+      {
+        "guid": "31c9376d-4165-444b-b310-dadf05145dd0",
+        "title": "未來！華爾街》2027台股能攻上5萬5嗎？該怎麼選股？ft. 富邦投顧董事長陳奕光 EP49",
+        "title_key": "未來華爾街2027台股能攻上5萬5嗎該怎麼選股ft富邦投顧董事長陳奕光ep49",
+        "published": "Wed, 30 Dec 2026 23:00:00 GMT",
+        "processed_at": "2026-12-31T00:46:13Z",
+        "digest": {
+          "headline": "來賓估2027年台股牛熊同體，3萬不破仍有機會見5萬",
+          "brief": [
+            "主持人與來賓定調2027年「牛熊同體」，戴維斯雙擊與雙殺同時出現，要按月檢視營收。",
+            "2026年上市獲利估7.8至8兆元創新高，2027年估9.8至10兆元年增約27%，股息約4.8兆元。",
+            "外資今年賣超3.5兆中2.5兆是台積電，扣除後真實賣超僅約5000億元，判斷是期現套利非看空。"
+          ],
+          "summary_points": [
+            "主持人與來賓提出2027年是「牛熊同體」的一年：戴維斯雙擊與雙殺同時存在，建議每月10號財報前檢視手中個股營收、每季檢視獲利與估值調整，並把成長股與看報價的景氣循環股分開處理。",
+            "指數區間看法：以4萬點出發估上下一萬點震盪，3萬點不破就有機會再挑戰5萬；若用5.5萬情境對應約9.7兆元獲利、PE 19至20倍，但壓力測試下修15%時PE只剩12倍，不排除跌破3萬點。",
+            "基本面：2026年上市公司獲利估7.8至8兆元創新高，2027年估9.8至10兆元、年增約27%；以保守配發率60%推估股息約4.8兆元、現金殖利率約3%，BB Ratio約1.47顯示訂單仍遠大於供給並延續到2027年。",
+            "AI三層結構：CSP大廠最安全、AI Lab次之、NeoCloud最外層最危險；來賓要投資人以CoreWeave、Nebius、IREN三家「金絲雀」的股價與信用利差當溫度計。目前投資級利差約90bp、非投資級約370bp，遠低於2000年的226bp與1045bp，現階段還看不到泡沫破裂訊號。",
+            "籌碼拆解：外資今年賣超3.5兆元，其中2.5兆是台積電、0.5兆是0050，扣除後真實賣超僅約5000億元；主持人判斷外資主要是期現套利（期貨轉倉成本由10月約4.6萬降到12月約3.7萬）而非看空，投信加四大基金買超2兆多元足以對決，但每月第三個週三結算週波動會放大。",
+            "利率與量能：來賓認為2027年利率政策「鷹中帶鴿」，點陣圖雖示升兩碼，但油價下跌、美國成屋銷售疲弱、供給面通膨消退、薪資實質負成長，不具大幅升息條件；並估2027年成交量較2026年再縮約一成。",
+            "六大選股方向（BEYOND）：金融股（金控股CSM歷史新高、兼具高股息與類AI）、ETF、高配息（含貨櫃等傳產）、光通訊CPO、下一世代（CoWoS到CoPoS、PQC與QKD資安、生技）、Data Center算力架構。"
+          ],
+          "tickers": [
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "外資今年賣超2.5兆元、約120萬張，持股由73%降到67%，主持人認為那是左手放空期貨、右手賣現貨的套利操作，並非看空台積電。",
+              "stance_basis": "unclear",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "CoreWeave",
+              "code": "CRWV",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "被列為NeoCloud三家「金絲雀」之一，屬AI三層結構最外層的最危險一層，來賓要投資人以它的股價與信用利差作為2027年AI泡沫的溫度計。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Nebius",
+              "code": "NBIS",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "同屬NeoCloud「金絲雀」名單，被歸為AI投資裡最外層、最危險的區塊，列為觀察違約或局部泡沫的指標。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "IREN",
+              "code": "IREN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "同樣被點名為NeoCloud「金絲雀」之一，屬最危險的最外層，是2027年觀察AI信用風險的溫度計。",
+              "stance_basis": "investment_view",
+              "direction_evidence": {
+                "version": 1,
+                "status": "unverified",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人與來賓認為2027年台股會是牛熊同體、上下一萬點的震盪年，以4萬點出發、3萬點不破就有機會再挑戰5萬；基本面獲利、資金與景氣偏正面，但屬於選股不選市的一年。",
+          "action_view": "操作上建議4萬點以下以被動式ETF為主、4.2萬點以上轉主動式ETF，把自己當成FOF，被動ETF、主動ETF、特色型基金與個股各配一檔；並強調不可開槓桿，選股不選市。",
+          "notable_quote": "我們經歷了戴維斯雙擊,也經歷了戴維斯雙殺。那現在新的一年,展開了2027年,他基本上應該是牛熊同體,那牛熊同體就變成戴維斯雙擊跟雙殺會同時在一起。",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我們經歷了戴維斯雙擊,也經歷了戴維斯雙殺。那現在新的一年,展開了2027年,他基本上應該是牛熊同體,那牛熊同體就變成戴維斯雙擊跟雙殺會同時在一起。"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "non_investment": 0,
+            "unverified": 4,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "c6d8b9ce-add7-42cc-9b07-0fe09f671096",
         "title": "【下班經濟學_股票】39歲才開戶，只花4年財富自由！V大年領股利200萬：全靠這招「一魚三吃」獲利術！ft. V大",

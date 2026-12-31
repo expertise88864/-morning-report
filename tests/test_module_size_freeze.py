@@ -271,7 +271,7 @@ MODULE_CEILINGS = {
     "tennis_market_context.py": 85,  # dated final/market identity; no network or state
     "source_text.py": 65,
     "journal_selection.py": 55,
-    "derm_papers.py": 200,   # 列過的不再列、整週排序、綜合期刊與歐洲藥品安全通知(2026-12-31 使用者同意)
+    "derm_papers.py": 214,   # 第三期不等於隨機、壞的一筆不影響別本(2026-12-31 使用者同意修);前值 200; 列過的不再列、整週排序、綜合期刊與歐洲藥品安全通知(2026-12-31 使用者同意)
     "net_retry.py": 25,   # 期交所逾時同日再試(2026-11-28)
     "target_price.py": 45,   # 證據核對的目標價位置(2026-11-27,外審 PR #70)
     "evidence_autocite.py": 128,   # 國際事件看標題、整條沒附編號的個股(2026-12-26 實信);前值 100;引用錯新聞時補上正確來源(2026-12-19 實信,使用者選定;含主體只認開頭、出錯只影響該條;外審 PR #86:數字代號寫法、量詞要相同、重新核對時補上的數量帶量詞)

@@ -84,7 +84,7 @@ def test_the_sent_mail_keeps_every_word_and_link():
     plain = bb.plain_headings(_mail())
     sent = polish.display_pass(_mail())
     assert "<style" not in sent and "class=" not in sent
-    bare = lambda page: re.sub(r"[-−()（）%]", "", _words(page))   # noqa: E731  單位移到表頭、負號加寬、夜盤移進表格
+    bare = lambda page: re.sub(r"[-−()（）%、]", "", _words(page))   # noqa: E731  單位移到表頭、負號加寬、夜盤移進表格、開頭的目錄改排成段號
     left = list(bare(sent))
     missing = [c for c in bare(plain) if c not in left or left.remove(c)]
     assert not missing

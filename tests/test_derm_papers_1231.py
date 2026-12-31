@@ -88,7 +88,7 @@ def test_an_error_answer_is_a_missing_journal_not_an_empty_week(tmp_path, answer
 def test_a_summary_of_trials_is_not_called_a_trial(title):
     assert d._rank({"title": title}) == (2, "統合分析")
     assert d._rank({"title": "Phase 3 trials of drug A", "pubtype": ["Meta-Analysis"]})[1] == "統合分析"
-    assert d._rank({"title": "Drug A: a phase 3 trial"})[1] == "隨機試驗"
+    assert d._rank({"title": "Drug A: a phase 3 trial"}) == (1, "第三期試驗")
 
 
 def test_the_whole_week_is_ranked_and_reasons_are_said(tmp_path):
@@ -114,7 +114,7 @@ def test_big_journals_have_their_own_place_and_nejm_puts_skin_first(tmp_path):
     got = d.collect(get, [("NEJM", "N Engl J Med")], 1, tmp_path, NOW)
     assert [(a["journal"], a["pmid"]) for a in got] == [(d.WIDER, "3"), ("NEJM", "2")]
     shown = mr._render_journals_html(got, html)
-    assert "隨機試驗｜Amlitelimab" in shown and "（Lancet）" in shown
+    assert "第三期試驗｜Amlitelimab" in shown and "（Lancet）" in shown
 
 
 def test_missing_sources_and_untranslated_titles_are_said(tmp_path):
@@ -165,3 +165,45 @@ def test_the_phone_layout_keeps_everything(tmp_path):
     assert d.listed_before(tmp_path, NOW) == set()
     sent(tmp_path, "2026-08-12", out)       # 收件人看到的那一份,下次讀得回來
     assert d.listed_before(tmp_path, NOW) == {"1", "2", LITFULO["dhpc_url"]}
+
+
+@pytest.mark.parametrize(("title", "types", "said"), [
+    ("A single-arm, open-label phase 3 trial of drug A", ["Clinical Trial, Phase III"], "第三期試驗"),
+    ("Drug A in psoriasis", ["Clinical Trial, Phase III"], "第三期試驗"),
+    ("Drug A in psoriasis: a phase III trial", ["Randomized Controlled Trial", "Clinical Trial, Phase III"], "隨機試驗"),
+    ("Drug A in psoriasis: a randomised phase 3 trial", [], "隨機試驗"),
+    ("Drug A for acne: a double-blind, placebo-controlled study", [], "臨床試驗"),
+    ("Drug A for acne: a non-randomized phase 3 trial", [], "第三期試驗"),
+])
+def test_only_random_assignment_is_called_randomized(title, types, said):
+    assert d._rank({"title": title, "pubtype": types}) == (1, said)
+    assert d._rank({"title": "Drug A for acne: a non-randomized study"}) == (1, "")      # 排序和以前一樣,只是不標「隨機」
+    assert d._rank({"title": "x", "pubtype": 5})[1] == ""
+
+
+def test_one_malformed_record_does_not_lose_the_other_journals(tmp_path, capsys):
+    records = {"1": {"title": "Psoriasis: a phase 3 trial", "source": "Lancet"}, "2": "壞掉", "3": None, "4": {"title": "Study", "pubtype": "Journal Article"}}
+    get = pubmed({"dermatitis": ["1", "2", "3"], "Br J": ["2", "4"], "N Engl J Med": []}, records)
+    got = d.collect(get, [("BJD", "Br J Dermatol"), ("NEJM", "N Engl J Med")], 2, tmp_path, NOW)
+    assert [(a["journal"], a["pmid"]) for a in got] == [("BJD", "4"), (d.WIDER, "1")] and d.FAILED == []
+    assert "有 2 篇的資料格式不對或沒有標題" in capsys.readouterr().err
+
+
+def test_a_failure_while_ranking_the_big_journals_stays_there(tmp_path, monkeypatch):
+    records = {"1": {"title": "Psoriasis", "source": "Lancet"}, "4": {"title": "Study"}}
+    real = d._best
+    monkeypatch.setattr(d, "_best", lambda ids, rec, name, *a: 1 / 0 if name == d.WIDER else real(ids, rec, name, *a))
+    got = d.collect(pubmed({"dermatitis": ["1"], "Br J": ["4"]}, records), [("BJD", "Br J Dermatol"), ("NEJM", "N Engl J Med")], 2, tmp_path, NOW)
+    assert [a["pmid"] for a in got] == ["4"] and d.FAILED == [d.WIDER]
+
+
+def test_a_malformed_notice_does_not_hide_the_good_one(tmp_path):
+    assert d.safety_notices(lambda *a, **k: Answer({"data": ["壞的", LITFULO]}), tmp_path, NOW)
+
+
+@pytest.mark.parametrize("title", [["bad"], "   ", "", None, 5, {"a": 1}])
+def test_a_record_without_a_real_title_is_skipped(tmp_path, title):
+    get = pubmed({"Br J": ["1", "2"]}, {"1": {"title": title}, "2": {"title": "Study"}})
+    assert [a["pmid"] for a in d.collect(get, [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False)] == ["2"] and d.FAILED == []
+    get = pubmed({"Br J": ["1"]}, {"1": {"title": title}})
+    assert d.collect(get, [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False) == [] and d.FAILED == ["BJD"]

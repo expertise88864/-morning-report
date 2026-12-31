@@ -73,7 +73,7 @@ def test_the_index_and_the_headings_share_the_same_numbers():
     said = _text(dump(cell))
     assert "共 2 段，標題旁有段號，挑想看的讀：1 世界大事 8 則 2 預測市場觀點" in said
     assert "第 1 段・8 則・約 3 分" in said and "第 2 段" in said
-    assert said.rstrip().endswith("例如「4-1 寫錯」。") and "今天的晨報到這裡，2 段都在。" in said
+    assert said.rstrip().endswith("今天的晨報到這裡，2 段都在。") and "回信" not in said       # 12/31 使用者:不用請讀者回信
 
 
 def test_numbers_are_left_out_when_the_index_does_not_match(capsys):

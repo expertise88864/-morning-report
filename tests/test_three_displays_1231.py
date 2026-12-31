@@ -291,7 +291,7 @@ def test_outside_estimates_beside_the_outlook_are_never_taken(source, article):
     assert not read("1,400") and read("1,450")
 
 
-_PRAISE = ["財測亮眼", "Q4 財測亮眼", "下季財測優於預期", "展望樂觀", "第四季展望強勁", "公司預計成長強勁", "指引上修", "給出強勁財測"]
+_PRAISE = ["財測亮眼", "Q4 財測亮眼", "下季財測優於預期", "展望樂觀", "第四季展望強勁", "公司預計成長強勁", "指引上修", "給出強勁財測", "公布財測", "發布下一季指引"]
 
 
 @pytest.mark.parametrize("praise", _PRAISE)
@@ -310,6 +310,7 @@ def test_english_mentions_of_guidance_do_not_vouch_for_results(article):
 
 
 @pytest.mark.parametrize("article", [
+    "輝達公布財測，下一季營收為 1,450 億美元。", "輝達給出強勁財測，下季營收 1,450 億美元。", "Nvidia issued guidance, next quarter revenue of $145 billion.",
     "輝達預估，下一季營收 1,450 億美元。", "輝達展望第一季，營收約 1,450 億美元。", "輝達第一季財測：營收 1,450 億美元。", "輝達給出 1,450 億美元的營收財測。",
     "輝達第三季營收 1,158 億美元，下季營收財測 1,450 億美元。", "輝達預計第一季毛利率 73%，營收 1,450 億美元。", "輝達下一季營收估 1,450 億美元。",
     "Nvidia forecast first-quarter revenue of $145 billion.", "Nvidia said $145 billion in revenue is expected next quarter."])

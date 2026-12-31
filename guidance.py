@@ -223,6 +223,9 @@ _QUARTER = re.compile(r"第[一二三四1-4]\s*季|(?<![A-Za-z])Q[1-4]|[1-4]Q|[�
 _BREAK = re.compile(r"[，,、：:]|(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff]|Q[1-4])|\b(?:and|while|as|after|but)\b", re.I)
 #: 緊接著逗號也還是在講這個數字:「輝達預估，下一季…」「展望第一季，營收…」
 _HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望(?:第.季|下一?季|明年|今年|20\d\d\s*年)[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
+#: 「公布財測，下一季營收為…」:有發布的動作,而且後面寫明是還沒到的那一期
+_ISSUED = re.compile(r"(?:公布|公佈|發布|發佈|發表|釋出|提供|給出|開出|issu\w+|gave|giv\w+|provid\w+|releas\w+)[^，,\d]{0,10}(?:財測|指引|展望|guidance|outlook|forecast)\s*$", re.I)
+_COMING = re.compile(r"下一?季|明年|將|可望|next (?:quarter|year)|will be", re.I)
 _CALLED = re.compile(r"\s*(?:的\s*(?:營收|毛利率|資本支出)?\s*(?:財測|展望|指引|目標)|(?:in |of )?[A-Za-z -]{0,24}?\b(?:is|are) (?:expected|forecast|projected))", re.I)
 
 
@@ -244,6 +247,8 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
         again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
         return not again and not _QUARTER.search(own)
     breaks = list(_BREAK.finditer(part, word.end()))
+    if len(breaks) == 1 and _ISSUED.search(part[:breaks[0].start()]) and _COMING.search(part, breaks[0].end()):
+        return True
     if breaks:
         colon = breaks[0][0] in "：:"
         return len(breaks) == 1 and bool(_HANDS_OVER.search(part[:breaks[0].start()])) and (

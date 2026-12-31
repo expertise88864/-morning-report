@@ -219,20 +219,37 @@ def _outlook(text: str) -> bool:
 _QUARTER = re.compile(r"第[一二三四1-4]\s*季|(?<![A-Za-z])Q[1-4]|[1-4]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
 
 
+#: 小句界線;中文字之間、季別前面的空白也算(新聞標題常用空白斷句)
+_BREAK = re.compile(r"[，,、：:]|(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff]|Q[1-4])|\b(?:and|while|as|after|but)\b", re.I)
+#: 緊接著逗號也還是在講這個數字:「輝達預估，下一季…」「展望第一季，營收…」
+_HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望(?:第.季|下一?季|明年|今年|20\d\d\s*年)[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
+_CALLED = re.compile(r"\s*(?:的\s*(?:營收|毛利率|資本支出)?\s*(?:財測|展望|指引|目標)|(?:in |of )?[A-Za-z -]{0,24}?\b(?:is|are) (?:expected|forecast|projected))", re.I)
+
+
 def _looks_ahead(before: str, tail: str, metric: str) -> bool:
-    """這個數字是展望。前面的「預計」後面已經接過別的數字時,只能再帶到別的指標,不能帶到自己寫了季別、或重講同一指標的(那是實績)。"""
-    if _outlook(tail):
+    """這個數字是公司的展望:展望用語要直接帶出它。「財測亮眼，營收 1,158 億」只是附近有「財測」兩個字,不算。
+
+    「預計」後面已經接過別的數字時,可以再帶到別的指標,不能帶到自己寫了季別、或重講同一指標的(那是實績)。
+    """
+    if _CALLED.match(tail):
         return True
     part = _NOT_AHEAD.sub("", re.split(r"[；;]", before)[-1])
     said = list(_AHEAD.finditer(part))
     if not said:
         return False
-    figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= said[-1].end()]
-    if not figures:
-        return True
-    own, earlier = part[figures[-1]:], part[:figures[-1]]
-    again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
-    return not again and not _QUARTER.search(own)
+    word = said[-1]
+    figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= word.end()]
+    if figures:
+        own, earlier = part[figures[-1]:], part[:figures[-1]]
+        again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
+        return not again and not _QUARTER.search(own)
+    breaks = list(_BREAK.finditer(part, word.end()))
+    if breaks:
+        colon = breaks[0][0] in "：:"
+        return len(breaks) == 1 and bool(_HANDS_OVER.search(part[:breaks[0].start()])) and (
+            colon or not re.fullmatch(r"財測|指引|guidance|outlook", word[0], re.I))
+    # 「財測亮眼 Q3 營收…」「財測創高第三季營收…」:名詞後面另起一季,講的是別的事
+    return not (re.fullmatch(r"財測|指引|目標|guidance|outlook", word[0], re.I) and _QUARTER.search(part, word.end()))
 
 
 def _years(text: str, this_year: int) -> list[int]:

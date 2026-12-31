@@ -289,3 +289,29 @@ def test_reported_results_beside_an_outlook_are_never_taken_as_the_outlook(artic
 def test_outside_estimates_beside_the_outlook_are_never_taken(source, article):
     read = lambda figure: bool(g.verify(f"- 財測｜輝達｜下一季營收｜{figure} 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article.format(source)}}.get, 2027))  # noqa: E731
     assert not read("1,400") and read("1,450")
+
+
+_PRAISE = ["財測亮眼", "Q4 財測亮眼", "下季財測優於預期", "展望樂觀", "第四季展望強勁", "公司預計成長強勁", "指引上修", "給出強勁財測"]
+
+
+@pytest.mark.parametrize("praise", _PRAISE)
+@pytest.mark.parametrize("sep", [" ", "，", "、", "；", "！", "，而"])
+def test_a_figure_beside_a_bare_mention_of_guidance_is_not_the_guidance(praise, sep):
+    for past in ("Q3 營收 1,158 億美元", "營收 1,158 億美元", "第三季營收達 1,158 億美元"):
+        for article in (f"輝達 {past}{sep}{praise}", f"輝達{praise}{sep}{past}"):
+            assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": article, "fulltext": article + "。"}}.get, 2027), article
+
+
+@pytest.mark.parametrize("article", [
+    "Nvidia posts $115.8 billion in revenue and strong Q4 outlook.", "Nvidia outlook impresses as third-quarter revenue hits $115.8 billion.",
+    "Nvidia's strong guidance lifts shares, revenue $115.8 billion.", "Nvidia revenue of $115.8 billion, fourth-quarter forecast tops estimates."])
+def test_english_mentions_of_guidance_do_not_vouch_for_results(article):
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "Nvidia", "fulltext": article}}.get, 2027)
+
+
+@pytest.mark.parametrize("article", [
+    "輝達預估，下一季營收 1,450 億美元。", "輝達展望第一季，營收約 1,450 億美元。", "輝達第一季財測：營收 1,450 億美元。", "輝達給出 1,450 億美元的營收財測。",
+    "輝達第三季營收 1,158 億美元，下季營收財測 1,450 億美元。", "輝達預計第一季毛利率 73%，營收 1,450 億美元。", "輝達下一季營收估 1,450 億美元。",
+    "Nvidia forecast first-quarter revenue of $145 billion.", "Nvidia said $145 billion in revenue is expected next quarter."])
+def test_common_ways_of_giving_guidance_are_recognised(article):
+    assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)

@@ -9,6 +9,7 @@ import html as _html
 import re
 import sys
 import time
+import zlib
 from pathlib import Path
 
 from journal_selection import articles
@@ -29,7 +30,7 @@ _KINDS = (
     ("指引", {"practice guideline", "guideline", "consensus development conference"},
      r"\bguidelines?\b|\bconsensus\b|\bposition (?:paper|statement)\b"),
     ("隨機試驗", {"randomized controlled trial", "clinical trial, phase iii"},
-     r"^(?!.*\b(?:meta-analys|systematic review)).*\brandomi[sz]ed\b|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
+     r"\brandomi[sz]ed\b|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
     ("統合分析", {"meta-analysis", "systematic review", "network meta-analysis"}, r"\bmeta-analys[ei]s\b|\bsystematic review\b"),
     ("", set(), r"\bcohort\b|\bregistry\b|\bpopulation-based\b|\bnationwide\b|\bmulti-?cent(?:er|re)\b"),
 )
@@ -41,7 +42,10 @@ def _rank(item: dict) -> tuple:
     title = str(item.get("title") or "")
     if types & {"editorial", "letter", "news", "biography", "historical article"}:
         return len(_KINDS) + 2, ""
+    pooled = types & _KINDS[2][1] or re.search(_KINDS[2][2], title, re.I)     # 整理很多試驗的,不是一個試驗
     for n, (said, kinds, words) in enumerate(_KINDS):
+        if n == 1 and pooled:
+            continue
         if types & kinds or re.search(words, title, re.I):
             return n, said
     return len(_KINDS) + ("case reports" in types), ""
@@ -56,7 +60,7 @@ def listed_before(emails: Path, now: dt.datetime, days: int = 35) -> set:
             continue
         try:
             text = gzip.decompress(path.read_bytes()).decode("utf-8", "replace")
-        except (OSError, EOFError, ValueError) as e:
+        except (OSError, EOFError, ValueError, zlib.error) as e:
             print(f"[journals] {path.name} 讀不動,那天列過的可能再出現: {type(e).__name__}", file=sys.stderr)
             continue
         seen.update(re.findall(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", text))
@@ -64,17 +68,31 @@ def listed_before(emails: Path, now: dt.datetime, days: int = 35) -> set:
     return seen
 
 
+def _part(answer, key: str, kind: type):
+    """回應裡要的那一段。網站回錯誤(429、5xx,或內容不是資料)要算沒抓到,不能當成「沒有文章」。"""
+    if getattr(answer, "status_code", 200) >= 400:
+        raise RuntimeError(f"HTTP {answer.status_code}")
+    got = answer.json().get(key)
+    if not isinstance(got, kind):
+        raise ValueError(f"沒有 {key}")
+    return got
+
+
 def _week(get, term: str) -> tuple:
     """近 7 天進 PubMed 的全部文章:(編號由新到舊, 摘要資料)。"""
-    found = get(_EUTILS + "esearch.fcgi", params={"db": "pubmed", "term": term, "reldate": "7", "datetype": "edat",
-                                                  "retmode": "json", "retmax": "200"}, timeout=20).json().get("esearchresult", {})
-    ids = found.get("idlist", [])
+    found = _part(get(_EUTILS + "esearch.fcgi", params={"db": "pubmed", "term": term, "reldate": "7", "datetype": "edat",
+                                                  "retmode": "json", "retmax": "200"}, timeout=20),
+                  "esearchresult", dict)
+    ids = found["idlist"]
     if str(found.get("count") or "0").isdigit() and int(found.get("count") or 0) > len(ids):
         print(f"[journals] {term[:40]} 本週 {found['count']} 篇,只看最新 {len(ids)} 篇", file=sys.stderr)
     if not ids:
         return [], {}
     got = get(_EUTILS + "esummary.fcgi", params={"db": "pubmed", "id": ",".join(ids), "retmode": "json"}, timeout=20)
-    return ids, got.json().get("result", {})
+    records = _part(got, "result", dict)
+    if not any((records.get(pid) or {}).get("title") for pid in ids):
+        raise ValueError("沒有標題")
+    return ids, records
 
 
 def _best(ids: list, records: dict, name: str, limit: int, seen: set, first: set = frozenset()) -> list:
@@ -148,7 +166,7 @@ def safety_notices(get, emails: Path, now: dt.datetime, days: int = 30) -> list:
     """近 30 天新發布、還沒列過的皮膚科用藥安全通知。只是缺貨的不算。放進 `NOTICES` 也回傳。"""
     NOTICES.clear()
     try:
-        rows = get(_EMA, timeout=30).json().get("data") or []
+        rows = _part(get(_EMA, timeout=30), "data", list)
         seen = listed_before(emails, now)
         for row in rows:
             what = [t for t in str(row.get("dhpc_type") or "").split(";") if t and t != "Medicine shortage"]
@@ -174,7 +192,7 @@ def notices_html() -> str:
     lines = "".join(
         f"<p style='margin:4px 0;font-size:16px;line-height:1.6;'>歐洲藥品管理局 {one['day'].month}/{one['day'].day} 發布皮膚科用藥安全通知："
         f"<a href='{_html.escape(one['url'], quote=True)}'>{_html.escape(one['name'])}</a>"
-        + (f"（{_html.escape(one['drug'].replace(';', '、'))}）" if one["drug"].casefold() != one["name"].casefold() else "")
+        + (f"（{_html.escape(one['drug'].replace(';', '、'))}）" if one["drug"] and one["drug"].casefold() != one["name"].casefold() else "")
         + (f"，{one['what']}" if one["what"] else "") + "。</p>"
         for one in NOTICES)
     return lines and f"<div style='margin:12px 0;'>{lines}<p style='margin:4px 0;font-size:14px;color:#64748b;'>這是歐洲的規定，台灣請以仿單為準。資料來源：EMA</p></div>"

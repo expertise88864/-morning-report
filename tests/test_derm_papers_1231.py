@@ -66,6 +66,29 @@ def test_a_broken_archive_only_loses_that_day(tmp_path, capsys):
     sent(tmp_path, "2026-08-10", "https://pubmed.ncbi.nlm.nih.gov/12/")
     assert d.listed_before(tmp_path, NOW) == {"12"}
     assert "2026-08-11" in capsys.readouterr().err
+    whole = gzip.compress(b"https://pubmed.ncbi.nlm.nih.gov/13/" * 20)
+    (tmp_path / "2026-08-11.html.gz").write_bytes(whole[:10] + b"\xff" * 20 + whole[30:])      # 檔頭對、內容壞(zlib.error)
+    assert d.listed_before(tmp_path, NOW) == {"12"}
+
+
+@pytest.mark.parametrize("answer", [
+    Answer({"error": "API rate limit exceeded"}), Answer({"esearchresult": {"ERROR": "backend failed"}}),
+    Answer({"esearchresult": {"idlist": ["1"]}, "result": {"1": {"error": "cannot get document summary"}}}),
+    Answer({"esearchresult": {"idlist": ["1"]}}), type("Busy", (Answer,), {"status_code": 429})({"esearchresult": {"idlist": []}}),
+])
+def test_an_error_answer_is_a_missing_journal_not_an_empty_week(tmp_path, answer):
+    assert d.collect(lambda *a, **k: answer, [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False) == []
+    assert d.FAILED == ["BJD"]
+    d.FAILED.clear()
+    assert d.collect(pubmed({}, {}), [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False) == [] and d.FAILED == []
+
+
+@pytest.mark.parametrize("title", ["Biologics in phase 3 trials: a systematic review", "Placebo-controlled trials: a network meta-analysis",
+                                   "Double-blind studies of drug A: systematic review and meta-analysis"])
+def test_a_summary_of_trials_is_not_called_a_trial(title):
+    assert d._rank({"title": title}) == (2, "統合分析")
+    assert d._rank({"title": "Phase 3 trials of drug A", "pubtype": ["Meta-Analysis"]})[1] == "統合分析"
+    assert d._rank({"title": "Drug A: a phase 3 trial"})[1] == "隨機試驗"
 
 
 def test_the_whole_week_is_ranked_and_reasons_are_said(tmp_path):
@@ -124,6 +147,8 @@ def test_a_notice_is_shown_once_and_never_blocks_the_mail(tmp_path):
     d.safety_notices(get, tmp_path, NOW)
     said = d.notices_html()
     assert "8/10" in said and "Litfulo" in said and "不良反應、限制適應症" in said and "台灣請以仿單為準" in said
+    d.safety_notices(lambda *a, **k: Answer({"data": [LITFULO | {"active_substances": "", "atc_code_human": "D11AH"}]}), tmp_path, NOW)
+    assert "Litfulo" in d.notices_html() and "（）" not in d.notices_html()
     sent(tmp_path, "2026-08-11", "<a href=https://www.ema.europa.eu/en/medicines/dhpc/litfulo>Litfulo</a>")
     assert d.safety_notices(get, tmp_path, NOW) == [] and d.notices_html() == ""
     assert d.safety_notices(lambda *a, **k: 1 / 0, tmp_path, NOW) == []

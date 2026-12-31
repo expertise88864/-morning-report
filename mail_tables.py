@@ -264,7 +264,7 @@ def polymarket(blocks: list) -> list:
     return blocks
 
 
-_RECORD = re.compile(r"五檔成績(（.*?）)：(.*?)共 (\d+) 個交易日，開盤買進、當天收盤賣出，平均(輸|贏)大盤 ([\d.]+%)，只有 (\d+%) 的日子贏。(.*?)。(這份名單.*)$", re.S)
+_RECORD = re.compile(r"五檔成績(（.*?）)：(.*?)共 (\d+) 個交易日，開盤買進、當天收盤賣出，平均(輸|贏)大盤 ([\d.]+%)，(?:只有 )?(\d+%) 的日子贏。(.*?)。(這份名單.*)$", re.S)
 _HELD = re.compile(r"持有 (\d+) 日平均(輸|贏)大盤 ([\d.]+%)（(\d+) 期，(\d+%) 贏）")
 
 
@@ -282,7 +282,8 @@ def ranking(blocks: list) -> list:
                 stock, price, change, who = row.tags()
                 code = stock.all("b")[0].text()
                 by = {x[:2]: x[2:] for x in _lines(who)}
-                rows.append(_tr([_left(f"<b>{code}</b> {stock.text().strip()[len(code):].strip()}"), _td(price.text()), _td(f"<b>{change.text()}</b>", _tone(change.text())),
+                name, *why = [x.strip() for x in _lines(stock) if x.strip()]
+                rows.append(_tr([_left(f"<b>{code}</b> {name[len(code):].strip()}{_small(''.join(why).replace('、', '<br>'))}"), _td(price.text()), _td(f"<b>{change.text()}</b>", _tone(change.text())),
                                  *(_td(by.get(w, "–")) for w in ("外資", "投信"))]))
             out.append(_table([("個股", "32%", "left"), ("昨收", "18%", "right"), ("漲跌", "18%", "right"), ("外資", "16%", "right"), ("投信", "16%", "right")], rows))
         elif block.name == "div" and (m := _RECORD.match(text)):
@@ -422,7 +423,7 @@ PARTS = {
     "接下來的日子": (dates, "", True),
     "市場數字": (market, "", False),
     "預測市場": (polymarket, "括號代表 (↓↑0)", True),
-    "台股波段": (ranking, "vs強勢轉弱/只有的日子共個交易：（）", False),
+    "台股關注": (ranking, "vs強勢轉弱/只有的日子共個交易：（）", False),
     "體育": (sports, "@：()賭盤", False),
     "市場已經押多少": (priced, "什麼才：", False),
 }

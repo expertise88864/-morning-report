@@ -76,6 +76,17 @@ def _health_block() -> str:
         return f"## 來源健康(30 天)\n\n> 讀取失敗:{e}\n\n"
 
 
+def _registry_block() -> str:
+    """登記過的前瞻選股實驗走到第幾天;讀不到就說讀不到,歷史完整性錯誤照舊往外拋。"""
+    try:
+        import selection_registry
+        return selection_registry.current()
+    except HistoryIntegrityError:
+        raise
+    except Exception as e:
+        return f"## 前瞻選股實驗\n\n> 讀取失敗:{type(e).__name__}: {e}\n\n"
+
+
 def main() -> None:
     month = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().strftime("%Y-%m")
     ic = _run("bt_factor_ic")
@@ -90,6 +101,7 @@ def main() -> None:
         "> 任何計分權重變更仍須:IC 顯著(|t|>2、方向正確)+ bt_top5 複驗 + 使用者同意。\n\n"
         + readiness
         + _health_block()
+        + _registry_block()
         + f"## bt_factor_ic(各因子前瞻 IC)\n```\n{ic}\n```\n\n"
         f"## bt_radar_score(計分方案分位數超額)\n```\n{rs}\n```\n",
         encoding="utf-8",

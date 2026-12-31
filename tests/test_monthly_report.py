@@ -50,3 +50,11 @@ def test_d1_readiness_no_20day_section_is_not_ready():
     )
     r = mrpt.d1_readiness(ic)
     assert "尚未就緒" in r and "樣本已足" not in r
+
+
+def test_the_registered_experiment_is_reported_and_a_failure_is_said(monkeypatch):
+    import selection_registry
+    monkeypatch.setattr(selection_registry, "current", lambda: "## 前瞻選股實驗\n\n- 第 3／250 天\n\n")
+    assert "第 3／250 天" in mrpt._registry_block()
+    monkeypatch.setattr(selection_registry, "current", lambda: 1 / 0)
+    assert "讀取失敗:ZeroDivisionError" in mrpt._registry_block()

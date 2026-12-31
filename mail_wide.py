@@ -136,7 +136,7 @@ def _section(name: str, b: list) -> list:
     if name.startswith("預測市場"):
         t = [i for i, x in enumerate(b) if x.name == "table"]
         return row(b[:t[1]], b[t[1]:]) if len(t) > 1 else text(b)
-    if name.startswith("台股波段"):
+    if name.startswith("台股關注"):
         lead, g = by_head(b)
         return lead + row(g[0], sum(g[1:], [])) if len(g) > 1 else text(b)
     if name.startswith("體育"):
@@ -196,7 +196,7 @@ def _slim(cell: Node) -> None:
 
 
 #: 放不下時先保留誰:每天一定看的在前。沒排到的段落維持今天的 680px 一欄
-FIRST = ("天氣", "先看這裡", "市場數字", "今天的判斷", "接下來的日子", "世界大事", "科技", "其他類股", "台灣", "台股波段", "預測市場", "體育", "在地", "醫學", "Podcast")
+FIRST = ("天氣", "先看這裡", "市場數字", "今天的判斷", "接下來的日子", "世界大事", "科技", "其他類股", "台灣", "台股關注", "預測市場", "體育", "在地", "醫學", "Podcast")
 LIMIT = 100_000
 
 

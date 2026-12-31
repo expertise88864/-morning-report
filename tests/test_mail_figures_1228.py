@@ -228,7 +228,7 @@ def test_no_odds_chart_when_history_is_short_or_does_not_match(odds):
 # ---------- 輪動、週日兩張 ----------
 
 def test_rotation_bars_follow_the_sector_moves():
-    body = ("<h2>台股波段觀察名單</h2><h4>近 5 日資金輪動</h4><div>各類股中位漲幅</div><table><tr><th>類股</th><th>5 日</th><th>檔數</th><th>占比</th></tr><tr><td colspan=4>▲ 比大盤強</td></tr>"
+    body = ("<h2>台股關注名單</h2><h4>近 5 日資金輪動</h4><div>各類股中位漲幅</div><table><tr><th>類股</th><th>5 日</th><th>檔數</th><th>占比</th></tr><tr><td colspan=4>▲ 比大盤強</td></tr>"
             "<tr><td><b>電子通路業</b></td><td><b>+12.0%</b></td><td>2/3</td><td>1.9%</td></tr><tr><td><b>半導體業</b></td><td><b>−6.0%</b></td><td>5/19</td><td>27.7%</td></tr></table>")
     page, shown, _ = _place(body, "rotation")
     assert shown and re.findall(r"width:(\d+)%;height:8px;background:(#\w+)", page) == [("100", "#c93a42"), ("50", "#1c7a4a")]

@@ -227,7 +227,7 @@ def drop_reported_earnings(events: list, news: list, today: dt.date) -> list:
 
 
 #: 分析段落之後的區塊(排名標題依分數有兩種;排名可能整段缺席):之後是行情、體育,不能拿來比對。
-_ANALYSIS_ENDS = ("台股波段觀察", "台股客觀關注", "近 5 日資金輪動", "個股排名", "Podcast 重點", "體育快訊", "在地快訊")
+_ANALYSIS_ENDS = ("台股關注名單", "台股波段觀察", "台股客觀關注", "近 5 日資金輪動", "個股排名", "Podcast 重點", "體育快訊", "在地快訊")
 
 
 def _without_tables(raw: str) -> str:

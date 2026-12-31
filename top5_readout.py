@@ -132,26 +132,97 @@ def _flow(stock: dict) -> str:
     return "<br>".join(bits) or "–"
 
 
+#: 段名。使用者 2026-12-31 同意改清楚:原本的「中長線・相對排名」像是有中長線選股能力。
+TITLE = "台股關注名單（值得看新聞的股票，不是選股結果）"
+
+
+def why(stock: dict) -> str:
+    """上榜理由:排名公式裡的營收、漲勢、每股盈餘,最多兩項;都不突出就寫法人連續買超。"""
+    grow, rise, eps = (_num(stock.get(k)) for k in ("rev_yoy_pct", "pct_5d", "eps_percentile"))
+    industry = str(stock.get("industry") or "")
+    bits = []
+    if grow is not None and grow >= 20 and industry != "17" and "金融" not in industry:
+        bits.append(f"營收年增 {grow:.0f}%")
+    if rise is not None and rise >= 3:
+        bits.append(f"5 日漲 {rise:.1f}%")
+    if eps is not None and eps >= 80:
+        bits.append("每股盈餘在前 100 大裡排前兩成")
+    if not bits:
+        bits = [f"{who}連 {int(days)} 天買超" for who, key in (("外資", "foreign_streak"), ("投信", "invest_streak"))
+                if (days := _num(stock.get(key)) or 0) >= 3]
+    return "、".join(bits[:2])
+
+
+def _name(stock: dict) -> str:
+    told = why(stock)
+    return (f"<b>{htmllib.escape(str(stock.get('code') or ''))}</b> {htmllib.escape(str(stock.get('name') or ''))}"
+            + (f'<div style="font-size:13px;color:#475569;">{told}</div>' if told else ""))
+
+
 def rows(stocks: list, institutional_missing: bool = False) -> str:
     """每檔一行(使用者 2026-12-24):重算 131 期看不出選股能力,不再逐檔列出十幾個數字。"""
-    body = [(f"<b>{htmllib.escape(str(s.get('code') or ''))}</b> {htmllib.escape(str(s.get('name') or ''))}",
+    body = [(_name(s),
              f"{close:,.0f}" if (close := _num(s.get("close"))) and close >= 1000 else f"{close:,.2f}" if close else "–",
              _cell(_num(s.get("day_pct")), False),
              "缺資料" if institutional_missing else _flow(s)) for s in stocks]
     return table(("個股", "昨收", "漲跌", "法人"), body, "40%")
 
 
-#: 開盤買進、當日收盤賣出的回測(2026-07-20~12-24,104 個交易日,前五檔等權對 09:01 加權;95% 區間 -0.75%~-0.13%)。
-_INTRADAY = "2026 年 7 月 20 日到 12 月 24 日共 104 個交易日，開盤買進、當天收盤賣出，平均輸大盤 0.45%，只有 38% 的日子贏"
+def _price(record: dict, code: str, field: str) -> Optional[float]:
+    return next((v for k in ("stocks", "label_prices")
+                 if (v := _num(((record.get(k) or {}).get(code) or {}).get(field)))), None)
+
+
+def _mean(values: list) -> float:
+    return sum(values) / len(values)
+
+
+def same_day(ledger: list, by_date: dict) -> dict:
+    """帳本每一期的兩段(都減掉大盤):前一天收盤到開盤、開盤到當天收盤。原本是寫死到 12/24 的一句話。"""
+    days = sorted(by_date)
+    day, night, when = [], [], []
+    for e in ledger:
+        if e.get("type") != "top5" or e.get("status") != "entered" or not _num(e.get("taiex_entry")):
+            continue
+        today, entry, start = by_date.get(e.get("target_session")), e.get("entry") or {}, float(e["taiex_entry"])
+        close = [_price(today or {}, c, "close") for c in entry]
+        if not entry or not all(close) or not _num(today.get("taiex_close")):
+            continue
+        day.append((_mean([b / a for a, b in zip(entry.values(), close)]) - today["taiex_close"] / start) * 100)
+        when.append(e["target_session"])
+        at = days.index(e["target_session"])
+        before = by_date[days[at - 1]] if at else {}
+        last = [_price(before, c, "close") for c in entry]
+        if all(last) and _num(before.get("taiex_close")):
+            night.append((_mean([b / a for a, b in zip(last, entry.values())]) - start / before["taiex_close"]) * 100)
+    if len(day) < 20 or len(night) < 20:
+        return {}
+    return {"day": {"mean": _mean(day), "win": sum(v > 0 for v in day) / len(day) * 100, "n": len(day),
+                    "since": min(when), "until": max(when)}, "night": {"mean": _mean(night)}}
+
+
+def _span(since: str, until: str) -> str:
+    (y, m, d), (y2, m2, d2) = (map(int, x.split("-")) for x in (since, until))
+    return f"{y} 年 {m} 月 {d} 日到 {f'{y2} 年 ' if y2 != y else ''}{m2} 月 {d2} 日"
 
 
 def track(stats: dict) -> str:
     """名單的成績,只寫全部期數(近 12 期一天就能從 +1.35% 變成 +0.34%)。2026-12-27 使用者同意直接寫會輸。"""
+    stats = stats or {}
+    day, night = stats.get("day") or {}, stats.get("night") or {}
+    said = known = ""
+    if day:
+        said = (f"{_span(day['since'], day['until'])}共 {day['n']} 個交易日，開盤買進、當天收盤賣出，平均{'贏' if day['mean'] >= 0 else '輸'}大盤 "
+                f"{abs(day['mean']):.2f}%，{'只有 ' if day['win'] < 50 else ''}{day['win']:.0f}% 的日子贏。")
+        if night and night["mean"] > 0 > day["mean"]:
+            known = (f"這五檔在開盤前平均已經比大盤多漲 {night['mean']:.2f}%，開盤到收盤反而少 {abs(day['mean']):.2f}%："
+                     "看到名單時，好消息多半已經在開盤價裡。")
     parts = []
-    for days, s in sorted((stats or {}).items(), key=lambda kv: int(kv[0])):
+    for days in ("5", "20"):
+        s = stats.get(days) or {}
         mean, wins = _num(s.get("mean_all_pct")), _num(s.get("win_rate_all"))
         if mean is not None and wins is not None and s.get("n_all"):
             parts.append(f"持有 {days} 日平均{'贏' if mean >= 0 else '輸'}大盤 {abs(mean):.2f}%（{s['n_all']} 期，{wins:.0f}% 贏）")
     return ('<div style="font-size:13px;line-height:1.6;color:#475569;margin:6px 0;">'
-            f"<b>五檔成績</b>（追蹤前五檔，不只上面列出的）：{_INTRADAY}。{'；'.join(parts)}{'。' if parts else ''}"
-            "這份名單是「今天哪些股票值得看新聞」，不是買進名單。</div>")
+            f"<b>五檔成績</b>（追蹤前五檔，不只上面列出的）：{said}{'；'.join(parts)}{'。' if parts else ''}"
+            f"這份名單是「今天哪些股票值得看新聞」，不是買進名單。{known}</div>")

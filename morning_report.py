@@ -17322,7 +17322,7 @@ def update_top5_ledger(model_history: list, top5: list[dict],
                         "mean_excess_pct": round(statistics.mean(ex), 2),
                         "win_rate": round(
                             sum(1 for v in ex if v > 0) / len(ex) * 100, 0)}
-    return {"stats": stats, "created": created}
+    return {"stats": stats | _t5r.same_day(ledger, by_date), "created": created}
 
 
 # ── Macro Vintage(2026-07-18 使用者核准)─────────────────────────────
@@ -17470,7 +17470,7 @@ def _render_macro_vintage_html(rows: list[dict]) -> str:
 #: 個股除權息當日的價格斷點會被當成下跌 —— 台股 7-8 月是除權息旺季,
 #: 一檔配息 4~5% 的個股會在窗口內憑空「跌」掉那一截。
 EXDIV_HISTORY_FILE = STATE_ROOT / "exdiv_history.json"
-_EXDIV_KEEP_DAYS = 400
+_EXDIV_KEEP_DAYS = 1830   # 五年:前瞻選股實驗要看 750 個交易日,而這兩份紀錄事後補不回來
 
 #: 公司行動史(暫停交易 → 復牌)。批#82(第七輪 P1-7)。
 #: 除權息只是公司行動的一種。**減資/合併/股票分割最危險**:它們不像終止上市
@@ -17482,7 +17482,7 @@ CORPORATE_ACTION_FILE = STATE_ROOT / "corporate_actions.json"
 #: 批#89:LLM 影子比較帳本(換模型的證據來源)。
 #: 端到端 profile 實驗的帳本。**價值全在跨日累積** —— 先前紀錄只寫進當日
 #: manifest,而 manifest 每天覆寫,於是十配對的門檻永遠不會被觸及。
-_CORPACT_KEEP_DAYS = 400
+_CORPACT_KEEP_DAYS = _EXDIV_KEEP_DAYS
 
 
 def fetch_taiex_total_return() -> Optional[float]:
@@ -21716,13 +21716,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         if top5:
             # 每檔一行(使用者 2026-12-24);排名明細、基本面與估值仍留在 state,不進信。render 只讀不抓。
             _watch_table = _t5r.rows(top5, "universe:institutional_missing" in _DEGRADED_STEPS)
-            top_score = max(_safe_number(item.get("ranking_score", item.get("attention_score")))
-                            for item in top5)
-            title_text = (
-                f"台股波段觀察名單 Top {len(top5)}（中長線・相對排名）"
-                if top_score < 60
-                else f"台股客觀關注排名 Top {len(top5)}（由高至低）"
-            )
             # 資金輪動:各類股近 5 日中位漲幅 vs 大盤 —— **一張完整的表**
             # (2026-09-04 使用者要清楚、詳細看到輪動狀況;先前只有前 4 強/後 2 弱
             # 的膠囊)。渲染在 render_utils,與當日類股熱度(全市場口徑)合成。
@@ -21756,7 +21749,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                 track_note = ('<div style="font-size:11px;color:#94a3b8;margin:4px 0;">'
                               '五檔策略帳本已啟動（非上方 Top3 成績），5/20 日超額成績累積中</div>')
             smart_money_heading_html = f"""
-        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:4px;">{title_text}</h2>"""
+        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:4px;">{_t5r.TITLE}</h2>"""
             smart_money_html = f"""
         <div style="font-size:13px;color:#475569;font-weight:700;margin:20px 0 4px;">個股排名（Top {len(top5)}）</div>
         {regime_note}

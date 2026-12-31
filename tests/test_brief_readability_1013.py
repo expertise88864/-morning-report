@@ -138,7 +138,7 @@ def test_sector_order_and_rotation_remains_trimmed_with_watchlist(monkeypatch):
         return mr.render_html(quotes, {"error": "fixture"}, {"error": "fixture"},
                               "## 分析\n保留", "2026-10-13", "每日報")
     result = render_email()
-    watchlist = BeautifulSoup(result, "html.parser").find('h2', string=lambda s: s and 'Top 1' in s)
+    watchlist = BeautifulSoup(result, "html.parser").find('h2', string=lambda s: s and '關注名單' in s)
     assert watchlist is not None
     # 使用者 2026-10-14:段首標題 → 類股熱度表 → 近 5 日資金輪動 → Top 名單(放最下面)
     assert (result.index(watchlist.get_text()) < result.index("類股熱度表")

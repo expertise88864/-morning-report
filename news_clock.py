@@ -35,16 +35,20 @@ COMPANIES = {"NVDA": ("輝達", "輝達|NVIDIA"), "GOOGL": ("Alphabet", "Alphabe
              "2330": ("台積電", "台積電|2330|TSMC")}
 _CHIPS = re.compile(r"晶片|半導體|記憶體|晶圓|台積電|輝達|AI|HBM|DRAM")
 #: 預告不是消息本身:「會議紀要週三揭曉」早兩天見報,不可算成紀要已經交易過
+#: 定期公布的東西,同一個標題下一期又來一次:(寫法, 往前看多久, 內文提到算不算)。隔期至少一週的看 5 天;每天都有的看一天,內文常順帶提到所以只看標題
+_EDITIONS = ((re.compile(r"三大法人|買超|賣超|買賣超|融資餘額|收盤|收漲|收跌|收黑|收紅|夜盤"), dt.timedelta(days=1), False),
+             (re.compile(r"初領|續領|失業金|庫存|房貸申請|CPI|PCE|PPI|PMI|GDP|物價指數|非農|失業率|就業報告|零售銷售|消費者?信心|工業生產|外銷訂單|進出口|景氣(?:燈號|對策)|月營收|財報|會議紀[要錄]|利率決議"),
+              dt.timedelta(days=5), True))
 _PREVIEW = re.compile(r"即將|將公[布佈]|將於|公[布佈]在即|揭曉|前瞻|倒數|本週|下週|預覽")
 
 
 def _sessions(days: list[str], first: dt.datetime, now: dt.datetime, us: bool) -> tuple[list[str], bool]:
     """(消息之後開盤而且已收盤的日子, 見報時是不是正在交易)。`days` 是有收盤價的日子,美股用美東日期。"""
-    zone, opens, closes = (_NEW_YORK, dt.time(9, 30), dt.time(16)) if us else (_TPE, dt.time(9), dt.time(13, 30))
+    zone, opens = (_NEW_YORK, dt.time(9, 30)) if us else (_TPE, dt.time(9))
     after, during = [], False
     for day in days:
         date = dt.date.fromisoformat(day)
-        start, end = (dt.datetime.combine(date, t, zone) for t in (opens, closes))
+        start, end = (dt.datetime.combine(date, t, zone) for t in (opens, us_market_session.closes_at(date) if us else dt.time(13, 30)))
         if start >= first and end <= now:
             after.append(day)
         during |= start < first < end
@@ -58,10 +62,16 @@ def _fresh(days: list[str], now: dt.datetime, us: bool, last: str) -> bool:
     if not us:
         return bool(last) and days[-1] >= last[:10]
     here = now.astimezone(_NEW_YORK)
-    day = here.date() - dt.timedelta(days=here.time() < dt.time(16))
-    while day.weekday() >= 5 or us_market_session._holiday(day):
-        day -= dt.timedelta(days=1)
-    return days[-1] >= day.isoformat()
+    day = here.date() - dt.timedelta(days=here.time() < us_market_session.closes_at(here.date()))
+    return days[-1] >= us_market_session.session_on_or_before(day).isoformat()
+
+
+def _whole(days: list[str], after: list[str], us: bool) -> list[str]:
+    """算漲跌要用到的日子(消息前一個收盤 + 之後每一天);美股中間缺了一天就回空清單。"""
+    used = days[days.index(after[0]) - 1:]
+    if us and any(us_market_session.session_on_or_before(dt.date.fromisoformat(b) - dt.timedelta(days=1)).isoformat() != a for a, b in zip(used, used[1:])):
+        return []
+    return used
 
 
 def _move(closes: list, after: list[str]) -> tuple[float, float]:
@@ -101,11 +111,14 @@ def line(first: dt.datetime, now: dt.datetime, history: dict, last_tw: str, titl
         if not after:
             parts.append(f"{market}在交易途中見報，還沒有完整交易過一天" if during else f"{market}還沒交易過")
             continue
+        used = _whole(days, after, us)
+        if not used:
+            continue
         total, times = _move(closes, after)
         sizes.append(_size(times))
         parts.append(f"{market}交易過 {len(after)} 天，{called}{'累計' if len(after) > 1 else ''} {total:+.1f}%")
         own = [(str(d)[:10], float(v)) for d, v in history.get(named) or [] if v and float(v) > 0] if (named != "2330") == us else []
-        if len(own) >= 40 and set(after) <= {d for d, _ in own}:
+        if len(own) >= 40 and set(used) <= {d for d, _ in own}:
             total, times = _move(own, after)
             company = f"同一段時間{COMPANIES[named][0]} {total:+.1f}%，{_size(times)}。"
     when = first.astimezone(_TPE)
@@ -138,17 +151,30 @@ def attach(items: list[dict], quotes: dict, now: dt.datetime) -> list[dict]:
     return prior_chapters.attach(out)
 
 
+def _same_edition(item: dict, excerpt: str, hits: list, now: dt.datetime) -> list:
+    """定期公布的數據:上一期的報導不是這則消息。只在內文提到、又有更早的報導時分不清是哪一期,就不寫。"""
+    for pattern, back, inside in _EDITIONS:
+        titled = pattern.search(item["title"])
+        if titled or inside and pattern.search(excerpt):
+            recent = [hit for hit in hits if now - hit[1] <= back]
+            return recent if titled or len(recent) == len(hits) else []
+    return hits
+
+
 def _lines(items: list[dict], quotes: dict, now: dt.datetime) -> list[str]:
     folder = quotes.get("NEWS_ARCHIVE")
     if not items or not folder:
         return [""] * len(items)
-    archive = [row for row in news_memory.load(Path(folder), now.isoformat(), _DAYS, on_unreadable=lambda *_: None)
+    lost: list[str] = []
+    archive = [row for row in news_memory.load(Path(folder), now.isoformat(), _DAYS, on_unreadable=prior_chapters.unreadable("消息時鐘", lost))
                if not _PREVIEW.search(str(row.get("title") or ""))]
     asked = [{"title": item["title"], "excerpt": dict(item["rows"]).get("發生什麼", "")} for item in items]
     index = prior_chapters.Index(archive, asked)
     out = []
     for at, item in enumerate(items):
-        found = index.nearest(at)
+        found = _same_edition(item, asked[at]["excerpt"], index.nearest(at), now)
+        if found and any(day <= f"{found[0][1].astimezone(_TPE):%Y-%m-%d}" for day in lost):
+            found = []                                       # 讀不到的那天可能有更早的報導,不能說「最早」
         chips = bool(_CHIPS.search(item["title"] + asked[at]["excerpt"]))
         out.append(line(found[0][1], now, quotes.get("MARKET_HISTORY") or {}, str(quotes.get("LAST_TRADING_SESSION") or ""), item["title"], chips, at)
                    if found else "")

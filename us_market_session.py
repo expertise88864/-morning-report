@@ -19,6 +19,8 @@ _HOLIDAYS = {
     2027: frozenset("01-01 01-18 02-15 03-26 05-31 06-18 07-05 09-06 11-25 12-24".split()),
     2028: frozenset("01-17 02-21 04-14 05-29 06-19 07-04 09-04 11-23 12-25".split()),
 }
+#: 美東 13:00 提早收盤的日子,同一個網頁(2027、2028 年 2026-12-31 核對過;2026 年是當時公告的)
+_EARLY = frozenset(("2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"))
 _WEEKDAYS = ("週一", "週二", "週三", "週四", "週五", "週六", "週日")
 _TPE = dt.timezone(dt.timedelta(hours=8))
 _REASON = re.compile(r"[a-z_]{1,40}")
@@ -37,6 +39,18 @@ def _date(value: object) -> dt.date | None:
 def _holiday(day: dt.date) -> bool:
     """美股這一天整天休市(不含週末與提早收盤)。"""
     return day.strftime("%m-%d") in _HOLIDAYS.get(day.year, ())
+
+
+def closes_at(day: dt.date) -> dt.time:
+    """美股這一天幾點收盤(美東)。"""
+    return dt.time(13) if day.isoformat() in _EARLY else dt.time(16)
+
+
+def session_on_or_before(day: dt.date) -> dt.date:
+    """這一天或之前最近的一個美股交易日。"""
+    while day.weekday() >= 5 or _holiday(day):
+        day -= dt.timedelta(days=1)
+    return day
 
 
 def _calendar(today: dt.date) -> tuple[dt.date, dt.date | None, bool]:

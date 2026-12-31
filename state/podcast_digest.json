@@ -954,6 +954,171 @@
     "name": "游庭皓的財經皓角",
     "episodes": [
       {
+        "guid": "tag:soundcloud,2010:tracks/2467557678",
+        "title": "2026/12/31(四)還是正報酬!美股四年牛市 2027AI 盛宴誰買單?台美同步陷入錢荒電荒?【早晨財經速解讀】",
+        "title_key": "20261231四還是正報酬美股四年牛市2027ai盛宴誰買單台美同步陷入錢荒電荒早晨財經速解讀",
+        "published": "Thu, 31 Dec 2026 01:07:48 +0000",
+        "processed_at": "2026-12-31T16:00:48Z",
+        "digest": {
+          "headline": "主持人估2027年最大挑戰是缺錢，流動性收緊壓抑AI與股市",
+          "brief": [
+            "主持人認為缺錢比缺電更關鍵，7年期美債標售投標倍數降至2.29倍、間接投標人占比創2021年來新低",
+            "5大CSP明年資本支出由1.4兆美元下修至1.2兆，Alphabet停回購、甲骨文發債，流動性壓力大",
+            "台灣銀行放款緊縮，10月放款增6,316億元、存款僅增987億元，房貸最快農曆年後才撥款"
+          ],
+          "summary_points": [
+            "主持人認為聯準會12月會議紀要非常鷹派：兩名官員曾考慮升息兩碼，且因AI投資需求強勁與生產力提升，部分官員上調中性利率，暗示緊縮未必已到頂、流動性收緊風險高。",
+            "主持人指出美國7年期公債標售得標殖利率4.985%、投標倍數降至2.29倍、間接投標人占比50%為2021年2月來新低，代表海外需求衰退比美國更快，財政端流動性將不如預期。",
+            "主持人指出五大CSP業者2027年資本支出預估已從1.4兆美元下修至1.2兆，Alphabet與Meta暫停回購、甲骨文為AI舉債，AI相關債務今年達6,580億美元，缺錢可能成為2027年最大挑戰，首波倒下的會是新興雲端廠商。",
+            "主持人認為美國缺電與缺水同步加劇：PJM電網容量價格暴漲76%，2029-30年容量拍賣價恐再漲20-30%；美國資料中心年耗電量已達63GW，100MW資料中心日耗水200萬公升，資源瓶頸將使半導體訂單被迫延後而非泡沫破滅。",
+            "主持人觀察台灣銀行流動性同樣緊俏：10月國銀放款月增6,316億元、存款僅增987億元，個人信貸新增人數降至7.15萬、較7月高峰少25.5%，部分銀行房貸最快農曆年後才撥款，他認為金管會收縮信貸有助市場降溫、防槓桿風險。"
+          ],
+          "tickers": [
+            {
+              "name": "Alphabet",
+              "code": "GOOGL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "Alphabet今年停止股票回購並罕見發行百年債，顯示內部資源耗盡、需靠外部融資，流動性壓力大。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Amazon",
+              "code": "AMZN",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "主持人指出亞馬遜今年獲利逾4,000億美元仍不足以支應明年1.2兆至1.4兆美元資本支出。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Microsoft",
+              "code": "MSFT",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "微軟屬大型雲端業者，AI資本支出上調但預估壓力大，資金排擠股票回購與市場流動性。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Meta",
+              "code": "META",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "Meta今年直接停止股票回購，公司債票面利差約7%，反映AI融資需求推升成本。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "Oracle",
+              "code": "ORCL",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "甲骨文為AI投資舉債數百億美元，10年期債券票面利率達8%，信用利差明顯偏高。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "NVIDIA",
+              "code": "NVDA",
+              "market": "US",
+              "direction": "unknown",
+              "reason": "輝達今年股價下跌30%，客戶高度集中於大型CSP，若CSP資本支出收縮或軟銀停止投錢，估值回調壓力大。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "若大型CSP資本支出收縮或軟銀停止投資",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "台積電",
+              "code": "2330",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "台積電客戶高度集中於輝達與博通，輝達客戶又集中於CSP，風險從下游往上游傳導。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為2027年流動性收緊與資源瓶頸（缺錢、缺電、缺水）將壓抑AI資本支出與訂單，但不確定性每年都有，股價止跌即信心回歸；台股量縮盤整，金管會收縮信貸反有助降溫。",
+          "action_view": "主持人建議若選股困難，適度分散參與整體大盤；並認為金融監管收縮信貸、抑制槓桿是保護機制，不必過度擔憂。",
+          "notable_quote": "到底缺電和缺錢哪個比較重要,我覺得缺錢可能更重要,因為它跟聯準會釋放流動性,對於股票市場的拉抬有非常大的相關,缺電我們還可以漲電價,可以炒作,缺錢那連炒股票的資金都缺乏了",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "到底缺電和缺錢哪個比較重要,我覺得缺錢可能更重要,因為它跟聯準會釋放流動性,對於股票市場的拉抬有非常大的相關,缺電我們還可以漲電價,可以炒作,缺錢那連炒股票的資金都缺乏了"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "conditional": 0,
+            "non_investment": 7,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "tag:soundcloud,2010:tracks/2466834324",
         "title": "2026/12/30(三)標普死亡交叉 美債回5%!2027年資金大考驗 全球經濟被綁架?【早晨財經速解讀】",
         "title_key": "20261230三標普死亡交叉美債回52027年資金大考驗全球經濟被綁架早晨財經速解讀",
@@ -1793,66 +1958,6 @@
             "attributed": 0,
             "non_investment": 0,
             "unverified": 1,
-            "invalid": 0
-          }
-        }
-      },
-      {
-        "guid": "tag:soundcloud,2010:tracks/2456282778",
-        "title": "202026/12/14(一)華許升息又放水 聯準會重啟購債 美股迎轉機?AI不缺需求 只缺救命錢?【早晨財經速解讀】",
-        "title_key": "2020261214一華許升息又放水聯準會重啟購債美股迎轉機ai不缺需求只缺救命錢早晨財經速解讀",
-        "published": "Mon, 14 Dec 2026 01:06:31 +0000",
-        "processed_at": "2026-12-14T05:00:44Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為本輪美股修正主因是流動性收縮、缺乏 AI/地緣新利多，以及聯準會為壓通膨容忍股市下跌；三項因素至少一項反轉才有解，而聯準會目前每月 100-200 億美元購債只是「加高湯」等級，尚不足以逆轉。",
-            "主持人引用美銀哈奈特 11 項投降式賣壓訊號，指出目前一項都未達標，散戶看多比例仍在 41-42%、存股族越跌越樂觀，因此市場尚未出現真正恐慌，還需一波迫使現貨長期投資人離場的賣壓才能落底。",
-            "主持人強調「反身性」放大波動：股價下跌後市場轉而質疑基本面並下修目標價（如高盛下修博通 FY29 營收），但實際供給僅輕微鬆動（NAND 合約價從漲 300% 後回跌 8%、AI 零組件交期仍遠高於平均），他認為市場過度敏感。",
-            "主持人以 2018 年走勢類比，標普 500 自高點回檔約 10%、RSI 37、今年漲幅從 24% 收斂到 4%，研判若重演 2018 年底補跌段，需等聯準會正式轉寬鬆；他認為 EPS 下修時間長，翻轉點由聯準會主導。",
-            "主持人建議當前操作首重「活下來」：台股流動性收縮、量縮卻暴漲暴跌，今年被洗出場的多是槓桿者，現貨存股族相對安全；不應為了攤平或證明抄底而放大槓桿，避免失去等待回升的資格。"
-          ],
-          "tickers": [
-            {
-              "name": "博通",
-              "code": "AVGO",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人以博通為例指出市場因股價下跌而反身性下修 FY29 營收，但 AI 半導體營收預估仍強勁；未明確表達買賣立場。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "博通上禮拜公布財報,預估整個27年會計年度的AI半導體營收,會成長115%,來到1250億,28年直接突破2300億,可是市場上,在價格的反應層面,就開始予以謹慎,高盛甚至把29年的營收,開始進行下修",
-                "direction": ""
-              }
-            },
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "unknown",
-              "reason": "主持人提到輝達 CDS 利差從 40bp 升至 134bp，顯示 AI 信用風險上升，但他視為市場反身性信號，未對股價方向表態。",
-              "stance_basis": "unclear",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "輝達在CDS的歷差,今年上半年大概40個基點,現在升到134個基點左右,也超過接近兩倍了",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "主持人認為大盤仍在流動性收縮的修正期，尚未出現投降式賣壓，短線技術面超賣（RSI 37）有反彈條件但無反轉訊號；需等聯準會釋出更明確寬鬆訊號或出現長期投資者離場，才可能落底。",
-          "action_view": "操作上以保本為先，避免放大槓桿或急著抄底攤平；等待投降式賣壓、長期投資者開始離場，或聯準會正式轉寬鬆後再積極進場。",
-          "notable_quote": "",
-          "quote_evidence": {
-            "version": 1,
-            "status": "unverified",
-            "quote": ""
-          },
-          "direction_quality": {
-            "attributed": 0,
-            "non_investment": 0,
-            "unverified": 2,
             "invalid": 0
           }
         }
@@ -12165,6 +12270,81 @@
   "afterwork": {
     "name": "下班經濟學",
     "episodes": [
+      {
+        "guid": "91a06be8-1802-4d72-8671-6780950fcfec",
+        "title": "【下班經濟學＿商戰】為何台灣人不吃鼎王了？揭密火鍋霸主跌落神壇的最大秘辛ft.黃世聰｜謝哲青、張瓊方",
+        "title_key": "下班經濟學商戰為何台灣人不吃鼎王了揭密火鍋霸主跌落神壇的最大秘辛ft黃世聰謝哲青張瓊方",
+        "published": "Thu, 31 Dec 2026 10:00:00 GMT",
+        "processed_at": "2026-12-31T16:04:23Z",
+        "digest": {
+          "headline": "來賓世芯哥：鼎王靠不起訴與八折挺過風暴，看好越南突圍",
+          "brief": [
+            "來賓指鼎王靠不起訴僅罰380萬元、八折優惠留客，才挺過2014年食安風暴。",
+            "對比築間為上櫃衝營收而加盟擴張，致品質落差、129家店且退出海外。",
+            "來賓看好越南，鼎王與當地第二大餐飲集團合作，2026年計畫再增2家店。"
+          ],
+          "summary_points": [
+            "來賓世芯哥認為，鼎王2014年食安風暴能撐過，關鍵是最終不起訴、僅行政罰款約380萬元，加上八折優惠拉回顧客；他判斷若把同樣危機處理搬到今日，鼎王可能已經撐不過去。",
+            "來賓指出，鼎王2010年全台僅6家店、營收逾7億元，靠慢展店製造稀缺、一級商圈配大小店；反觀築間為上櫃衝營收開放加盟，現有129家店，品質落差大、海外市場全數退出。",
+            "來賓看好越南與東南亞：台灣口味與當地較能相通，鼎王與越南當地第二大餐飲集團（13個品牌、200家分店）合作可縮短學習曲線；鼎王越南已有8家店，2026年計畫再增2家。",
+            "來賓認為鼎王台灣麻辣鍋市場已飽和，必須靠多品牌（無老鍋、麻一點、六米麻辣滷味、茶飲等）擴張，但CP值已被同業複製，90度鞠躬服務也被海底撈等對手超越，原有優勢流失。",
+            "來賓點出餐飲業共同壓力：年輕客群口味變化快、飯店與火鍋品牌大量展店，加上缺工嚴重，即使加薪也不易找人，將限制鼎王等業者的擴張與服務品質。"
+          ],
+          "tickers": [
+            {
+              "name": "鼎王",
+              "code": "",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "來賓認為鼎王靠稀缺行銷與慢展店起家並挺過食安風暴，但台灣市場已飽和、原有CP值與服務優勢流失，多品牌與越南布局是突圍關鍵。",
+              "stance_basis": "non_investment",
+              "claim_type": "description",
+              "speaker": "guest",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            },
+            {
+              "name": "築間",
+              "code": "",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "來賓指出築間為衝上櫃營收而加盟擴張，導致品質落差、海外水土不服已退出，與鼎王策略形成對比。",
+              "stance_basis": "non_investment",
+              "claim_type": "description",
+              "speaker": "guest",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "",
+          "action_view": "",
+          "notable_quote": "我覺得東南亞市場,是值得我們台灣好好開發的",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "我覺得東南亞市場,是值得我們台灣好好開發的"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "conditional": 0,
+            "non_investment": 2,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
       {
         "guid": "31c9376d-4165-444b-b310-dadf05145dd0",
         "title": "未來！華爾街》2027台股能攻上5萬5嗎？該怎麼選股？ft. 富邦投顧董事長陳奕光 EP49",

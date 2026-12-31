@@ -75,7 +75,7 @@ _ROW = re.compile(r"^\W*(?:\d+[.、)]\W*)?財測[^\w｜|]*[｜|]")        # 格�
 _ID = re.compile(r"\[(N\d{1,4})\]")
 _AHEAD = re.compile(r"(?<![低高])估(?!值)|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
 #: 同一小句、數字前面有這些字,講的是上次的或拿來比的,不是公司這次說的
-_NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
+_NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|曾|一度|過去|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
                       r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|\bbeat|\btopp|\bmiss", re.I)
 #: 別人估的。後面要再出現「公司+預計」才算公司自己說的
 _OTHERS = re.compile(r"市場(?=[^，。\d]{0,6}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
@@ -226,6 +226,9 @@ _HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|�
 #: 「公布財測，下一季營收為…」:有發布的動作,而且後面寫明是還沒到的那一期
 _ISSUED = re.compile(r"(?:公布|公佈|發布|發佈|發表|釋出|提供|給出|開出|issu\w+|gave|giv\w+|provid\w+|releas\w+)[^，,\d]{0,10}(?:財測|指引|展望|guidance|outlook|forecast)\s*$", re.I)
 _COMING = re.compile(r"下一?季|明年|將|可望|next (?:quarter|year)|will be", re.I)
+#: 「未提供財測」「不再預估」「撤回展望」,以及「曾預計」「先前預估」
+_DENIED = re.compile(r"(?:未(?!來)|沒|不(?!過|只|僅|斷|變)|無法|拒|撤|取消|暫停|暫緩|暫不|否認|避談|\bno\b|\bnot\b|n't\b|n’t\b|without|declin\w+|refus\w+|withdr\w+|suspend\w*|den(?:y|ied|ies)|曾|一度|先前|原先|原本|此前|上次|previously|earlier)"
+                     r"[^，,；;\d]{0,14}$", re.I)
 _CALLED = re.compile(r"\s*(?:的\s*(?:營收|毛利率|資本支出)?\s*(?:財測|展望|指引|目標)|(?:in |of )?[A-Za-z -]{0,24}?\b(?:is|are) (?:expected|forecast|projected))", re.I)
 
 
@@ -234,11 +237,11 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
 
     「預計」後面已經接過別的數字時,可以再帶到別的指標,不能帶到自己寫了季別、或重講同一指標的(那是實績)。
     """
-    if _CALLED.match(tail):
-        return True
     part = _NOT_AHEAD.sub("", re.split(r"[；;]", before)[-1])
+    if _CALLED.match(tail):
+        return not _DENIED.search(part)
     said = list(_AHEAD.finditer(part))
-    if not said:
+    if not said or _DENIED.search(part[:said[-1].start()]):
         return False
     word = said[-1]
     figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= word.end()]

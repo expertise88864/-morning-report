@@ -316,3 +316,20 @@ def test_english_mentions_of_guidance_do_not_vouch_for_results(article):
     "Nvidia forecast first-quarter revenue of $145 billion.", "Nvidia said $145 billion in revenue is expected next quarter."])
 def test_common_ways_of_giving_guidance_are_recognised(article):
     assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)
+
+
+@pytest.mark.parametrize("denied", ["未提供財測", "沒有公布財測", "不再發布財測", "拒絕給出財測", "撤回先前發布的財測", "尚未公布下一季指引", "並未預估", "暫停提供展望", "曾預計"])
+@pytest.mark.parametrize("rest", ["，下季營收可望達 1,450 億美元", "，下一季營收為 1,450 億美元", "下一季營收 1,450 億美元", "：下季營收將達 1,450 億美元"])
+def test_guidance_the_company_did_not_give_is_never_recorded(denied, rest):
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": f"輝達{denied}{rest}。"}}.get, 2027)
+
+
+@pytest.mark.parametrize("article", ["Nvidia did not provide guidance, next quarter revenue will be $145 billion.", "Nvidia declined to forecast revenue of $145 billion.",
+                                     "Nvidia withdrew its guidance, next quarter revenue may be $145 billion."])
+def test_english_denials_are_never_recorded(article):
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "Nvidia", "fulltext": article}}.get, 2027)
+
+
+@pytest.mark.parametrize("article", ["不過輝達預計下一季營收 1,450 億美元。", "未來展望方面，輝達預計下一季營收 1,450 億美元。", "輝達未受影響，預計下一季營收 1,450 億美元。"])
+def test_harmless_negatives_do_not_hide_the_guidance(article):
+    assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)

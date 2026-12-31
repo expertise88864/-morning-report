@@ -22,6 +22,11 @@ SPEAKERS = frozenset({'host', 'guest', 'company'})
 MAX_QUOTE = 600
 
 
+def _grounded(quote: object, transcript: object) -> bool:
+    """原句夠長、不過長,而且逐字稿裡真的有。"""
+    return isinstance(quote, str) and 8 <= len(quote) <= MAX_QUOTE and isinstance(transcript, str) and quote in transcript
+
+
 def validate_ticker(ticker: dict, transcript: str) -> dict:
     """Replace all claimed validation metadata using the supplied transcript.
 
@@ -37,8 +42,7 @@ def validate_ticker(ticker: dict, transcript: str) -> dict:
     direction = ticker.get('direction')
     if not isinstance(basis, str) or basis not in BASES:
         basis = 'unclear'
-    grounded = (isinstance(quote, str) and 8 <= len(quote) <= MAX_QUOTE
-                and isinstance(transcript, str) and quote in transcript)
+    grounded = _grounded(quote, transcript)
     known = isinstance(direction, str) and direction in DIRECTIONS
     claim, speaker = ticker.get('claim_type'), ticker.get('speaker')
     claim = claim if isinstance(claim, str) and claim in CLAIMS else ''
@@ -92,10 +96,10 @@ def validate_digest(digest: dict, transcript: str) -> dict:
     if not isinstance(tickers, list):
         tickers = []
         counts['invalid'] += 1
-    # 一句話套在兩家以上的公司:那是在講產業,不是這檔股票的看法
+    # 一句話套在兩家以上的公司:那是在講產業,不是這檔股票的看法。空的或查無原文的不算「同一句」,照樣記成證據不足
     users: dict = {}
     for ticker in tickers:
-        if isinstance(ticker, dict) and isinstance(ticker.get('stance_quote'), str):
+        if isinstance(ticker, dict) and _grounded(ticker.get('stance_quote'), transcript):
             users.setdefault(ticker['stance_quote'], set()).add(str(ticker.get('code') or ticker.get('name') or ''))
     validated = []
     for ticker in tickers:

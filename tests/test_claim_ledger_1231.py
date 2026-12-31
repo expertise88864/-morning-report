@@ -133,3 +133,26 @@ def test_production_records_before_the_push_and_a_failure_does_not_stop_it(monke
     monkeypatch.setattr(mr._claims, "update", lambda *a: 1 / 0)
     mr.persist_delivered_report_state(None, [], mark_podcasts=False)
     assert len(order) == 3 and "::warning title=claim-ledger::" in capsys.readouterr().out
+
+
+def test_a_claim_that_can_never_settle_stops_holding_the_download_back():
+    rows = []
+    cl.collect(rows, _digest(_said()), NOW)
+    rows[0].update(symbol="1101.TW", entry=["2027-01-05", 10.0])
+    assert cl._open_rows(rows, NOW + dt.timedelta(days=60)) == rows      # 春節連假也夠 20 個交易日
+    assert cl._open_rows(rows, NOW + dt.timedelta(days=100)) == []
+    rows[0]["entry"] = None
+    assert cl._open_rows(rows, NOW + dt.timedelta(days=cl.GIVE_UP_DAYS - 1)) == rows and cl._open_rows(rows, NOW + dt.timedelta(days=cl.GIVE_UP_DAYS + 1)) == []
+
+
+def test_a_zero_volume_day_is_not_a_trading_day():
+    days = pd.to_datetime(["2027-01-05", "2027-01-06", "2027-01-07"])
+    frame = pd.concat({"1101.TW": pd.DataFrame({"Open": [10.0, 11, 12], "Close": [10.0, 11, 12], "Volume": [0, 500, 500]}, index=days)}, axis=1)
+    yahoo = type("Y", (), {"download": staticmethod(lambda *a, **k: frame)})
+    assert [bar[0] for bar in cl.fetch(yahoo, ["1101.TW"], "2027-01-05")["1101.TW"]] == ["2027-01-06", "2027-01-07"]
+
+
+@pytest.mark.parametrize("quote", ["", "逐字稿裡沒有的一句話。"])
+def test_a_shared_missing_quote_still_counts_as_missing_evidence(quote):
+    got = stance.validate_digest({"tickers": [_said(quote=quote), _said("乙公司", "1102", quote)]}, "節目裡真正說的是別的事。")
+    assert got["direction_quality"]["unverified"] == 2 and got["direction_quality"]["non_investment"] == 0

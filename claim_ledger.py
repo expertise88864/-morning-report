@@ -22,6 +22,7 @@ RULE = 1
 HORIZONS = {"r5": 5, "r20": 20}        # 進場那天算第 1 天
 REPEAT_DAYS = 28
 GIVE_UP_DAYS = 14                      # 這麼久還查不到開盤價,代號多半聽錯或在別的市場
+STOP_DAYS = 90                         # 買進後這麼久還沒滿 20 個交易日:下市、改代號或長期停牌,不再追
 BENCH = {"TW": "0050.TW", "US": "SPY"}
 SECONDS = 60
 _TPE = dt.timezone(dt.timedelta(hours=8))
@@ -71,8 +72,10 @@ def collect(rows: list[dict], digest: dict, now: dt.datetime) -> int:
 
 
 def _open_rows(rows: list[dict], now: dt.datetime) -> list[dict]:
-    oldest = (now - dt.timedelta(days=GIVE_UP_DAYS)).isoformat()
-    return [r for r in rows if not r["skip"] and r["r20"] is None and (r["entry"] or r["recorded"] >= oldest)]
+    """還等得到結果的。一檔永遠結不了帳的股票不可一直留著,否則每班下載的起始日會停在它的買進日。"""
+    oldest, stop = ((now - dt.timedelta(days=days)).isoformat() for days in (GIVE_UP_DAYS, STOP_DAYS))
+    return [r for r in rows if not r["skip"] and r["r20"] is None
+            and (r["entry"][0] >= stop[:10] if r["entry"] else r["recorded"] >= oldest)]
 
 
 def _finished(bars: list, market: str, now: dt.datetime) -> list:
@@ -119,7 +122,10 @@ def fetch(yf, symbols: list[str], start: str) -> dict:
         found = {}
         for symbol in symbols:
             try:
-                part = frame[symbol][["Open", "Close"]].dropna()
+                part = frame[symbol]
+                if "Volume" in part:                          # 颱風等臨時停市日,Yahoo 會給成交量 0、照抄前收的假行情
+                    part = part[part["Volume"] > 0]
+                part = part[["Open", "Close"]].dropna()
             except KeyError:
                 continue
             found[symbol] = [(day.strftime("%Y-%m-%d"), float(o), float(c)) for day, o, c in part.itertuples() if o > 0 and c > 0]

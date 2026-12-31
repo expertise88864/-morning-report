@@ -19,6 +19,8 @@ jobs:
     # GitHub 砍掉時的紅燈與程式碼無關,而且訊息是「The operation was
     # canceled」,查起來又是一輪。上限仍然要有(卡死的測試會跑到天荒地老),
     # 但要留得下一次加測試的空間:20 分鐘 ≈ 實測的兩倍。
+    # 2026-12-31:測試長到八千多項,較慢的機器單一程序要 19 分 39 秒而被中止。
+    # 上限不動,改由 tools/ci_tests.py 分份同時跑(每個測試檔恰好一份,缺一就失敗)。
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
@@ -61,7 +63,7 @@ jobs:
         run: python -m mypy --config-file mypy.ini
 
       - name: Run unit tests
-        run: python -m pytest -q --junitxml=pytest-report.xml
+        run: python -m tools.ci_tests --junitxml=pytest-report.xml
 
       # **CI 紅了要看得見為什麼**:job log 要 repo admin 才讀得到,而
       # annotation 是公開的。2026-09-04 我碰到連三個 commit 紅、唯一讀得到

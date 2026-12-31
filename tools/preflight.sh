@@ -35,6 +35,6 @@ echo "[preflight] 4/5 單元測試"
 # 這裡照抄同一條指令是刻意的:契約是**逐字對應**,放寬成「忽略報告用的
 # 旗標」就等於開了一類「CI 有而本機沒有」的缺口。順帶本機失敗時也有
 # 同一份 pytest-report.xml 可以看。
-python -m pytest -q --junitxml=pytest-report.xml
+python -m tools.ci_tests --junitxml=pytest-report.xml
 
 echo "[preflight] ✅ 與 CI 相同的檢查全部通過(環境版本亦已對齊)"

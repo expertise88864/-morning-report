@@ -22,21 +22,36 @@ from market_table import table
 _TPE = dt.timezone(dt.timedelta(hours=8))
 WINDOW = dt.timedelta(days=3, hours=12)      # 週四盤後公布,最晚週一早上還會出現
 MONEY, RATE, POINTS = " 億美元", "%", " 個百分點"
-_CAPEX = r"資本支出|capex|capital (?:expenditure|spending|budget)"
-_REVENUE = r"營收|營業收入|銷售|revenue|net sales"
-_MARGIN = r"毛利率|gross margin"
-#: 公司 → (信裡的名稱, 新聞裡的寫法, {項目: (單位, 新聞裡的寫法)})。「下一季」開頭的每次往後一季,其餘是全年。
+_SALES = r"(?:營收|營業收入|收入|銷售額?|revenues?|(?:net )?sales)"
+#: 部門名稱和「營收」中間只准夾這些;「AI 需求帶動營收」講的是總營收
+_FILL = r"(?:\s|-|的|下一季|第.季|本季|季度|晶片|半導體|相關|伺服器|事業|業務|部門|服務|chips?|semiconductors?|related|segment|services?|quarterly){0,5}"
+#: 新聞裡的各種指標。數字算在最靠近它的那一個頭上;排前面的先認,「資料中心營收」「營收占比」不能當成總營收
+_METRICS = re.compile("|".join(f"(?P<{key}>{words})" for key, words in (
+    ("dilution", r"(?:稀釋|dilut\w*)(?:[^\d，。,]{0,10}(?:毛利率|gross margins?))?"),
+    ("azure", rf"Azure(?:{_FILL}{_SALES})?"),
+    ("ai", rf"(?<![A-Za-z])AI(?![A-Za-z]){_FILL}{_SALES}"),
+    ("part", rf"(?:資料中心|data cent(?:er|re)|雲端|cloud|AWS|廣告|advertising|遊戲|gaming|網通|networking|軟體|software){_FILL}{_SALES}"
+             rf"|占{_SALES}|{_SALES}(?:的)?(?:占比|比重)|(?:[%％]|percent) of (?:total )?{_SALES}"),
+    ("capex", r"資本支出|capex|capital (?:expenditures?|spending|budget)"),
+    ("costs", r"總費用|總支出|total expenses"),
+    ("operating", r"營業(?:利益|利潤|收益)(?!率)|operating (?:income|profit)"),
+    ("margin", r"(?<!營業)毛利率|gross margins?"),
+    ("revenue", _SALES),
+    ("other", r"(?:營業)?利益率|營益率|operating margin|淨利|獲利|每股|(?<![A-Za-z])EPS|net income|earnings per share|營業費用|operating expenses|折舊|depreciation"
+              r"|稅率|tax rate|現金流|cash flow|庫藏股|回購|buyback|repurchase|股利|dividend|股價|市值|shares?\b|訂單|backlog|投資|invest\w*"),
+)), re.I)
+#: 公司 → (信裡的名稱, 新聞裡的寫法, {項目: (單位, 哪一種指標)})。「下一季」開頭的每次往後一季,其餘是全年。
 COMPANIES = {
-    "TSM": ("台積電", r"台積電|TSMC", {"美元營收成長": (RATE, _REVENUE), "資本支出": (MONEY, _CAPEX),
-                                     "下一季海外廠稀釋毛利率": (POINTS, r"稀釋|dilut")}),
-    "NVDA": ("輝達", r"輝達|NVIDIA", {"下一季營收": (MONEY, _REVENUE), "下一季毛利率": (RATE, _MARGIN)}),
-    "META": ("Meta", r"Meta|臉書", {"資本支出": (MONEY, _CAPEX), "總費用": (MONEY, r"總費用|總支出|total expenses"), "下一季營收": (MONEY, _REVENUE)}),
-    "GOOGL": ("Alphabet", r"Alphabet|Google|谷歌", {"資本支出": (MONEY, _CAPEX)}),
-    "MSFT": ("微軟", r"微軟|Microsoft", {"資本支出": (MONEY, _CAPEX), "下一季營收": (MONEY, _REVENUE), "下一季 Azure 成長": (RATE, r"Azure")}),
-    "AMZN": ("亞馬遜", r"亞馬遜|Amazon", {"資本支出": (MONEY, _CAPEX), "下一季營收": (MONEY, _REVENUE),
-                                        "下一季營業利益": (MONEY, r"營業利益|營業利潤|營業收益|operating income")}),
-    "AMD": ("超微", r"超微|AMD", {"下一季營收": (MONEY, _REVENUE), "下一季毛利率": (RATE, _MARGIN)}),
-    "AVGO": ("博通", r"博通|Broadcom", {"下一季營收": (MONEY, _REVENUE), "下一季 AI 營收": (MONEY, r"AI")}),
+    "TSM": ("台積電", r"台積電|TSMC", {"美元營收成長": (RATE, "revenue"), "資本支出": (MONEY, "capex"),
+                                     "下一季海外廠稀釋毛利率": (POINTS, "dilution")}),
+    "NVDA": ("輝達", r"輝達|NVIDIA", {"下一季營收": (MONEY, "revenue"), "下一季毛利率": (RATE, "margin")}),
+    "META": ("Meta", r"(?<![A-Za-z])Meta(?![A-Za-z])|臉書", {"資本支出": (MONEY, "capex"), "總費用": (MONEY, "costs"), "下一季營收": (MONEY, "revenue")}),
+    "GOOGL": ("Alphabet", r"Alphabet|Google|谷歌", {"資本支出": (MONEY, "capex")}),
+    "MSFT": ("微軟", r"微軟|Microsoft", {"資本支出": (MONEY, "capex"), "下一季營收": (MONEY, "revenue"), "下一季 Azure 成長": (RATE, "azure")}),
+    "AMZN": ("亞馬遜", r"亞馬遜|Amazon", {"資本支出": (MONEY, "capex"), "下一季營收": (MONEY, "revenue"),
+                                        "下一季營業利益": (MONEY, "operating")}),
+    "AMD": ("超微", r"(?<!美)超微|(?<![A-Za-z])AMD(?![A-Za-z])", {"下一季營收": (MONEY, "revenue"), "下一季毛利率": (RATE, "margin")}),
+    "AVGO": ("博通", r"博通|Broadcom", {"下一季營收": (MONEY, "revenue"), "下一季 AI 營收": (MONEY, "ai")}),
 }
 #: 「上次說了什麼」的底稿,2026-12-31 逐筆對過公司新聞稿、法說逐字稿(博通是當天報導);之後由每次財報接著往下記。
 #: (公司, 項目, 年份, 下限, 上限, 公布日)
@@ -56,12 +71,16 @@ SEED = (
 )
 _KEYS = ("company", "item", "year", "low", "high", "date")
 _LINE = re.compile(r"^\s*(?:[-*•]\s+)?\**財測\**\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*(?:[｜|]\s*(.*))?$")
-_ROW = re.compile(r"^\s*(?:[-*•]\s+)?\**財測\**\s*[｜|]")        # 格式殘缺的也算,不能留在信裡
+_ROW = re.compile(r"^\W*(?:\d+[.、)]\W*)?財測[^\w｜|]*[｜|]")        # 格式殘缺的也算,不能留在信裡
 _ID = re.compile(r"\[(N\d{1,4})\]")
 _AHEAD = re.compile(r"預估|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
-#: 數字前面是這些字,講的就是上次的、別人的或拿來比的,不是公司這次說的
-_NOT_NEW = re.compile(r"(?:由|從)[^\d]{0,6}$|(?:原先|原本|原預|先前|此前|上次|上季|前一季|市場|分析師|共識|高於|低於|優於"
-                      r"|\bfrom\b|prior|previous|versus|\bvs\b|above|below|consensus|analysts?)[^\d，,。]{0,14}$", re.I)
+#: 同一小句、數字前面有這些字,講的是上次的或拿來比的,不是公司這次說的
+_NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|高於|低於|優於|超過"
+                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed", re.I)
+#: 別人估的。後面要再出現「公司+預計」才算公司自己說的
+_OTHERS = re.compile(r"市場(?=[^，。\d]{0,6}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
+                     r"|花旗|瑞銀|美銀|巴克萊|集邦|TrendForce|(?<![A-Za-z])IDC|Counterpoint|consensus|analysts?|Wall Street|the Street|LSEG|FactSet|Goldman|Morgan", re.I)
+_SAYS = r"預估|預計|預期|展望|財測|指引|目標|給出|表示|宣布|上看|expect|outlook|guid|forecast|project|anticipat|said|sees"
 
 
 # ── 狀態:財報時間與說過的數字 ──────────────────────────────────────────
@@ -165,43 +184,77 @@ def _read(line: str) -> dict | None:
     return {"company": company, "item": item, "year": int(named[1] or 0), "low": numbers[0], "high": numbers[-1], "basis": "口徑改" in value}
 
 
-def _written(value: float, unit: str) -> str:
-    """這個數字在新聞裡可能的寫法。區間的前一個數字常省略單位。"""
-    plain = re.escape(f"{value:g}") + r"(?:\.0+)?"
-    if unit != MONEY:
-        return rf"(?<![\d.]){plain}(?![\d.]*\d)"
-    english = re.escape(f"{value / 10:g}") + r"(?:\.0+)?"
-    return (rf"(?<![\d.]){plain}(?![\d.]*\d)(?=[^\d。]{{0,6}}(?:億|\d+(?:\.\d+)?\s*億))"
-            rf"|(?<![\d.]){english}(?![\d.]*\d)(?=[^\d]{{0,14}}(?:\d+(?:\.\d+)?\s*)?(?:billion|bn\b|B\b))")
+_TO = r"\s*(?:～|~|-|–|—|至|到|to|and)\s*"
+
+
+def _written(low: float, high: float, unit: str) -> re.Pattern:
+    """這個數字(或區間)連同單位在新聞裡的寫法。區間的前一個數字常省略單位。"""
+    def one(units: str, scale: int = 1, sign: str = "") -> str:
+        first, last = (re.escape(f"{v / scale:g}") + r"(?:\.0+)?" for v in (low, high))
+        return rf"(?<![\d.]){first}" + (rf"\s*(?:{units})?{_TO}{sign}{last}" if high != low else "") + rf"\s*(?:{units})"
+    if unit == MONEY:
+        return re.compile(one("億(?:美元|美金)?") + "|" + one(r"billion|bn\b|B\b", 10, r"(?:US)?\$?\s*"), re.I)
+    # 毛利率被稀釋「2%」就是 2 個百分點,兩種寫法都有;其餘項目的百分點是變動幅度,不是水準
+    return re.compile(one(r"[%％]|percent\b" + (r"|個?百分點|percentage points?|ppts?\b" if unit == POINTS else "")), re.I)
 
 
 _ANYONE = re.compile("|".join(words for _, words, _ in COMPANIES.values()), re.I)
 
 
+_COUNTED = r"\s*(?:億|兆|萬|[%％]|billion|bn\b|B\b|million|trillion)"
+#: 年份,不含「2,050 億」這種剛好落在 20xx 的數字
+_YEAR = re.compile(rf"(?<![\d.$])(20\d\d)(?![\d.]|{_COUNTED}|{_TO}\$?[\d.]+{_COUNTED})|(今年|本年度|this year)|(明年|next year)|(去年|last year)", re.I)
+
+
+def _years(text: str, this_year: int) -> list[int]:
+    return [int(m[1]) if m[1] else this_year + (1 if m[3] else -1 if m[4] else 0) for m in _YEAR.finditer(text)]
+
+
 def _stated(found: dict, article: dict, this_year: int) -> bool:
-    text = " ".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")).replace(",", "")
+    """引用的新聞裡,有沒有公司自己這次說的這個數字。單位、指標、年份、是誰說的,四樣都要對上;分不清就當沒有。"""
+    text = " ".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
     _, words, items = COMPANIES[found["company"]]
-    unit, topic = items[found["item"]]
-    title = str(article.get("title") or "")
+    unit, metric = items[found["item"]]
+    title, year, item = str(article.get("title") or ""), found["year"], found["item"]
     if not re.search(words, text, re.I) or not re.search(words, title, re.I) and _ANYONE.search(title):
         return False                                          # 標題只講別家公司
-    year = found["year"]
-    near = {year: "", this_year: r"|今年|全年|本年度|full.year|this year", this_year + 1: r"|明年|next year"}.get(year, "")
 
-    def dated(sentence: str) -> bool:
-        """句子自己寫了年份就要是這一年;沒寫才看整篇。"""
-        own = re.findall(r"(?<!\d)20\d\d(?=\s*年|\D)", sentence)
-        return not year or (str(year) in own if own else bool(re.search(str(year) + near, text, re.I)))
+    def dated(before: str, clause: str) -> bool:
+        """數字前最近的年份要是這一年;前面沒寫看同一小句,再沒有才看整篇。"""
+        own = _years(before, this_year)[-1:] or _years(clause, this_year)[:1]
+        if own or not year:
+            return not year or own == [year]
+        return year in _years(text, this_year) or year == this_year and bool(re.search(r"全年|full.year", text, re.I))
 
-    def fresh(value: float, sentence: str) -> bool:
-        """數字前最近提到的公司要是這一家,而且不是上次的或別人估的。"""
-        for m in re.finditer(_written(value, unit), sentence):
-            names = _ANYONE.findall(sentence[:m.start()])
-            if not _NOT_NEW.search(sentence[:m.start()]) and (not names or re.fullmatch(words, names[-1], re.I)):
-                return True
-        return False
-    return any(re.search(topic, s, re.I) and _AHEAD.search(s) and dated(s) and fresh(found["low"], s) and fresh(found["high"], s)
-               for s in re.split(r"[。；！？\n]|\.\s+", text))
+    def said(before: str) -> bool:
+        """最近提到的公司要是這一家;前面提過別人的估計,之後要有「公司+預計」。"""
+        names = _ANYONE.findall(before)
+        if names and not re.fullmatch(words, names[-1], re.I):
+            return False
+        other = max((m.end() for m in _OTHERS.finditer(before)), default=0)
+        return not other or bool(re.search(rf"[，,；;](?:[^，,；;]*[^，,；;\w])?[^，,；;]*?(?:{words}|公司|管理層|the company)[^，,；;\d]{{0,12}}(?:{_SAYS})",
+                                           before[other:], re.I))
+
+    for sentence in re.split(r"[。；！？\n]|\.\s+", text):
+        for m in _written(found["low"], found["high"], unit).finditer(sentence):
+            before = sentence[:m.start()]
+            start = max(before.rfind(c) for c in "，,") + 1
+            ahead = re.search(r"[，,]", sentence[m.end():])
+            clause = sentence[start:m.end() + ahead.start() if ahead else None]
+            near = list(_METRICS.finditer(before))[-1:] or list(_METRICS.finditer(clause))[:1]
+            if (not near or near[0].lastgroup != metric or not (_AHEAD.search(before) or _AHEAD.search(clause))
+                    or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before)):
+                continue
+            if near[0].start() < m.start() and re.search(r"\d[^|]*\|", before[near[0].end():]):
+                continue                                      # 對照表的第二欄是別家公司或別的一季
+            if item.startswith("下一季") and re.search(r"全年|full.year|annual", clause, re.I):
+                continue
+            grown = before[max(0, near[0].start() - 12):] if near[0].start() < m.start() else clause
+            if item.endswith("成長") and (not re.search(r"成長|年增|增長|grow|increase", grown, re.I) or re.search(r"季增|季成長|sequential", grown, re.I)):
+                continue
+            return True
+    return False
 
 
 def verify(text: str, lookup, this_year: int | None = None) -> str:

@@ -198,3 +198,46 @@ def test_odd_state_costs_only_the_table(tmp_path, capsys, state):
     assert "guidance_load_failed" in capsys.readouterr().out
     assert g.rule(quotes["GUIDANCE"]) == "" and g.take("- 財測｜輝達｜下一季營收｜1,450 億美元｜x\n留下", quotes) == "留下"
     assert g.note(quotes) == {} and g.save(path, g.note(quotes), lambda p, t: pytest.fail("不可覆寫")) == "沒有要記的"
+
+
+@pytest.mark.parametrize("item, article, kept", [
+    # 誰說的
+    ("下一季營收｜1,450 億美元", "市場預期輝達 2027 年第一季營收達 1,450 億美元。", False),
+    ("下一季營收｜1,450 億美元", "分析師表示，輝達 2027 年第一季營收預計將達 1,450 億美元。", False),      # 分不出是誰說的就不收
+    ("下一季營收｜1,450 億美元", "分析師表示，輝達 2027 年第一季營收將達 1,450 億美元。", False),
+    ("下一季營收｜1,450 億美元", "高盛預估輝達第一季營收 1,450 億美元。", False),
+    ("下一季營收｜1,450 億美元", "Analysts surveyed by LSEG expect Nvidia fiscal 2028 first-quarter revenue of $145 billion.", False),
+    ("下一季營收｜1,450 億美元", "市場原本預期 1,400 億美元，輝達預計 2027 年第一季營收達 1,450 億美元。", True),
+    ("下一季營收｜1,450 億美元", "輝達預計第一季營收 1,450 億美元，優於市場預期的 1,400 億美元。", True),
+    ("下一季營收｜1,400 億美元", "輝達預計第一季營收 1,450 億美元，優於市場預期的 1,400 億美元。", False),
+    ("下一季營收｜1,300 億美元", "輝達第四季營收為 1,300 億美元，預計第一季營收 1,450 億美元。", False),    # 已經做到的
+    ("下一季毛利率｜71～72%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", True), ("下一季毛利率｜87%", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 71-72% | 約87% |", False),
+    # 哪個指標、什麼單位
+    ("下一季毛利率｜73%", "輝達預計下一季營收成長 73%，毛利率為 71%。", False), ("下一季毛利率｜71%", "輝達預計下一季營收成長 73%，毛利率為 71%。", True),
+    ("下一季毛利率｜73%", "輝達預計下一季毛利率提高 73 個百分點。", False), ("下一季毛利率｜73%", "輝達預計下一季毛利率約 73 億美元。", False),
+    ("下一季毛利率｜71～73%", "輝達預計下一季毛利率由 71% 升至 73%。", False), ("下一季毛利率｜71～73%", "輝達預計下一季毛利率介於 71% 至 73%。", True),
+    ("下一季營收｜1,450 億美元", "輝達預計下一季資料中心營收 1,450 億美元。", False), ("下一季營收｜1,450 億美元", "輝達預計 AI 需求帶動營收達 1,450 億美元。", True),
+    ("下一季營收｜1,450 億美元", "Nvidia expects $145 billion in revenue and a gross margin of 73%.", True),
+    ("下一季毛利率｜73%", "Nvidia expects $145 billion in revenue and a gross margin of 73%.", True)])
+def test_a_figure_is_bound_to_speaker_metric_and_unit(item, article, kept):
+    assert bool(g.verify(f"- 財測｜輝達｜{item}｜[鉅亨網][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)) is kept
+
+
+@pytest.mark.parametrize("company, item, article, kept", [
+    ("Alphabet", "2027 年資本支出｜2,050 億美元", "Alphabet 預計今年資本支出達 2,050 億美元。", True),      # 2050 不是年份
+    ("Alphabet", "2027 年資本支出｜2,050 億美元", "Alphabet 預計 2026 年資本支出達 2,050 億美元。", False),
+    ("Alphabet", "2027 年資本支出｜2,020～2,050 億美元", "Alphabet 預計今年資本支出 2,020 至 2,050 億美元。", True),
+    ("Alphabet", "2027 年資本支出｜2,050 億美元", "Alphabet expects 2027 capital expenditures of $205 billion.", True),
+    ("Alphabet", "2026 年資本支出｜2,200 億美元", "Alphabet 預計 2026 年資本支出 2,050 億美元，2027 年資本支出 2,200 億美元。", False),
+    ("博通", "下一季 AI 營收｜387 億美元", "博通預計 AI 需求帶動下一季營收達 387 億美元。", False),
+    ("博通", "下一季 AI 營收｜260 億美元", "博通預計下一季 AI 半導體營收 260 億美元。", True), ("博通", "下一季營收｜260 億美元", "博通預計下一季 AI 半導體營收 260 億美元。", False),
+    ("微軟", "下一季 Azure 成長｜49～50%", "微軟預計下一季 Azure 營收成長 49% 至 50%。", True), ("微軟", "下一季 Azure 成長｜49%", "微軟預計 Azure 占比 49%。", False),
+    ("台積電", "2027 年美元營收成長｜30%", "台積電預計 2027 年美元營收成長 30%。", True), ("台積電", "2027 年美元營收成長｜30%", "台積電預計 2027 年第二季營收季增 30%。", False),
+    ("台積電", "下一季海外廠稀釋毛利率｜2 個百分點", "台積電預計海外廠下一季稀釋毛利率約 2%。", True)])
+def test_years_segments_and_growth_are_told_apart(company, item, article, kept):
+    assert bool(g.verify(f"- 財測｜{company}｜{item}｜[鉅亨網][N1]", {"N1": {"title": "財報", "fulltext": article}}.get, 2027)) is kept
+
+
+@pytest.mark.parametrize("line", ["-財測｜輝達｜下一季營收｜1,450 億美元", "－ **財測**：｜輝達｜下一季營收", "1. 財測｜輝達", "｜財測｜輝達｜x｜y｜", "> - 財測 | 輝達"])
+def test_any_malformed_row_is_removed(line):
+    assert g.verify(f"前\n{line}\n後", NEWS.get) == "前\n後" == g.take(f"前\n{line}\n後", {})

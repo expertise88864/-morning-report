@@ -147,7 +147,7 @@ def _ticker_shaped(text: str) -> list:
     t = re.sub(r"\d{4}-\d{2}-\d{2}", "", text)          # ISO 日期
     t = re.sub(r"\d{4}\s*年", "", t)                      # 2026 年
     t = re.sub(r"(?<![A-Za-z0-9_.])(19|20)\d{2}(?=\s*[-/～~至])", "", t)   # 年份區間
-    return re.findall(r"(?<![A-Za-z0-9_.])(\d{4,6}[A-Z]?)(?![A-Za-z0-9_.])", t)
+    return re.findall(r"(?<![A-Za-z0-9_.])(\d{4,6}[A-Z]?)(?![A-Za-z0-9_]|\.\d)", t)     # 句點只擋小數:代號後面常接 .TW 或句尾
 
 
 def test_share_quantity_fixtures_use_synthetic_tickers():
@@ -173,6 +173,31 @@ def test_the_ignore_rules_do_not_name_holdings():
     for probe in ("# 例:00000", "# 例:00000X", "# 例:2002",
                   "# 持股2002", "# 2002持股"):
         assert _ticker_shaped(comments + "\n" + probe), probe
+
+
+#: 說的是「某個人手上有什麼」,不是「大戶持股」「外資持股」這種公開籌碼資料。
+_SOMEONES = re.compile(r"(?:個人|使用者|讀者|本人|我的|自己的|實際|核心)[^。\n]{0,6}(?:持股|持倉|部位)")
+
+
+def _named_holdings(name: str, text: str) -> list:
+    """程式或文件把「某人的持股」和代號寫在同一行或下一行 → `[(檔, 行)]`;只回位置,不重複內容。"""
+    lines = text.splitlines()
+    return [(name, i + 1) for i, line in enumerate(lines)
+            if _SOMEONES.search(line) and _ticker_shaped("\n".join(lines[i:i + 2]))]
+
+
+def test_comments_and_documents_do_not_name_holdings():
+    """2026-12-31:`.gitignore` 早就不點名了,主程式的說明文字卻還寫著個人持股是哪幾檔。"""
+    files = [*sorted(_ROOT.glob("*.py")), *sorted((_ROOT / "tools").glob("*.py")), *sorted((_ROOT / "docs").glob("*.md")), _ROOT / "README.md"]
+    assert len(files) > 200, "掃描範圍縮掉了"
+    bad = [hit for p in files for hit in _named_holdings(p.name, p.read_text(encoding="utf-8"))]
+    assert not bad, f"公開的程式或文件點名了持股,請改寫:{bad}"
+    for probe in ("# 個人持股多為 ETF(00000/00000X)", "# 對齊使用者實際持股;00000 為主", "# 核心持股的均線\n# 00000 的回測",
+                  "# 00000個人持股", "# 個人持股00000", "# 00000/00000X 為核心持股", "# 個人持股: 00000.",
+                  "# 核心持股清單\nSYMBOLS = ('00000.TW', '00000X.TWO')"):
+        assert _named_holdings("probe", probe), probe
+    assert not _named_holdings("probe", "# 外資持股比率與大戶持股(2330)")
+    assert not _named_holdings("probe", "# 個人持股約 1234.5 萬元")
 
 
 def test_the_scanner_sees_the_local_variable_fixture():

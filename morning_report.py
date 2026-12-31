@@ -3969,7 +3969,7 @@ def fetch_twse_recent_closes(code: str, want: int = 3) -> list:
     """
     用 TWSE STOCK_DAY 抓某代號最近 want 個交易日的官方收盤(由舊到新)。
 
-    為什麼用 TWSE 而非 Yahoo:個人持股多為 ETF(00662/0050/00631L),Yahoo 對 ETF
+    為什麼用 TWSE 而非 Yahoo:Yahoo 對部分標的(尤其 ETF)
     常落後一天 → 算「昨日漲跌」會抓到錯的兩天。TWSE STOCK_DAY 是權威日線來源。
     跨月(月初)時自動補抓上個月。失敗 / 不足回傳 []（呼叫端自行略過該檔）。
 
@@ -5121,8 +5121,7 @@ def fetch_portfolio_risk(portfolio: dict, latest_prices: Optional[dict] = None) 
         stress = stress_rows(pf_betas.get("qqq"), [10, 20, 30])
 
         cov_shown = max(cov_tw, cov_qqq)   # 兩主因子中涵蓋較高者當「涵蓋部位」白話值
-        print(f"[risk] 持倉曝險:台股≈{tw_beta} 那斯達克≈{qqq_beta} 匯率≈{fx_beta} "
-              f"(涵蓋 {cov_shown*100:.0f}%, {n_samples} 日, {n_priced} 檔計價)")
+        print("[risk] 持倉曝險計算完成")      # 公開儲存庫的執行紀錄別人看得到:倍數與檔數都不印
         return {
             "tw_beta": tw_beta, "qqq_beta": qqq_beta, "fx_beta": fx_beta,
             "tw_cov": round(cov_tw, 2), "qqq_cov": round(cov_qqq, 2),
@@ -5130,7 +5129,7 @@ def fetch_portfolio_risk(portfolio: dict, latest_prices: Optional[dict] = None) 
             "scenarios": scen, "stress": stress, "n_samples": n_samples,
         }
     except Exception as e:
-        print(f"[risk] 持倉曝險計算略過(不影響晨報): {e}", file=sys.stderr)
+        print(f"[risk] 持倉曝險計算略過(不影響晨報): {type(e).__name__}", file=sys.stderr)
         return {}
 
 
@@ -5141,7 +5140,7 @@ MA200_HIDDEN_SYMBOLS = ("00631L.TW",)
 
 
 def fetch_ma200_status() -> dict:
-    """核心持股的 200 日均線(波段長線參考)。定位為「抗回撤/控波動」而非「增報酬」工具:
+    """固定四檔公開標的的 200 日均線(波段長線參考)。定位為「抗回撤/控波動」而非「增報酬」工具:
     回測 5–10 年「站上才持有、跌破轉中性」能把最大回撤砍約 1/3、Sharpe 升;但長多市場(15 年窗)
     0050/2330 的 CAGR 反輸買進持有(離場成本+鋸齒洗刷),未計交易成本/證交稅。失敗逐檔略過,回 {}。
     用未還原收盤(與券商看到的報價一致);最新收盤優先用 TWSE 官方現值(與第六點同源、
@@ -5151,7 +5150,7 @@ def fetch_ma200_status() -> dict:
     一直用 yfinance,於是 08/29 實信裡 2330 出現兩個收盤(六 2410 / 這裡 2420)。
     兩邊現在都優先用 `fetch_twse_close`,那句話才成立。"""
     out: dict = {}
-    # 對齊使用者實際持股(ETF 為主);00631L 為 2x 槓桿,長抱波動耗損大、回測中
+    # 固定清單,與任何人的投資組合無關;00631L 為 2x 槓桿,長抱波動耗損大、回測中
     # 趨勢紀律對它最關鍵(15 年買進持有最大回撤 -96.9%),故特別納入。
     # 2026-08-10:00631L **不再渲染**(見 `MA200_HIDDEN_SYMBOLS`),但仍抓、
     # 仍進 packet 與 prompt;`leveraged` 旗標因此只剩資料語意,不再有顯示端。
@@ -14959,7 +14958,7 @@ def _calibration_note_compact(obj: dict) -> str:
 
 
 def _render_ma200_html(status: dict) -> str:
-    """長線趨勢參考:核心持股站上/跌破 200 日均線(波段觀點,非買賣訊號)。無資料回空。"""
+    """長線趨勢參考:固定標的站上/跌破 200 日均線(波段觀點,非買賣訊號)。無資料回空。"""
     if not status:
         return ""
     rows = []   # 一檔一行(2026-12-28:接成一行時數字會掉到下一行)
@@ -15015,7 +15014,7 @@ def _render_portfolio_risk_html(risk: dict) -> str:
         # 驅動固定為「台幣貶值(美元走強)」,方向由結果符號承載(正=資產受益、負=受損),
         # 不隨係數符號翻轉驅動字眼,避免「升值→負值」的雙重反轉錯誤(Codex review)。
         # 機制說明依符號分開寫:負值不是「海外部位換匯效果」(那必為正),而是貶值日
-        # 常伴隨外資賣超/台股走弱,台股部位跌幅蓋過海外部位匯率受益(07-15 信實見 -1.8%)。
+        # 常伴隨外資賣超/台股走弱,台股部位跌幅蓋過海外部位匯率受益。
         fx_why = ("美元計價海外部位的換匯受益" if fx >= 0
                   else "貶值的日子常伴隨外資賣超、台股走弱,整體連動蓋過海外部位的換匯受益")
         lines.append(f"<b>匯率</b>:台幣每貶值 1%,你的資產約 "
@@ -24035,7 +24034,7 @@ def _phase_news_policy_sports(ctx) -> None:
         print(f"[main] 體育抓取失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["SPORTS"] = {}
     try:
-        quotes["MA200_STATUS"] = fetch_ma200_status()   # 核心持股 200 日線(長線波段參考)
+        quotes["MA200_STATUS"] = fetch_ma200_status()   # 固定標的的 200 日線(長線波段參考)
     except Exception as e:
         print(f"[main] MA200 抓取失敗(不影響晨報): {e}", file=sys.stderr)
         quotes["MA200_STATUS"] = {}

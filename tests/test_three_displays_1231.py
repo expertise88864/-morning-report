@@ -505,3 +505,18 @@ def test_exchange_rate_assumptions_are_not_conditions():
     "| 輝達 | 本季 | 下季財測 |\n| 毛利率財測 | 87% | 71% |", "項目\t美光\t輝達\n下季毛利率財測\t87%\t71%", "項目｜美光｜輝達｜下季毛利率財測｜87%｜71%"])
 def test_tables_are_never_read(table):
     assert not _kept("輝達", "下一季毛利率｜87%", table, "輝達財報") and not _kept("輝達", "下一季毛利率｜71%", table, "輝達財報")
+
+
+@pytest.mark.parametrize("more", ["stable demand and no new tariffs", "no new tariffs", "stable demand", "and stable demand", "steady supply, and stable demand"])
+@pytest.mark.parametrize("rate", ["an exchange rate of 31.7", "an average exchange rate of 31.7 NT dollars to one US dollar"])
+def test_conditions_listed_after_the_exchange_rate_still_count(rate, more):
+    for article in (f"Nvidia expects revenue of $145 billion, assuming {rate}, {more}.", f"Assuming {rate}, {more}, Nvidia expects revenue of $145 billion.", f"Nvidia expects, assuming {rate}, {more}, revenue of $145 billion."):
+        assert not _kept("輝達", "下一季營收｜1,450 億美元", article), article
+    assert _kept("輝達", "下一季營收｜1,450 億美元", f"Nvidia expects revenue of $145 billion, assuming {rate}.")
+    assert _kept("輝達", "下一季營收｜1,450 億美元", f"Assuming {rate}, Nvidia expects revenue of $145 billion.")
+
+
+@pytest.mark.parametrize("article", ["輝達假設匯率為 31.7 元，需求穩定，預計下一季營收 1,450 億美元。", "在匯率假設下，需求穩定，輝達預計下一季營收 1,450 億美元。", "在匯率假設下，輝達在關稅不變的情況下預計下一季營收 1,450 億美元。",
+                                     "輝達預計下一季營收 1,450 億美元，假設匯率為 31.7 元，關稅不變。", "在關稅不變下，輝達預計下一季營收 1,450 億美元。"])
+def test_chinese_conditions_beside_the_exchange_rate_still_count(article):
+    assert not _kept("輝達", "下一季營收｜1,450 億美元", article)

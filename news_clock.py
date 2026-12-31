@@ -152,15 +152,15 @@ def attach(items: list[dict], quotes: dict, now: dt.datetime) -> list[dict]:
 
 
 def _same_edition(item: dict, excerpt: str, hits: list, now: dt.datetime) -> list:
-    """定期公布的數據:上一期的報導不是這則消息。舊報導要寫到這次的主要數字才算同一期;分不清就不寫。"""
+    """定期公布的數據:上一期的報導不是這則消息。舊報導的主要結果要和這次一樣才算同一期(前值、預期值不算);分不清就不寫。"""
     for pattern, back, inside in _EDITIONS:
         titled = pattern.search(item["title"])
         if titled or inside and pattern.search(excerpt):
-            main = (prior_chapters.figures(item["title"]) or prior_chapters.figures(excerpt))[:1]
+            main = prior_chapters.results(item["title"], excerpt)[:1]
             recent = [hit for hit in hits if now - hit[1] <= back]
             if not titled and len(recent) < len(hits):
                 return []                                     # 只在內文提到,又有更早的報導
-            return [hit for hit in recent if main and main[0] in prior_chapters.figures(f"{hit[2].get('title')}。{hit[2].get('excerpt') or hit[2].get('summary') or ''}")]
+            return [hit for hit in recent if main and main[0] in prior_chapters.results(hit[2].get("title"), hit[2].get("excerpt") or hit[2].get("summary"))]
     return hits
 
 

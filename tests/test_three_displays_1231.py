@@ -267,3 +267,25 @@ def test_an_outside_forecast_article_needs_the_companys_own_words():
     # 標題的「財測」不能替內文已經做到的數字背書
     got = {"title": "輝達下季財測 1,300 億美元", "summary": "輝達第三季營收 1,158 億美元，年增 103%"}
     assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": got}.get, 2027)
+
+
+_NEXT, _PAST = "輝達預計下一季營收達 1,450 億美元", "第三季營收為 1,158 億美元"
+_MIXED = [a + sep + b + "。" for sep in ("；", "，", "、", " ", "，而", "，並公布", "。", "；公司") for a, b in ((_NEXT, _PAST), ("輝達" + _PAST, _NEXT))]
+_MIXED += [_NEXT + "，" + past + "。" for past in ("本季營收 1,158 億美元", "營收 1,158 億美元創新高", "Q3 營收 1,158 億美元，年增 103%", "高於第三季的 1,158 億美元")]
+_MIXED += [a + sep + b + "." for sep in ("; ", ", ", ", while ", " and ", ". ", " after ")
+           for a, b in (("Nvidia expects revenue of $145 billion", "third-quarter revenue was $115.8 billion"),
+                        ("Nvidia said third-quarter revenue was $115.8 billion", "it expects first-quarter revenue of $145 billion"))]
+
+
+@pytest.mark.parametrize("article", _MIXED)
+def test_reported_results_beside_an_outlook_are_never_taken_as_the_outlook(article):
+    read = lambda figure: bool(g.verify(f"- 財測｜輝達｜下一季營收｜{figure} 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027))  # noqa: E731
+    assert not read("1,158") and read("1,450")
+
+
+@pytest.mark.parametrize("source", ["市場預期", "分析師預估", "高盛預期", "LSEG 彙整的市場共識預估", "法人看好", "華爾街預期"])
+@pytest.mark.parametrize("article", ["輝達預計下一季營收 1,450 億美元，{0}為 1,400 億美元。", "輝達預計下一季營收 1,450 億美元；{0} 1,400 億美元。", "{0}輝達下一季營收 1,400 億美元，輝達預計營收 1,450 億美元。",
+                                     "{0}下一季營收 1,400 億美元；輝達預計下一季營收 1,450 億美元。", "輝達預計下一季營收 1,450 億美元，優於{0}的 1,400 億美元。"])
+def test_outside_estimates_beside_the_outlook_are_never_taken(source, article):
+    read = lambda figure: bool(g.verify(f"- 財測｜輝達｜下一季營收｜{figure} 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article.format(source)}}.get, 2027))  # noqa: E731
+    assert not read("1,400") and read("1,450")

@@ -216,6 +216,25 @@ def _outlook(text: str) -> bool:
     return bool(_AHEAD.search(_NOT_AHEAD.sub("", text)))
 
 
+_QUARTER = re.compile(r"第[一二三四1-4]\s*季|(?<![A-Za-z])Q[1-4]|[1-4]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
+
+
+def _looks_ahead(before: str, tail: str, metric: str) -> bool:
+    """這個數字是展望。前面的「預計」後面已經接過別的數字時,只能再帶到別的指標,不能帶到自己寫了季別、或重講同一指標的(那是實績)。"""
+    if _outlook(tail):
+        return True
+    part = _NOT_AHEAD.sub("", re.split(r"[；;]", before)[-1])
+    said = list(_AHEAD.finditer(part))
+    if not said:
+        return False
+    figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= said[-1].end()]
+    if not figures:
+        return True
+    own, earlier = part[figures[-1]:], part[:figures[-1]]
+    again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
+    return not again and not _QUARTER.search(own)
+
+
 def _years(text: str, this_year: int) -> list[int]:
     return [int(m[1]) if m[1] else this_year + (1 if m[3] else -1 if m[4] else 0) for m in _YEAR.finditer(text)]
 
@@ -273,10 +292,11 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             ahead = re.search(r"[，,；;]", sentence[m.end():])
             clause = sentence[start:m.end() + ahead.start() if ahead else None]
             after = clause[m.end() - start:]
-            tail = re.split(r"[\d、]", after)[0]                   # 後面隔著別的數字的「財測」講的是下一件事
+            tail = re.split(r"、|\b(?:and|while|as|after)\b", after)[0]
+            tail = "" if _FIGURE.search(tail) else tail           # 後面又有別的數字,「財測」講的是那一個
             near = metric_of(before, start, after)
             led = near is not None and near.string is before
-            if (not near or near.lastgroup != metric or not (_outlook(before) or _outlook(tail)) or outsider and not own_words.search(before)
+            if (not near or near.lastgroup != metric or not _looks_ahead(before, tail, metric) or outsider and not own_words.search(before)
                     or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before, tail)):
                 continue
             if led and re.search(r"\d[^|]*\|", before[near.end():]):

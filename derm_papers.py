@@ -32,7 +32,7 @@ _KINDS = (
     ("指引", {"practice guideline", "guideline", "consensus development conference"},
      r"\bguidelines?\b|\bconsensus\b|\bposition (?:paper|statement)\b"),
     ("試驗", {"randomized controlled trial", "clinical trial, phase iii"},
-     _RANDOMIZED + r"|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
+     r"\brandomi[sz]ed\b|\bphase (?:3|III)\b|\bplacebo-controlled\b|\bdouble-blind\b"),
     ("統合分析", {"meta-analysis", "systematic review", "network meta-analysis"}, r"\bmeta-analys[ei]s\b|\bsystematic review\b"),
     ("", set(), r"\bcohort\b|\bregistry\b|\bpopulation-based\b|\bnationwide\b|\bmulti-?cent(?:er|re)\b"),
 )
@@ -42,7 +42,9 @@ def _trial(types: set, title: str) -> str:
     """臨床試驗的說法:第三期不一定是隨機試驗(可能只有一組),沒寫隨機就不說隨機。"""
     if "randomized controlled trial" in types or re.search(_RANDOMIZED, title, re.I):
         return "隨機試驗"
-    return "第三期試驗" if "clinical trial, phase iii" in types or re.search(r"\bphase (?:3|III)\b", title, re.I) else "臨床試驗"
+    if "clinical trial, phase iii" in types or re.search(r"\bphase (?:3|III)\b", title, re.I):
+        return "第三期試驗"
+    return "臨床試驗" if re.search(r"\bplacebo-controlled\b|\bdouble-blind\b", title, re.I) else ""      # 只寫「非隨機」的不加標籤
 
 
 def _rank(item: dict) -> tuple:
@@ -100,10 +102,10 @@ def _week(get, term: str) -> tuple:
         return [], {}
     got = get(_EUTILS + "esummary.fcgi", params={"db": "pubmed", "id": ",".join(ids), "retmode": "json"}, timeout=20)
     records = _part(got, "result", dict)
-    kept = {pid: records[pid] for pid in ids if isinstance(records.get(pid), dict)}
+    kept = {pid: records[pid] for pid in ids if isinstance(records.get(pid), dict) and isinstance(records[pid].get("title"), str) and records[pid]["title"].strip()}
     if len(kept) < len(ids):
-        print(f"[journals] {term[:40]} 有 {len(ids) - len(kept)} 篇的資料格式不對,略過", file=sys.stderr)
-    if not any(one.get("title") for one in kept.values()):
+        print(f"[journals] {term[:40]} 有 {len(ids) - len(kept)} 篇的資料格式不對或沒有標題,略過", file=sys.stderr)
+    if not kept:
         raise ValueError("沒有標題")
     return [pid for pid in ids if pid in kept], kept
 

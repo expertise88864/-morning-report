@@ -177,7 +177,8 @@ def test_the_phone_layout_keeps_everything(tmp_path):
 ])
 def test_only_random_assignment_is_called_randomized(title, types, said):
     assert d._rank({"title": title, "pubtype": types}) == (1, said)
-    assert d._rank({"title": "Drug A for acne: a non-randomized study"})[1] == "" == d._rank({"title": "x", "pubtype": 5})[1]
+    assert d._rank({"title": "Drug A for acne: a non-randomized study"}) == (1, "")      # 排序和以前一樣,只是不標「隨機」
+    assert d._rank({"title": "x", "pubtype": 5})[1] == ""
 
 
 def test_one_malformed_record_does_not_lose_the_other_journals(tmp_path, capsys):
@@ -185,7 +186,7 @@ def test_one_malformed_record_does_not_lose_the_other_journals(tmp_path, capsys)
     get = pubmed({"dermatitis": ["1", "2", "3"], "Br J": ["2", "4"], "N Engl J Med": []}, records)
     got = d.collect(get, [("BJD", "Br J Dermatol"), ("NEJM", "N Engl J Med")], 2, tmp_path, NOW)
     assert [(a["journal"], a["pmid"]) for a in got] == [("BJD", "4"), (d.WIDER, "1")] and d.FAILED == []
-    assert "有 2 篇的資料格式不對" in capsys.readouterr().err
+    assert "有 2 篇的資料格式不對或沒有標題" in capsys.readouterr().err
 
 
 def test_a_failure_while_ranking_the_big_journals_stays_there(tmp_path, monkeypatch):
@@ -198,3 +199,11 @@ def test_a_failure_while_ranking_the_big_journals_stays_there(tmp_path, monkeypa
 
 def test_a_malformed_notice_does_not_hide_the_good_one(tmp_path):
     assert d.safety_notices(lambda *a, **k: Answer({"data": ["壞的", LITFULO]}), tmp_path, NOW)
+
+
+@pytest.mark.parametrize("title", [["bad"], "   ", "", None, 5, {"a": 1}])
+def test_a_record_without_a_real_title_is_skipped(tmp_path, title):
+    get = pubmed({"Br J": ["1", "2"]}, {"1": {"title": title}, "2": {"title": "Study"}})
+    assert [a["pmid"] for a in d.collect(get, [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False)] == ["2"] and d.FAILED == []
+    get = pubmed({"Br J": ["1"]}, {"1": {"title": title}})
+    assert d.collect(get, [("BJD", "Br J Dermatol")], 2, tmp_path, NOW, wider=False) == [] and d.FAILED == ["BJD"]

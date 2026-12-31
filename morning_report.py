@@ -7043,7 +7043,7 @@ def fetch_tw_trading_sessions(months: int = 18) -> list[str]:
                  ).strftime("%Y-%m-%d"))
     except Exception as e:
         print(f"[calendar] ^TWII 交易日曆失敗: {e}", file=sys.stderr)
-    return sorted(sessions)
+    return sorted(day for day in sessions if _mhs.is_session(day))
 
 
 def fetch_twse_historical_market_day(session_date: str) -> list[dict]:
@@ -7264,7 +7264,7 @@ def save_model_history_records(records: list[dict],
             if item.get("session_date")
         }
         for record in records or []:
-            if record.get("session_date"):
+            if record.get("session_date") and _mhs.is_session(record["session_date"]):
                 merged[record["session_date"]] = record
         # 記憶體視圖仍以 sessions_to_keep 為界(更舊月份的分區檔不在本次合併範圍,
         # 留在磁碟上原封不動——資料不會像舊制被「從最舊刪起」)
@@ -7395,7 +7395,6 @@ def backfill_model_history(model_history: list[dict],
     _checked = {day for day, row in existing.items() if row.get("quotes_checked")}
     repaired = _oq.repair(existing, _http_get, errors)
     _checked = {day for day, row in existing.items() if row.get("quotes_checked")} - _checked   # 核對無誤也要存,否則每班重查同一批
-    _momentum = _mhs.refresh_momentum(existing, _oq.trusted)
     desired = sorted(set(sessions))[-MODEL_BACKFILL_TARGET_SESSIONS:]
     missing = [day for day in desired if day not in existing]
     label_refresh = [
@@ -7437,6 +7436,7 @@ def backfill_model_history(model_history: list[dict],
             labels_attached = 0
     else:
         labels_attached = 0
+    _momentum = _mhs.refresh_momentum(existing, _oq.trusted, sessions)   # 放在回補之後:剛補進來的那天也是基期
     merged = sorted(existing.values(), key=lambda item: item.get("session_date", ""))
     if licensed or fetched_days or repaired or _checked or _momentum:
         save_model_history_records(merged)
@@ -11420,7 +11420,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                     f"過熱{(s.get('ranking_components') or {}).get('overheat_penalty',0):+4.1f}) "
                     f"[籌{comp.get('chips',0):.0f}/動{comp.get('momentum',0):.0f}/"
                     f"營{comp.get('revenue',0):.0f}/EPS{comp.get('eps',0):.0f}] | "
-                    f"昨日法人{tot_lot:+.0f}張 近30個交易日外資累計{f30:+.0f}張 外連{fs:+d}投連{is_:+d} "
+                    f"昨日法人{'資料缺席（不是 0）' if _no_flows else f'{tot_lot:+.0f}張'} 近30個交易日外資累計{f30:+.0f}張 外連{fs:+d}投連{is_:+d} "
                     f"大戶ΔWoW{_f(wow,'%')} 站隊{sm.get('score',0)} | "
                     f"5日{_f(p5,'%')} MA20{_f(d20,'%')} 相對同業{_f(rel,'%')} "
                     f"量比{(f'{vr20:.2f}x' if vr20 else '-')} 借券回補{_f(scr,'%')} | "

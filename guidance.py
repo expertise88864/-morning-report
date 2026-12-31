@@ -76,7 +76,7 @@ _ID = re.compile(r"\[(N\d{1,4})\]")
 _AHEAD = re.compile(r"(?<![低高])估(?!值)|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
 #: 同一小句、數字前面有這些字,講的是上次的或拿來比的,不是公司這次說的
 _NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|曾|一度|過去|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
-                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|若(?!干)|如果|假如|假設|\bif\b|\bbeat|\btopp|\bmiss", re.I)
+                      r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|\bbeat|\btopp|\bmiss", re.I)
 #: 別人估的。後面要再出現「公司+預計」才算公司自己說的
 _OTHERS = re.compile(r"市場(?=[^，。\d]{0,24}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|消息人士|知情人士|據傳|傳出|外媒|sources|reportedly|people familiar|高盛|摩根|大摩|小摩"
                      r"|花旗|瑞銀|美銀|巴克萊|集邦|TrendForce|(?<![A-Za-z])IDC|Counterpoint|consensus|analysts?|Wall Street|the Street|LSEG|FactSet|Goldman|Morgan", re.I)
@@ -323,6 +323,7 @@ _NEIGHBOURS = (r"美光|Micron|英特爾|(?<![A-Za-z])Intel(?![A-Za-z])|高通|Q
                r"|SanDisk|鎧俠|Cisco|思科|Netflix|IBM|Palantir")
 _COMPANY = re.compile(f"{_ANYONE.pattern}|{_NEIGHBOURS}", re.I)
 _ALL_NAMES = re.compile(f"{_COMPANY.pattern}|供應商|客戶|對手|同業|夥伴|supplier|customer|rival", re.I)      # 同一句裡「輝達供應商預計」講的不是輝達
+_IF = re.compile(r"若(?!干)|倘|如果|假如|(?<!匯率)假設(?![^，,]{0,8}(?:匯率|兌))|一旦|只要|除非|前提|\bif\b|unless|assuming(?![^,]{0,20}(?:exchange|rate))|provided that|as long as|once ", re.I)
 #: 變動的幅度或上下限,不是水準
 _CHANGE = re.compile(r"(?:增加|減少|增|減|提高|提升|上調|下調|調高|調低|高出|多出|少了|縮減|擴大|成長|下滑|下降|\bby|rise|fall|drop)\s*了?\s*約?\s*(?:US)?\$?\s*$", re.I)
 _BOUND = re.compile(r"(?:至少|逾|不到|不超過|不低於|最多|最高|at least|up to|more than|less than|no more than|over|under)\s*(?:US)?\$?\s*$", re.I)
@@ -380,6 +381,8 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
     earlier = sentence = ""
     for written in re.split(r"([。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$))", text):
         earlier, sentence = earlier + sentence, _without_dates(written)                        # 等長,位置和原文對得上;只有比年份時才看原文
+        if len(re.findall(r"[|｜\t]", sentence)) > 1 or _IF.search(sentence):
+            continue                                          # 表格分不清哪一欄是誰、哪一季;有附帶條件的不是正式財測
         for m in _written(found["low"], found["high"], unit).finditer(sentence):
             before = sentence[:m.start()]
             start = max(before.rfind(c) for c in "，,；;") + 1
@@ -393,8 +396,6 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             if (not near or near.lastgroup != metric or not _looks_ahead(before, tail, metric) or outsider and not own_words.search(before)
                     or _NOT_NEW.search(before[start:]) or not dated(written[:m.start()], written[start:start + len(clause)]) or not said(before, tail)):
                 continue
-            if led and re.search(r"\d[^|]*\|", before[near.end():]):
-                continue                                      # 對照表的第二欄是別家公司或別的一季
             if item.startswith("下一季") and re.search(r"全年|full.year|annual", clause, re.I):
                 continue
             figures = [f.end() for f in _FIGURE.finditer(before)]

@@ -478,3 +478,23 @@ def test_a_sentence_without_a_name_belongs_to_the_last_company_named():
     assert _kept("輝達", "下一季營收｜1,450 億美元", f"公司{say}", "輝達財報")
     assert not _kept("輝達", "下一季營收｜1,450 億美元", f"輝達公布財報。美光也公布了財報。{say}", "輝達財報")
     assert not _kept("輝達", "下一季營收｜1,450 億美元", f"Micron also reported results.\n公司{say}", "科技股財報")
+
+
+@pytest.mark.parametrize("article", [
+    "若出口解禁，輝達預計下一季營收達 1,450 億美元。", "一旦出口解禁，輝達預計下一季營收達 1,450 億美元。", "輝達預計下一季營收達 1,450 億美元，前提是出口解禁。",
+    "只要供貨順利，公司預計下一季營收 1,450 億美元。", "If export curbs are lifted, Nvidia expects revenue of $145 billion.", "Nvidia expects revenue of $145 billion if export curbs are lifted.",
+    "Nvidia expects revenue of $145 billion, assuming no new tariffs."])
+def test_conditional_figures_are_not_formal_guidance(article):
+    assert not _kept("輝達", "下一季營收｜1,450 億美元", article, "輝達財報")
+
+
+def test_exchange_rate_assumptions_are_not_conditions():
+    for article in ("在 1 美元兌 31.7 元的匯率假設下，台積電預計 2027 年資本支出 700 億美元。", "台積電假設匯率為 31.7 元，預計 2027 年資本支出 700 億美元。"):
+        assert _kept("台積電", "2027 年資本支出｜700 億美元", article), article
+
+
+@pytest.mark.parametrize("table", [
+    "| 項目 | 美光 | 輝達 | 下季毛利率財測 | 87% | 約71% |", "| 項目 | 輝達 | 美光 | 下季毛利率財測 | 87% | 約71% |", "| 項目 | 美光 | 輝達 |\n| 下季毛利率財測 | 87% | 約71% |",
+    "| 輝達 | 本季 | 下季財測 |\n| 毛利率財測 | 87% | 71% |", "項目\t美光\t輝達\n下季毛利率財測\t87%\t71%", "項目｜美光｜輝達｜下季毛利率財測｜87%｜71%"])
+def test_tables_are_never_read(table):
+    assert not _kept("輝達", "下一季毛利率｜87%", table, "輝達財報") and not _kept("輝達", "下一季毛利率｜71%", table, "輝達財報")

@@ -227,6 +227,7 @@
 | [`reader_price_causality_guard`](../reader_price_causality_guard.py) | 替 9/23 確認過的股價因果句型加上限定語;引述原文不動 |
 | [`conclusion_guard`](../conclusion_guard.py) | 核對結論文字與系統立場是否一致,保守比對、不參與計分 |
 | [`figure_guard`](../figure_guard.py) | 寄出前核對分析文字與本報自己的數字,不一致就改正 |
+| [`day_words`](../day_words.py) | 日期要配對那一天的收盤;「前日」要寫成昨天 |
 | [`record_words`](../record_words.py) | 「一年新高／新低」要和行情表一致 |
 | [`stance_authority`](../stance_authority.py) | 核對模型寫的立場是否與 Python 算出的權威立場一致 |
 | [`stance_score_alignment`](../stance_score_alignment.py) | 模型抄錯立場分數時直接以 Python 的分數更正,不必付費重問 |

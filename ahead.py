@@ -150,12 +150,14 @@ def _label(row: dict) -> str:
 def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc: list) -> list[dict]:
     end = today + dt.timedelta(days=DAYS)
     pool: list[dict] = []
-    for text in tsmc:         # 排在前面:同一天新聞也寫到時留這一列
+    for text in tsmc:         # 同一天新聞也寫到法說時留這一列
         day = _day(text)
         if day:
             pool.append({"date": day, "title": "台積電法說會", "impact": "high", **({"time": "14:00"} if text in _CONFIRMED else {}),
                          "note": "" if text in _CONFIRMED else "依往例推估，正式日期以公司公告為準"})
-    pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)]
+    calls = {r["date"] for r in pool}
+    pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)
+             and not ("法說" in str(e.get("title")) and _day(e.get("date")) in calls)]
     pool += [*_DEADLINES, *_rebalance(today, end)]
     pool += _closures(today + dt.timedelta(days=1), end, names, us_closed)
     out: list[dict] = []

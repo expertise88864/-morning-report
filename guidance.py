@@ -56,6 +56,7 @@ SEED = (
 )
 _KEYS = ("company", "item", "year", "low", "high", "date")
 _LINE = re.compile(r"^\s*(?:[-*•]\s+)?\**財測\**\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*[｜|]\s*([^｜|\n]+?)\s*(?:[｜|]\s*(.*))?$")
+_ROW = re.compile(r"^\s*(?:[-*•]\s+)?\**財測\**\s*[｜|]")        # 格式殘缺的也算,不能留在信裡
 _ID = re.compile(r"\[(N\d{1,4})\]")
 _AHEAD = re.compile(r"預估|預計|預期|展望|財測|指引|目標|上看|將|expect|outlook|guid|forecast|project|anticipat", re.I)
 #: 數字前面是這些字,講的就是上次的、別人的或拿來比的,不是公司這次說的
@@ -165,26 +166,42 @@ def _written(value: float, unit: str) -> str:
             rf"|(?<![\d.]){english}(?![\d.]*\d)(?=[^\d]{{0,14}}(?:\d+(?:\.\d+)?\s*)?(?:billion|bn\b|B\b))")
 
 
-def _stated(found: dict, article: dict) -> bool:
+_ANYONE = re.compile("|".join(words for _, words, _ in COMPANIES.values()), re.I)
+
+
+def _stated(found: dict, article: dict, this_year: int) -> bool:
     text = " ".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext")).replace(",", "")
     _, words, items = COMPANIES[found["company"]]
     unit, topic = items[found["item"]]
-    if not re.search(words, text, re.I) or found["year"] and not re.search(rf"{found['year']}|今年|明年|全年|full.year|this year|next year", text, re.I):
-        return False
+    title = str(article.get("title") or "")
+    if not re.search(words, text, re.I) or not re.search(words, title, re.I) and _ANYONE.search(title):
+        return False                                          # 標題只講別家公司
+    year = found["year"]
+    near = {year: "", this_year: r"|今年|全年|本年度|full.year|this year", this_year + 1: r"|明年|next year"}.get(year, "")
+
+    def dated(sentence: str) -> bool:
+        """句子自己寫了年份就要是這一年;沒寫才看整篇。"""
+        own = re.findall(r"(?<!\d)20\d\d(?=\s*年|\D)", sentence)
+        return not year or (str(year) in own if own else bool(re.search(str(year) + near, text, re.I)))
 
     def fresh(value: float, sentence: str) -> bool:
-        return any(not _NOT_NEW.search(sentence[:m.start()]) for m in re.finditer(_written(value, unit), sentence))
-    return any(re.search(topic, s, re.I) and _AHEAD.search(s) and fresh(found["low"], s) and fresh(found["high"], s)
+        """數字前最近提到的公司要是這一家,而且不是上次的或別人估的。"""
+        for m in re.finditer(_written(value, unit), sentence):
+            names = _ANYONE.findall(sentence[:m.start()])
+            if not _NOT_NEW.search(sentence[:m.start()]) and (not names or re.fullmatch(words, names[-1], re.I)):
+                return True
+        return False
+    return any(re.search(topic, s, re.I) and _AHEAD.search(s) and dated(s) and fresh(found["low"], s) and fresh(found["high"], s)
                for s in re.split(r"[。；！？\n]|\.\s+", text))
 
 
-def verify(text: str, lookup) -> str:
+def verify(text: str, lookup, this_year: int | None = None) -> str:
     """數字在引用的新聞裡對不上的「財測」行整行拿掉。編號換成連結之前做。"""
-    out = []
+    out, this_year = [], this_year or dt.datetime.now(_TPE).year
     for line in str(text or "").split("\n"):
-        if _LINE.match(line):
+        if _ROW.match(line):
             found = _read(line)
-            if not found or not any(isinstance(n, dict) and _stated(found, n) for n in map(lookup, _ID.findall(line))):
+            if not found or not any(isinstance(n, dict) and _stated(found, n, this_year) for n in map(lookup, _ID.findall(line))):
                 print("[guidance] 引用的新聞裡對不上這個財測,略過 1 行", flush=True)
                 continue
         out.append(line)
@@ -205,7 +222,7 @@ def take(text: str, quotes: dict) -> str:
     """抽出「財測」各行放進 `quotes["GUIDANCE"]["new"]`,回其餘文字。離上次差太多(多半是單位錯)的不收。"""
     known, left, new = quotes.get("GUIDANCE") or {}, [], []
     for line in str(text or "").split("\n"):
-        if not _LINE.match(line):
+        if not _ROW.match(line):
             left.append(line)
             continue
         found = _read(line)

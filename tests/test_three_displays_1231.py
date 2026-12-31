@@ -165,3 +165,17 @@ def test_the_call_page_does_not_repeat_the_table():
     assert g.others(lines, {"said": said, "new": new}) == lines[1:]
     assert g.others(lines, {"said": said, "new": new + [new[0] | {"item": "美元營收成長", "low": 30, "high": 30}]}) == lines[2:]
     assert g.others(lines, {}) == lines and g.others(None, None) == []
+
+
+@pytest.mark.parametrize("article, year, kept", [
+    ("Meta 預計明年資本支出 1,700 億美元。", 2027, True), ("Meta 預計明年資本支出 1,700 億美元。", 2028, False), ("Meta 預計今年資本支出 1,700 億美元。", 2027, False),
+    ("Meta 2026 年資本支出預計 1,700 億美元。2027 年還沒說。", 2027, False), ("Meta 公布財報，微軟預計 2027 年資本支出 1,700 億美元。", 2027, False),
+    ("微軟之後，Meta 預計 2027 年資本支出 1,700 億美元。", 2027, True)])
+def test_the_year_and_the_company_must_match(article, year, kept):
+    line = f"- 財測｜Meta｜{year} 年資本支出｜1,700 億美元｜[鉅亨網][N1]"
+    assert bool(g.verify(line, {"N1": {"title": "科技股財報", "fulltext": article}}.get, 2026)) is kept
+    assert not g.verify(line, {"N1": {"title": "微軟財報", "fulltext": article}}.get, 2026)
+
+
+def test_a_broken_row_never_reaches_the_mail():
+    assert g.verify("前\n- 財測｜輝達｜1,450 億\n後", NEWS.get) == "前\n後" and g.take("前\n財測｜輝達\n後", {}) == "前\n後"

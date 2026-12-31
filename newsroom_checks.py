@@ -62,6 +62,18 @@ CHECK = """
 """
 
 
+_FINE = re.compile(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)")
+
+
+def readable_fixes(reply: str) -> str:
+    """結論核對的回覆:有一行讀得懂的更正,或明說沒有問題;都不是就算這一步失敗,不可當成核對過了。"""
+    rows = [_cells(raw) for raw in str(reply or "").splitlines()]
+    good = any(c[0] == "更正" and len(c) >= 4 and re.search(r"\d", c[1]) for c in rows)
+    if not good and (re.search(r"更正\**\s*[｜|]", str(reply or "")) or not re.search(_FINE.pattern + r"|(?:全部|都|皆)正確|無誤", str(reply or ""))):
+        raise Failed(f"close_check:unreadable:{str(reply or '').strip()[:40]}")
+    return reply
+
+
 def parse_issues(text: str, count: int, sources: str = "") -> dict:
     """查核結果 → `{則號: [問題]}`;看不出結論就算這一步失敗。查核抄的素材原句找不到時,提醒潤稿先自己核對。"""
     base = _flat(sources)
@@ -75,7 +87,7 @@ def parse_issues(text: str, count: int, sources: str = "") -> dict:
             found.setdefault(int(number[0]), []).append(f"「{cells[2][:40]}」{'｜'.join(cells[3:])[:200]}{doubt}")
     # 列了問題卻讀不出來時,不可因為結尾寫「其餘沒有發現問題」就當成沒事
     if not found and (re.search(r"問題\**\s*[｜|]", str(text or ""))
-                      or not re.search(r"(?:沒有|沒|無|未)(?:發現|任何|明顯)*(?:問題|錯誤)", str(text or ""))):
+                      or not _FINE.search(str(text or ""))):
         raise Failed(f"check:unreadable:{str(text or '').strip()[:40]}")
     return found
 
@@ -158,13 +170,13 @@ def _half(text: str) -> str:
 
 
 def _tokens(text: str) -> list:
-    """比對用的字與數字:標點不算;正負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
-    return [p.replace(",", "") for p in _TOKEN.findall(_half(text))]
+    """比對用的字與數字:標點不算,簡體先轉繁體(素材是簡體、回覆已轉繁體時仍對得上);正負號與小數點要留著,不然「-0.90%」和「+0.90%」會被當成同一句(外審 PR #136)。"""
+    return [p.replace(",", "") for p in _TOKEN.findall(_half(simplified_free(text)))]
 
 
 def _flat(text: str) -> str:
     """原句漏寫「+」仍算照抄;少了「-」就不是同一個數字。"""
-    return "".join(f" {p.lstrip('+')} " if p[-1].isdigit() else p for p in _tokens(simplified_free(text)))      # 素材是簡體、回覆已轉繁體時仍對得上
+    return "".join(f" {p.lstrip('+')} " if p[-1].isdigit() else p for p in _tokens(text))
 
 
 def _signs(text: str) -> dict:

@@ -29,7 +29,7 @@ import prose_lint
 import told_before
 import traditional_guard
 from newsroom_checks import (CHECK, CLOSE, CLOSE_CHECK, POLISH, _ID, _LEAK, Failed, _cells, _numbers,
-                             correct_closing, numbered, parse_issues)
+                             correct_closing, numbered, parse_issues, readable_fixes)
 
 SECONDS = 660.0          # 整套流程的上限(併行的現行版約 140 秒)
 RESERVE = 900.0          # 這一班至少留這麼多秒給排版、寄信與存檔
@@ -561,8 +561,8 @@ class Desk:
             return got["十一"] + "\n\n" + got["十二"]
         closing = self._must("close", close)
         sources = parts["background"] + proof + "\n\n# 已定稿的正文\n" + body
-        reply = self._optional("close_check", lambda: self._send(
-            sources + "\n\n# 結論\n" + numbered(closing) + CLOSE_CHECK), "", 5.0)
+        reply = self._optional("close_check", lambda: readable_fixes(self._send(
+            sources + "\n\n# 結論\n" + numbered(closing) + CLOSE_CHECK)), "", 5.0)
         closing, fixed, refused = correct_closing(closing, reply, sources)
         self._note(closing_fixed=fixed, closing_refused=refused)
         sections.update({s: b for s, b in split_sections(closing).items() if s in ("十一", "十二")})

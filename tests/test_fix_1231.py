@@ -75,10 +75,47 @@ def test_the_last_session_is_called_yesterday():
     text = "台股前日收 39,076 點。前日漲 301 點，前日單點失效；較前日收盤增加，目前日圓走弱。"
     want = "台股昨天收 39,076 點。昨天漲 301 點，昨天單點失效；較前日收盤增加，目前日圓走弱。"
     assert figure_guard.safe(text, QUOTES) == want
+    assert "；昨天漲 301 點" in day_words.correct("費半跌 1.49%；前日漲 301 點裡台積電占 277 點，要看費半。", QUOTES)[0]
     really = "台股前日收 38,774 點，昨天收 39,076 點。"         # 真的在說前天
     assert day_words.correct(really, QUOTES) == (really, [])
     after = {**QUOTES, "TARGET_SESSION": "2027-01-04", "REPORT_DAY": "2027-01-04"}
     assert "上週三收 39,076" in day_words.correct("台股前日收 39,076 點。", after)[0]
+
+
+def test_only_the_closes_own_day_is_corrected():
+    kept = ["12/30 我們寫過，上週一加權指數收 37,858 點。", "12/30 昨天提到 AI/半導體，加權指數收 38,774 點。",
+            "12/30 加權指數收在 38,774 點以上。", "12/30 提過前天加權收 37,858 點。"]
+    assert [day_words.correct(t, QUOTES)[0] for t in kept] == kept
+    assert "收在 39,076 點" in day_words.correct("12/30（週三）加權指數收 38,774 點。", QUOTES)[0]
+
+
+@pytest.mark.parametrize("last,text", [
+    (38803.4, "台股前日（12/29）收 38,774 點，昨天收 38,803 點。"), (38803.4, "台股前日（12/29）漲 916 點。"),
+    (38894.4, "前日外資賣超 120 億元，昨天買超 50 億元。"), (38894.4, "前日外資賣超 120 億元。"), (38894.4, "費半前日漲 120 點。"),
+    (39075.9, "[台股前日收 39,076 點](https://a.example/1)，本報：台股前日收 38,774 點。"),
+    (39075.9, "台股前日收 38,774 點。前日漲 301 點。")])
+def test_a_true_day_before_yesterday_stays(last, text):
+    quotes = {**QUOTES, "MARKET_HISTORY": {"TAIEX": [*QUOTES["MARKET_HISTORY"]["TAIEX"][:2], ("2026-12-30", last)]}}
+    assert day_words.correct(text, quotes) == (text, [])
+
+
+def test_a_dropped_plus_in_a_simplified_source_still_blocks_a_flip():
+    text, source = "費半昨晚走勢會影響台股開盤方向。", "费城半导体指数昨晚 +1.5%，科技股领涨"
+    flipped = "更正｜1｜費城半導體指數昨晚 1.5%，科技股領漲｜費半昨晚 -1.5%，會影響台股開盤方向"
+    assert checks.correct_closing(text, flipped, source)[1:] == (0, 1)
+    assert checks.correct_closing(text, flipped.replace("-1.5%", "+1.5%"), source)[1:] == (1, 0)
+
+
+@pytest.mark.parametrize("reply,asked_times", [("結論整體合理，不需要動。", 2), ("更正｜第一句寫錯了", 2), ("沒有問題", 1), ("没有问题", 1)])
+def test_an_unreadable_closing_check_is_asked_once_more(run, reply, asked_times):   # noqa: F811
+    asked = []
+
+    def close_check(prompt):
+        asked.append(1)
+        return reply
+    _, report, _ = run(Model(close_check=close_check))
+    assert len(asked) == asked_times
+    assert [k for k in report.get("skipped", {}) if k.startswith("close_check")] == (["close_check", "close_check:retry"] if asked_times == 2 else [])
 
 
 def test_without_closes_nothing_is_touched():

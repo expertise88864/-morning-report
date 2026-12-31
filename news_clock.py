@@ -156,11 +156,11 @@ def _same_edition(item: dict, excerpt: str, hits: list, now: dt.datetime) -> lis
     for pattern, back, inside in _EDITIONS:
         titled = pattern.search(item["title"])
         if titled or inside and pattern.search(excerpt):
-            main = prior_chapters.results(item["title"], excerpt)[:1]
+            main = prior_chapters.result(item["title"], excerpt)
             recent = [hit for hit in hits if now - hit[1] <= back]
             if not titled and len(recent) < len(hits):
                 return []                                     # 只在內文提到,又有更早的報導
-            return [hit for hit in recent if main and main[0] in prior_chapters.results(hit[2].get("title"), hit[2].get("excerpt") or hit[2].get("summary"))]
+            return [hit for hit in recent if main and main == prior_chapters.result(hit[2].get("title"), hit[2].get("excerpt") or hit[2].get("summary"))]
     return hits
 
 

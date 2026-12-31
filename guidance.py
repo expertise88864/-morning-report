@@ -187,13 +187,18 @@ def _read(line: str) -> dict | None:
 _TO = r"\s*(?:～|~|-|–|—|至|到|to|and)\s*"
 
 
+_START = r"(?<![\d.])(?<!NT\$)(?<!NT\$ )(?<!HK\$)(?<![¥€£₩])"      # 別的幣別不是美元
+
+
 def _written(low: float, high: float, unit: str) -> re.Pattern:
     """這個數字(或區間)連同單位在新聞裡的寫法。區間的前一個數字常省略單位。"""
     def one(units: str, scale: int = 1, sign: str = "") -> str:
         first, last = (re.escape(f"{v / scale:g}") + r"(?:\.0+)?" for v in (low, high))
-        return rf"(?<![\d.]){first}" + (rf"\s*(?:{units})?{_TO}{sign}{last}" if high != low else "") + rf"\s*(?:{units})"
+        if high != low:
+            return rf"{_START}{first}\s*(?:{units})?{_TO}{sign}{last}\s*(?:{units})"
+        return rf"{_START}{first}\s*(?:{units})(?!{_TO}{sign}\d)"
     if unit == MONEY:
-        return re.compile(one("億(?:美元|美金)?") + "|" + one(r"billion|bn\b|B\b", 10, r"(?:US)?\$?\s*"), re.I)
+        return re.compile(one("億(?:美元|美金)?(?!元|圓|[新台臺]|人民|日|韓|歐|港)") + "|" + one(r"billion|bn\b|B\b", 10, r"(?:US)?\$?\s*"), re.I)
     # 毛利率被稀釋「2%」就是 2 個百分點,兩種寫法都有;其餘項目的百分點是變動幅度,不是水準
     return re.compile(one(r"[%％]|percent\b" + (r"|個?百分點|percentage points?|ppts?\b" if unit == POINTS else "")), re.I)
 
@@ -250,6 +255,28 @@ _COMING = re.compile(r"下一?季|明年|將|可望|next (?:quarter|year)|will b
 _DENIED = re.compile(r"(?:未(?!來)|沒|不(?!過|只|僅|斷|變)|無法|拒|撤|取消|暫停|暫緩|暫不|否認|避談|\bno\b|\bnot\b|n't\b|n’t\b|without|declin\w+|refus\w+|withdr\w+|suspend\w*|den(?:y|ied|ies)|曾|一度|先前|原先|原本|此前|上次|previously|earlier)"
                      r"[^，,；;\d]{0,24}$", re.I)
 _CALLED = re.compile(r"\s*(?:的\s*(?:營收|毛利率|資本支出)?\s*(?:財測|展望|指引|目標)|(?:in |of )?[A-Za-z -]{0,24}?\b(?:is|are) (?:expected|forecast|projected))", re.I)
+
+
+_PART_YEAR = re.compile(rf"{_QUARTER_WORDS}|[上下]半年|(?:first|second) half|單月|[〇一二三四五六七八九十]+\s*月(?!\s*[〇一二三四五六七八九十]+\s*日)", re.I)
+_WHOLE_YEAR = re.compile(r"全年|整年|full.year|annual|(?<!of )(?<!fiscal )二〇..\s*(?:年|會計年度|財年)?|今年|明年|this year|next year", re.I)
+_LOCAL = re.compile(r"新[台臺]幣|[台臺]幣|NT\$|NTD|TWD|New Taiwan|local currency", re.I)
+
+
+def _covers_part_of_a_year(own: str, tail: str) -> bool:
+    """最近講的期間是一季、半年或一個月,不是全年。「2027 年第一季」算一季,「第四季法說會說 2027 年…」算全年。"""
+    part = list(_PART_YEAR.finditer(own))
+    return bool(_PART_YEAR.search(tail)) or bool(part) and not _WHOLE_YEAR.search(re.sub(r"^\s*(?:of\s+)?(?:fiscal\s+)?二〇..", "", own[part[-1].end():]))
+
+
+def _credited_to_others(rest: str) -> bool:
+    """數字後面才說是誰估的:「…$145 billion according to analysts」「1,450 億美元，為市場共識」。別人自己的數字、拿來比的不算。"""
+    for other in _OTHERS.finditer(rest):
+        lead = rest[:other.start()]
+        if re.search(r"(?:according to|based on|estimated by|\bper|\bby|根據|依據|引述|據)[^，,\d]{0,24}$", lead, re.I):
+            return True
+        if not _BEAT.search(lead) and not re.search(r"(?:versus|\bvs\b|than|compared (?:with|to)|相較|較|比)[^，,]{0,24}$", lead, re.I) and not _FIGURE.search(re.split(r"[，,；;]", rest[other.end():])[0]):
+            return True
+    return False
 
 
 def _looks_ahead(before: str, tail: str, metric: str) -> bool:
@@ -357,6 +384,14 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             if led and re.search(r"\d[^|]*\|", before[near.end():]):
                 continue                                      # 對照表的第二欄是別家公司或別的一季
             if item.startswith("下一季") and re.search(r"全年|full.year|annual", clause, re.I):
+                continue
+            figures = [f.end() for f in _FIGURE.finditer(before)]
+            own = before[figures[-1] if figures else 0:]
+            if not item.startswith("下一季") and _covers_part_of_a_year(own, tail) or _credited_to_others(sentence[m.end():]):
+                continue
+            if found["low"] == found["high"] and re.search(rf"\d\s*(?:{'億(?:美元|美金)?|billion|bn' if unit == MONEY else '[%％]|percent'})?{_TO}(?:US)?\$?\s*$", before, re.I):
+                continue                                      # 區間的上限,不是單一數字
+            if "美元" in item and _LOCAL.search(own + tail):
                 continue
             grown = before[max(0, near.start() - 12):] if led else clause
             if item.endswith("成長") and (not re.search(r"成長|年增|增長|grow|increase", grown, re.I) or re.search(r"季增|季成長|sequential", grown, re.I)):

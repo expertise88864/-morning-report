@@ -177,7 +177,7 @@ import official_quotes as _oq   # 個股行情的日期核對與歷史修復(202
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, same_facts, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
-import claim_ledger as _claims
+import claim_ledger as _claims, guidance as _guide   # noqa: E401 - Podcast 主張紀錄、公司財測上次對這次(2026-12-31)
 import week_themes as _week_themes  # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
     # _session_distance/_actual_open_date_for/_weekday_session_distance 僅內部用,不外露。
@@ -10522,7 +10522,7 @@ def _state_push_paths() -> list[str]:
             str(FORECAST_LEDGER_FILE),   # 預測記分帳本:不入 commit 清單=CI 每日歸零(Codex 批#18 P1)
             str(EXDIV_HISTORY_FILE),   # 批#66:除權息事件史。預告表在除權息日後就把該筆移除,不跨日累積則結算當下查不到
             str(CORPORATE_ACTION_FILE),   # 批#82:暫停交易/復牌史。TWTAWU 是**快照**,不跨日累積則結算當下查不到
-            str(CLAIM_LEDGER_FILE), str(FOREIGN_FLOWS_FILE), str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
+            str(CLAIM_LEDGER_FILE), str(GUIDANCE_LEDGER_FILE), str(FOREIGN_FLOWS_FILE), str(T86_DIR), str(EMAIL_ARCHIVE_DIR)]   # §B:寄出信件 HTML 存檔(去識別),供日後檢索/RAG
     # **登記要讓掃描守衛看得見**:`test_every_state_path_is_registered_for_push`
     # 只掃這一支的 body 找 `str(常數)`。先前把它藏在 `_with_quarantine()` 裡,
     # 守衛於是說這個 state 檔沒有登記 —— 而它是對的:登記在別的函式裡,
@@ -10634,6 +10634,10 @@ def persist_delivered_report_state(entry: Optional[dict],
             print("[claims] " + _claims.update(CLAIM_LEDGER_FILE, PODCAST_DIGEST_FILE, yf, _atomic_write_text))
         except Exception as e:      # noqa: BLE001 — 後台紀錄,信已寄出;壞檔不覆寫,下一班再試
             print(f"::warning title=claim-ledger::Podcast 主張紀錄這一班沒更新:{type(e).__name__}: {e}")
+        try:
+            print("[guidance] " + _guide.save(GUIDANCE_LEDGER_FILE, entry, _atomic_write_text))
+        except Exception as e:      # noqa: BLE001 — 同上
+            print(f"::warning title=guidance-ledger::財測紀錄這一班沒更新:{type(e).__name__}: {e}")
         _date_str = ((entry or {}).get("date")
                      or dt.datetime.now(TPE).strftime("%Y-%m-%d"))
         _git_commit_and_push_state(
@@ -11333,7 +11337,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                    "- 重點公司最新新聞 → 「科技板塊脈動」「九、其他類股」「關注三檔」"
                    "取材;標 [對2330供應鏈] 者請在分析點出對 2330 的傳導。\n"
                    "- 其他類股最新新聞 → 「九、其他類股資訊」取材;標「日期未提供」的不可寫成昨天或今天發生。\n"
-                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY"), _external_text) +
+                   + _legacy_actor_guard.source_depth.RULES + _official.margin_line(news) + _revenue.rule(quotes.get("REVENUE_TABLE")) + _big.rule(quotes.get("BIG_DAY"), _external_text) + _guide.rule(quotes.get("GUIDANCE")) +
                    "- 昨日世界大事新聞 → 「世界大事速覽」取材。\n" + _extra.RULES + _told.RULE + _follow.RULE +
                    "- AI 前沿模型動態 → 「八、科技板塊」的『AI 模型競賽』條目取材;" + _extra.AI_RULES)
 
@@ -19151,6 +19155,7 @@ POLY_HISTORY_FILE = STATE_ROOT / "poly_history.json"
 POLY_PULSE_HISTORY_FILE = STATE_ROOT / "poly_pulse_history.json"
 WEEK_RISK_FILE = STATE_ROOT / "week_risk.json"      # 週日寫過、還沒到期的風險
 WEEK_WATCH_FILE = STATE_ROOT / "week_watch.json"    # 週日說下週要看的事與門檻,下個週日對答案
+GUIDANCE_LEDGER_FILE = STATE_ROOT / "guidance_ledger.json"    # 公司自己說過的財測與下次財報時間
 CLAIM_LEDGER_FILE = STATE_ROOT / "claim_ledger.json"    # Podcast 對個股的說法與之後的股價,只增不改
 POLY_HISTORY_KEEP_DAYS = 14   # 死盤(世足決賽後等)的紀錄修剪
 
@@ -21502,7 +21507,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     analysis_for_render = _strip_selection_rationale(analysis_for_render)
     # 七之三只取得出三種情況的表格(2026-12-22 新版);其餘情境散文維持 10/16 的隱藏。
     # 放在價格與數字防線之後,表格內容才同樣受檢。「多空交鋒」也在這個出口拿掉。
-    analysis_for_render, _dated, _big_lines = _big.split(analysis_for_render)   # 「日子」排進行事曆、「法說」排進專版
+    analysis_for_render, _dated, _big_lines = _big.split(_guide.take(analysis_for_render, quotes))   # 「日子」排進行事曆、「法說」排進專版、「財測」和上次並排
     analysis_for_render, scenario_html = _bb.take_scenarios(analysis_for_render)
     analysis_for_render = _figures.safe(_strip_reader_hidden(analysis_for_render), quotes, predictions)   # 與預測、行情、立場矛盾的說法改正
     analysis_for_render, _reasons = _judged.take_reasons(analysis_for_render)   # 上次判斷的檢討,印在信的前段
@@ -22126,11 +22131,11 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 七段照標籤寫時排成深度解讀與「先看這裡」的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
     summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
-    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)) | same_facts.note(
+    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)) | _guide.note(quotes) | same_facts.note(
         quotes.get("TOLD_BEFORE"), analysis_for_render, *(row for t in _top for _, row in t["rows"])), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
-        deep_read.render(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+        deep_read.render(_guide.attach(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _big_lines), quotes.get("GUIDANCE")), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留
@@ -22170,6 +22175,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _bb.lead(summary_text, _stance_parts["rest"], _mood.sentence(quotes, str(report_date)[:10]), forecast_html)
                   + _safe_block("上次看錯了", _judged.front, quotes.get("CALL_REVIEW"), _reasons)
                   + _safe_block("今天要知道的事", deep_read.one_minute, _top)
+                  + _safe_block("今天要等的", lambda: ahead.waiting(_days_ahead_rows(quotes, _dated, report_date), dt.datetime.now(TPE)))
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
                               + _data_watch.render(_big.others(quotes), (quotes.get("NOWCAST") or {}).get("after")))
@@ -24806,6 +24812,7 @@ def _phase_events_and_models(ctx) -> None:
     news_corrections.attach(quotes["CALL_REVIEW"], now_tpe.date().isoformat(), EMAIL_ARCHIVE_DIR, quotes.get("HISTORY"))
     quotes["NOWCAST"] = _nowcast.load(_http_get, quotes, now_tpe, _data_watch.upcoming(quotes, now_tpe))   # 通膨公布前後才讀
     quotes["BIG_DAY"] = _big.load(_http_get, quotes, now_tpe, TSMC_EARNINGS_ESTIMATES, ahead._CONFIRMED, FOMC_2026)   # Fed、CPI、台積電法說專版
+    quotes["GUIDANCE"] = _guide.load(GUIDANCE_LEDGER_FILE, quotes, now_tpe, ahead._CONFIRMED)
     # Top5 的 FinMind 補值(EPS年增/外資持股)在此(渲染前、抓取階段)先做,
     # 避免 render_html 於寄信前才同步打 FinMind live HTTP(慢會拖到寄信)。失敗略過不影響晨報。
     try:

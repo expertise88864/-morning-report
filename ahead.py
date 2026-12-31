@@ -114,8 +114,10 @@ def _day(value) -> dt.date | None:
 
 
 def _named(title: str) -> str:
-    """註解過的名稱(後面已附英文)不再註解一次。"""
+    """註解過的名稱(後面已附英文)不再註解一次;美股財報把代號換成公司名。"""
     import econ_terms
+    from guidance import COMPANIES
+    title = re.sub(r"^([A-Z]+)(?= 財報)", lambda m: COMPANIES[m[1]][0] if m[1] in COMPANIES else m[1], title)
     return title if re.search(r"（[A-Za-z &]+）", title) else econ_terms.annotate(title)
 
 
@@ -151,7 +153,7 @@ def rows(today: dt.date, events: list, dated: list, names: dict, us_closed, tsmc
     for text in tsmc:         # 排在前面:同一天新聞也寫到時留這一列
         day = _day(text)
         if day:
-            pool.append({"date": day, "title": "台積電法說會", "impact": "high",
+            pool.append({"date": day, "title": "台積電法說會", "impact": "high", **({"time": "14:00"} if text in _CONFIRMED else {}),
                          "note": "" if text in _CONFIRMED else "依往例推估，正式日期以公司公告為準"})
     pool += [dict(e, date=_day(e.get("date"))) for e in [*(events or []), *(dated or [])] if isinstance(e, dict)]
     pool += [*_DEADLINES, *_rebalance(today, end)]

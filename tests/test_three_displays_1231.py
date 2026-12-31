@@ -1,0 +1,149 @@
+"""今天要等的、影響路徑、財測上次對這次(2026-12-31 使用者看過樣張後同意)。"""
+import datetime as dt
+import json
+
+import pytest
+
+import ahead
+import big_day
+import deep_read
+import guidance as g
+import impact_path
+import state_store
+
+TPE = dt.timezone(dt.timedelta(hours=8))
+NOW = dt.datetime(2027, 1, 8, 6, 30, tzinfo=TPE)
+DAY = NOW.date()
+
+
+def _row(day, clock, title, impact="high"):
+    return {"date": day, "time": clock, "title": title, "impact": impact}
+
+
+# ── 今天要等的 ──
+def test_only_timed_big_events_until_tomorrow_morning():
+    rows = [_row(DAY, "05:00", "已經公布的"), _row(DAY, "13:30", "台積電 12 月營收"), _row(DAY, "16:00", "台灣消費者物價指數（CPI）"),
+            _row(DAY, "16:00", "台灣進出口統計"), _row(DAY, "20:00", "小事", "medium"), {"date": DAY, "title": "台股休市"},
+            _row(DAY + dt.timedelta(days=1), "05:00", "NVDA 財報"), _row(DAY + dt.timedelta(days=1), "07:00", "太晚的")]
+    html = ahead.waiting(rows, NOW)
+    assert "台灣消費者物價指數（CPI）、台灣進出口統計" in html and "明天 05:00" in html and "輝達 財報" in html.replace("輝達財報", "輝達 財報")
+    assert not any(x in html for x in ("已經公布的", "小事", "休市", "太晚的"))
+    assert ahead.waiting([_row(DAY, "20:00", "小事", "medium")], NOW) == "" and "<script>" not in ahead.waiting([_row(DAY, "20:00", "<script>")], NOW)
+
+
+def test_the_confirmed_tsmc_call_has_a_time():
+    today = dt.date(2027, 1, 14)
+    rows = ahead.rows(today, [], [], {}, lambda d: "", ["2027-01-14"])
+    assert "14:00" in ahead.waiting(rows, dt.datetime(2027, 1, 14, 6, 30, tzinfo=TPE))
+
+
+# ── 影響路徑 ──
+@pytest.mark.parametrize("title, first", [
+    ("聯準會說還要再升，市場押注沒加碼", "利率"), ("晶片管制法案待生效，總統先點名台海風險", "晶片管制"), ("Gemini 程式碼被竊", "美國大型科技股"),
+    ("稀土反制僅止警告", "稀土供應"), ("博通 AI 晶片營收增 245%", "博通的客製化晶片"), ("日本央行升息", "日圓與日本利率"),
+    ("新碼頭對毛利率的貢獻還看不出來", ""), ("國巨（2327）漲價", ""), ("伊朗通膨飆破 80%", ""), ("加拿大央行連兩次升息", ""),
+    ("玉山金評估央行年底升息半碼", ""), ("歐盟擬收緊電池廢料出口管制", ""), ("川普簽署無煙煤關稅", ""), ("美軍空襲古巴並斷交", ""), ("AI 債務保險創高", "")])
+def test_paths_come_from_the_title_only(title, first):
+    assert (impact_path.of(title) or ("",))[0] == first
+
+
+def test_the_path_sits_under_the_title():
+    html = deep_read.render([{"title": "聯準會說還要再升", "line": "", "rows": [("發生什麼", "內容")], "links": {}, "grade": "", "card": "<i>表</i>"}], lambda u: "")
+    assert html.index("聯準會說還要再升") < html.index("影響路徑") < html.index("<i>表</i>") < html.index("發生什麼")
+
+
+# ── 財測上次對這次 ──
+AFTER = dt.datetime(2027, 2, 18, 6, 20, tzinfo=TPE)
+NEWS = {"N1": {"title": "輝達財報", "fulltext": "輝達預計第一季營收為 1,450 億美元，上下 2%。毛利率預估由前季的 71% 至 72% 上調至 73% 到 74%。市場預期 1,400 億美元。"},
+        "N2": {"title": "Nvidia outlook", "fulltext": "NVIDIA expects revenue of $145.0 billion, plus or minus 2%. Analysts expected $140 billion in revenue guidance."}}
+
+
+def _quotes(tmp_path, due="2027-02-18T05:00+08:00", said=()):
+    path = tmp_path / "guidance_ledger.json"
+    path.write_text(json.dumps({"due": {"NVDA": due}, "said": list(said)}), encoding="utf-8")
+    return path, {"GUIDANCE": g.load(path, {}, AFTER)}
+
+
+def test_the_prompt_asks_only_right_after_a_report(tmp_path):
+    _, quotes = _quotes(tmp_path)
+    said = g.rule(quotes["GUIDANCE"])
+    assert "輝達（下一季營收、下一季毛利率）" in said and "1,300" not in said and "1300" not in said
+    _, later = _quotes(tmp_path, "2027-02-10T05:00+08:00")
+    _, soon = _quotes(tmp_path, "2027-02-19T05:00+08:00")
+    assert g.rule(later["GUIDANCE"]) == g.rule(soon["GUIDANCE"]) == g.rule(None) == ""
+
+
+@pytest.mark.parametrize("line, kept", [
+    ("- 財測｜輝達｜下一季營收｜1,450 億美元（±2%）｜[鉅亨網][N1]", True), ("- 財測｜輝達｜下一季營收｜1,450 億美元｜[CNBC][N2]", True),
+    ("- 財測｜輝達｜下一季毛利率｜73～74%｜[鉅亨網][N1]", True),
+    ("- 財測｜輝達｜下一季毛利率｜71～72%｜[鉅亨網][N1]", False),      # 上次的
+    ("- 財測｜輝達｜下一季營收｜1,400 億美元｜[鉅亨網][N1]", False),   # 市場預期
+    ("- 財測｜輝達｜下一季營收｜1,400 億美元｜[CNBC][N2]", False),
+    ("- 財測｜輝達｜下一季營收｜145 億美元｜[CNBC][N2]", False),       # 單位錯
+    ("- 財測｜輝達｜資本支出｜1,450 億美元｜[鉅亨網][N1]", False),     # 沒有這個項目
+    ("- 財測｜超微｜下一季營收｜1,450 億美元｜[鉅亨網][N1]", False),   # 別家公司
+    ("- 財測｜輝達｜下一季營收｜1,450 億美元", False)])
+def test_numbers_must_be_the_companys_own_and_new(line, kept):
+    assert (g.verify(f"前\n{line}\n後", NEWS.get) == f"前\n{line}\n後") is kept
+
+
+def test_a_yearly_item_needs_its_year():
+    news = {"N1": {"title": "Meta 財報", "fulltext": "Meta 預計 2027 年資本支出介於 1,700 億至 1,900 億美元。"}}
+    line = "- 財測｜Meta｜{}資本支出｜1,700～1,900 億美元｜[鉅亨網][N1]"
+    assert g.verify(line.format("2027 年"), news.get) and not g.verify(line.format(""), news.get) and not g.verify(line.format("2028 年"), news.get)
+
+
+def test_the_card_compares_and_is_saved_once(tmp_path):
+    path, quotes = _quotes(tmp_path)
+    text = "段落\n- 財測｜輝達｜下一季營收｜1,450 億美元｜[鉅亨網](https://a.b)\n- 財測｜輝達｜下一季毛利率｜71～72%｜[鉅亨網](https://a.b)"
+    assert g.take(text, quotes) == "段落" and len(quotes["GUIDANCE"]["new"]) == 2
+    items = [{"title": "別的事", "line": "", "rows": [], "links": {}, "grade": ""}, {"title": "輝達財報優於預期", "card": "<i>原本的表</i>"}]
+    out = g.attach(items, quotes["GUIDANCE"])
+    card = out[1]["card"]
+    assert card.startswith("<i>原本的表</i>") and "比上次高" in card and "1,300 億" in card and "沒變的：下一季毛利率（71～72%）" in card and "card" not in items[0]
+    assert g.attach(items[:1], quotes["GUIDANCE"])[-1]["title"].startswith("輝達：")
+    written = {}
+    entry = {"guidance": json.loads(json.dumps(g.note(quotes)["guidance"]))}
+    g.save(path, entry, lambda p, t: written.update(json.loads(t)))
+    assert len(written["said"]) == 2 and written["said"][0]["date"] == "2027-02-18"
+    path.write_text(json.dumps(written), encoding="utf-8")
+    again = {"GUIDANCE": g.load(path, {}, AFTER + dt.timedelta(days=1))}
+    g.take(text, again)
+    assert again["GUIDANCE"]["new"] == [] and g.attach(items, again["GUIDANCE"]) is items            # 隔天不重複出現
+    g.save(path, entry, lambda p, t: pytest.fail("沒有新東西不該寫檔"))
+
+
+def test_verdicts():
+    def row(item, low, high, **more):
+        return {"company": "META", "item": item, "low": low, "high": high} | more
+    old = row("資本支出", 1300, 1450)
+    assert g.verdict(old, row("資本支出", 1350, 1450)) == "下限提高" and g.verdict(old, row("資本支出", 1300, 1400)) == "上限降低"
+    assert g.verdict(old, row("資本支出", 1400, 1500)) == "調高" and g.verdict(old, old) == "沒變" and g.verdict(old, row("資本支出", 1350, 1400)) == "區間縮小"
+    assert g.verdict(old, row("資本支出", 1700, 1900), 2026) == "比 2026 年高" and g.verdict(old, row("資本支出", 900, 1000, basis=True)) == "口徑改了，不能直接比"
+    assert g.verdict(row("下一季營收", 700, 720), row("下一季營收", 650, 680)) == "比上次低"
+    assert g.verdict(row("下一季海外廠稀釋毛利率", 2, 3), row("下一季海外廠稀釋毛利率", 2, 2)) == "減輕"
+
+
+def test_wrong_units_and_unreadable_state_do_no_harm(tmp_path):
+    path, quotes = _quotes(tmp_path)
+    assert g.take("- 財測｜輝達｜下一季營收｜145 億美元｜x", quotes) == "" and quotes["GUIDANCE"]["new"] == []
+    path.write_text("{壞掉", encoding="utf-8")
+    assert g.load(path, {}, AFTER)["today"] == {}
+    with pytest.raises(state_store.StateCorrupt):
+        g.save(path, {"guidance": {"due": {}, "new": []}}, lambda p, t: pytest.fail("壞檔不可覆寫"))
+    assert g.take("- 財測｜輝達｜下一季營收｜145 億美元｜x\n留下", {}) == "留下" and g.rule({}) == ""
+
+
+def test_report_times_come_from_the_calendar_and_survive_the_next_one(tmp_path):
+    calendar = [{"date": dt.date(2027, 5, 20), "time": "05:00", "title": "NVDA 財報"}, {"date": dt.date(2027, 2, 24), "time": "盤後(美東)", "title": "AMD 財報"},
+                {"date": dt.date(2027, 2, 24), "time": "05:00", "title": "QCOM 財報"}, {"title": "壞的"}, None]
+    path, _ = _quotes(tmp_path)
+    known = g.load(path, {"EVENT_CALENDAR": calendar}, AFTER, {"2027-04-15", "2027-01-14"})
+    assert known["due"] == {"NVDA": "2027-02-18T05:00+08:00", "AMD": "2027-02-25T06:00+08:00", "TSM": "2027-04-15T14:00+08:00"}
+    assert g.load(path, {"EVENT_CALENDAR": calendar}, AFTER + dt.timedelta(days=5))["due"]["NVDA"] == "2027-05-20T05:00+08:00"
+
+
+def test_the_seed_is_well_formed():
+    assert all(item in g.COMPANIES[c][2] and low <= high and bool(year) != item.startswith("下一季") for c, item, year, low, high, _ in g.SEED)
+    assert len({row[:3] for row in g.SEED}) == len(g.SEED)
+    assert big_day.take("- 財測｜輝達｜下一季營收｜1,450 億美元｜x")[1] == []       # 和「法說」那一行互不混淆

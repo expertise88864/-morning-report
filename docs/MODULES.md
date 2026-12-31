@@ -274,6 +274,8 @@
 | [`brief_theme`](../brief_theme.py) | 信件的統一版面:一套顏色、一套字級、一種標題 |
 | [`brief_blocks`](../brief_blocks.py) | 信件最前面的幾塊與新聞的手機排版 |
 | [`deep_read`](../deep_read.py) | 深度解讀與先看這裡 |
+| [`impact_path`](../impact_path.py) | 影響路徑:這件大事會先動到誰,再傳到台股哪裡 |
+| [`guidance`](../guidance.py) | 公司這次說的和上次差在哪 |
 | [`prose_lint`](../prose_lint.py) | 文風與「還沒完成寫成完成」的檢查 |
 | [`figure_wording`](../figure_wording.py) | 新聞裡算錯的百分比、會看錯的期間與沒有根據的方向詞,寄出前由程式改掉 |
 | [`cause_rule`](../cause_rule.py) | 漲跌的原因要寫出是誰說的 |

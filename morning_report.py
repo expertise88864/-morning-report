@@ -172,6 +172,7 @@ from news_events import (  # A5-B5:結構化事件純規則層已抽出,同名 r
     _validate_llm_events,
 )
 import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_shorten as _links, mail_charts as _charts, mail_figures as _pictures, mail_subject as _inbox, market_table as _mt  # noqa: E401 - 新版版面(2026-12-22)
+import model_history_store as _mhs   # 每日股票池歷史:讀取、完整性、動能重算
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
@@ -7227,7 +7228,8 @@ def save_model_history_records(records: list[dict],
             # r21(Codex):來源日期欄位存在的理由就是日後對帳,壓縮時一併裁掉
             # 等於把它們的用途取消。
             "taifex_chip_source_date", "txo_pcr_source_date",
-            "quotes_unverified", "quotes_checked",
+            "quotes_unverified", "quotes_checked", "momentum_checked",
+            "generated_at",             # 前瞻實驗靠它確認「訊號在開盤前產生」;壓縮掉就永遠沒有樣本(2026-12-31)
         }
         keep_stock = {
             "code", "name", "industry", "open", "close", "day_pct", "pct_5d",
@@ -7350,6 +7352,7 @@ def save_model_history_records(records: list[dict],
                       f"——重建版不 baseline,保留舊 checksum 供稽核", file=sys.stderr)
             for it in items:
                 month_merged[it["session_date"]] = it
+            month_merged = {d: it for d, it in month_merged.items() if _mhs.is_session(d)}
             payload = _dumps(sorted(month_merged.values(),
                                     key=lambda i: i.get("session_date", "")))
             if payload == old_payload:
@@ -7391,6 +7394,7 @@ def backfill_model_history(model_history: list[dict],
     _checked = {day for day, row in existing.items() if row.get("quotes_checked")}
     repaired = _oq.repair(existing, _http_get, errors)
     _checked = {day for day, row in existing.items() if row.get("quotes_checked")} - _checked   # 核對無誤也要存,否則每班重查同一批
+    _momentum = _mhs.refresh_momentum(existing, _oq.trusted)
     desired = sorted(set(sessions))[-MODEL_BACKFILL_TARGET_SESSIONS:]
     missing = [day for day in desired if day not in existing]
     label_refresh = [
@@ -7433,7 +7437,7 @@ def backfill_model_history(model_history: list[dict],
     else:
         labels_attached = 0
     merged = sorted(existing.values(), key=lambda item: item.get("session_date", ""))
-    if licensed or fetched_days or repaired or _checked:
+    if licensed or fetched_days or repaired or _checked or _momentum:
         save_model_history_records(merged)
     report = {
         "licensed_records": len(licensed),
@@ -7532,7 +7536,7 @@ def _current_label_prices(model_history: list[dict]) -> tuple[dict[str, dict], b
 
 def _latest_completed_session(sessions: list[str], target_session_date: str) -> Optional[str]:
     """晨報在開盤前執行，最近完成交易日必須早於預測目標日。"""
-    eligible = [day for day in sessions if day < target_session_date]
+    eligible = [day for day in sessions if day < target_session_date and _mhs.is_session(day)]
     return eligible[-1] if eligible else None
 
 
@@ -8328,11 +8332,13 @@ def _snapshot_for_model(snapshot: list[dict]) -> dict[str, dict]:
         "per", "yield_pct", "pbr", "gross_margin", "op_margin", "net_margin",
         "roe_q", "roa_q", "eps", "major_holder_pct", "inst_buy_vol_ratio",
     }
-    output = {}
+    output, gone = {}, set()
+    if _facts.flows_missing(snapshot):      # 當日法人缺席:存 None,不存 0
+        gone = {"foreign_lot", "invest_lot", "dealer_lot", "total_lot", "inst_buy_vol_ratio"}
     for item in snapshot or []:
         if not item.get("code") or not item.get("close"):
             continue
-        row = {k: item.get(k) for k in keep if k in item}
+        row = {k: None if k in gone else item.get(k) for k in keep if k in item}
         row["news_catalysts"] = [{
             key: evidence.get(key)
             for key in ("event_id", "event_schema", "event_type", "direction",
@@ -8348,7 +8354,7 @@ def _snapshot_for_model(snapshot: list[dict]) -> dict[str, dict]:
 
 def save_model_history(record: dict, sessions_to_keep: int = MODEL_HISTORY_SESSIONS) -> None:
     """保存完整股票池 point-in-time 快照；一般 state writer 會合併 push。"""
-    if record.get("session_date"):
+    if record.get("session_date") and _mhs.is_session(record["session_date"]):
         save_model_history_records([record], sessions_to_keep=sessions_to_keep)
 
 
@@ -9777,8 +9783,8 @@ def _foreign_top10_total(snapshot: list[dict]) -> Optional[float]:
     ranked = sorted(
         snapshot or [], key=lambda item: item.get("market_cap") or 0, reverse=True)
     top10 = ranked[:10]
-    if len(top10) < 10 or any(not item.get("market_cap") for item in top10):
-        return None
+    if len(top10) < 10 or any(not item.get("market_cap") for item in top10) or _facts.flows_missing(snapshot):
+        return None                     # 法人沒抓到時每檔都是 0:那是缺席,不是「外資沒有買賣」(12/08 存成 0)
     return round(sum(item.get("foreign_lot", 0) for item in top10), 0)
 
 
@@ -11334,7 +11340,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 
     if tw0050:
         tw0050_sorted = sorted(tw0050, key=lambda x: x.get("total_lot", 0), reverse=True)[:50]
-        rows = []
+        rows, _no_flows = [], _facts.flows_missing(tw0050)
         for s in tw0050_sorted:
             mcap = s.get("market_cap")
             mcap_str = f" 市值{mcap / 1e8:,.0f}億" if mcap else ""
@@ -11353,10 +11359,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
                 f"{s['code']} {s['name']:<6} 收{s['close']:>8} "
                 f"日{s['day_pct']:+5.2f}%{p20_str}{p5d_str}{d20_str} "
                 f"量比{(str(s['vol_ratio']) if s['vol_ratio'] else '-'):>5} "
-                f"外資{s['foreign_lot']:+8.0f}張 "
-                f"投信{s['invest_lot']:+6.0f}張{_facts.mark(s)} "
-                f"自營{s['dealer_lot']:+6.0f}張 "
-                f"總{s['total_lot']:+8.0f}張 | "
+                f"{_facts.flow_text(s, _no_flows)} | "
                 f"近30個交易日外資累計{s.get('foreign_30d_lot',0):+8.0f}張 "
                 f"30日投信{s.get('invest_30d_lot',0):+6.0f}張 |{mcap_str}{rev_str}{mh_str} {s['desc']}"
             )
@@ -17470,7 +17473,8 @@ def _render_macro_vintage_html(rows: list[dict]) -> str:
         + "".join(lines) + "</table>"
         "<div style='padding:6px 14px;font-size:11px;color:#94a3b8;'>"
         "※ 首值=當期第一次公布的變動;修正=事後 vintage 差異——前值大幅下修時,"
-        "表面 surprise 會高估經濟動能。無共識預估來源,不標「優於/低於預期」</div></div>")
+        "表面 surprise 會高估經濟動能。無共識預估來源,不標「優於/低於預期」<br>"
+        "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div></div>")
 
 
 # ── Forecast Ledger v1(2026-07-18 使用者核准)────────────────────────
@@ -24872,29 +24876,8 @@ def _phase_events_and_models(ctx) -> None:
         print(f"[main] Top5 FinMind/追蹤帳本略過: {e}", file=sys.stderr)
         quotes.setdefault("TOP5_TRACK", {})
 
-    # 6.65 個人持股「昨日帳上漲跌」(用 前天收盤 vs 昨天收盤,非預測)
-    #      隱私:只算彙總 % + 金額,不揭露任何個股明細。
-    if PORTFOLIO_1 or PORTFOLIO_2:
-        print("[main] 計算個人持股昨日帳上漲跌…")
-        try:
-            all_codes = {**PORTFOLIO_1, **PORTFOLIO_2}
-            closes_map: dict = {}
-            for code in all_codes:
-                cl = fetch_twse_recent_closes(code, want=2)   # TWSE 官方,避開 Yahoo ETF 落後
-                if len(cl) >= 2:
-                    closes_map[code] = (cl[-2], cl[-1])        # (前天收盤, 昨天收盤)
-            quotes["PORTFOLIO_ACTUAL"] = {
-                "p1": calc_portfolio_actual(PORTFOLIO_1, closes_map),
-                "p2": calc_portfolio_actual(PORTFOLIO_2, closes_map),
-                "p1_name": PORTFOLIO_1_NAME,
-                "p2_name": PORTFOLIO_2_NAME,
-            }
-        except Exception as e:
-            print(f"[main] 持股昨日漲跌計算失敗(不影響晨報): {e}", file=sys.stderr)
-            quotes["PORTFOLIO_ACTUAL"] = {}
-
-    # 6.655 G1 持倉曝險卡已依使用者要求移除(2026-07-15);引擎(portfolio_risk.py/
-    #       fetch_portfolio_risk)保留供日後復用,main 不再抓取計算。
+    # 6.65 組合昨日漲跌(使用者 2026-12-31)與曝險卡(2026-07-15)都已停止計算:沒有地方用到。
+    #      函式(calc_portfolio_actual / fetch_portfolio_risk)保留,main 不再抓取。
 
     # 6.66 除息已在預測模型執行前套用，這裡只加入報告提醒。
     if ex_div:

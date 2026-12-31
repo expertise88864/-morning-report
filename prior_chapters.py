@@ -205,9 +205,18 @@ def _amounts(text: str) -> dict[tuple[str, str], set[int]]:
     return out
 
 
-def figures(text: str) -> list[tuple[str, str]]:
-    """文字裡依序出現的數字,(數字, 量級或百分比);日期與沒有單位的不算。"""
-    return [(value, re.match(r"[兆億萬千百]+|.", unit)[0]) for value, unit in _amounts(_norm(text)) if unit and unit not in _DATES]
+#: 數字前面是這些字,講的是上一期、別人估的或拿來比的
+_ASIDE = re.compile(r"(?:前值|前[一次個]*[週期月季年]|上[一次個]*[週期月季年]|去年|先前|原本|預期|預估|預測|市場|由|從|高於|低於|優於|修正)[^\d，。；]{0,8}$")
+
+
+def results(title: str, body: str = "") -> list[tuple[str, str]]:
+    """一篇報導的主要結果,(數字, 量級或百分比):標題寫的;標題沒寫才取內文第一個。日期、前值與預期值不算。"""
+    for text, most in ((_norm(title), None), (_norm(body), 1)):
+        got = [(m[2].replace(",", ""), re.match(r"[兆億萬千百]+|.", unit)[0]) for m in _AMOUNT.finditer(text)
+               if (unit := (m[3] or "").replace("％", "%").removeprefix("個")) and unit not in _DATES and not _ASIDE.search(text[:m.start()])]
+        if got:
+            return got[:most]
+    return []
 
 
 def _same_facts(text: str, source: str) -> bool:

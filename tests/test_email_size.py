@@ -1,4 +1,6 @@
 """信件超過約 100KB 也不刪體育,只留紀錄(2026-12-28 使用者;取代 11-17 的精簡)。"""
+import re
+
 import email_size
 import morning_report as mr
 
@@ -21,7 +23,8 @@ def _quotes():
 
 
 def _render():
-    return mr.render_html(_quotes(), {"error": "x"}, {"error": "x"}, "x", "2026-11-17", "每日報")
+    page = mr.render_html(_quotes(), {"error": "x"}, {"error": "x"}, "x", "2026-11-17", "每日報")
+    return re.sub(r"產出 \d\d:\d\d", "產出", page)          # 兩次渲染剛好跨分鐘時,只有這裡會不同
 
 
 def test_an_oversized_mail_keeps_every_game_and_headline(monkeypatch, capsys):

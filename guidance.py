@@ -205,6 +205,9 @@ _COUNTED = r"\s*(?:億|兆|萬|[%％]|billion|bn\b|B\b|million|trillion)"
 #: 年份,不含「2,050 億」這種剛好落在 20xx 的數字
 _YEAR = re.compile(rf"(?<![\d.$])(20\d\d)(?![\d.]|{_COUNTED}|{_TO}\$?[\d.]+{_COUNTED})|(今年|本年度|this year)|(明年|next year)|(去年|last year)", re.I)
 
+_FIGURE = re.compile(rf"\d{_COUNTED}", re.I)
+_BEAT = re.compile(r"(?:優於|高於|低於|超越|超過|勝過|符合|不及|beat|beats|topped|above|below|exceed\w*)[^，,\d]{0,12}$", re.I)
+
 
 def _years(text: str, this_year: int) -> list[int]:
     return [int(m[1]) if m[1] else this_year + (1 if m[3] else -1 if m[4] else 0) for m in _YEAR.finditer(text)]
@@ -232,9 +235,26 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
         names = _ANYONE.findall(before)
         if names and not re.fullmatch(words, names[-1], re.I):
             return False
-        other = max((m.end() for m in _OTHERS.finditer(before)), default=0)
-        return not other or bool(re.search(rf"[，,；;](?:[^，,；;]*[^，,；;\w])?[^，,；;]*?(?:{words}|公司|管理層|the company)[^，,；;\d]{{0,12}}(?:{_SAYS})",
-                                           before[other:], re.I))
+        for other in _OTHERS.finditer(before):
+            if _BEAT.search(before[:other.start()]):
+                continue                                      # 「優於市場預期,預計…」是拿來比的,主詞還是公司
+            rest = re.split(r"[，,]", before[other.end():], maxsplit=1)
+            # 「分析師表示，輝達…預計達」整句都是別人說的;「市場預期 1,400 億，輝達預計…」才換成公司說
+            if len(rest) < 2 or not _FIGURE.search(rest[0]) or not re.search(rf"(?:{words}|公司|管理層|the company)\s*(?:則|自己|本身|管理層)?\s*(?:{_SAYS})", rest[1], re.I):
+                return False
+        return True
+
+    def metric_of(before: str, start: int, after: str) -> re.Match | None:
+        """數字講的是哪個指標:同一小句裡緊接在前的,再來是後面的;中間隔著別的數字就不沿用。"""
+        ahead = list(_METRICS.finditer(before))[-1:]
+        gap = _FIGURE.search(before[ahead[0].end():]) if ahead else None
+        if ahead and ahead[0].start() >= start and not gap:
+            return ahead[0]
+        if behind := _METRICS.search(after):
+            return behind
+        if ahead and (not gap or ahead[0].start() >= start and re.search(r"(?:至|到|為|\bto)\s*約?\s*$", before)):
+            return ahead[0]
+        return None
 
     for sentence in re.split(r"[。；！？\n]|\.\s+", text):
         for m in _written(found["low"], found["high"], unit).finditer(sentence):
@@ -242,15 +262,17 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             start = max(before.rfind(c) for c in "，,") + 1
             ahead = re.search(r"[，,]", sentence[m.end():])
             clause = sentence[start:m.end() + ahead.start() if ahead else None]
-            near = list(_METRICS.finditer(before))[-1:] or list(_METRICS.finditer(clause))[:1]
-            if (not near or near[0].lastgroup != metric or not (_AHEAD.search(before) or _AHEAD.search(clause))
+            after = clause[m.end() - start:]
+            near = metric_of(before, start, after)
+            led = near is not None and near.string is before
+            if (not near or near.lastgroup != metric or not (_AHEAD.search(before) or _AHEAD.search(clause))
                     or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before)):
                 continue
-            if near[0].start() < m.start() and re.search(r"\d[^|]*\|", before[near[0].end():]):
+            if led and re.search(r"\d[^|]*\|", before[near.end():]):
                 continue                                      # 對照表的第二欄是別家公司或別的一季
             if item.startswith("下一季") and re.search(r"全年|full.year|annual", clause, re.I):
                 continue
-            grown = before[max(0, near[0].start() - 12):] if near[0].start() < m.start() else clause
+            grown = before[max(0, near.start() - 12):] if led else clause
             if item.endswith("成長") and (not re.search(r"成長|年增|增長|grow|increase", grown, re.I) or re.search(r"季增|季成長|sequential", grown, re.I)):
                 continue
             return True

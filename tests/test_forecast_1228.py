@@ -136,9 +136,10 @@ def test_a_move_beyond_the_daily_limit_is_capped():
 
 # ---- 五檔 ----
 def test_the_watch_list_says_plainly_that_it_loses():
-    text = t5.track({"20": {"mean_all_pct": -1.1, "win_rate_all": 40, "n_all": 85, "mean_excess_pct": 9.9, "n": 12, "win_rate": 99},
+    text = t5.track({"day": {"mean": -0.44, "win": 36.8, "n": 106, "since": "2026-07-20", "until": "2027-01-05"}, "night": {"mean": 0.3},
+                     "20": {"mean_all_pct": -1.1, "win_rate_all": 40, "n_all": 85, "mean_excess_pct": 9.9, "n": 12, "win_rate": 99},
                      "5": {"mean_all_pct": 0.2, "win_rate_all": 51, "n_all": 77}})
-    assert "平均輸大盤 0.45%" in text and "不是買進名單" in text
+    assert "2026 年 7 月 20 日到 2027 年 1 月 5 日共 106 個交易日" in text and "平均輸大盤 0.44%，只有 37% 的日子贏" in text and "不是買進名單" in text
     assert text.index("持有 5 日平均贏大盤 0.20%（77 期") < text.index("持有 20 日平均輸大盤 1.10%（85 期")
     assert "9.9" not in text and "近 12 期" not in text and "不是買進名單" in t5.track({"5": {}})
 

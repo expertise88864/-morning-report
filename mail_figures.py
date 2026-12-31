@@ -396,7 +396,7 @@ def lead(cell: Node, data: dict) -> bool:
 
 def rotation(cell: Node, data: dict) -> bool:
     """每個類股名稱下面加一條 5 日漲跌的長條;全部從信裡那張表取數。"""
-    blocks = _blocks(cell, "台股波段")
+    blocks = _blocks(cell, "台股關注")
     at = next((i for i, b in enumerate(blocks) if b.name == "h4" and b.text().startswith("近 5 日資金輪動")), None)
     if at is None:
         return False

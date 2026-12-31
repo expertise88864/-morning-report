@@ -808,7 +808,7 @@ def test_render_html_shows_attention_candidate_price_forecast(monkeypatch):
         },
     }]
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-06-02", "每日報")
-    assert "台股客觀關注排名 Top 1" in html
+    assert "台股關注名單" in html
     # 使用者回饋:排名分解與模型技術行屬內部細節,不顯示
     assert "客觀排名 #1" not in html
     assert "勝過大盤" not in html
@@ -852,7 +852,7 @@ def test_render_html_moves_top5_to_bottom_after_taiwan_awareness_sections(monkey
     # 十二、十三已上移到頂端「今日結論」卡,body 不再有「我的明確立場」標題;
     # 其內容(立場/一句話)應出現在頂端(比 taifex 更早)。
     summary_idx = html.find("data-block=conclusion")
-    top5_idx = html.find("台股客觀關注排名 Top 1")
+    top5_idx = html.find("台股關注名單")
     assert -1 not in (summary_idx, top5_idx)
     assert "外資台指期未平倉" not in html   # 該區塊已依使用者要求隱藏
     # 結論在頂端,五檔在後(政策/醫界卡已於 2026-08-07 移除)。
@@ -877,8 +877,8 @@ def test_render_html_warns_when_watchlist_scores_are_low_confidence(monkeypatch)
         },
     } for index in range(5)]
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-06-03", "每日報")
-    assert "台股波段觀察名單 Top 3" in html
-    assert "相對排名" in html                       # 標題仍標相對排名
+    assert "台股關注名單" in html
+    assert "不是選股結果" in html                   # 標題說清楚不是選股(2026-12-31)
     assert "不是買進訊號" in html                   # 精簡圖例仍保留風險提示
     assert "中長線(波段)結構觀察" not in html       # 冗長說明已依使用者要求移除
     assert "隔日開" not in html                    # 移除隔日噪音價
@@ -898,7 +898,7 @@ def test_render_html_top5_market_state_note_removed_on_big_up_day(monkeypatch):
                            "5d": {"expected_price": 106.0, "lower": 94.0, "upper": 116.0}},
     } for i in range(5)]
     html = mr.render_html(q, {"error": "x"}, {"error": "x"}, "x", "2026-06-16", "每日報")
-    assert "台股波段觀察名單 Top 3" in html
+    assert "台股關注名單" in html
     assert "為何大漲日也都是" not in html           # 冗長說明已依使用者要求移除
     assert "不隨大盤起伏調整" not in html
 
@@ -1056,7 +1056,7 @@ def test_top5_card_rendered_above_podcast():
     }], "PODCAST_DIGEST": [{"show": "股癌", "title": "x", "points": ["a"]}]}
     html = mr.render_html(quotes, {"error": "x"}, {"error": "x"}, "x", "2026-07-18", "每日報")
     assert "台積電" in html
-    i_top5 = html.find("客觀關注排名")
+    i_top5 = html.find("台股關注名單")
     if i_top5 < 0:
         i_top5 = html.find("波段觀察")
     i_pod = html.find("Podcast 重點")

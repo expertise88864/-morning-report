@@ -128,7 +128,7 @@ def test_the_list_is_one_line_per_stock():
     assert html.count("<tr") == 3                       # 表頭 + 兩檔
     assert "2,065" in html and "-3.1%" in html and "外資連3買" in html and "投信連2賣" in html
     assert "38.50" in html and "0.0%" in html and "&lt;長榮航&gt;" in html
-    assert "營收" not in html and "本益比" not in html and "28" not in html
+    assert "營收年增 30%" in html and "本益比" not in html and "28" not in html
     assert t5.rows([{"code": "1101", "name": "台泥"}]).count("–") == 3      # 缺值不編數字
 
 

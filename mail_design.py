@@ -599,7 +599,7 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
         return _market(blocks)
     if name.startswith("接下來的日子"):
         return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:0 0 6px") if _px(b) == "13px" else b for b in blocks]
-    for start, build in (("預測市場", _polymarket), ("台股波段", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
+    for start, build in (("預測市場", _polymarket), ("台股關注", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
         if name.startswith(start):
             return build(blocks)
     return _news(name, blocks)

@@ -92,7 +92,7 @@ def test_a_sector_level_with_the_market_is_not_called_weak():
     table = ("<h4>近 5 日資金輪動（各類股中位漲幅 vs 大盤中位 -0.6%；▲ 強勢 / ▼ 轉弱）</h4><table><tr><th>類股</th><th>5 日</th><th>上漲/檔</th><th>占比</th></tr>"
              + row.format("<span>▲</span> 甲業", "+2.0", "+2.6") + row.format("<span>▲</span> 乙業", "-0.6", "+0.0") + row.format("丙業", "-0.6", "+0.0")
              + row.format("<span>▼</span> 丁業", "-0.6", "-0.0") + row.format("戊業", "-3.0", "-2.4") + "</table>")
-    page = _run("台股波段觀察名單 Top 3", table)
+    page = _run("台股關注名單", table)
     order = ["比大盤強", "甲業", "乙業", "與大盤差不多", "丙業", "比大盤弱", "丁業", "戊業"]
     assert [page.index(x) for x in order] == sorted(page.index(x) for x in order)
 
@@ -105,9 +105,34 @@ def test_a_fixture_whose_odds_name_another_team_is_left_alone():
 def test_the_five_stock_record_becomes_three_rows():
     text = ("五檔成績（追蹤前五檔，不只上面列出的）：2026 年 7 月 20 日到 12 月 24 日共 104 個交易日，開盤買進、當天收盤賣出，平均輸大盤 0.45%，只有 38% 的日子贏。"
             "持有 5 日平均輸大盤 0.22%（77 期，51% 贏）；持有 20 日平均贏大盤 1.15%（39 期，41% 贏）。這份名單是「今天哪些股票值得看新聞」，不是買進名單。")
-    page = _run("台股波段觀察名單 Top 3", f"<div>{text}</div><table><tr><td>x</td></tr></table>")
+    page = _run("台股關注名單", f"<div>{text}</div><table><tr><td>x</td></tr></table>")
     assert _rows(page)[1:4] == [["當天收盤", "輸 0.45%", "38%", "104 日"], ["持有 5 日", "輸 0.22%", "51%", "77 期"], ["持有 20 日", "贏 1.15%", "41%", "39 期"]]
     assert "不是買進名單。" in page
+
+
+def test_each_watched_stock_says_why_it_is_listed():
+    import top5_readout as t5
+    stock = {"code": "0000", "name": "某公司", "close": 5570.0, "day_pct": 1.2, "rev_yoy_pct": 103.9, "pct_5d": 12.64,
+             "eps_percentile": 85, "invest_streak": 3, "foreign_streak": 1, "industry": "半導體業"}
+    assert t5.why(stock) == "營收年增 104%、5 日漲 12.6%"
+    assert t5.why(stock | {"rev_yoy_pct": 3, "pct_5d": -1, "eps_percentile": 40}) == "投信連 3 天買超"
+    assert t5.why({"industry": "金融保險業", "rev_yoy_pct": 80}) == ""             # 金融股的營收年增不可比
+    page = _run(t5.TITLE, "<p>三大法人</p>" + t5.rows([stock, {"code": "1111", "name": "乙公司", "close": 10.0}]))
+    assert _rows(page)[1] == ["0000 某公司/營收年增 104%/5 日漲 12.6%", "5,570", "+1.2%", "連1買", "連3買"]
+    assert _rows(page)[2][0] == "1111 乙公司"
+
+
+def test_the_same_day_record_is_recomputed_from_the_ledger():
+    import top5_readout as t5
+    days = [f"2026-{m:02d}-{d:02d}" for m in (8, 9) for d in range(1, 16)]
+    by_date = {d: {"taiex_close": 100.0, "stocks": {"0000": {"open": 11.0, "close": 10.0}}} for d in days}
+    ledger = [{"type": "top5", "status": "entered", "target_session": d, "entry": {"0000": 11.0}, "taiex_entry": 101.0} for d in days]
+    got = t5.same_day(ledger, by_date)
+    assert got["day"]["n"] == 30 and (got["day"]["since"], got["day"]["until"]) == (days[0], days[-1])
+    assert round(got["day"]["mean"], 2) == round((10 / 11 - 100 / 101) * 100, 2) and round(got["night"]["mean"], 2) == 9.0
+    assert t5.same_day(ledger[:10], by_date) == {} and t5.same_day([{"type": "top5", "status": "void"}], {}) == {}
+    page = _run(t5.TITLE, "<p>三大法人</p>" + t5.track(got | {"5": {"mean_all_pct": -0.2, "win_rate_all": 51, "n_all": 77}}) + t5.rows([{"code": "0000", "name": "甲", "close": 1.0}]))
+    assert ["當天收盤", "輸 8.10%", "0%", "30 日"] in _rows(page) and "好消息多半已經在開盤價裡" in page
 
 
 def test_the_night_session_becomes_the_last_row_of_the_forecast():

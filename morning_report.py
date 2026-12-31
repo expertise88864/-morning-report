@@ -17337,7 +17337,7 @@ def update_top5_ledger(model_history: list, top5: list[dict],
                         "mean_excess_pct": round(statistics.mean(ex), 2),
                         "win_rate": round(
                             sum(1 for v in ex if v > 0) / len(ex) * 100, 0)}
-    return {"stats": stats, "created": created}
+    return {"stats": stats | _t5r.same_day(ledger, by_date), "created": created}
 
 
 # ── Macro Vintage(2026-07-18 使用者核准)─────────────────────────────
@@ -21731,13 +21731,6 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
         if top5:
             # 每檔一行(使用者 2026-12-24);排名明細、基本面與估值仍留在 state,不進信。render 只讀不抓。
             _watch_table = _t5r.rows(top5, "universe:institutional_missing" in _DEGRADED_STEPS)
-            top_score = max(_safe_number(item.get("ranking_score", item.get("attention_score")))
-                            for item in top5)
-            title_text = (
-                f"台股波段觀察名單 Top {len(top5)}（中長線・相對排名）"
-                if top_score < 60
-                else f"台股客觀關注排名 Top {len(top5)}（由高至低）"
-            )
             # 資金輪動:各類股近 5 日中位漲幅 vs 大盤 —— **一張完整的表**
             # (2026-09-04 使用者要清楚、詳細看到輪動狀況;先前只有前 4 強/後 2 弱
             # 的膠囊)。渲染在 render_utils,與當日類股熱度(全市場口徑)合成。
@@ -21771,7 +21764,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                 track_note = ('<div style="font-size:11px;color:#94a3b8;margin:4px 0;">'
                               '五檔策略帳本已啟動（非上方 Top3 成績），5/20 日超額成績累積中</div>')
             smart_money_heading_html = f"""
-        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:4px;">{title_text}</h2>"""
+        <h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:4px;">{_t5r.TITLE}</h2>"""
             smart_money_html = f"""
         <div style="font-size:13px;color:#475569;font-weight:700;margin:20px 0 4px;">個股排名（Top {len(top5)}）</div>
         {regime_note}

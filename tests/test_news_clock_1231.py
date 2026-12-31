@@ -183,6 +183,10 @@ def test_last_weeks_release_is_not_this_weeks_news(monkeypatch):
     same = _row(_at(28, 9), "美國初領失業金人數升至 21 萬人", "勞動市場仍穩，前值為 19 萬人")
     assert "12/30 21:31" in _clock(monkeypatch, [same, *rows], "美國初領失業金人數降至 19 萬人", "勞動市場仍穩")
     assert _clock(monkeypatch, [same, *FILLER], "美國初領失業金人數降至 19 萬人", "勞動市場仍穩").startswith("無法判斷")
+    # 「上週」是統計期間,不是前值;續領人數相同也不能拿來代替
+    old, new = (_row(when, f"美國上週初領失業金 {n} 萬人", "續領失業金 180 萬人") for when, n in ((_at(28, 9), 21), (_at(30, 21, 31), 19)))
+    assert "12/30 21:31" in _clock(monkeypatch, [old, new, *FILLER], "美國上週初領失業金 19 萬人", "續領失業金 180 萬人")
+    assert _clock(monkeypatch, [old, *FILLER], "美國上週初領失業金 19 萬人", "續領失業金 180 萬人").startswith("無法判斷")
     # 只在內文提到、又有更早的報導:分不清是哪一期,不寫
     assert _clock(monkeypatch, rows, "勞動市場還撐得住", "美國初領失業金人數降至 19 萬人").startswith("無法判斷")
 
@@ -236,5 +240,7 @@ def test_a_direction_is_checked_whatever_the_unit(unit):
 
 def test_the_main_result_skips_dates_previous_and_expected_values():
     assert pc.results("美國 11 月 CPI 年增 3.7%，高於預期的 3.5%") == [("3.7", "%")]
-    assert pc.results("初領失業金公布", "前值 21 萬人，市場預期 20 萬人，本次 19 萬人，續領 180 萬人") == [("19", "萬")]
+    assert pc.results("美國上週初領失業金 19 萬人，低於前一週的 21 萬人") == [("19", "萬")] == pc.results("初領失業金由 21 萬人降至 19 萬人")
+    assert pc.results("初領失業金公布", "本次 19 萬人，續領 180 萬人") == [("19", "萬")]
+    assert pc.results("初領失業金公布，前值 21 萬人", "續領 180 萬人") == [] == pc.results("初領失業金公布", "市場預期 20 萬人")
     assert pc.results("12 月會議紀要公布", "2026 年最後一次會議") == [] and pc.results(None, None) == []

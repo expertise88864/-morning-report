@@ -343,7 +343,7 @@ def test_period_codes_never_hide_who_said_it(form, when):
     assert not g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027), article
 
 
-@pytest.mark.parametrize("when", ["Q1 ", "1Q ", "第1季", "2027 年第一季", "FY2028 第一季", "下一季"])
+@pytest.mark.parametrize("when", ["Q1 ", "1Q ", "第1季", "第 1 季", "第 1 季 ", "第 一 季", "2027 年第一季", "2027 年第 1 季", "2027 年 第 1 季", "2027 會計年度 第 1 季", "FY2028 第一季", "FY2028 第 1 季", "FY2028 Q1 ", "下一季"])
 def test_period_codes_do_not_hide_the_guidance(when):
     for form in ("輝達預計 {0}營收 1,450 億美元。", "輝達 {0}營收財測 1,450 億美元。", "輝達展望{0}，營收約 1,450 億美元。", "輝達給出 {0}營收 1,450 億美元的財測。"):
         assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": form.format(when)}}.get, 2027), form.format(when)

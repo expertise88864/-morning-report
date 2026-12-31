@@ -231,7 +231,7 @@ _QUARTER = re.compile(r"第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|
 #: 小句界線;中文字之間、季別前面的空白也算(新聞標題常用空白斷句)
 _BREAK = re.compile(r"[，,、：:]|(?<=[\u4e00-\u9fff])(?<![一二三四五六七八九])\s+(?=(?![一二三四五六七八九]{2})[\u4e00-\u9fff]|Q[一二三四])|\b(?:and|while|as|after|but)\b", re.I)
 #: 緊接著逗號也還是在講這個數字:「輝達預估，下一季…」「展望第一季，營收…」
-_HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望\s*(?:FY[〇一二三四五六七八九]+\s*)?(?:第\s*.\s*季|Q[一二三四]|[一二三四]Q|下一?季|明年|今年|二〇..\s*年)[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
+_HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望\s*(?:FY[〇一二三四五六七八九]+\s*)?(?:第\s*.\s*季|Q[一二三四]|[一二三四]Q|下一?季|明年|今年|二〇..\s*(?:會計年度|財年|年))[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
 #: 「公布財測，下一季營收為…」:有發布的動作,而且後面寫明是還沒到的那一期
 _ISSUED = re.compile(r"(?:公布|公佈|發布|發佈|發表|釋出|提供|給出|開出|issu\w+|gave|giv\w+|provid\w+|releas\w+)[^，,\d]{0,10}(?:財測|指引|展望|guidance|outlook|forecast)\s*$", re.I)
 _COMING = re.compile(r"下一?季|明年|將|可望|next (?:quarter|year)|will be", re.I)
@@ -279,6 +279,9 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
     """引用的新聞裡,有沒有公司自己這次說的這個數字。單位、指標、年份、是誰說的,四樣都要對上;分不清就當沒有。"""
     text = "\n".join(str(article.get(k) or "") for k in ("title", "summary", "excerpt", "fulltext"))
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    # 「第 1 季」「2027 年 第一季」先收成沒有空白的寫法,中文字間的空白才能當成標題的斷句
+    text = re.sub(r"第\s*([1-4一二三四])\s*季(?:\s+(?=[\u4e00-\u9fff]))?", r"第\1季", re.sub(r"(?<=\d)\s+(?=[年月日])", "", text))
+    text = re.sub(r"(?<=[年度])\s+(?=第.季|\d)", "", text)
     _, words, items = COMPANIES[found["company"]]
     unit, metric = items[found["item"]]
     title, year, item = str(article.get("title") or ""), found["year"], found["item"]

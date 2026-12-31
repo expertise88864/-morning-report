@@ -17485,7 +17485,7 @@ def _render_macro_vintage_html(rows: list[dict]) -> str:
 #: 個股除權息當日的價格斷點會被當成下跌 —— 台股 7-8 月是除權息旺季,
 #: 一檔配息 4~5% 的個股會在窗口內憑空「跌」掉那一截。
 EXDIV_HISTORY_FILE = STATE_ROOT / "exdiv_history.json"
-_EXDIV_KEEP_DAYS = 400
+_EXDIV_KEEP_DAYS = 1830   # 五年:前瞻選股實驗要看 750 個交易日,而這兩份紀錄事後補不回來
 
 #: 公司行動史(暫停交易 → 復牌)。批#82(第七輪 P1-7)。
 #: 除權息只是公司行動的一種。**減資/合併/股票分割最危險**:它們不像終止上市
@@ -17497,7 +17497,7 @@ CORPORATE_ACTION_FILE = STATE_ROOT / "corporate_actions.json"
 #: 批#89:LLM 影子比較帳本(換模型的證據來源)。
 #: 端到端 profile 實驗的帳本。**價值全在跨日累積** —— 先前紀錄只寫進當日
 #: manifest,而 manifest 每天覆寫,於是十配對的門檻永遠不會被觸及。
-_CORPACT_KEEP_DAYS = 400
+_CORPACT_KEEP_DAYS = _EXDIV_KEEP_DAYS
 
 
 def fetch_taiex_total_return() -> Optional[float]:

@@ -18,6 +18,7 @@ import re
 
 import brief_blocks as bb
 import data_watch
+import fed_odds
 import news_corrections
 from brief_theme import NAVY, SUB
 
@@ -274,7 +275,7 @@ def said(quotes: dict, headline: str, today_calls: list, now: dt.datetime) -> di
     """這封信要存進歷史、給下一封對照的內容。"""
     try:
         return {"headline": _plain(headline)[:80], "calls": carried(quotes.get("CALL_REVIEW") or {}, today_calls) + today_calls,
-                "data_watch": data_watch.remember(quotes, now), "terms": quotes.get("TERMS_TOLD") or [],
+                "data_watch": data_watch.remember(quotes, now), "fed_odds": fed_odds.record(quotes), "terms": quotes.get("TERMS_TOLD") or [],
                 "corrected": [f["key"] for f in (quotes.get("CALL_REVIEW") or {}).get("news_fixes") or []]}
     except Exception as exc:  # noqa: BLE001 - 記不住也要能寄信
         print(f"::warning::call_said_failed:{type(exc).__name__}", flush=True)

@@ -51,6 +51,8 @@ _UP = ("美債殖利率與美元先走高", "市場會押利率更高；先看�
 _DOWN = ("美債殖利率與美元先回落", "市場會押利率更低；先看費半往哪邊走")
 _STRONG = ("美債殖利率先走高", "景氣擔憂降低，但市場也會押利率更高；先看費半往哪邊走")
 _SOFT = ("美債殖利率先回落", "市場會押利率更低，但景氣擔憂也會升高；先看費半往哪邊走")
+#: 兩個百分比相減的單位是百分點
+_POINTS = {"%": " 個百分點"}
 _MOVES = {"pce": (_SILENT, _SILENT), "prices": (_UP, _DOWN), "growth": (_STRONG, _SOFT), "slack": (_SOFT, _STRONG)}
 
 
@@ -115,12 +117,37 @@ def scenarios(quotes: dict, now: dt.datetime) -> str:
 
 def _actual(series: tuple, when: dt.datetime, get) -> float | None:
     """官方資料庫的最新一期;還停在上一期時回 None。"""
-    since = (when.date() - dt.timedelta(days=460)).isoformat()
+    recent = _recent(series, when, get)
+    return recent[-1] if recent else None
+
+
+def _recent(series: tuple, when: dt.datetime, get) -> list[float]:
+    """近兩年各期的值,最後一筆是這次公布的;還停在上一期時回空清單。只用來寫這一封,不存檔。"""
+    since = (when.date() - dt.timedelta(days=800)).isoformat()
     reply = get(FRED, timeout=10, retries=1, params={"id": series[2], "transformation": series[3], "cosd": since})
     reply.raise_for_status()
-    day, value = reply.text.strip().splitlines()[-1].split(",")[:2]
-    fresh = when.astimezone(_ET).date() - dt.date.fromisoformat(day) <= dt.timedelta(days=series[6])
-    return round(float(value) * series[5], 1) + 0.0 if fresh and value.strip() not in ("", ".") else None
+    rows = [line.split(",")[:2] for line in reply.text.strip().splitlines()[1:]]
+    fresh = when.astimezone(_ET).date() - dt.date.fromisoformat(rows[-1][0]) <= dt.timedelta(days=series[6])
+    if not fresh or rows[-1][1].strip() in ("", "."):
+        return []
+    return [round(float(value) * series[5], 1) + 0.0 for _, value in rows if value.strip() not in ("", ".")]
+
+
+def _size(series: tuple, recent: list[float], expected: float) -> str:
+    """和預期差多少、算不算大:跟這一項近兩年每期平均變動比(不是跟過去的預期誤差比,那個紀錄還不夠)。"""
+    steps = [abs(b - a) for a, b in zip(recent[:-1], recent[1:-1])]
+    gap = round(abs(recent[-1] - round(expected, 1)), 1)
+    if len(steps) < 12 or not gap or not (usual := sum(steps) / len(steps)):
+        return ""
+    word = "差距不算大" if gap <= usual else "差距偏大" if gap <= 2 * usual else "差距很大"
+    return f"和預期差 {gap:g}{_POINTS.get(series[4], series[4])}，這一項近兩年每期平均變動 {usual:.1f}{_POINTS.get(series[4], series[4])}，{word}。"
+
+
+def _revised(series: tuple, recent: list[float], before: float | None) -> str:
+    """前一期有沒有跟著修正。"""
+    if before is None or len(recent) < 2 or abs(recent[-2] - before) < 0.05:
+        return ""
+    return f"前一期由 {before:g} {'上修' if recent[-2] > before else '下修'}為 {recent[-2]:g}{series[4]}。"
 
 
 def _session(quotes: dict, when: dt.datetime) -> str:
@@ -144,10 +171,11 @@ def results(quotes: dict, last: dict, now: dt.datetime, get) -> list[dict]:
             if not series or not now - dt.timedelta(days=4) <= when <= now or len(out) >= MAX_SHOWN:
                 continue
             try:
-                value = _actual(series, when, get)
+                recent = _recent(series, when, get)
             except Exception as exc:  # noqa: BLE001 - 查不到就照實寫
                 print(f"::warning::data_result_failed:{series[2]}:{type(exc).__name__}", flush=True)
-                value = None
+                recent = []
+            value = recent[-1] if recent else None
             head = f"{series[1]}（{when.month}/{when.day} 公布）"
             if value is None:
                 out.append({**event, "found": False, "text": f"{head}：官方資料庫還沒更新，下一封再補上結果。"})
@@ -157,7 +185,9 @@ def results(quotes: dict, last: dict, now: dt.datetime, get) -> list[dict]:
             against = "" if expected is None else (
                 f"，{'符合' if abs(value - round(expected / scale, 1)) < 0.05 else '高於' if value > expected / scale else '低於'}預期的 {_said(series, event['f'])}")
             before = f"（前值 {_said(series, event['p'])}）" if event.get("p") else ""
-            out.append({**event, "found": True, "text": f"{head}：{value:g}{series[4]}{against}{before}。"})
+            was = _number(event.get("p"))
+            more = ("" if expected is None else _size(series, recent, expected / scale)) + _revised(series, recent, None if was is None else round(was / scale, 1))
+            out.append({**event, "found": True, "text": f"{head}：{value:g}{series[4]}{against}{before}。{more}"})
         except (KeyError, TypeError, ValueError):
             continue
     for last_of_day in {e["at"][:10]: e for e in out if e["found"]}.values():

@@ -175,7 +175,7 @@ import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_
 import model_history_store as _mhs   # 每日股票池歷史:讀取、完整性、動能重算
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, same_facts, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import claim_ledger as _claims
 import week_themes as _week_themes  # 星期日回顧的主題與事件日期(2026-12-27)
@@ -14896,7 +14896,8 @@ def _open_newsroom(prompt: str, quotes: dict):
     return _newsroom.Desk(prompt, send=send, seconds=seconds, complete=_analysis_complete_enough,
                           describe=lambda i: _newsroom.source_text(i, _external_text),
                           fetch=lambda ids, limit: _newsroom.fetch_bodies(ids, limit, _fetch_one_fulltext),
-                          check=lambda: _legacy_evidence_checker(quotes), need=_newsroom.needed(quotes), day=str(quotes.get("REPORT_DAY") or "")).start()
+                          check=lambda: _legacy_evidence_checker(quotes), need=_newsroom.needed(quotes), day=str(quotes.get("REPORT_DAY") or ""),
+                          chapters=lambda asked: _newsroom.prior_chapters.find(quotes.get("NEWS_ARCHIVE"), asked, dt.datetime.now(TPE), _external_text)).start()
 
 
 def _pick_draft(desk, text: str, usable: bool) -> str:
@@ -22125,7 +22126,8 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # 七段照標籤寫時排成深度解讀與「先看這裡」的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
     summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
-    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)), [t["title"] for t in _top]
+    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)) | same_facts.note(
+        quotes.get("TOLD_BEFORE"), analysis_for_render, *(row for t in _top for _, row in t["rows"])), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
         deep_read.render(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))

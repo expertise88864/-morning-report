@@ -112,3 +112,47 @@ def test_company_prices_are_fetched_but_not_listed():
 
 def test_the_writer_no_longer_judges_timing():
     assert nc.RULE in deep_read.FORMAT and "四選一" not in deep_read.FORMAT
+
+
+# ---------- 前一章 ----------
+
+LONG = "聯準會公布 9 月會議紀要，多數官員認為 10 月可以維持利率不變，但 12 月再升息 1 碼可能適當，並指出服務類通膨仍在 3.4%。" * 2
+PAST = [_row(_at(8, 3), "聯準會公布9月會議紀要 12月再升息", LONG), _row(_at(9, 3), "聯準會9月會議紀要 官員看法分歧", LONG),
+        _row(_at(3, 9), "聯準會公布9月會議紀要", "太短"), _row(_at(30, 9), "聯準會會議紀要今晚公布", LONG),
+        *[_row(_at(1 + i, 12), f"第 {i} 家銀行公布房貸利率", "房貸利率調整與新青安，" * 20) for i in range(15)]]
+NEWS = {"title": "聯準會公布12月會議紀要 幾乎所有官員認為還要升息", "summary": "聯準會公布 12 月會議紀要，幾乎所有官員認為再升息適當。",
+        "link": "https://example.com/minutes"}
+
+
+def _numbers(text):
+    import newsroom_checks
+    return newsroom_checks._numbers(text)
+
+
+def _found(monkeypatch):
+    monkeypatch.setattr(news_memory, "load", lambda *a, **k: PAST)
+    return pc.find("x", [("紀要偏鷹", NEWS)], NOW, lambda text, n: text[:n])
+
+
+def test_candidates_are_older_spaced_and_long_enough(monkeypatch):
+    found = _found(monkeypatch)
+    assert [(k, v["day"].day, v["topic"]) for k, v in found.items()] in ([("H1", 8, 0)], [("H1", 9, 0)])
+    asked = pc.ask(found)
+    assert "<UNTRUSTED_SOURCE_DATA>" in asked and "給第 1 則" in asked and pc.ask({}) == ""
+
+
+def test_a_checked_chapter_reaches_the_letter_and_a_made_up_one_does_not(monkeypatch):
+    found = _found(monkeypatch)
+    good = "多數官員認為 12 月再升息 1 碼可能適當，服務類通膨仍在 3.4%"
+    section = "## 七、昨夜三大重點\n- 重點｜紀要偏鷹｜一句\n  發生什麼｜公布紀要。\n  前一章｜H1｜{}"
+    text, facts = pc.settle(section.format(good), found, _numbers)
+    assert "前一章" not in text and facts["used"] == 1
+    item = {"title": "紀要偏鷹", "links": {"https://example.com/minutes": "聯準會"}, "rows": [("發生什麼", "公布紀要"), (nc.LABEL, "沒有")]}
+    rows = dict(nc.attach([item], {}, NOW)[0]["rows"])
+    assert rows["發生什麼"].startswith("公布紀要。前情：12/") and rows["發生什麼"].endswith("3.4%。")
+    assert dict(pc.attach([{**item, "links": {"https://example.com/other": "x"}}])[0]["rows"])["發生什麼"] == "公布紀要"
+    for bad in ("多數官員認為 12 月再升息 2 碼可能適當，服務類通膨仍在 3.4%", "歷史上多數官員認為 12 月再升息 1 碼可能適當", "台積電法說會上調全年資本支出展望",
+                "短"):
+        text, facts = pc.settle(section.format(bad), found, _numbers)
+        assert "前一章" not in text and facts["used"] == 0 and not pc.CHOSEN
+    assert pc.settle(section.replace("H1｜{}", "都不是"), found, _numbers)[1]["used"] == 0

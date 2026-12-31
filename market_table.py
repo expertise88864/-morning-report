@@ -10,6 +10,7 @@ import html as htmllib
 import sys
 
 import bar_gaps
+import fed_odds
 import mail_charts
 import news_clock
 import second_source
@@ -38,8 +39,9 @@ _SYMBOLS = {key: symbol for _, rows in GROUPS for _, key, symbol, _ in rows} | _
 def fetch(yf) -> dict:
     """{鍵: [(日期, 收盤), …]};整批一次抓。抓不到的少那幾檔,已經抓到的留著;全失敗時表格只剩收盤與單日漲跌。"""
     out: dict = {}
+    symbols = _SYMBOLS | fed_odds.symbols(dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date())
     for _ in range(2):      # 整批下載偶爾會漏一兩檔(2026-12-27 連抓三次各漏不同檔),漏的再抓一次
-        missing = {k: s for k, s in _SYMBOLS.items() if k not in out}
+        missing = {k: s for k, s in symbols.items() if k not in out}
         if not missing:
             break
         try:

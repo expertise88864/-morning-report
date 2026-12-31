@@ -135,7 +135,7 @@ def attach(items: list[dict], quotes: dict, now: dt.datetime) -> list[dict]:
                 text = said + ("" if _NONE.match(text.strip()) else text) or "無法判斷，沒有可靠的價格依據。"
             rows.append((name, text))
         out.append({**item, "rows": rows})
-    return out
+    return prior_chapters.attach(out)
 
 
 def _lines(items: list[dict], quotes: dict, now: dt.datetime) -> list[str]:

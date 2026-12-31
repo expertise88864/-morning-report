@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 
+import fed_odds
 import news_clock
 from sector_rotation import sector_rotation
 
@@ -37,7 +38,7 @@ def sectors(snapshot) -> str:
 def prompt_note(quotes: dict) -> str:
     lines = [f"- {r['name']}:" + "、".join(f"{int(d[5:7])}/{int(d[8:10])} {m:+.1f}%" for d, m in r["days"])
              + f";五日累計 {r['total']:+.1f}%;平常一天約 ±{r['usual']:.1f}%" for r in rows(quotes.get("MARKET_HISTORY"))]
-    lines += [text for text in [sectors(quotes.get("TW_UNIVERSE_SNAPSHOT"))] if text]
+    lines += [text for text in [fed_odds.prompt_note(quotes.get("MARKET_HISTORY")), sectors(quotes.get("TW_UNIVERSE_SNAPSHOT"))] if text]
     return ("\n【反應表:近五個交易日(程式計算;美股是美東日期,比台股晚一晚)】\n" + "\n".join(lines)
             + "\n寫個股時拿它和費半、標普 500 同幾天的漲跌比,寫差多少;消息之後已經動了,就不可以寫「還沒反映」。"
               "同一段時間可能有別的消息,寫「同一段時間」,不寫「因為」。"

@@ -25,6 +25,7 @@ import deep_read
 import legacy_evidence as _lev
 import news_graphic
 import one_event
+import prior_chapters
 import prose_lint
 import told_before
 import traditional_guard
@@ -393,8 +394,8 @@ class Desk:
     """一班的分工寫稿。`start()` 之後在背景跑,`choose(現行版)` 等它完成並決定用哪一份。"""
 
     def __init__(self, prompt: str, *, send, describe, fetch, check, complete, seconds: float,
-                 clock=time.monotonic, need: dict = NEED, day: str = ""):
-        self._need = need
+                 clock=time.monotonic, need: dict = NEED, day: str = "", chapters=None):
+        self._need, self._chapters, self._prior = need, chapters, {}
         self._day = dt.date.fromisoformat(day[:10]) if day else dt.date.today()
         self._prompt, self._ask, self._describe, self._fetch = prompt, send, describe, fetch
         self._make_check, self._complete, self._clock = check, complete, clock
@@ -408,6 +409,7 @@ class Desk:
 
     def start(self) -> "Desk":
         CLOSED.clear()
+        prior_chapters.CHOSEN.clear()
         self._thread = threading.Thread(target=self._guarded, name="newsroom", daemon=True)
         self._thread.start()
         return self
@@ -492,8 +494,12 @@ class Desk:
 
     def _write(self, parts: dict, plan: dict) -> dict:
         def desk(names):
-            text, drafts = news_graphic.take(self._send(writer_prompt(parts, plan, names, self._describe, self._day)))
+            top = "七" in names
+            text, drafts = news_graphic.take(self._send(writer_prompt(parts, plan, names, self._describe, self._day) + (prior_chapters.ask(self._prior) if top else "")))
             got = split_sections(text)
+            if top and "七" in got:
+                got["七"], facts = prior_chapters.settle(got["七"], self._prior, _numbers)
+                self._note(chapters=facts)
             got = {s: got[s] for s in names if s in got}
             lacking = [s for s in names if s in self._short(got)] or (["十"] if "十" in names and "十" not in got else [])
             if lacking:
@@ -545,6 +551,9 @@ class Desk:
         self._note(line=plan["line"], reasons=plan["reasons"], passed=plan["passed"][:5], proof=len(plan["proof"]), topics={s: sum(t["section"] == s for t in plan["topics"]) for s in MOST})
         wanted = [*plan["proof"], *plan["counter"], *(i for t in plan["topics"] for i in [*t["ids"][:2], *t.get("but_ids", [])[:1]])]
         self._note(fetched=self._step("fetch", lambda: self._fetch(wanted[:MAX_FETCH * 2], MAX_FETCH)))
+        if self._chapters:      # 找不到前一章照寫,只留紀錄
+            asked = [(t["title"], _lev._REGISTRY.get(t["ids"][0]) or {}) for t in plan["topics"] if t["section"] == "七"]
+            self._prior = self._optional("chapters", lambda: self._chapters(asked), {}, CLOSE_NEEDS)
         sections = self._write(parts, plan)
         check = self._make_check()      # 補抓內文之後才建,新內文也算來源
         sections = self._revise(parts, plan, sections, check)

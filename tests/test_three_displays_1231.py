@@ -483,13 +483,16 @@ def test_a_sentence_without_a_name_belongs_to_the_last_company_named():
 @pytest.mark.parametrize("article", [
     "若出口解禁，輝達預計下一季營收達 1,450 億美元。", "一旦出口解禁，輝達預計下一季營收達 1,450 億美元。", "輝達預計下一季營收達 1,450 億美元，前提是出口解禁。",
     "只要供貨順利，公司預計下一季營收 1,450 億美元。", "If export curbs are lifted, Nvidia expects revenue of $145 billion.", "Nvidia expects revenue of $145 billion if export curbs are lifted.",
-    "Nvidia expects revenue of $145 billion, assuming no new tariffs."])
+    "Nvidia expects revenue of $145 billion, assuming no new tariffs.", "Nvidia expects revenue of $145 billion, assuming tariff rates remain unchanged.",
+    "Nvidia expects revenue of $145 billion, assuming interest rates fall.", "Nvidia expects revenue of $145 billion, assuming export rules and exchange rates hold.",
+    "Nvidia expects revenue of $145 billion on the assumption that tariffs ease.", "輝達假設關稅稅率不變，預計下一季營收 1,450 億美元。"])
 def test_conditional_figures_are_not_formal_guidance(article):
     assert not _kept("輝達", "下一季營收｜1,450 億美元", article, "輝達財報")
 
 
 def test_exchange_rate_assumptions_are_not_conditions():
-    for article in ("在 1 美元兌 31.7 元的匯率假設下，台積電預計 2027 年資本支出 700 億美元。", "台積電假設匯率為 31.7 元，預計 2027 年資本支出 700 億美元。"):
+    for article in ("在 1 美元兌 31.7 元的匯率假設下，台積電預計 2027 年資本支出 700 億美元。", "台積電假設匯率為 31.7 元，預計 2027 年資本支出 700 億美元。",
+                    "TSMC expects 2027 capital expenditures of $70 billion, assuming an exchange rate of 31.7."):
         assert _kept("台積電", "2027 年資本支出｜700 億美元", article), article
 
 

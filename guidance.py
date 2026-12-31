@@ -323,7 +323,7 @@ _NEIGHBOURS = (r"美光|Micron|英特爾|(?<![A-Za-z])Intel(?![A-Za-z])|高通|Q
                r"|SanDisk|鎧俠|Cisco|思科|Netflix|IBM|Palantir")
 _COMPANY = re.compile(f"{_ANYONE.pattern}|{_NEIGHBOURS}", re.I)
 _ALL_NAMES = re.compile(f"{_COMPANY.pattern}|供應商|客戶|對手|同業|夥伴|supplier|customer|rival", re.I)      # 同一句裡「輝達供應商預計」講的不是輝達
-_IF = re.compile(r"若(?!干)|倘|如果|假如|(?<!匯率)假設(?![^，,]{0,8}(?:匯率|兌))|一旦|只要|除非|前提|\bif\b|unless|assuming(?![^,]{0,20}(?:exchange|rate))|provided that|as long as|once ", re.I)
+_IF = re.compile(r"若(?!干)|倘|如果|假如|(?<!匯率)假設(?![^，,]{0,8}(?:匯率|兌))|一旦|只要|除非|前提|\bif\b|unless|assum(?:ing|es|ed|ption)(?!s? (?:an? |the |average |constant )*(?:exchange|FX|foreign.exchange|currency)[ -]rates?\b)|provided that|as long as|once ", re.I)
 #: 變動的幅度或上下限,不是水準
 _CHANGE = re.compile(r"(?:增加|減少|增|減|提高|提升|上調|下調|調高|調低|高出|多出|少了|縮減|擴大|成長|下滑|下降|\bby|rise|fall|drop)\s*了?\s*約?\s*(?:US)?\$?\s*$", re.I)
 _BOUND = re.compile(r"(?:至少|逾|不到|不超過|不低於|最多|最高|at least|up to|more than|less than|no more than|over|under)\s*(?:US)?\$?\s*$", re.I)

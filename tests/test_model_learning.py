@@ -2482,8 +2482,12 @@ def test_exdiv_history_keeps_the_first_record_and_prunes_old_ones():
     row = next(r for r in out["records"] if r["code"] == "2330")
     assert row["cash"] == 5.0 and row["kind"] == "息"
     # 修剪:超過保留天數的舊事件移除
-    out = mr.update_exdiv_history([], dt.datetime(2028, 1, 1, tzinfo=mr.TPE))
-    assert out["records"] == [] and out["days"] == ["2028-01-01"]
+    keep = dt.timedelta(days=mr._EXDIV_KEEP_DAYS)
+    out = mr.update_exdiv_history([], dt.datetime(2026, 7, 15, tzinfo=mr.TPE) + keep)
+    assert "2330" in {r["code"] for r in out["records"]}          # 剛好滿期還留著
+    late = dt.datetime(2026, 8, 6, tzinfo=mr.TPE) + keep
+    out = mr.update_exdiv_history([], late)
+    assert out["records"] == [] and late.date().isoformat() in out["days"] and "2026-07-30" not in out["days"]
 
 
 def test_exdiv_history_never_overwrites_an_unreadable_file():

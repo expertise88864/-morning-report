@@ -19,8 +19,8 @@ from pathlib import Path
 
 #: 訊號的進場日從這一天(含)起算;之前的資料一律不算。
 START = "2027-01-05"
-#: 登記時正式排名公式的指紋(由測試比對);公式一改,假設 1 就要換起算日從零開始。
-FORMULA = "2b0e15d5f86b4b02"
+#: 登記時正式排名公式的指紋(由測試比對,含盤勢權重、產業中性、新聞計分與模型版本);公式一改,假設 1 就要換起算日從零開始。
+FORMULA = "d813c545290188d9"
 HOLD = 5
 TOP = 20
 #: 手續費買賣各 0.1425%、證交稅 0.3%;每換掉一檔付一次。
@@ -92,11 +92,22 @@ def before_open(record: dict, entry_day: str) -> bool:
         return False
 
 
-def returns(days: list, at: int, dividends: list) -> tuple[dict, int]:
-    """第 `at` 天的股票:隔日開盤到第 HOLD 天收盤的報酬,以及算不出來的檔數。除權或股利不明的不猜。"""
+def usable(days: list, at: int, events: dict) -> bool:
+    """訊號、進場、出場三天的價格都核對過,而且持有期間每天都收集過除權息與停牌紀錄;漏收過就不能當成沒有事件。"""
+    from data_quality import corpact_coverage_ok, exdiv_coverage_ok
     entry, last = days[at + 1], days[at + HOLD]
-    cash: dict = {}
-    for event in dividends:
+    span = entry["session_date"], last["session_date"]
+    return (not any(d.get("quotes_unverified") for d in (days[at], entry, last))
+            and exdiv_coverage_ok(events["exdiv"].get("days"), *span)
+            and corpact_coverage_ok(events["halts"].get("days"), *span))
+
+
+def returns(days: list, at: int, events: dict) -> tuple[dict, int]:
+    """第 `at` 天的股票:隔日開盤到第 HOLD 天收盤的報酬,以及算不出來的檔數。除權、停牌(減資、分割、合併)或股利不明的不猜。"""
+    entry, last = days[at + 1], days[at + HOLD]
+    cash: dict = {str(h.get("code")): None for h in events["halts"]["records"]
+                  if entry["session_date"] < str(h.get("halt_date") or "") <= last["session_date"]}
+    for event in events["exdiv"]["records"]:
         if entry["session_date"] < str(event.get("ex_date") or "") <= last["session_date"]:
             code = str(event.get("code"))
             known = event.get("kind") == "息" and _num(event.get("cash"))
@@ -111,14 +122,14 @@ def returns(days: list, at: int, dividends: list) -> tuple[dict, int]:
     return out, gone
 
 
-def samples(days: list, dividends: list, name: str) -> list[dict]:
+def samples(days: list, events: dict, name: str) -> list[dict]:
     """登記之後每個可用的訊號日:{day, ic, excess, held}。`days` 由舊到新。"""
     out = []
     for at in range(len(days) - HOLD):
         entry = days[at + 1]["session_date"]
-        if entry < START or not before_open(days[at], entry):
+        if entry < START or not before_open(days[at], entry) or not usable(days, at, events):
             continue
-        got, gone = returns(days, at, dividends)
+        got, gone = returns(days, at, events)
         if gone > MISSING_MAX * (len(got) + gone):
             continue
         marks = score(days[at]["stocks"], name)
@@ -161,8 +172,8 @@ def verdict(rows: list) -> str:
     raise AssertionError("LOOKS 最後一次一定有結論")
 
 
-def report(days: list, dividends: list) -> str:
-    lines = [f"- {label}：{verdict(samples(days, dividends, name))}" for name, label in NAMES.items()]
+def report(days: list, events: dict) -> str:
+    lines = [f"- {label}：{verdict(samples(days, events, name))}" for name, label in NAMES.items()]
     return f"## 前瞻選股實驗（{START} 起算）\n\n" + "\n".join(lines) + "\n\n"
 
 
@@ -172,8 +183,9 @@ def current() -> str:
     sys.path.insert(0, str(root))
     from model_history_store import load_model_history
     days = load_model_history(root / "state/model_history.json", root / "state/model_history", sessions=9999, strict=True)
-    dividends = json.loads((root / "state/exdiv_history.json").read_text(encoding="utf-8"))["records"]
-    return report(days, dividends)
+    events = {key: json.loads((root / f"state/{name}.json").read_text(encoding="utf-8"))
+              for key, name in (("exdiv", "exdiv_history"), ("halts", "corporate_actions"))}
+    return report(days, events)
 
 
 if __name__ == "__main__":

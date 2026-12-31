@@ -156,3 +156,62 @@ def test_a_checked_chapter_reaches_the_letter_and_a_made_up_one_does_not(monkeyp
         text, facts = pc.settle(section.format(bad), found, _numbers)
         assert "前一章" not in text and facts["used"] == 0 and not pc.CHOSEN
     assert pc.settle(section.replace("H1｜{}", "都不是"), found, _numbers)[1]["used"] == 0
+
+
+# ---------- 外審 PR #159 第一輪 ----------
+
+def _clock(monkeypatch, rows, title, happened, now=NOW, **load):
+    monkeypatch.setattr(news_memory, "load", load.get("load") or (lambda *a, **k: rows))
+    item = {"title": title, "links": {}, "rows": [("發生什麼", happened), (nc.LABEL, "沒有")]}
+    return dict(nc.attach([item], {"NEWS_ARCHIVE": "x", "MARKET_HISTORY": HISTORY, "LAST_TRADING_SESSION": "2026-12-30"}, now)[0]["rows"])[nc.LABEL]
+
+
+FILLER = [_row(_at(10 + i, 9), f"第 {i} 家銀行公布房貸利率", "房貸利率調整與新青安") for i in range(15)]
+
+
+def test_last_weeks_release_is_not_this_weeks_news(monkeypatch):
+    rows = [_row(_at(23, 21, 31), "美國初領失業金人數降至 21 萬人", "勞動市場仍穩"), _row(_at(30, 21, 31), "美國初領失業金人數降至 19 萬人", "勞動市場仍穩"), *FILLER]
+    assert "12/30 21:31" in _clock(monkeypatch, rows, "美國初領失業金人數降至 19 萬人", "勞動市場仍穩")
+    assert "12/2" not in _clock(monkeypatch, rows[:1] + FILLER, "美國初領失業金人數降至 19 萬人", "勞動市場仍穩")
+    # 只在內文提到、又有更早的報導:分不清是哪一期,不寫
+    assert _clock(monkeypatch, rows, "勞動市場還撐得住", "美國初領失業金人數降至 19 萬人").startswith("無法判斷")
+
+
+def test_a_company_without_the_base_day_is_left_out():
+    gap = {**HISTORY, "NVDA": [r for r in HISTORY["NVDA"] if r[0] != "2026-12-29"]}
+    said = nc.line(_at(30, 8), NOW, gap, "2026-12-30", "輝達改租不賣")
+    assert "費半 -3.0%" in said and "輝達" not in said
+    assert "輝達" in nc.line(_at(30, 8), NOW, HISTORY, "2026-12-30", "輝達改租不賣")
+    hole = {**HISTORY, "SOX": [r for r in HISTORY["SOX"] if r[0] != "2026-12-29"]}
+    assert "美股" not in nc.line(_at(30, 8), NOW, hole, "2026-12-30")          # 指數自己缺了前一天也不寫
+
+
+def test_a_half_day_session_closes_at_one():
+    noon = dt.datetime(2026, 11, 28, 3, 0, tzinfo=TPE)                       # 美東 11/27 14:00
+    after, during = nc._sessions(["2026-11-27"], noon, noon + dt.timedelta(hours=4), True)
+    assert (after, during) == ([], False)
+    assert nc._sessions(["2026-11-25"], dt.datetime(2026, 11, 26, 3, 0, tzinfo=TPE), noon, True)[1] is True
+    assert nc._fresh(["2026-11-27"], noon, True, "") and not nc._fresh(["2026-11-25"], noon, True, "")
+
+
+def test_an_unreadable_older_day_is_reported_and_blocks_the_earliest_claim(monkeypatch, capsys):
+    def load(bad):
+        def _load(folder, as_of, days, on_unreadable=None):
+            on_unreadable(folder / f"{bad}.json.gz", ValueError("壞掉"))
+            return ROWS
+        return _load
+    happened = ITEM["rows"][0][1]
+    assert _clock(monkeypatch, None, ITEM["title"], happened, load=load("2026-12-27")).startswith("無法判斷")
+    assert "news-archive::消息時鐘讀不到 2026-12-27" in capsys.readouterr().err
+    assert "12/29 05:20" in _clock(monkeypatch, None, ITEM["title"], happened, load=load("2026-12-30"))      # 後來的一天壞掉不影響「最早」
+    pc.find("x", [("紀要偏鷹", NEWS)], NOW, lambda text, n: text[:n])
+    assert "news-archive::前情讀不到" in capsys.readouterr().err
+
+
+def test_signs_units_and_negations_must_match_the_source():
+    source = "公司公布本季營收年增率為 -3.4%，毛利率 45%，資本支出 600 億美元，董事會未通過併購案，並調升全年展望 2 個百分點。"
+    ok = lambda text: pc.true_to(text, source, _numbers)   # noqa: E731
+    assert ok("公司公布本季營收年增率為 -3.4%，毛利率 45%") and ok("董事會未通過併購案，資本支出 600 億美元") and ok("公司調升全年展望 2 個百分點")
+    for bad in ("公司公布本季營收年增率為 3.4%，毛利率 45%", "公司公布本季營收 3.4%，毛利率 45%", "公司公布本季資本支出 600 億元", "公司公布本季資本支出 600 萬美元",
+                "董事會通過併購案，資本支出 600 億美元", "公司調降全年展望 2 個百分點", "公司調升全年展望 2%，毛利率 45%"):
+        assert not ok(bad), bad

@@ -9,7 +9,7 @@ import datetime as dt
 import html as htmllib
 import re
 
-from brief_theme import SUB
+from brief_theme import NAVY, SUB
 from market_table import table
 
 DAYS, MAX_ROWS = 21, 20
@@ -111,6 +111,32 @@ def _day(value) -> dt.date | None:
         return dt.date.fromisoformat(str(value)[:10])
     except ValueError:
         return None
+
+
+def _named(title: str) -> str:
+    """註解過的名稱(後面已附英文)不再註解一次。"""
+    import econ_terms
+    return title if re.search(r"（[A-Za-z &]+）", title) else econ_terms.annotate(title)
+
+
+def waiting(items: list[dict], now: dt.datetime, most: int = 3) -> str:
+    """先看這裡最後的「今天要等的」:到明天清晨六點為止、有公布時刻的大事;沒有就不出現。"""
+    until, out = now + dt.timedelta(days=1), []
+    for row in items:
+        clock = re.match(r"(\d{1,2}):(\d{2})$", str(row.get("time") or ""))
+        if not clock or row.get("impact") != "high":
+            continue
+        at = dt.datetime.combine(row["date"], dt.time(int(clock[1]), int(clock[2])), now.tzinfo)
+        name = _named(re.sub(r"^\[USD\]\s*", "美國 ", str(row.get("title") or "")).replace("（台北時間）", ""))
+        if now < at < until:
+            out.append((at, ("明天 " if at.date() > now.date() else "") + f"{at:%H:%M}", name))
+    kept: dict = {}
+    for _, clock_text, name in sorted(out):      # 同一個時刻的併成一列(非農、失業率、時薪都是 21:30)
+        kept.setdefault(clock_text, []).append(name)
+    lines = "".join(f'<tr valign="top"><td style="white-space:nowrap;font-weight:700;color:{NAVY};padding:0;">{clock_text}</td>'
+                    f'<td style="padding:0 0 6px 12px;">{htmllib.escape("、".join(names))}</td></tr>' for clock_text, names in list(kept.items())[:most])
+    return (f'<div style="font-size:17px;font-weight:700;color:{NAVY};margin:24px 0 8px;">今天要等的</div>'
+            f'<table role="presentation" data-mobile-layout="table" style="font-size:17px;line-height:1.7;width:100%;">{lines}</table>' if lines else "")
 
 
 def _label(row: dict) -> str:

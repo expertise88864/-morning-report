@@ -481,32 +481,43 @@ def load_model_history(legacy_file: Path = DEFAULT_LEGACY_FILE,
     history = sorted(merged.values(), key=lambda item: item.get("session_date", ""))
     return history[-sessions:]
 
-def refresh_momentum(existing: dict[str, dict], trusted) -> int:
-    """由存著的收盤價重算 `day_pct`、`pct_5d`、`ma20_dist_pct`;每筆只做一次,回傳做了幾天。
+def refresh_momentum(existing: dict[str, dict], trusted, sessions) -> int:
+    """由存著的收盤價重算 `day_pct`、`pct_5d`、`ma20_dist_pct`;回傳有變動或核對完的天數。
 
     2026-12-31:45 天的錯價更正後,只有被更正的那一天重算,後面幾天的漲幅還留著舊值
-    (9.7% 的 5 日漲幅差超過 1 個百分點)。前面某天的收盤查不到時維持原值,不猜。
-    `trusted(record)` 為否的日子價格還沒核對過,留到下一班。
+    (9.7% 的 5 日漲幅差超過 1 個百分點)。前一天是哪天看交易日曆 `sessions`,不看手上存了哪幾天:
+    中間缺一天時,用到那天的欄位維持原值;前 19 天都在才標記做完,否則下一班再來。
+    `trusted(record)` 為否的日子價格還沒核對過,同樣留到下一班。
     """
-    ordered = sorted(existing)
+    known = [day for day in sessions or [] if is_session(day)]
+    if not known or not existing:
+        return 0
+    calendar = sorted({*known, *(day for day in existing if day > min(known))})
+    where = {day: at for at, day in enumerate(calendar)}
     done = 0
-    for at, day in enumerate(ordered):
-        record = existing[day]
-        if record.get("momentum_checked") or not trusted(record):
+    for day, record in sorted(existing.items()):
+        if day not in where or record.get("momentum_checked") or not trusted(record):
             continue
-        prior = [existing[d] for d in ordered[max(0, at - 19):at]]
+        prior = [existing.get(d) for d in calendar[max(0, where[day] - 19):where[day]]]
+        whole = {n: len(prior) >= n and all(prior[-n:]) for n in (1, 5, 19)}
+        changed = False
         for code, stock in (record.get("stocks") or {}).items():
             close = stock.get("close")
             closes = [((p.get("stocks") or {}).get(code) or (p.get("label_prices") or {}).get(code)
-                       or {}).get("close") for p in prior]
+                       or {}).get("close") if p else None for p in prior]
             if not close:
                 continue
-            if closes and closes[-1]:
-                stock["day_pct"] = round((close / closes[-1] - 1) * 100, 2)
-            if len(closes) >= 5 and closes[-5]:
-                stock["pct_5d"] = round((close / closes[-5] - 1) * 100, 2)
-            if len(closes) == 19 and all(closes):
-                stock["ma20_dist_pct"] = round((close / ((sum(closes) + close) / 20) - 1) * 100, 2)
-        record["momentum_checked"] = True
-        done += 1
+            fresh = {}
+            if whole[1] and closes[-1]:
+                fresh["day_pct"] = round((close / closes[-1] - 1) * 100, 2)
+            if whole[5] and closes[-5]:
+                fresh["pct_5d"] = round((close / closes[-5] - 1) * 100, 2)
+            if whole[19] and all(closes):
+                fresh["ma20_dist_pct"] = round((close / ((sum(closes) + close) / 20) - 1) * 100, 2)
+            if any(stock.get(key) != value for key, value in fresh.items()):
+                stock.update(fresh)
+                changed = True
+        if whole[19]:
+            record["momentum_checked"] = True
+        done += changed or whole[19]
     return done

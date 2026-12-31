@@ -21,8 +21,8 @@ import mail_tidy
 from podcast_stance import consensus
 from polymarket_pulse_history import NAMES
 
-#: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信;排好版之後不會再加東西,留 3KB
-LIMIT = 99_000
+#: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信;排好版之後不會再加東西(12-31 實信寄出的大小與這裡量的相同),留 2KB
+LIMIT = 100_000
 BLUE, PALE_UP, PALE_DOWN = "#6c93c4", "#fbe1e2", "#e2f1e8"
 _DAYS = "一二三四五六日"
 _NOTE = f"font-size:13px;color:{SUB}"

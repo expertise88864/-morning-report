@@ -56,7 +56,7 @@ def select(entries: Iterable[Mapping[str, Any]], now: dt.datetime,
     candidates = []
     for entry in entries:
         report["input"] += 1
-        title = str(entry.get("title") or "").strip()
+        title = re.sub(r"\s*_p\.?\d+(?=\s|$)", "", str(entry.get("title") or "")).strip()      # 「…10大事件 _p.4 - 中職」是同一篇的第幾頁
         if (not title or not news_allowed(entry) or (topic == "網球" and not about_tennis(title)) or stale_scorecard(title, now.date())
                 or completed_preview(title, tennis_results, now)
                 or re.match(r"^\s*[\[【]推薦[\]】]\s*(?:網球|MLB|NBA|中職|棒球)", title, re.I)):

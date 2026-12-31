@@ -160,12 +160,14 @@ def correct(text: str, known: dict) -> tuple[str, list]:
 def safe(text: str, quotes: dict, predictions: dict | None = None) -> str:
     """呼叫端用這個;每一處更正都寫進執行紀錄。"""
     try:
+        import day_words
         import futures_desk
         import record_words
         fixed, log = correct(str(text or ""), facts(quotes, predictions))
         fixed, records = record_words.correct(fixed, quotes.get("MACRO"))   # 「一年新高」要是真的(12-27)
         fixed, turned = futures_desk.correct(fixed, quotes.get("TAIFEX_OI"))   # 外資淨空的增減寫反(12-28)
-        log += records + turned
+        fixed, days = day_words.correct(fixed, quotes)      # 日期配錯收盤、把昨天寫成「前日」(12-31)
+        log += records + turned + days
         for item in log[:10]:
             print(f"::warning::figure_guard_corrected:{item}", flush=True)
         return fixed

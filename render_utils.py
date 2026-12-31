@@ -58,7 +58,8 @@ def _nba_zh(text: str) -> str:
 # 網球:賽事/球星中文對照(常見者;查無對照維持英文,不硬翻小賽事與新秀)
 _TENNIS_EVENT_ZH = {
     "Wimbledon": "溫網", "US Open": "美網", "Australian Open": "澳網",
-    "Roland Garros": "法網", "French Open": "法網",
+    "Roland Garros": "法網", "French Open": "法網", "United Cup": "聯合盃", "Brisbane International": "布里斯本國際賽",
+    "Adelaide International": "阿得雷德國際賽",
 }
 _TENNIS_PLAYER_ZH = {   # 以「姓氏」比對(賽果常見 "J. Sinner" 縮寫格式)
     "Sinner": "辛納", "Alcaraz": "艾卡拉茲", "Djokovic": "喬科維奇",
@@ -92,7 +93,7 @@ def _tennis_round_zh(name: str) -> str:
 
 def _tennis_event_zh(event: str) -> str:
     """賽事名補中文:大滿貫等常見賽事 → 「Wimbledon(溫網)」;否則原樣。"""
-    event = str(event or "").strip()
+    event = re.sub(r"\s+(?:presented|powered) by .*$", "", str(event or "").strip(), flags=re.I)      # 冠名贊助不印(12-31 實信)
     for en, zh in _TENNIS_EVENT_ZH.items():
         if en.lower() in event.lower():
             return f"{event}({zh})"

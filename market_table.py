@@ -211,6 +211,12 @@ def _name(text: str) -> str:
     return htmllib.escape(main.strip()) + small
 
 
+def ytd_name(quotes: dict) -> str:
+    """「今年」那一欄的名字:新年第一次收盤之前,表上的漲跌還是去年全年的(1/1~1/4 的信)。"""
+    last, today = (str(quotes.get(k) or "")[:4] for k in ("LAST_TRADING_SESSION", "REPORT_DAY"))
+    return f"{last} 年" if last and today and last < today else "今年"
+
+
 def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes: tuple = (), facts: list | None = None) -> str:
     groups = rows(quotes, label)
     if not groups and not any(notes):
@@ -224,7 +230,7 @@ def render(quotes: dict, label=lambda key, name: name, reading: str = "", notes:
     note = "".join(f'<div style="font-size:17px;line-height:1.7;margin:0 0 16px;">{p}</div>'
                    for text in (reading, *(facts or [])) if text for p in paragraphs(htmllib.escape(text, quote=False)))
     return ("<h2>市場數字</h2>" + note
-            + table(("", "收盤", "1 日", "5 日", "今年"), body, "30%", even=True)
+            + table(("", "收盤", "1 日", "5 日", ytd_name(quotes)), body, "30%", even=True)
             + "".join(f'<div style="font-size:13px;line-height:1.6;color:{SUB};margin-top:6px;">{htmllib.escape(n)}</div>'
                       for n in ("利率的變化以 bp 表示，1bp＝0.01 個百分點", *notes, second_source.note(quotes)) if n)
             + mail_charts.position(groups))
@@ -236,7 +242,7 @@ def prompt_block(quotes: dict) -> str:
     for _, members in rows(quotes):
         for r in members:
             unit = "bp" if r["rate"] else "%"
-            parts = [f"{zh} {r[p]:+g}{unit}" for zh, p in (("1日", "d1"), ("5日", "d5"), ("1個月", "m1"), ("今年", "ytd"))
+            parts = [f"{zh} {r[p]:+g}{unit}" for zh, p in (("1日", "d1"), ("5日", "d5"), ("1個月", "m1"), (ytd_name(quotes), "ytd"))
                      if r[p] is not None]
             lines.append(f"- {r['name']} {_close(r)}：" + "、".join(parts))
     return "\n".join(lines)

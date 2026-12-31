@@ -126,8 +126,8 @@ def forecast(blocks: list) -> list:
     return blocks
 
 
-_ERROR = re.compile(r"上一個交易日的誤差：((?:[^、。]+ [+-][\d.]+%、?)+)。")
-_CHANGE = re.compile(r"\s*較上次報告預測[:：]((?:[^・(]+ [+-][\d.]+%・?)+)\s*(?:\(基準 ([\d-]+)\))?\s*$")
+_ERROR = re.compile(r"上一個交易日的誤差：((?:[^、。]+ [+-]?[\d.]+%、?)+)。")
+_CHANGE = re.compile(r"\s*較上次報告預測[:：]((?:[^・(]+ [+-]?[\d.]+%・?)+)\s*(?:\(基準 ([\d-]+)\))?\s*$")
 _CALLED = {"2330": "台積電", "加權": "加權指數"}
 
 
@@ -188,6 +188,7 @@ def _pieces(box: Node) -> list[str]:
 def market(blocks: list) -> list:
     """百分比寫在表頭一次,只有「1 日」加粗,眼睛有一條主線;成交、融資與均線改成一列一項。"""
     table, rows = _first_table(blocks), []
+    year = table.all("th")[-1].text() or "今年"          # 1/1～1/4 的信是「2026 年」
 
     def number(cell: Node, bold: bool = False) -> str:
         value = cell.text().removesuffix("%")
@@ -200,7 +201,7 @@ def market(blocks: list) -> list:
         name = "".join(k if isinstance(k, str) else _small(k.text()) if k.name == "div" else dump(k) for k in cells[0].kids)
         rows.append(_tr([_left(name), _td(cells[1].text()), number(cells[2], True), number(cells[3]), number(cells[4])]))
     blocks[blocks.index(table)] = _table([("漲跌單位：%", "32%", "left"), ("收盤", "18%", "right"), ("1 日", "16%", "right"),
-                                          ("5 日", "15%", "right"), ("今年", "19%", "right")], rows, ";table-layout:fixed", 2)
+                                          ("5 日", "15%", "right"), (year, "19%", "right")], rows, ";table-layout:fixed", 2)
     for block in list(blocks):
         if block.attrs.get("data-chart") and "成交金額" in block.text():
             box = block.tags()[-1]

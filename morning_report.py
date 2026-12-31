@@ -12000,7 +12000,7 @@ def _build_prompt(quotes: dict, fair: dict, predictions: dict,
 【市場警告訊號（Task H）】
 {alerts_block}
 ※ 如有 red 級警告，必須在「我的明確立場」段提及，並說明它對判斷的影響。寫明「已亮 N 個交易日」的警告不是今天的新消息：
-  照寫天數與升降，不可寫成剛發生，也不可當成判斷的主要根據。
+  照寫天數與升降，不可寫成剛發生，也不可當成判斷的主要根據；沒有升高時不寫進標題與導言，在反面證據或看錯的條件用一句帶過。
 
 【美股交易日狀態（影響全部美股訊號可信度）】
 {us_holiday_block}
@@ -18633,7 +18633,7 @@ def _prediction_delta_note(history: list, report_date: str,
             pct = (cur - pv) / pv * 100
             if abs(pct) >= 0.05:
                 any_move = True
-            parts.append(f"{label} {pct:+.2f}%")
+            parts.append(f"{label} " + (f"{pct:+.2f}%" if abs(pct) >= 0.005 else "0.00%"))
     if not parts or not any_move:
         return ""
     return (f"<div style='font-size:12px;color:#64748b;margin:2px 0 12px;'>"
@@ -19589,8 +19589,8 @@ def fetch_polymarket_pulse(now_tpe: Optional[dt.datetime] = None) -> list[dict]:
         ai_rows = _poly_outright(ai_slug,
                                  top=5, min_prob=0.03, capture=complete)
         if ai_rows:
-            _poly_annotate_deltas("pulse|年底最佳AI模型", ai_rows, now_tpe)
-            rows.append({"label": "年底最佳 AI 模型",
+            _poly_annotate_deltas(f"pulse|{ai_slug[-4:]}年底最佳AI模型", ai_rows, now_tpe)      # 兩個年度是不同的盤,不可互相比較
+            rows.append({"label": f"{ai_slug[-4:]} 年底最佳 AI 模型",
                          "detail": _poly_prob_line(ai_rows), "outcomes": complete, "display_limit": len(ai_rows),
                          "source_url": "https://polymarket.com/event/" + ai_slug})
     except Exception as e:

@@ -75,11 +75,17 @@ def _plain(html: str) -> str:
     return re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", html))
 
 
+#: 常用的顏色換成三碼寫法,肉眼看不出差別(每通道最多差 12/255),一封信省約 2KB,圖與兩欄才放得下(2026-12-31)
+_SHORT = {"#5b6675": "#567", "#c5ced8": "#ccd", "#12305a": "#136", "#16202e": "#123", "#b4232a": "#b22", "#1c7a4a": "#174", "#8a5200": "#850", "#9aa7b5": "#9ab"}
+_COLOUR = re.compile(rf"(?<=[: ])(?:{'|'.join(_SHORT)})(?=[;\" >])")
+
+
 def fit(html: str) -> str:
-    """超過 `BUDGET` 才省略結尾標籤;後面必須接規格允許的標籤才省,字有任何不同就用原本的。"""
+    """超過 `BUDGET` 才縮短顏色、省略結尾標籤;後面必須接規格允許的標籤才省,字有任何不同就用原本的。"""
     if len(html.encode("utf-8")) <= BUDGET:
         return html
-    out = re.sub(r"</(?:td|th)>(?=\s*<(?:td|th|/tr)\b)", "", html)
+    out = re.sub(r"<[^>]*>", lambda tag: _COLOUR.sub(lambda m: _SHORT[m[0]], tag[0]), html)
+    out = re.sub(r"</(?:td|th)>(?=\s*<(?:td|th|/tr)\b)", "", out)
     out = re.sub(r"</tr>(?=\s*<(?:tr\b|/table))", "", out)
     out = re.sub(r"</li>(?=\s*<(?:li\b|/[uo]l))", "", out)
     out = re.sub(rf"</p>(?=\s*<(?:(?:{_BLOCK})\b|/(?:div|td)\b))", "", out)

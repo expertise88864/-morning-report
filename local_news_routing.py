@@ -24,7 +24,7 @@ def destination(label: str, title: str) -> str:
     """Narrow positive topic signals; keep specialist hospital/school coverage."""
     if label not in {"彰化重點追蹤", "建設", "房市", "建商動態", "產業/科技", "選情"}:
         return label
-    if re.search(r"競總|造勢|後援會|民調|選情|選戰|競選|選舉|選前之夜|車掃|掃街|催票|拜票|謝票|勝選|敗選|(?<!公)開票(?!價)|得票率", title):
+    if re.search(r"競總|造勢|後援會|民調|選情|選戰|競選|選舉|選前之夜|車掃|掃街|催票|拜票|謝票|勝選|敗選|(?<!公)開票(?!價)|得票率|披[綠藍白]袍|參選", title):
         return "選情"
     if label in {"建設", "產業/科技"} and re.search(r"推案|預售屋|房價|房市|住宅|建案", title):
         if not re.search(r"晶圓廠|半導體廠|廠房|產線", title):
@@ -48,7 +48,7 @@ def select(candidates: list, queries: list, per_label: int, *, is_dup, seen_entr
         for item in items:
             if len(kept) >= limits[label]:
                 break
-            award = award_key(item["title"])
+            award = award_key(item["title"]) or ("代表字" if "代表字" in item["title"] else None)      # 12-31:同一個房市代表字兩家各寫一次
             own = core(item["title"])       # 同一篇掛在兩個版面(12-30「台中六建商新案單價站上8字頭」)
             if (len(own) >= 8 and own in cores) or is_dup(item["title"], seen) or (award is not None and award in awards):
                 continue

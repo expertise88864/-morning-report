@@ -3404,7 +3404,7 @@ def test_monthly_ai_market_removed_annual_kept(monkeypatch):
     monkeypatch.setattr(mr, "_poly_events", lambda p: [])
     rows = mr.fetch_polymarket_pulse(dt.datetime(2026, 7, 18, 6, tzinfo=mr.TPE))
     labels = [r["label"] for r in rows]
-    assert "年底最佳 AI 模型" in labels
+    assert "2026 年底最佳 AI 模型" in labels
     assert not any("月底最佳 AI 模型" in x for x in labels)
 
 

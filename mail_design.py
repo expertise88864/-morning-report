@@ -396,6 +396,8 @@ def _news(name: str, blocks: list) -> list:
                 body, meta = [k for k in body if not _is_meta(k)], [k for k in body if _is_meta(k)]
                 out.append(Node("div", ITEM,
                                 _near([*(_p([_bold(k.kids)] if _heavy(k) else _topic(k.kids), P if meta else "margin:0") for k in body), *map(_meta, meta)]), data_item="1"))
+        elif block.name == "p" and (kids := _deadline(block.kids)) is not block.kids:      # 觀察點沒寫成清單(12-31)
+            out.append(_p(kids, f"margin:0;padding:6px 0;border-bottom:1px solid {LINE}"))
         elif block.attrs.get("data-item"):
             if out and out[-1].css.get("padding") == "6px 0":      # 觀察點清單與第一則新聞之間
                 out[-1].css["margin"] = "0 0 24px"

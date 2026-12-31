@@ -165,6 +165,8 @@ def backing(block: str, facts: dict | None) -> str:
         if re.search(rf"{name}[^。；]{{0,20}}{side}", block):
             out.append(f"{name}{side} {abs(value):,.0f} 億元")
     out += re.findall(r"扣掉後.*", "".join(sentences(facts)[:1])) if facts.get("offsets") and "扣掉" in block else []
+    days = sorted((facts.get("past") or {}).items())[-5:]
+    out += [f"{k}{'買' if v > 0 else '賣'}超 {abs(v):,.0f} 億元" for k in _WHO if len(days) == 5 and re.search(rf"{k}[^。；]{{0,20}}{'買' if (v := sum(r[k] for _, r in days)) > 0 else '賣'}超", block)]
     rate = facts.get("rates")
     if rate and re.search(r"年期|殖利率|實質利率", block):
         out += [f"{rate[k]:.2f}%" for k in ("two", "ten", "real")]
@@ -174,6 +176,11 @@ def backing(block: str, facts: dict | None) -> str:
 
 def prompt_note(quotes: dict) -> str:
     lines = sentences(quotes.get("MARKET_FACTS"))
+    days = sorted(((quotes.get("MARKET_FACTS") or {}).get("past") or {}).items())[-5:]
+    if len(days) == 5:       # 12-31:外資 5 日買超 434 億,信裡卻寫「這波撐盤來自本地資金」
+        total = {k: sum(r[k] for _, r in days) for k in _WHO}
+        lines = [*lines, f"近 5 個交易日合計（{_day(days[0][0])}～{_day(days[-1][0])}）：" + "、".join(f"{k}{'買' if v > 0 else '賣'}超 {abs(v):,.0f} 億元" for k, v in total.items())
+                 + "。寫「這波、近期」是誰在買賣要看這個合計，單日金額只能說那一天。"]
     if (quotes.get("MARKET_FACTS") or {}).get("offsets"):
         lines = [*lines, "標了「投信反向等量」的股票，外資買賣超不可當成看好或看壞的理由；要寫就把兩邊張數一起寫。"]
     return "官方數字（照抄，不可自算；談「誰在買」以這裡的全市場金額為準）：" + "".join(lines) + "\n" if lines else ""

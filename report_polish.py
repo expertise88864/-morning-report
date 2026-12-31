@@ -11,12 +11,17 @@ import html as htmllib
 import re
 
 _TERMS = re.compile("荷莫茲|霍爾木茲")
+#: 模型自己造的詞,沒讀過前幾封信的人看不懂(12-31 實信的標題「台股單點撐盤今早要補上擴散」)
+_COINED = {"單點撐盤": "單靠一檔撐盤", "單點作價": "單靠一檔拉抬", "單點支撐": "單一檔的支撐"}
 _HEADING = re.compile(r"(?m)^(?=#{1,3}\s*[一二三四五六七八九十]+(?:之[一二三四五六七八九十]+)?、)")
 
 
 def normalize_terms(text: str) -> str:
     """同一個地名全信一種寫法(實信:同一條裡「荷姆茲」「荷莫茲」並存)。"""
     text = _TERMS.sub("荷姆茲", str(text or "")).replace("自行了斷", "自行了結")   # 11-07 實信
+    for said, plain in _COINED.items():
+        text = text.replace(said, plain)
+    text = re.sub(r"(?<=\d)(?=(?:我們寫|本報問))", " ", text)
     text = _INDEX_CENTS.sub(lambda m: f"{float(m[0].replace(',', '')):,.0f}", text)   # 12-25:「37,888.74 點」與表格的 37,889 並列
     text = _BROKEN_BOLD.sub(r"\1", text)   # 11-10 實信:「**國巨*（2327…」粗體符號外露
     import source_placement   # 11-12 使用者:來源連結放段尾,不夾在句子中間

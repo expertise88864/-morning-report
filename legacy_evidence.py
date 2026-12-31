@@ -30,7 +30,7 @@ EXAMPLES = 5
 _REGISTRY: dict[str, dict] = {}
 _BY_KEY: dict[str, str] = {}
 _ID = re.compile(r"\[(N\d{1,4})\]")
-_CITE = re.compile(r"(?:\[([^\[\]\n]{1,24})\])?((?:\s*\[N\d{1,4}\])+)")
+_CITE = re.compile(r"(?:\[(?!N\d{1,4}\])([^\[\]\n]{1,24})\])?((?:\s*\[N\d{1,4}\])+)")
 #: 幣別 → 種類(中英文、寫在數字前或後都認;外幣各自一類,日圓不能替美元背書)。PR #34 外審第四輪。
 _CURRENCY = {"美元": "usd", "美金": "usd", "us$": "usd", "$": "usd", "usd": "usd", "dollar": "usd", "dollars": "usd",
              "us dollar": "usd", "us dollars": "usd", "新台幣": "twd", "台幣": "twd", "nt$": "twd", "twd": "twd",
@@ -233,7 +233,7 @@ def _publisher(item: dict) -> str:
     name = str(item.get("source_name") or "").strip()
     if not name:
         parts = re.split(r"\s+-\s+", str(item.get("title") or ""))
-        name = parts[-1].strip() if len(parts) > 1 else "原文"
+        name = parts[-1].strip() if len(parts) > 1 else "鉅亨網" if "cnyes.com" in str(item.get("link") or item.get("url")) else "原文"
     return name[:16] or "原文"
 
 

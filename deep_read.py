@@ -119,6 +119,6 @@ def render(items: list[dict], href) -> str:
         sources = number_repeats(sources)
         meta = "　".join(x for x in (htmllib.escape(_confidence(item["grade"])), f"來源：{sources}" if sources else "") if x)
         out += (f'<div data-item="1" style="margin:0 0 32px;">{title(f"{n}. " + _inline(item["title"]))}{item.get("card", "")}'
-                + labelled([(name, _inline(_stop(text))) for name, text in item["rows"]])
+                + labelled([(name, _inline(_stop(re.sub(rf"^{name}(?:性)?(?:是|為|：|，)\s*", "", text)))) for name, text in item["rows"]])
                 + (f'<div style="font-size:13px;line-height:1.6;color:{SUB};">{meta}</div>' if meta else "") + "</div>")
     return f"<h2>{_HEAD}</h2>{out}" if out else ""

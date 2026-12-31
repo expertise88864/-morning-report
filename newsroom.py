@@ -27,6 +27,7 @@ import news_graphic
 import one_event
 import prose_lint
 import told_before
+import traditional_guard
 from newsroom_checks import (CHECK, CLOSE, CLOSE_CHECK, POLISH, _ID, _LEAK, Failed, _cells, _numbers,
                              correct_closing, numbered, parse_issues)
 
@@ -138,6 +139,7 @@ PLAN = """
 「產業報價」:「八」或「九」至少選一則,換掉較弱的一則(「AI 模型競賽」那則不可換掉)。
 「前幾封信請讀者等的事」有新聞回答時,那一則的「要回答」寫「回答 M/D 問的:…」。今天的事和上一封寫的相反(將簽→不簽),也要選,「要回答」寫「交代 M/D 的說法改了什麼」。
 找反駁的事實時,先看同一件事裡走勢相反的族群或公司:誰反而受惠、誰沒有跟著跌。
+只有標題、看不出內容的消息,同一段還有別的可選就不選。一律用繁體中文寫。
 素材不夠就少選,不要湊數。編號照抄新聞前面的 [N編號],同一件事有多家報導就都列出來,最多 4 個。
 """
 
@@ -424,7 +426,7 @@ class Desk:
     def _send(self, prompt: str) -> str:
         if CLOSED.is_set() or self._clock() > self._until:
             raise Failed("time")
-        return self._ask(prompt)
+        return traditional_guard.simplified_free(self._ask(prompt))      # 2026-12-31:模型那天回簡體,「问题｜」認不得,整步核對作廢
 
     def _step(self, name: str, work):
         began = self._clock()
@@ -472,15 +474,18 @@ class Desk:
             self._live.setdefault("skipped", {})[name] = str(exc)[:80] if isinstance(exc, Failed) else type(exc).__name__
 
     def _optional(self, name: str, work, default, keep: float):
-        """做不成就用 `default` 往下走。"""
-        if self._left() - keep < SPARE:
-            self._skip(name, Failed("time"))
-            return default
-        got = self._step(name, lambda: self._together([work], keep)[0])
-        if isinstance(got, Exception):
-            self._skip(name, got)
-            return default
-        return got
+        """做不成就用 `default` 往下走;回覆讀不懂時,還有時間就再問一次。"""
+        for label in (name, name + ":retry"):
+            if self._left() - keep < SPARE:
+                self._skip(label, Failed("time"))
+                break
+            got = self._step(label, lambda: self._together([work], keep)[0])
+            if not isinstance(got, Exception):
+                return got
+            self._skip(label, got)
+            if "unreadable" not in str(got):
+                break
+        return default
 
     def _short(self, sections: dict) -> list:
         return [s for s, n in self._need.items() if s not in sections or _count(sections[s], s) < n]
@@ -589,7 +594,7 @@ class Desk:
             got = self._send(base + "\n\n" + parts["rules"] + "\n\n" + parts["layout"] + "\n\n# 今天的主軸\n" + _brief(plan)
                              + "\n\n# 草稿\n" + draft + "\n\n# 查核問題\n" + listed + POLISH)
             if not _UNIT.search(got) and not re.search(r"(?:不用|無需|不需要?|不必)再?修?改", got):
-                raise Failed("polish:unreadable")
+                raise Failed(f"polish:unreadable:{got.strip()[:40]}")
             return got
         reply = self._optional("polish", polish, "", CLOSE_NEEDS)
         pieces = _UNIT.split(reply)[1:]

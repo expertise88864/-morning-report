@@ -1103,7 +1103,7 @@ def test_prediction_delta_note_vs_previous_report():
         "2330": 2452.2, "加權": 44700.0, "00662": 120.5, "0050": 104.5})
     assert "較上次報告預測" in note and "基準 2026-07-15" in note
     assert "2330 +0.50%" in note and "加權 +0.45%" in note
-    assert "00662 -0.41%" in note and "0050 +0.00%" in note
+    assert "00662 -0.41%" in note and "0050 0.00%" in note
     # 全部 |Δ|<0.05% → 無變化自動抑制
     assert mr._prediction_delta_note(history, "2026-07-16", {
         "2330": 2440.5, "加權": 44510.0, "00662": 121.02, "0050": 104.51}) == ""

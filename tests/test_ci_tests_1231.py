@@ -1,4 +1,5 @@
 """分份跑測試的工具:不能少跑,也不能把失敗說成通過。"""
+import time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
@@ -68,6 +69,26 @@ def test_skipped_and_inherited_tests_count_as_run(tmp_path):
     assert ct.main(["x", f"--junitxml={tmp_path / 'r.xml'}"], root, workers=1) == 0
 
 
+def test_a_parent_class_file_that_collects_nothing_is_not_hidden_by_its_child(tmp_path):
+    root = _repo(tmp_path, test_base="class Base:\n    def test_x(self):\n        pass\n", test_child="from test_base import Base\nclass TestChild(Base):\n    pass\n")
+    problem = ct.run_part(1, [f"tests/{n}.py" for n in ("test_base", "test_child")], tmp_path, root)
+    assert "test_base" in problem and "test_child" not in problem
+
+
+def test_a_module_skipped_as_a_whole_counts_as_run(tmp_path):
+    root = _repo(tmp_path, test_one=OK, test_off="import pytest\npytest.skip('x', allow_module_level=True)\n")
+    assert not ct.run_part(1, [f"tests/{n}.py" for n in ("test_one", "test_off")], tmp_path, root)
+
+
+def test_later_parts_share_the_total_limit(tmp_path, capfd):
+    slow = "import time\ndef test_x():\n    time.sleep(60)\n"
+    root = _repo(tmp_path, test_one=slow, test_two=slow, test_three=slow)
+    began = time.monotonic()
+    assert ct.main(["x", f"--junitxml={tmp_path / 'r.xml'}"], root, workers=1, total_seconds=4) == 1
+    said = capfd.readouterr().out
+    assert time.monotonic() - began < 30 and "第 1 份超過" in said and "第 2 份沒有跑" in said and "第 3 份沒有跑" in said
+
+
 def test_no_test_files_and_wrong_usage_fail(tmp_path):
     assert ct.main(["x", f"--junitxml={tmp_path / 'r.xml'}"], _repo(tmp_path), workers=1) == 1
     assert ct.main(["x"]) == 2
@@ -75,5 +96,5 @@ def test_no_test_files_and_wrong_usage_fail(tmp_path):
 
 def test_the_part_limit_is_shorter_than_the_job_limit():
     job = yaml.safe_load((Path(ct.ROOT) / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["jobs"]["test"]
-    assert job["timeout-minutes"] == 20 and ct.PART_SECONDS < 20 * 60
+    assert job["timeout-minutes"] == 20 and ct.PART_SECONDS < ct.TOTAL_SECONDS <= (20 - 5) * 60
     assert "python -m tools.ci_tests --junitxml=pytest-report.xml" in [str(s.get("run", "")).strip() for s in job["steps"]]

@@ -31,8 +31,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 #: 份數比程序多,先做完的程序會接下一份,不必事先知道每個檔要多久
 PARTS_PER_WORKER = 3
-#: 單一份的時限。要比 job 的 20 分鐘短:由這裡中止才說得出是哪一份卡住
-PART_SECONDS = 900
+#: 單一份的時限,與所有份共用的總時限。總時限加上安裝套件的時間要比 job 的 20 分鐘短:
+#: 由這裡中止才說得出是哪一份卡住,被 GitHub 砍掉就什麼都沒留下
+PART_SECONDS = 600
+TOTAL_SECONDS = 900
 
 
 def test_files(root: Path = ROOT) -> list[str]:
@@ -52,6 +54,9 @@ def split(files: Sequence[str], parts: int, root: Path = ROOT) -> list[list[str]
 
 def run_part(number: int, files: list[str], folder: Path, root: Path = ROOT, seconds: float = PART_SECONDS) -> str:
     """跑一份。回傳出錯的說明,空字串代表這一份全部通過。"""
+    if seconds <= 0:
+        print(f"[ci-tests] 第 {number} 份沒有跑:總時限已到", flush=True)
+        return f"第 {number} 份沒有跑(總時限已到)"
     report, log = folder / f"part{number}.xml", folder / f"part{number}.log"
     began = time.monotonic()
     with log.open("wb") as out:
@@ -84,10 +89,11 @@ def missing(report: Path, files: Sequence[str], root: Path = ROOT) -> list[str]:
         return list(files)
     seen = set()
     for case in cases:
-        name = (case.get("file") or "").replace("\\", "/")
-        seen.add(name)
-        # 繼承來的測試,file 會是父類別那個檔;classname 才是真正被收集的模組
+        # 只認 classname:它是真正被收集的模組。繼承來的測試,file 會是父類別那個檔,
+        # 拿來用的話,父類別的檔一項都沒收集到也會被當成有測。整個模組略過時沒有 classname,才看 file
         dotted = (case.get("classname") or "").split(".")
+        if dotted == [""]:
+            seen.add((case.get("file") or "").replace("\\", "/"))
         seen.update("/".join(dotted[:n]) + ".py" for n in range(1, len(dotted) + 1))
     return [f for f in files if f not in seen]
 
@@ -105,7 +111,7 @@ def merge(reports: Sequence[Path], target: Path) -> int:
     return sum(1 for _ in root.iter("testcase"))
 
 
-def main(argv: Sequence[str], root: Path = ROOT, workers: int | None = None) -> int:
+def main(argv: Sequence[str], root: Path = ROOT, workers: int | None = None, total_seconds: float = TOTAL_SECONDS) -> int:
     if len(argv) != 2 or not argv[1].startswith("--junitxml="):
         print("用法: python -m tools.ci_tests --junitxml=<報告檔>")
         return 2
@@ -113,13 +119,15 @@ def main(argv: Sequence[str], root: Path = ROOT, workers: int | None = None) -> 
     if not files:
         print("[ci-tests] 找不到任何測試檔")
         return 1
+    ends = time.monotonic() + total_seconds
     n = workers or max(1, min(4, os.cpu_count() or 1))
     parts = split(files, n * PARTS_PER_WORKER, root)
     print(f"[ci-tests] {len(files)} 檔分成 {len(parts)} 份,同時跑 {n} 份", flush=True)
     with tempfile.TemporaryDirectory(prefix="ci-tests-") as tmp:
         folder = Path(tmp)
         with ThreadPoolExecutor(n) as pool:
-            problems = [p for p in pool.map(lambda x: run_part(x[0], x[1], folder, root), enumerate(parts, 1)) if p]
+            problems = [p for p in pool.map(
+                lambda x: run_part(x[0], x[1], folder, root, min(PART_SECONDS, ends - time.monotonic())), enumerate(parts, 1)) if p]
         total = merge([folder / f"part{i}.xml" for i in range(1, len(parts) + 1)], Path(argv[1].split("=", 1)[1]).resolve())
     print(f"[ci-tests] 共 {total} 項;" + ("失敗:" + ";".join(problems) if problems else "全部通過"), flush=True)
     return 1 if problems or not total else 0

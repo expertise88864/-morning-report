@@ -311,6 +311,7 @@ def test_english_mentions_of_guidance_do_not_vouch_for_results(article):
 
 @pytest.mark.parametrize("article", [
     "輝達公布財測，下一季營收為 1,450 億美元。", "輝達給出強勁財測，下季營收 1,450 億美元。", "Nvidia issued guidance, next quarter revenue of $145 billion.",
+    "輝達預計毛利率 73%，下一季營收 1,450 億美元。", "輝達財測下一季營收 1,450 億美元。",
     "輝達預估，下一季營收 1,450 億美元。", "輝達展望第一季，營收約 1,450 億美元。", "輝達第一季財測：營收 1,450 億美元。", "輝達給出 1,450 億美元的營收財測。",
     "輝達第三季營收 1,158 億美元，下季營收財測 1,450 億美元。", "輝達預計第一季毛利率 73%，營收 1,450 億美元。", "輝達下一季營收估 1,450 億美元。",
     "Nvidia forecast first-quarter revenue of $145 billion.", "Nvidia said $145 billion in revenue is expected next quarter."])
@@ -362,3 +363,16 @@ def test_the_title_never_vouches_for_a_figure_in_the_body(title, told):
 def test_one_quarter_written_twice_is_still_one_quarter(article):
     assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)
     assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "輝達展望第四季（Q4） Q3 營收 1,158 億美元"}}.get, 2027)
+
+
+_NAMES = ["第四季", "Q4 ", "4Q ", "下一季", "2027 年第一季", "第四季（Q4）", "明年"]
+_DONE = ["本季", "當季", "該季", "第三季", "Q3 ", "3Q ", "本季（第三季）", "第三季（Q3）", "第 3 季"]
+
+
+@pytest.mark.parametrize("ahead", _NAMES)
+@pytest.mark.parametrize("done", _DONE)
+def test_a_result_after_a_named_outlook_period_is_not_the_outlook(ahead, done):
+    for lead in ("輝達展望", "輝達預估", "輝達看好並預計"):
+        for sep in ("，", "、", "；", "：", " ", "")[:4 if ahead == "明年" else 6]:      # 「預計明年第三季」是同一期
+            article = f"{lead}{ahead}{sep}{done}營收為 1,158 億美元。"
+            assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027), article

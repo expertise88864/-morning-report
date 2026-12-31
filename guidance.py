@@ -225,9 +225,18 @@ def _without_dates(text: str) -> str:
     return _WHEN.sub(plain, _YEAR.sub(plain, text))
 
 
-_NTH = (("一", "一|first"), ("二", "二|second"), ("三", "三|third"), ("四", "四|fourth"))        # 「第一季（Q1）」是同一季
 _GAP = r"[^\S\n]"                                            # 只收同一行的空白:換行是標題和內文的界線
-_QUARTER = re.compile(r"第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|[一二三四]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
+_QUARTER_WORDS = r"下一?季|第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|[一二三四]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter"
+_QUARTER = re.compile(_QUARTER_WORDS, re.I)
+_NOT_NEXT = re.compile(_QUARTER_WORDS.removeprefix("下一?季|"), re.I)      # 「下一季」本來就是展望
+_NTH = (("一", "一|first"), ("二", "二|second"), ("三", "三|third"), ("四", "四|fourth"))
+#: 只有括號並列才是同一季:「第一季（Q1）」「本季（第一季）」
+_TWICE = re.compile(rf"({_QUARTER_WORDS})\s*[（(]\s*(?:FY[〇一二三四五六七八九]+\s*)?({_QUARTER_WORDS})\s*[)）]", re.I)
+
+
+def _one_quarter(pair: re.Match) -> str:
+    first, second = ({n for n, said_as in _NTH if re.search(said_as, q, re.I)} for q in pair.groups())
+    return pair[1] if not first or not second or first == second else pair[0]
 
 
 #: 小句界線;中文字之間、季別前面的空白也算(新聞標題常用空白斷句)
@@ -255,25 +264,26 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
     if not said or _DENIED.search(part[:said[-1].start()]):
         return False
     word = said[-1]
-    named = _QUARTER.findall(part, word.end())
-    if len({next((n for n, said_as in _NTH if re.search(said_as, q, re.I)), "") for q in named} - {""}) > 1:      # 「展望第四季 第三季營收…」:後面那一季講的是實績
+    if len(_QUARTER.findall(_TWICE.sub(_one_quarter, part[word.end():]))) > 1:      # 「展望第四季，本季營收…」:後面那一季講的是實績
         return False
     figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= word.end()]
     if figures:
         own, earlier = part[figures[-1]:], part[:figures[-1]]
         again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
-        return not again and not _QUARTER.search(own)
+        return not again and not _NOT_NEXT.search(own)
     noun = re.fullmatch(r"財測|指引|目標|展望|guidance|outlook", word[0], re.I)
     after = word.end() if noun else word.end() + len(part[word.end():]) - len(part[word.end():].lstrip())      # 「預計 Q1 營收」的空白不是斷句
     breaks = list(_BREAK.finditer(part, after))
     if len(breaks) == 1 and _ISSUED.search(part[:breaks[0].start()]) and _COMING.search(part, breaks[0].end()):
         return True
+    if breaks and word[0] == "展望" and _NOT_NEXT.search(part, breaks[0].end()):
+        return False                                              # 「展望明年，本季營收…」
     if breaks:
         colon = breaks[0][0] in "：:"
         return len(breaks) == 1 and bool(_HANDS_OVER.search(part[:breaks[0].start()])) and (
             colon or not re.fullmatch(r"財測|指引|guidance|outlook", word[0], re.I))
     # 「財測亮眼 Q3 營收…」「財測創高第三季營收…」:名詞後面另起一季,講的是別的事
-    return not (re.fullmatch(r"財測|指引|目標|guidance|outlook", word[0], re.I) and _QUARTER.search(part, word.end()))
+    return not (re.fullmatch(r"財測|指引|目標|guidance|outlook", word[0], re.I) and _NOT_NEXT.search(part, word.end()))
 
 
 def _years(text: str, this_year: int) -> list[int]:

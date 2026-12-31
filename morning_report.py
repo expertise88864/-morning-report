@@ -175,7 +175,7 @@ import brief_blocks as _bb, brief_theme as _theme, forecast_review as _fr, link_
 import model_history_store as _mhs   # 每日股票池歷史:讀取、完整性、動能重算
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
-import ahead, base_rates, deep_read, econ_dates, news_corrections, plain_terms, same_facts, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
+import ahead, base_rates, deep_read, derm_papers, econ_dates, news_corrections, plain_terms, same_facts, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
 import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import claim_ledger as _claims
 import week_themes as _week_themes  # 星期日回顧的主題與事件日期(2026-12-27)
@@ -15855,27 +15855,10 @@ DAILY_MEDICAL_JOURNALS = True  # 使用者 11-05 恢復(10/15 曾為 Gmail 剪�
 
 
 def fetch_medical_journal_articles(per_journal: int = 3) -> list[dict]:
-    """PubMed 近 7 天各期刊新文(過濾 Comment/Reply/Erratum);失敗回部分結果。"""
-    out = []
-    for short, journal in MEDICAL_JOURNALS:
-        try:
-            r = _http_get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-                             params={"db": "pubmed", "term": f'"{journal}"[ta]',
-                                     "reldate": "7", "datetype": "edat",
-                                     "retmode": "json", "retmax": "12"}, timeout=20)
-            ids = r.json().get("esearchresult", {}).get("idlist", [])
-            if not ids:
-                continue
-            r2 = _http_get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-                              params={"db": "pubmed", "id": ",".join(ids),
-                                      "retmode": "json"}, timeout=20)
-            res = r2.json().get("result", {})
-            from journal_selection import articles
-            out.extend(articles(ids, res, short, per_journal))
-            time.sleep(0.5)   # NCBI 禮貌限速
-        except Exception as e:
-            print(f"[journals] {short} 抓取失敗: {e}", file=sys.stderr)
-    return out
+    """各期刊近 7 天還沒寄過的文章,重要的在前;順便查歐洲藥品安全通知。見 `derm_papers.py`。"""
+    now = dt.datetime.now(TPE)
+    derm_papers.safety_notices(_http_get, EMAIL_ARCHIVE_DIR, now)
+    return derm_papers.collect(_http_get, MEDICAL_JOURNALS, per_journal, EMAIL_ARCHIVE_DIR, now)
 
 
 def translate_journal_titles(articles: list[dict]) -> list[dict]:
@@ -15918,13 +15901,14 @@ def translate_journal_titles(articles: list[dict]) -> list[dict]:
 
 
 def _render_journals_html(articles: list[dict], htmllib, compact: bool = False) -> str:
-    if not articles:
+    note = derm_papers.note(articles)
+    if not articles and not note:
         return ""
     by_journal: dict[str, list] = {}
     for a in articles:
         by_journal.setdefault(a["journal"], []).append(a)
     blocks = []
-    for short, _ in MEDICAL_JOURNALS:
+    for short in dict.fromkeys(a["journal"] for a in articles):     # 照抓回來的順序
         arts = by_journal.get(short)
         if not arts:
             continue
@@ -15932,7 +15916,8 @@ def _render_journals_html(articles: list[dict], htmllib, compact: bool = False) 
             f"<li style='margin:9px 0;'>"
             f"<a href='https://pubmed.ncbi.nlm.nih.gov/{a['pmid']}/' "
             f"style='color:#0f172a;text-decoration:none;'>"
-            f"{htmllib.escape(a.get('zh') or a['title'])}</a>"
+            f"{a['kind'] + '｜' if a.get('kind') else ''}{htmllib.escape(a.get('zh') or a['title'])}"
+            f"{htmllib.escape('（' + a['source'] + '）') if a.get('source') else ''}</a>"
             + (f"<div style='font-size:12px;color:#94a3b8;'>{htmllib.escape(a['title'])}</div>"
                if a.get("zh") and not compact else "")   # 平日精簡:只留中文標題,英文點連結看
             + "</li>"
@@ -15945,7 +15930,7 @@ def _render_journals_html(articles: list[dict], htmllib, compact: bool = False) 
         'background:#fff7ed;border-left:5px solid #ea580c;border-radius:4px;">'
         '醫學文獻速報（近 7 天）</h2>'
         '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:6px 16px;background:#ffffff;">'
-        + "".join(blocks) + '</div>')
+        + "".join(blocks) + '</div>' + note)
 
 
 # ===== 重大事件連續劇追蹤(延燒事件 timeline) =====
@@ -21614,7 +21599,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     weather_html = _safe_block("天氣", _render_weather_html,
                                quotes.get("WEATHER") or [],
                                quotes.get("SUSPENSION_NEWS") or [],
-                               quotes.get("CWA_ALERTS") or [])
+                               quotes.get("CWA_ALERTS") or []) + _safe_block("藥品安全通知", derm_papers.notices_html)
     local_news_html = _safe_block("在地快訊", _render_local_news_html,
                                   quotes.get("LOCAL_NEWS") or {})
     ma200_html = _safe_block("MA200", _render_ma200_html,
@@ -23715,7 +23700,7 @@ def run_weekend_digest(now_tpe: dt.datetime) -> int:
 
     import weather_dedupe
     weather_dedupe.refetch(_wx := {"WEATHER": weather or []}, fetch_weather, [n for n, _, _ in WEATHER_LOCATIONS])   # 與平日相同
-    weather_html = _render_weather_html(_wx["WEATHER"], suspension or [], cwa_alerts or [])
+    weather_html = _render_weather_html(_wx["WEATHER"], suspension or [], cwa_alerts or []) + _safe_block("藥品安全通知", derm_papers.notices_html)
     sports_html = _render_sports_html(sports or {}, _htmllib)
     # 與平日報對稱:渲染「全部」載入的集,再把「這些」集標成已顯示(見下方 deliver_report)。
     # 若沿用 renderer 預設 14 集上限卻對 deliver_report 傳入完整 podcast_eps,第 15 集起會被

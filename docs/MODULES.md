@@ -315,6 +315,7 @@
 | [`prose_join`](../prose_join.py) | 把多個文字欄位接成一段,不更動用詞、數字與不確定語氣 |
 | [`weekend_quality`](../weekend_quality.py) | 週末信的閱讀背景說明;離線產生,不推論投資立場或因果 |
 | [`journal_selection`](../journal_selection.py) | 挑選要顯示的 PubMed 文獻;不做臨床解讀、不另外呼叫 API |
+| [`derm_papers`](../derm_papers.py) | 醫學文獻:列過的不再列、整週收齊再排序、綜合期刊的皮膚科論文、歐洲藥品安全通知 |
 | [`weather_dedupe`](../weather_dedupe.py) | 天氣卡片的重複訊息 |
 | [`weather_cwa`](../weather_cwa.py) | 天氣備援:中央氣象署「鄉鎮未來 1 週預報」開放資料 |
 

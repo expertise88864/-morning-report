@@ -78,7 +78,7 @@ _AHEAD = re.compile(r"(?<![低高])估(?!值)|預計|預期|展望|財測|指引
 _NOT_NEW = re.compile(r"(?:由|從|\bfrom\b)[^\d]{0,6}$|原先|原本|原預|先前|此前|上次|上季|前一季|去年|曾|一度|過去|高於|低於|優於|超過|超越|超乎|勝過|符合|不及|擊敗"
                       r"|\bprior\b|previous|versus|\bvs\b|above|below|last (?:quarter|year)|exceed|\bbeat|\btopp|\bmiss", re.I)
 #: 別人估的。後面要再出現「公司+預計」才算公司自己說的
-_OTHERS = re.compile(r"市場(?=[^，。\d]{0,6}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
+_OTHERS = re.compile(r"市場(?=[^，。\d]{0,24}(?:預|估|共識|普遍|原|期待|看))|分析師|華爾街|外資|投行|券商|證券|證期|投顧|法人(?!說明)|機構|共識|策略師|高盛|摩根|大摩|小摩"
                      r"|花旗|瑞銀|美銀|巴克萊|集邦|TrendForce|(?<![A-Za-z])IDC|Counterpoint|consensus|analysts?|Wall Street|the Street|LSEG|FactSet|Goldman|Morgan", re.I)
 _SAYS = r"預估|預計|預期|展望|財測|指引|目標|給出|表示|宣布|上看|expect|outlook|guid|forecast|project|anticipat|said|sees"
 
@@ -216,19 +216,28 @@ def _outlook(text: str) -> bool:
     return bool(_AHEAD.search(_NOT_AHEAD.sub("", text)))
 
 
-_QUARTER = re.compile(r"第[一二三四1-4]\s*季|(?<![A-Za-z])Q[1-4]|[1-4]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
+#: 季別、年份、日期裡的數字不是金額。換成等長的中文數字,免得「撤回 Q4 營收…」「市場對 2027 年…」被它們切斷
+_WHEN = re.compile(r"(?<=第)\s*[1-4](?=\s*季)|(?<=(?<![A-Za-z])Q)[1-4](?!\d)|(?<![\d.])[1-4](?=Q(?![A-Za-z]))|(?<=FY)\d{2,4}(?!\d)|(?<![\d.])\d{1,2}(?=\s*[月日])", re.I)
+
+
+def _without_dates(text: str) -> str:
+    plain = lambda m: m[0].translate(str.maketrans("0123456789", "〇一二三四五六七八九"))   # noqa: E731
+    return _WHEN.sub(plain, _YEAR.sub(plain, text))
+
+
+_QUARTER = re.compile(r"第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|[一二三四]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
 
 
 #: 小句界線;中文字之間、季別前面的空白也算(新聞標題常用空白斷句)
-_BREAK = re.compile(r"[，,、：:]|(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff]|Q[1-4])|\b(?:and|while|as|after|but)\b", re.I)
+_BREAK = re.compile(r"[，,、：:]|(?<=[\u4e00-\u9fff])(?<![一二三四五六七八九])\s+(?=(?![一二三四五六七八九]{2})[\u4e00-\u9fff]|Q[一二三四])|\b(?:and|while|as|after|but)\b", re.I)
 #: 緊接著逗號也還是在講這個數字:「輝達預估，下一季…」「展望第一季，營收…」
-_HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望(?:第.季|下一?季|明年|今年|20\d\d\s*年)[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
+_HANDS_OVER = re.compile(r"(?:(?:預估|預計|預期|expects?|forecasts?)\s*|展望\s*(?:FY[〇一二三四五六七八九]+\s*)?(?:第\s*.\s*季|Q[一二三四]|[一二三四]Q|下一?季|明年|今年|二〇..\s*年)[^，,]{0,6}|(?:財測|指引|展望|guidance|outlook)\s*)$", re.I)
 #: 「公布財測，下一季營收為…」:有發布的動作,而且後面寫明是還沒到的那一期
 _ISSUED = re.compile(r"(?:公布|公佈|發布|發佈|發表|釋出|提供|給出|開出|issu\w+|gave|giv\w+|provid\w+|releas\w+)[^，,\d]{0,10}(?:財測|指引|展望|guidance|outlook|forecast)\s*$", re.I)
 _COMING = re.compile(r"下一?季|明年|將|可望|next (?:quarter|year)|will be", re.I)
 #: 「未提供財測」「不再預估」「撤回展望」,以及「曾預計」「先前預估」
 _DENIED = re.compile(r"(?:未(?!來)|沒|不(?!過|只|僅|斷|變)|無法|拒|撤|取消|暫停|暫緩|暫不|否認|避談|\bno\b|\bnot\b|n't\b|n’t\b|without|declin\w+|refus\w+|withdr\w+|suspend\w*|den(?:y|ied|ies)|曾|一度|先前|原先|原本|此前|上次|previously|earlier)"
-                     r"[^，,；;\d]{0,14}$", re.I)
+                     r"[^，,；;\d]{0,24}$", re.I)
 _CALLED = re.compile(r"\s*(?:的\s*(?:營收|毛利率|資本支出)?\s*(?:財測|展望|指引|目標)|(?:in |of )?[A-Za-z -]{0,24}?\b(?:is|are) (?:expected|forecast|projected))", re.I)
 
 
@@ -249,7 +258,9 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
         own, earlier = part[figures[-1]:], part[:figures[-1]]
         again = all(any(m.lastgroup == metric for m in _METRICS.finditer(t)) for t in (own, earlier))
         return not again and not _QUARTER.search(own)
-    breaks = list(_BREAK.finditer(part, word.end()))
+    noun = re.fullmatch(r"財測|指引|目標|展望|guidance|outlook", word[0], re.I)
+    after = word.end() if noun else word.end() + len(part[word.end():]) - len(part[word.end():].lstrip())      # 「預計 Q1 營收」的空白不是斷句
+    breaks = list(_BREAK.finditer(part, after))
     if len(breaks) == 1 and _ISSUED.search(part[:breaks[0].start()]) and _COMING.search(part, breaks[0].end()):
         return True
     if breaks:
@@ -310,7 +321,8 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             return ahead[0]
         return None
 
-    for sentence in re.split(r"[。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$)", text):
+    for written in re.split(r"[。！？\n]|\.\s+|\s[-|–]\s(?=[^-|–]*$)", text):
+        sentence = _without_dates(written)                        # 等長,位置和原文對得上;只有比年份時才看原文
         for m in _written(found["low"], found["high"], unit).finditer(sentence):
             before = sentence[:m.start()]
             start = max(before.rfind(c) for c in "，,；;") + 1
@@ -322,7 +334,7 @@ def _stated(found: dict, article: dict, this_year: int) -> bool:
             near = metric_of(before, start, after)
             led = near is not None and near.string is before
             if (not near or near.lastgroup != metric or not _looks_ahead(before, tail, metric) or outsider and not own_words.search(before)
-                    or _NOT_NEW.search(before[start:]) or not dated(before, clause) or not said(before, tail)):
+                    or _NOT_NEW.search(before[start:]) or not dated(written[:m.start()], written[start:start + len(clause)]) or not said(before, tail)):
                 continue
             if led and re.search(r"\d[^|]*\|", before[near.end():]):
                 continue                                      # 對照表的第二欄是別家公司或別的一季

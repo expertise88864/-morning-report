@@ -333,3 +333,17 @@ def test_english_denials_are_never_recorded(article):
 @pytest.mark.parametrize("article", ["不過輝達預計下一季營收 1,450 億美元。", "未來展望方面，輝達預計下一季營收 1,450 億美元。", "輝達未受影響，預計下一季營收 1,450 億美元。"])
 def test_harmless_negatives_do_not_hide_the_guidance(article):
     assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)
+
+
+@pytest.mark.parametrize("when", ["Q4 ", "4Q ", "第4季", "第 4 季", "2027 年", "2027 年第1季", "FY2028 ", "FY28 ", "1 月 14 日說明的", ""])
+@pytest.mark.parametrize("form", ["輝達撤回 {0}營收 1,450 億美元的財測。", "輝達否認 {0}營收預計達 1,450 億美元。", "輝達優於市場對 {0}營收預期的 1,450 億美元。", "市場對輝達 {0}營收預期為 1,450 億美元。",
+                                  "分析師對 {0}營收的預估是 1,450 億美元，輝達股價上漲。", "輝達先前對 {0}營收預估 1,450 億美元。"])
+def test_period_codes_never_hide_who_said_it(form, when):
+    article = form.format(when)
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027), article
+
+
+@pytest.mark.parametrize("when", ["Q1 ", "1Q ", "第1季", "2027 年第一季", "FY2028 第一季", "下一季"])
+def test_period_codes_do_not_hide_the_guidance(when):
+    for form in ("輝達預計 {0}營收 1,450 億美元。", "輝達 {0}營收財測 1,450 億美元。", "輝達展望{0}，營收約 1,450 億美元。", "輝達給出 {0}營收 1,450 億美元的財測。"):
+        assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": form.format(when)}}.get, 2027), form.format(when)

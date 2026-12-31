@@ -205,17 +205,17 @@ def _amounts(text: str) -> dict[tuple[str, str], set[int]]:
     return out
 
 
-#: 數字前面是這些字,講的是上一期、別人估的或拿來比的
-_ASIDE = re.compile(r"(?:前值|前[一次個]*[週期月季年]|上[一次個]*[週期月季年]|去年|先前|原本|預期|預估|預測|市場|由|從|高於|低於|優於|修正)[^\d，。；]{0,8}$")
+#: 數字前面是這些字,講的是別人估的、拿來比的或上一期的。「上週初領失業金 19 萬人」是這次公布的,「上週」要緊貼數字才算上一期
+_ASIDE = re.compile(r"(?:(?:前值|先前|原本|預期|預估|預測|高於|低於|優於|修正)[^\d，。；]{0,8}"
+                    r"|(?:前[一次個]*[週期月季年]|上[一次個]*[週期月季年]|去年(?:同期)?|由|從)(?:[的為是約]|\s)*)$")
 
 
 def results(title: str, body: str = "") -> list[tuple[str, str]]:
-    """一篇報導的主要結果,(數字, 量級或百分比):標題寫的;標題沒寫才取內文第一個。日期、前值與預期值不算。"""
+    """一篇報導的主要結果,(數字, 量級或百分比):標題寫的;標題完全沒有數字才取內文第一個。日期、前值與預期值不算。"""
     for text, most in ((_norm(title), None), (_norm(body), 1)):
-        got = [(m[2].replace(",", ""), re.match(r"[兆億萬千百]+|.", unit)[0]) for m in _AMOUNT.finditer(text)
-               if (unit := (m[3] or "").replace("％", "%").removeprefix("個")) and unit not in _DATES and not _ASIDE.search(text[:m.start()])]
-        if got:
-            return got[:most]
+        found = [(m, unit) for m in _AMOUNT.finditer(text) if (unit := (m[3] or "").replace("％", "%").removeprefix("個")) and unit not in _DATES]
+        if found:
+            return [(m[2].replace(",", ""), re.match(r"[兆億萬千百]+|.", unit)[0]) for m, unit in found if not _ASIDE.search(text[:m.start()])][:most]
     return []
 
 

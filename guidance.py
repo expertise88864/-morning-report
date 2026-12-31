@@ -225,6 +225,7 @@ def _without_dates(text: str) -> str:
     return _WHEN.sub(plain, _YEAR.sub(plain, text))
 
 
+_NTH = (("一", "一|first"), ("二", "二|second"), ("三", "三|third"), ("四", "四|fourth"))        # 「第一季（Q1）」是同一季
 _GAP = r"[^\S\n]"                                            # 只收同一行的空白:換行是標題和內文的界線
 _QUARTER = re.compile(r"第\s*[一二三四]\s*季|(?<![A-Za-z])Q[一二三四]|[一二三四]Q|[本當該這]季|(?:first|second|third|fourth|this|the)[- ]quarter", re.I)
 
@@ -254,7 +255,8 @@ def _looks_ahead(before: str, tail: str, metric: str) -> bool:
     if not said or _DENIED.search(part[:said[-1].start()]):
         return False
     word = said[-1]
-    if len(_QUARTER.findall(part, word.end())) > 1:           # 「展望第四季 第三季營收…」:後面那一季講的是實績
+    named = _QUARTER.findall(part, word.end())
+    if len({next((n for n, said_as in _NTH if re.search(said_as, q, re.I)), "") for q in named} - {""}) > 1:      # 「展望第四季 第三季營收…」:後面那一季講的是實績
         return False
     figures = [m.end() for m in _FIGURE.finditer(part) if m.start() >= word.end()]
     if figures:

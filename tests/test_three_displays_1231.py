@@ -355,3 +355,10 @@ def test_the_title_never_vouches_for_a_figure_in_the_body(title, told):
     for field in ("summary", "excerpt", "fulltext"):
         assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": title, field: told + "。"}}.get, 2027)
     assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "輝達展望第四季 第三季營收 1,158 億美元"}}.get, 2027)
+
+
+@pytest.mark.parametrize("article", ["輝達預計第一季（Q1）營收為 1,450 億美元。", "輝達預計 Q1（第 1 季）營收為 1,450 億美元。", "輝達預計本季（第一季）營收為 1,450 億美元。",
+                                     "輝達預計第一季(FY2028 Q1)營收為 1,450 億美元。", "Nvidia expects first-quarter (Q1) revenue of $145 billion."])
+def test_one_quarter_written_twice_is_still_one_quarter(article):
+    assert g.verify("- 財測｜輝達｜下一季營收｜1,450 億美元｜[x][N1]", {"N1": {"title": "輝達財報", "fulltext": article}}.get, 2027)
+    assert not g.verify("- 財測｜輝達｜下一季營收｜1,158 億美元｜[x][N1]", {"N1": {"title": "輝達展望第四季（Q4） Q3 營收 1,158 億美元"}}.get, 2027)

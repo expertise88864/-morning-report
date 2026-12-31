@@ -65,12 +65,12 @@ def test_production_journal_fetch_uses_selection_without_extra_calls(monkeypatch
         calls.append(url)
         if 'esearch' in url:
             return Response({'esearchresult': {'idlist': ['1', '2']}})
-        return Response({'result': {'1': {'title': 'Study. Reply'}, '2': {'title': 'Study'}}})
+        return Response({'result': {'1': {'title': 'Study. Reply'}, '2': {'title': 'Study', 'source': 'N Engl J Med'}}})
     monkeypatch.setattr(mr, '_http_get', get)
     monkeypatch.setattr(mr, 'MEDICAL_JOURNALS', [('NEJM', 'N Engl J Med')])
     monkeypatch.setattr(mr.time, 'sleep', lambda *_: None)
     assert mr.fetch_medical_journal_articles(1) == [{'journal': 'NEJM', 'pmid': '2', 'title': 'Study'}]
-    assert len(calls) == 2
+    assert len([url for url in calls if 'ncbi' in url]) == 4      # 大型期刊一次、NEJM 一次,各查清單與摘要
 
 
 def test_history_excludes_landing_pages_not_publishers():

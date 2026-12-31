@@ -15,14 +15,14 @@ def articles(ids: list, records: dict, journal: str, limit: int) -> list:
         item = records.get(pid) or {}
         title = str(item.get('title') or '').strip().rstrip('.')
         types = types_of(pid)
-        if not title or types.intersection({'comment', 'published erratum', 'retraction notice', 'retraction of publication',
+        if not title or types.intersection({'comment', 'published erratum', 'retraction notice', 'retraction of publication', 'retracted publication',
                                             'expression of concern', 'interview'}) \
                 or re.search(r'^(?:retraction(?: and replacement)?(?: of)?\s*:|retraction and replacement of\b|retraction note\b'
                               r'|notice of retraction\b|expression of concern\b)|\ban interview with\b', title, re.I):
             continue
         if re.search(r'^(?:(?:comments?|commentary|corrections?|corrigendum)$|'
                      r'(?:comments?|commentary|corrections?|corrigendum)(?:\s*:|\s+(?:on|to)\b)|'
-                     r'(?:reply|erratum|response to)\b)|'
+                     r'(?:reply|erratum|response to)\b|re\s*:)|'
                      r'(?:[.:—–-]\s*)(?:reply|authors?[’\x27]?\s+reply|author response)$', title, re.I):
             continue
         if not types and re.search(r'^(?:comments?|commentary|corrections?|corrigendum)\s+(?:in|re|regarding|for)\b', title, re.I):

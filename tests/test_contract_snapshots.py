@@ -813,7 +813,7 @@ _FROZEN = {
     # v7:同一批(legacy 與 Luna 共用 `writing_rules`)。
     # v8(2026-08-20):其他類股新增「金融-金控」標籤,固定輸入下 prompt
     # 多一節空素材;指示文字沒動(diff 只有三行,見 legacy golden 的說明)。
-    "fallback_profile_version":  (72, "c0b646794b2e32f3"),  # Dec28 futures direction by code, untested margin rules removed; v66 Dec27 opening mood; v65 Dec27 more sources, macro causes removed; v64 Dec27 opening-probability rules removed; v63 Dec27 one rule per topic; v62 Dec27 memory of the last calls, headline as an argument; v61 Dec25 reading layout; v60 Dec25: event dates follow the source, breadth in words; v59 Dec23: literal call label, full stops in the lead; v58 Dec22: three calls, narrative news in short sentences, cross-market figures.
+    "fallback_profile_version":  (73, "ce7a8449de9bdd2b"),  # Dec28 futures direction by code, untested margin rules removed; v66 Dec27 opening mood; v65 Dec27 more sources, macro causes removed; v64 Dec27 opening-probability rules removed; v63 Dec27 one rule per topic; v62 Dec27 memory of the last calls, headline as an argument; v61 Dec25 reading layout; v60 Dec25: event dates follow the source, breadth in words; v59 Dec23: literal call label, full stops in the lead; v58 Dec22: three calls, narrative news in short sentences, cross-market figures.
     # v2(第二十四輪 P1-10):加深選優的身分補上四段可見欄位;
     # 探針同時補上 `_identity`(先前完全量不到選優規則)。
     # v8(2026-08-19):taiwan_policy 的引用檢查。

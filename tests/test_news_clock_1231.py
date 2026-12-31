@@ -1,0 +1,114 @@
+"""消息時鐘與存檔檢索(2026-12-31 使用者同意):時間先後由程式寫,查不準就不寫。"""
+import datetime as dt
+
+import deep_read
+import market_table
+import news_clock as nc
+import news_memory
+import prior_chapters as pc
+import reaction_table
+
+TPE = dt.timezone(dt.timedelta(hours=8))
+NOW = dt.datetime(2026, 12, 31, 6, 30, tzinfo=TPE)
+
+
+def _at(day: int, hour: int, minute: int = 0) -> dt.datetime:
+    return dt.datetime(2026, 12, day, hour, minute, tzinfo=TPE)
+
+
+def _series(last: dict, shut=()) -> list:
+    """60 多個平日、每天 ±1%,最後幾天用指定的漲跌。"""
+    day, value, out = dt.date(2026, 9, 1), 100.0, []
+    while day <= dt.date(2026, 12, 30):
+        if day.weekday() < 5 and day.isoformat() not in shut:
+            value *= 1 + last.get(day.isoformat(), 1 if len(out) % 2 else -1) / 100
+            out.append((day.isoformat(), value))
+        day += dt.timedelta(days=1)
+    return out
+
+
+HISTORY = {"TAIEX": _series({"2026-12-30": 0.5}, ("2026-12-25",)), "SOX": _series({"2026-12-29": -2, "2026-12-30": -3}, ("2026-12-25",)),
+           "NVDA": _series({"2026-12-29": 0.2, "2026-12-30": 0.1}, ("2026-12-25",))}
+
+
+def test_sessions_after_the_news_are_counted_per_market():
+    # 12/29 20:00(台北)見報:台股 12/30 開過盤,美股 12/29、12/30 兩晚都在之後
+    said = nc.line(_at(29, 20), NOW, HISTORY, "2026-12-30", "輝達改租不賣")
+    assert "12/29 20:00" in said and "台股交易過 1 天，加權 +0.5%，在平常起伏之內" in said
+    assert "美股交易過 2 天，費半累計 -4.9%，明顯超出平常" in said
+    assert "同一段時間輝達 +0.3%，在平常起伏之內。" in said
+
+
+def test_a_close_before_the_news_is_not_evidence():
+    assert nc.line(_at(31, 5, 30), NOW, HISTORY, "2026-12-30").endswith("台股和美股都還沒交易過。")
+    # 12/31 02:30 是美股交易途中,那一天不算完整反映
+    assert "美股在交易途中見報，還沒有完整交易過一天" in nc.line(_at(31, 2, 30), NOW, HISTORY, "2026-12-30")
+
+
+def test_a_late_price_never_becomes_not_traded_yet():
+    late = {**HISTORY, "SOX": HISTORY["SOX"][:-1]}
+    assert "美股" not in nc.line(_at(29, 20), NOW, late, "2026-12-30")
+    assert nc.line(_at(29, 20), NOW, {**HISTORY, "TAIEX": HISTORY["TAIEX"][:-1]}, "2026-12-30") == ""
+    assert nc.line(_at(29, 20), NOW, HISTORY, "") == ""
+
+
+def test_summer_and_winter_new_york_hours():
+    summer = [(d, 1.0) for d in ("2027-07-01",)]
+    after, _ = nc._sessions([summer[0][0]], dt.datetime(2027, 7, 1, 21, 40, tzinfo=TPE), dt.datetime(2027, 7, 2, 6, tzinfo=TPE), True)
+    assert after == []                      # 夏令 21:30 開盤,21:40 已經在交易途中
+    after, _ = nc._sessions(["2026-12-30"], _at(30, 21, 40), NOW, True)
+    assert after == ["2026-12-30"]          # 冬令 22:30 才開盤
+
+
+def _row(when: dt.datetime, title: str, excerpt: str) -> dict:
+    return {"title": title, "excerpt": excerpt, "published_at": when.isoformat(), "url": f"https://example.com/{when:%d%H%M}"}
+
+
+ROWS = [_row(_at(20, 4), "台積電純晶圓代工市占衝近七成", "市占統計"),
+        _row(_at(28, 1), "聯準會會議紀要週三揭曉 市場押注再升息", "預告"),
+        _row(_at(29, 5, 20), "債市先喊怕！甲骨文首破420基點 輝達違約保障創新高", "甲骨文五年期信用違約交換突破 420 基點，創公司紀錄"),
+        _row(_at(29, 9), "甲骨文信用違約交換創高 債市憂 AI 借貸", "甲骨文五年期信用違約交換升破 420 基點"),
+        *[_row(_at(10 + i, 9), f"第 {i} 家銀行公布房貸利率", "房貸利率調整與新青安") for i in range(15)]]
+ITEM = {"title": "AI 債務保險創高，股價尚未定價", "links": {}, "rows": [
+    ("發生什麼", "甲骨文 5 年期信用違約交換本月首度突破 420 個基點，創公司紀錄。"), (nc.LABEL, "沒有")]}
+
+
+def test_index_finds_the_same_story_and_nothing_else():
+    index = pc.Index(ROWS, [{"title": ITEM["title"], "excerpt": ITEM["rows"][0][1]}, {"title": "颱風登陸菲律賓", "excerpt": "強風豪雨"}])
+    assert [hit[2]["title"][:4] for hit in index.nearest(0)] == ["債市先喊", "甲骨文信"]
+    assert index.nearest(1) == []
+
+
+def test_attach_puts_the_program_sentence_first(monkeypatch):
+    monkeypatch.setattr(news_memory, "load", lambda *a, **k: ROWS)
+    quotes = {"NEWS_ARCHIVE": "x", "MARKET_HISTORY": HISTORY, "LAST_TRADING_SESSION": "2026-12-30"}
+    rows = dict(nc.attach([ITEM], quotes, NOW)[0]["rows"])
+    assert rows[nc.LABEL].startswith("相關報導最早 12/29 05:20 見報。之後台股交易過 2 天") and "沒有" not in rows[nc.LABEL]
+    said = {**ITEM, "rows": [ITEM["rows"][0], (nc.LABEL, "五年期違約交換升 30 基點。")]}
+    assert dict(nc.attach([said], quotes, NOW)[0]["rows"])[nc.LABEL].endswith("五年期違約交換升 30 基點。")
+    assert dict(ITEM["rows"])[nc.LABEL] == "沒有"          # 原本的清單不改動
+
+
+def test_no_archive_or_a_broken_one_never_stops_the_letter(monkeypatch, capsys):
+    assert dict(nc.attach([ITEM], {}, NOW)[0]["rows"])[nc.LABEL] == "無法判斷，沒有可靠的價格依據。"
+
+    def broken(*a, **k):
+        raise ValueError("bad partition")
+    monkeypatch.setattr(news_memory, "load", broken)
+    assert dict(nc.attach([ITEM], {"NEWS_ARCHIVE": "x"}, NOW)[0]["rows"])[nc.LABEL].startswith("無法判斷")
+    assert "news-clock" in capsys.readouterr().err
+
+
+def test_previews_are_not_the_news_itself():
+    assert nc._PREVIEW.search(ROWS[1]["title"]) and not nc._PREVIEW.search(ROWS[2]["title"])
+
+
+def test_company_prices_are_fetched_but_not_listed():
+    shown = {key for _, rows in market_table.GROUPS for _, key, *_ in rows}
+    assert set(nc.COMPANIES) <= set(market_table._SYMBOLS) and not set(nc.COMPANIES) & shown
+    assert "輝達" in reaction_table.prompt_note({"MARKET_HISTORY": HISTORY})
+    assert nc._named("台積電漲價，輝達改租") == "2330" and nc._named("美超微電腦財報") == "" and nc._named("颱風") == ""
+
+
+def test_the_writer_no_longer_judges_timing():
+    assert nc.RULE in deep_read.FORMAT and "四選一" not in deep_read.FORMAT

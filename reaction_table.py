@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import math
 
+import news_clock
 from sector_rotation import sector_rotation
 
-NAMES = {"TAIEX": "加權", "SOX": "費半", "GSPC": "標普 500", "TSM": "台積電 ADR", "N225": "日經"}
+NAMES = {"TAIEX": "加權", "SOX": "費半", "GSPC": "標普 500", "TSM": "台積電 ADR", "N225": "日經"} | {k: name for k, (name, _) in news_clock.COMPANIES.items() if k != "2330"}
 DAYS, BASE = 5, 60
 
 
@@ -38,6 +39,6 @@ def prompt_note(quotes: dict) -> str:
              + f";五日累計 {r['total']:+.1f}%;平常一天約 ±{r['usual']:.1f}%" for r in rows(quotes.get("MARKET_HISTORY"))]
     lines += [text for text in [sectors(quotes.get("TW_UNIVERSE_SNAPSHOT"))] if text]
     return ("\n【反應表:近五個交易日(程式計算;美股是美東日期,比台股晚一晚)】\n" + "\n".join(lines)
-            + "\n寫「市場反映了多少」時,先找消息出現在哪一天,再看那天之後的累計與相對表現;那天之後已經動了,就不可以寫「還沒反映」。"
+            + "\n寫個股時拿它和費半、標普 500 同幾天的漲跌比,寫差多少;消息之後已經動了,就不可以寫「還沒反映」。"
               "同一段時間可能有別的消息,寫「同一段時間」,不寫「因為」。"
               "寫資金從哪一類股換到哪一類股,單日與五日都要同方向;只有單日成立就寫「上一個交易日」,並寫出五日是漲是跌。\n") if lines else ""

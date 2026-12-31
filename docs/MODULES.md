@@ -116,6 +116,8 @@
 | [`market_facts`](../market_facts.py) | 兩句官方數字:三大法人現貨買賣超、美債 2 年期與實質利率 |
 | [`futures_desk`](../futures_desk.py) | 外資台指期淨空的說法:方向由程式寫,投信的反向部位一起列 |
 | [`night_clock`](../night_clock.py) | 價格看到哪一刻為止:夜盤與美股收盤之後的消息,還沒有任何價格反映過 |
+| [`news_clock`](../news_clock.py) | 消息時鐘:這則消息什麼時候見報,之後哪個市場開過盤、累計動了多少 |
+| [`prior_chapters`](../prior_chapters.py) | 在自己的新聞存檔裡找「同一件事以前的報導」 |
 | [`reaction_table`](../reaction_table.py) | 近五個交易日的「反應表」:給模型寫「市場反映了多少」用,不顯示在信上 |
 | [`co_move`](../co_move.py) | 利率、美元與股市今天是不是同方向、近 60 日的關係有多強 |
 | [`open_mood`](../open_mood.py) | 開盤氣氛與今天波動:取代信上的「立場:偏多／中性／偏空」 |

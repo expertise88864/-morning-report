@@ -22128,7 +22128,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(
-        deep_read.render(_big.attach(_top, quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
+        deep_read.render(_big.attach(deep_read.news_clock.attach(_top, quotes, dt.datetime.now(TPE)), quotes.get("BIG_DAY"), _big_lines), lambda u: _safe_source_url(u) if u in _trusted else "")), quotes.get("NEWS_LINK_INDEX") or []))
     analysis_html = _md_to_html(analysis_for_render, trusted_urls=_trusted)
     analysis_html = _style_analysis_html(analysis_html)
     analysis_html = _dim_source_citations(analysis_html)   # 批#27:來源淡化,信心標保留
@@ -24976,7 +24976,7 @@ def _phase_llm_analysis(ctx) -> None:
     try:   # 11-04 使用者:已公布的財報不留在行事曆、昨天寫過的新聞不重複;失敗照舊出信
         quotes["EVENT_CALENDAR"] = _polish.drop_reported_earnings(quotes.get("EVENT_CALENDAR"), news, now_tpe.date())
         quotes["NEWS_REPORTED"] = _polish.load_previous(EMAIL_ARCHIVE_DIR, now_tpe.date())
-        quotes["TOLD_BEFORE"] = _told.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
+        quotes["TOLD_BEFORE"], quotes["NEWS_ARCHIVE"] = _told.load(EMAIL_ARCHIVE_DIR, now_tpe.date()), str(NEWS_MEMORY_DIR)
         quotes["LETTERS"] = _follow.load(EMAIL_ARCHIVE_DIR, now_tpe.date())
         quotes["YEAR_FACTS"] = _period.year_facts(_http_get, now_tpe.year - 1) if _period.is_year_end(now_tpe.date()) else {}
         quotes["EVIDENCE_PREDICTIONS"] = predictions   # 自家預測值也是資料,不算查無來源

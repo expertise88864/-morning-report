@@ -336,7 +336,7 @@ def record(left: list, items: list, texts: list, today: dt.date) -> list:
     """`texts`:模型寫的 [(標題, 內文)],沒有數字可以對,只存給下一次的回顧。同一個週日重跑時,同一件只留最新的。"""
     new = [{"code": i["code"], "title": i["title"], "at": i["at"], "written": str(today), **i["watch"]} for i in items if i.get("watch")]
     return [*(r for r in left if (r["title"], r["at"]) not in {(n["title"], n["at"]) for n in new}), *new,
-            *({"title": t[:60], "text": b[:200], "written": str(today)} for t, b in texts)]
+            *({"title": t[:60], "text": b[:200], "written": str(today)} for t, b in texts if t.strip())]       # 沒有標題的交代不了,不存
 
 
 def promised(ledger: list, today: dt.date) -> list[str]:

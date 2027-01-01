@@ -583,7 +583,9 @@ def _v_week_watch(rows):
     """週日說下週要看的事。有數字的要有門檻與時間,沒數字的只有標題與內文。**空清單合法**。"""
     for r in rows:
         assert r["title"] and _dt.date.fromisoformat(r["written"]), r
-        assert "lo" not in r or _dt.datetime.fromisoformat(r["at"]), r
+        if "lo" in r:                                  # `week_watch.settle` 對答案要用到的每一欄
+            assert _dt.datetime.fromisoformat(r["at"]).tzinfo and r["unit"] and (r.get("series") or r.get("ym")), r
+            assert all(isinstance(r[k], (int, float)) for k in ("lo", "hi")) and r["lo"] <= r["hi"], r
 
 
 #: 每個 state 檔都要對上一條 —— 而且 validator **會被真的呼叫**
@@ -719,6 +721,7 @@ def test_the_ledgers_written_for_the_first_time_pass_their_rules(tmp_path):
     """用正式的寫入函式產生內容再驗:規則寫錯和沒有規則一樣會擋下整批 state。"""
     import claim_ledger
     import guidance
+    import sunday_page
     import week_watch
     now = _dt.datetime(2027, 1, 3, 6, 20, tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
     evidence = {"version": 2, "status": "attributed", "direction": "bullish", "quote": "我看好"}
@@ -728,8 +731,15 @@ def test_the_ledgers_written_for_the_first_time_pass_their_rules(tmp_path):
     saved = tmp_path / "guidance.json"
     guidance.save(saved, {"guidance": {"due": {"TSM": "2027-01-14T14:00+08:00"}, "new": []}},
                   lambda path, text: path.write_text(text, encoding="utf-8"))
-    watch = week_watch.record([], [{"code": "NFP", "title": "美國非農", "at": "2027-01-08T21:30+08:00", "watch": {"lo": 1, "hi": 5}}],
-                              [("聽證會", "看誰出席")], now.date())
+    jobs = {"lo": 5.0, "hi": 9.0, "unit": " 萬人", "series": "Non-Farm Employment Change"}
+    sales = {"lo": 5143, "hi": 5779, "unit": " 億元", "ym": "11512"}
+    said = sunday_page._pairs("- **：**：觀察市場反應\n- **聽證會**：看誰出席")
+    assert said[0][0] == ""                            # 模型真的可能這樣寫;不擋信,也不可以擋 state(外審 PR #163)
+    watch = week_watch.record([], [{"code": "JOBS", "title": "美國非農", "at": "2027-01-08T21:30:00+08:00", "watch": jobs},
+                                   {"code": "TSMC", "title": "台積電營收", "at": "2027-01-08T13:30:00+08:00", "watch": sales}], said, now.date())
+    assert [r["title"] for r in watch] == ["美國非農", "台積電營收", "聽證會"]
+    done, left = week_watch.settle(watch, now, None)
+    assert not done and len(left) == 2                 # 讀得回來,而且還在等公布
     made = {"claim_ledger.json": json.loads(claim_ledger.dump(rows)), "guidance_ledger.json": json.loads(saved.read_text(encoding="utf-8")),
             "week_watch.json": watch, "week_risk.json": [{"key": "oil", "written": "2027-01-03", "due": "2027-01-11"}]}
     for rel, data in made.items():
@@ -738,6 +748,9 @@ def test_the_ledgers_written_for_the_first_time_pass_their_rules(tmp_path):
         contract.validate(data)
     for rel in ("claim_ledger.json", "week_watch.json", "week_risk.json"):
         STATE_CONTRACTS[rel].validate([])          # 還沒有內容、或全部到期
+    for broken in ({"unit": ""}, {"series": ""}, {"at": "2027-01-08T21:30:00"}, {"lo": "5"}, {"lo": 10.0}, {"title": ""}):
+        with pytest.raises(AssertionError):
+            STATE_CONTRACTS["week_watch.json"].validate([{**watch[0], **broken}])
 
 
 def _state_files():

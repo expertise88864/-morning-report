@@ -410,7 +410,7 @@ MODULE_CEILINGS = {
     # 實測 191 行。
     # 2026-08-14:DeepSeek 峰谷計價(單價是時間的函數)
     "llm_pricing.py": 303,
-    "deepseek_calendar.py": 40,  # 官方假期表與離峰判定;新模組 34 行
+    "deepseek_calendar.py": 44,   # 2027 年的假日(2027-01-01);前值 40;官方假期表與離峰判定;新模組 34 行
     # DeepSeek Responses 的專屬 adapter(外審 P1-2)。契約釘在實機
     # 捕獲的 fixture 上,說明佔了近半 —— 那是這個模組的重點:
     # 「DeepSeek 實際回什麼」必須是寫下來、測得到的東西。

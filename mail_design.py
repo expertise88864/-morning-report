@@ -119,7 +119,9 @@ def _size(name: str, blocks: list) -> str:
     if name.startswith(reading_guide._CORE):
         return ""
     count = sum(1 for b in blocks if b.attrs.get("data-item")) or sum(1 for b in blocks for i in (b.tags() if b.name == "ul" else []) if i.attrs.get("data-item"))
-    if name.startswith("Podcast"):
+    if name.startswith("敘事變化"):                        # 每一條都是一則;模型有時漏標其中一條(2027-01-01 寫 2 則、列了 3 則)
+        count = sum(k.name == "li" for b in blocks if b.name == "ul" for k in b.tags()) or count
+    elif name.startswith("Podcast"):
         count = sum(1 for b in blocks if "border-bottom" in b.css)
     elif name.startswith(("在地", "醫學")):
         count = sum(len(b.all("a")) for b in blocks)

@@ -17372,9 +17372,9 @@ def _fred_vintages(series_id: str) -> dict[str, list]:
     # 防禦性檢查:realtime 全區間(1776→9999 慣例的縮短版)+預設 output_type
     # 即 ALFRED 官方「取全部 vintage」用法——每個觀測日應有多列(每個 realtime
     # 視窗一列)。若月修頻繁的序列(如 PAYEMS)整包都只有單一 vintage,代表
-    # API 行為與預期不符,大聲警告而非默默把事後值當首值(Codex 批#18 審查點;
-    # 註:output_type=2 是「每 vintage 一欄」的另一種輸出形狀,與本解析器不相容)
-    if by_date and all(len(v) <= 1 for v in by_date.values()):
+    # API 行為與預期不符,大聲警告而非默默把事後值當首值(Codex 批#18 審查點)。CPI 平常不修正、每期本來就一列:
+    # 各期起始日不同就是真的首值,有相同的才是拿事後值(2027-01-01 CPI 因此缺席)
+    if by_date and all(len(v) <= 1 for v in by_date.values()) and len({v[0][0] for v in by_date.values()}) < len(by_date):
         # fail-closed(Codex r2):只警告仍會把事後值當首值渲染——整包丟棄,
         # 該序列本日缺席,錯誤資訊不進信
         print(f"[vintage] ⚠ {series_id} 未取得多 vintage 列——首值/修正語意"
@@ -17440,7 +17440,7 @@ def _render_macro_vintage_html(rows: list[dict]) -> str:
     import html as _h
 
     def _fmt(v: float, mode: str) -> str:
-        return f"{v:+.1f}%" if mode == "pct" else f"{v:+,.0f}K"
+        return f"月{'減' if v < 0 else '增'} {abs(v):.1f}%" if mode == "pct" else f"{'減少' if v < 0 else '增加'} {abs(v) / 10:,.1f} 萬人"
 
     lines = []
     for r in rows:
@@ -17449,26 +17449,24 @@ def _render_macro_vintage_html(rows: list[dict]) -> str:
         if r.get("prev_revised"):
             direction = ("下修" if r["prev_latest_change"] < r["prev_first_change"]
                          else "上修")
-            rev = (f";前期({_h.escape(str(r.get('prev_period', ''))[:7])})由首值 "
-                   f"{_fmt(r['prev_first_change'], mode)} {direction}至 "
-                   f"{_fmt(r['prev_latest_change'], mode)}")
+            rev = (f"；{int(str(r['prev_period'])[5:7])} 月由{_fmt(r['prev_first_change'], mode)}"
+                   f"{direction}為{_fmt(r['prev_latest_change'], mode)}")
         lines.append(
             f"<tr><td style='padding:6px 14px;font-size:13px;color:#0f172a;"
             f"font-weight:700;'>{_h.escape(str(r.get('zh', '')))}"
             f"<span style='color:#94a3b8;font-weight:400;font-size:11px;'>"
-            f"({_h.escape(str(r.get('period', ''))[:7])})</span></td>"
+            f"（{int(str(r['period'])[5:7])} 月）</span></td>"
             f"<td style='padding:6px 14px;text-align:right;font-size:12px;"
-            f"color:#334155;'>首值 {_fmt(r['first_change'], mode)}{rev}</td></tr>")
+            f"color:#334155;'>首次公布{_fmt(r['first_change'], mode)}{rev}</td></tr>")
     return (
         '<h2 style="color:#0f172a;font-size:20px;margin:32px 0 12px;padding:8px 14px;'
         'background:#f5f3ff;border-left:5px solid #7c3aed;border-radius:4px;">'
-        '總經數據:首值 vs 修正(FRED/ALFRED)</h2>'
+        '美國就業與物價：首次公布與後來的修正</h2>'
         '<div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;'
         'background:#ffffff;"><table style="width:100%;border-collapse:collapse;">'
         + "".join(lines) + "</table>"
         "<div style='padding:6px 14px;font-size:11px;color:#94a3b8;'>"
-        "※ 首值=當期第一次公布的變動;修正=事後 vintage 差異——前值大幅下修時,"
-        "表面 surprise 會高估經濟動能。無共識預估來源,不標「優於/低於預期」<br>"
+        "※ 前一期若大幅下修，只看最新一期會高估經濟的力道。資料來自 FRED。<br>"
         "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</div></div>")
 
 
@@ -22164,7 +22162,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
                               + _data_watch.render(_big.others(quotes), (quotes.get("NOWCAST") or {}).get("after")))
-                  + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
+                  + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10], _p_last)
                   + deep_html)
 
     truncation_notice = ""

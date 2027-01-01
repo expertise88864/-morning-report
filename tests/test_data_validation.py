@@ -1668,7 +1668,27 @@ def test_macro_vintage_first_release_vs_revision(monkeypatch):
     assert r["prev_latest_change"] == 140.0    # 100140 - 100000
     assert r["prev_revised"] is True
     html = mr._render_macro_vintage_html(rows)
-    assert "非農就業" in html and "+180K" in html and "下修" in html
+    assert "非農就業" in html and "（6 月）" in html
+    assert "首次公布增加 18.0 萬人；5 月由增加 16.5 萬人下修為增加 14.0 萬人" in html
+
+
+def test_a_series_that_is_rarely_revised_still_shows(monkeypatch):
+    """CPI 一年只修一次季節因子,平常每期只有一列;起始日各不相同就是真的首值(2027-01-01 因此缺席)。"""
+    monkeypatch.setattr(mr, "FRED_API_KEY", "test-key")
+
+    class R:
+        def raise_for_status(self):
+            pass
+        def json(self):
+            return {"observations": [
+                {"date": "2026-09-01", "realtime_start": "2026-10-14", "value": "330"},
+                {"date": "2026-10-01", "realtime_start": "2026-11-13", "value": "331"},
+                {"date": "2026-11-01", "realtime_start": "2026-12-10", "value": "330.67"},
+            ]}
+    monkeypatch.setattr(mr, "_http_get", lambda *a, **k: R())
+    row = next(r for r in mr.fetch_macro_vintage() if r["series"] == "CPIAUCSL")
+    assert row["first_change"] == -0.1 and not row["prev_revised"]
+    assert "首次公布月減 0.1%<" in mr._render_macro_vintage_html([row])
 
 
 def test_macro_vintage_singleton_only_fails_closed(monkeypatch):

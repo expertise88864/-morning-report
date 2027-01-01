@@ -10,6 +10,11 @@ def strip_category(title: str) -> str:
     return re.sub(r"\s*-\s*\S{1,8}新聞\s*$", "", str(title or ""))
 
 
+def one_source(title: str) -> str:
+    """`標題:媒體名 - 媒體名` 的媒體名只留一次(2027-01-01「…應變機制:ShareLife 台灣旅行趣 - ShareLife 台灣旅行趣」)。"""
+    return re.sub(r"\s*[:：|｜_\-–—]\s*(\S[^|｜]{1,30}?)\s*(?= - \1\s*$)", "", str(title or ""))
+
+
 def core(title: str) -> str:
     """拿掉「- 日報 - 工商時報」這類尾綴,只留標題本身。"""
     return re.sub(r"\s+", "", re.split(r"\s*[-|｜]\s+|\s+[-|｜]\s*", str(title or ""))[0])
@@ -37,7 +42,8 @@ def select(candidates: list, queries: list, per_label: int, *, is_dup, seen_entr
     limits = {row[0]: row[2] if len(row) > 2 else per_label for row in queries}
     buckets: dict = {label: [] for label in limits}
     for label, item in candidates:
-        title, full = item["title"], item.get("raw") or item["title"]   # full:截斷前的標題,分類與過濾都看它(PR #71)
+        full = one_source(item.get("raw") or item["title"])
+        title = item["title"] = full if len(full) < len(item["title"]) else item["title"]   # full:截斷前的標題,分類與過濾都看它(PR #71)
         target = destination(label, full)
         if target not in buckets or not relevant(target, title) or not relevant(target, full):
             continue

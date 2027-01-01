@@ -21,8 +21,9 @@ import mail_tidy
 from podcast_stance import consensus
 from polymarket_pulse_history import NAMES
 
-#: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信;排好版之後不會再加東西(12-31 實信寄出的大小與這裡量的相同),留 2KB
-LIMIT = 100_000
+#: 放圖之後整封的上限。Gmail 超過約 102KB 會剪信(算成 102,400 或 104,448 都放得下);排好版之後不會再加東西,
+#: 12-31、1-1 兩封實信在 Gmail 裡的大小與這裡量的相同,所以只留 400 位元組。1-1 用 100,000 時六張圖都放不下
+LIMIT = 102_000
 BLUE, PALE_UP, PALE_DOWN = "#6c93c4", "#fbe1e2", "#e2f1e8"
 _DAYS = "一二三四五六日"
 _NOTE = f"font-size:13px;color:{SUB}"
@@ -543,5 +544,5 @@ def place(root: Node, cell: Node, data: dict | None = None) -> list:
         except Exception as exc:  # noqa: BLE001 - 一張圖畫不出來不影響信
             why = type(exc).__name__
         cell.kids = before
-        print(f"[figures] {name} 沒有放:{why}", flush=True)
+        print(f"::warning::[figures] {name} 沒有放:{why}", flush=True)
     return done

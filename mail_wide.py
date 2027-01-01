@@ -9,7 +9,7 @@ from collections import Counter
 from copy import deepcopy
 
 from email_inline import Node
-from mail_figures import size
+from mail_figures import LIMIT, size
 
 WIDE, TEXT = "1000px", "680px"
 COLS = "columns:340px;column-gap:2em"
@@ -197,7 +197,6 @@ def _slim(cell: Node) -> None:
 
 #: 放不下時先保留誰:每天一定看的在前。沒排到的段落維持今天的 680px 一欄
 FIRST = ("天氣", "先看這裡", "市場數字", "今天的判斷", "接下來的日子", "世界大事", "科技", "其他類股", "台灣", "台股關注", "預測市場", "體育", "在地", "醫學", "Podcast")
-LIMIT = 100_000
 
 
 def _said(cell: Node) -> Counter:

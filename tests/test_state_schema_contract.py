@@ -555,6 +555,37 @@ def _v_foreign_flows(days):
         assert set(row) == {"外資", "投信", "自營商"} and all(isinstance(v, (int, float)) and abs(v) < 5000 for v in row.values()), day      # 億元
 
 
+def _v_claim_ledger(rows):
+    """Podcast 主張:只增不改,身分不可重複;結果欄是空的或有值,不可缺欄。**空清單合法**(還沒有人說過)。"""
+    ids = [r["id"] for r in rows]
+    assert len(ids) == len(set(ids)), "同一個說法記了兩次"
+    for r in rows:
+        assert _iso_like(r["recorded"]) and r["quote"] and r["side"] in ("bullish", "bearish", "neutral"), r["id"]
+        assert {"show", "market", "code", "skip", "symbol", "entry", "r5", "r20"} <= set(r), r["id"]
+
+
+def _v_guidance_ledger(d):
+    """公司財測:下一次公布的時間,與說過的數字(**可以是空的**:SEED 在程式裡)。"""
+    assert set(d) == {"due", "said"} and isinstance(d["due"], dict) and isinstance(d["said"], list), sorted(d)
+    for company, at in d["due"].items():
+        assert _dt.datetime.fromisoformat(at).tzinfo, (company, at)
+    for r in d["said"]:
+        assert 0 < r["low"] <= r["high"] and _iso_like(r["date"]) and r["company"] and r["item"], r
+
+
+def _v_week_risk(rows):
+    """週日寫過、還沒到期的風險。**空清單合法**:全部到期了。"""
+    for r in rows:
+        assert r["key"] and _dt.date.fromisoformat(r["written"]) < _dt.date.fromisoformat(r["due"]), r
+
+
+def _v_week_watch(rows):
+    """週日說下週要看的事。有數字的要有門檻與時間,沒數字的只有標題與內文。**空清單合法**。"""
+    for r in rows:
+        assert r["title"] and _dt.date.fromisoformat(r["written"]), r
+        assert "lo" not in r or _dt.datetime.fromisoformat(r["at"]), r
+
+
 #: 每個 state 檔都要對上一條 —— 而且 validator **會被真的呼叫**
 #: (`test_every_contract_is_actually_executed`)。
 STATE_CONTRACTS = {
@@ -583,6 +614,10 @@ STATE_CONTRACTS = {
     "foreign_flows.json": Contract(dict, _v_foreign_flows),
     "deepseek_canary.json": Contract(dict, _v_nonempty_mapping),
     "history_index.jsonl": Contract("jsonl", _v_nonempty_rows),
+    "claim_ledger.json": Contract(list, _v_claim_ledger),
+    "guidance_ledger.json": Contract(dict, _v_guidance_ledger),
+    "week_risk.json": Contract(list, _v_week_risk),
+    "week_watch.json": Contract(list, _v_week_watch),
 }
 
 #: 檔名帶日期/月份的家族 —— 逐檔列不完,但**規則要列得出來**。
@@ -657,8 +692,52 @@ STATE_PATTERNS = (
 # Its pattern and validator are exercised below even during that cold start.
 COLD_START_PATTERNS = {"news_memory/*.json.gz", "t86/*.json.gz"}
 
-#: 不是「跨日累積的 state」的東西(目前沒有;留這一格是為了讓豁免**顯式**)。
-STATE_EXEMPTIONS: dict = {}
+#: 不是「跨日累積的 state」的東西;留這一格是為了讓豁免**顯式**。
+STATE_EXEMPTIONS: dict = {
+    "delivery_receipt.corrupt.json": "壞掉的寄送收據原封搬到這裡留證據,內容本來就可能不是 JSON",
+}
+
+
+def test_every_path_the_report_publishes_has_a_rule_before_it_exists():
+    """上面那條只看得到**已經存在**的檔:新功能第一次寫檔是在正式那一班,CI 一直是綠的。
+
+    2027-01-01 實際發生:`claim_ledger.json`、`guidance_ledger.json` 沒有規則,信寄出後
+    整批 state 都沒有發佈;週日用的兩個檔也沒有,1/3 會再來一次。所以改從登錄清單核對。
+    """
+    import fnmatch
+    # 另開一個行程,和 workflow「列出可發佈的 state 路徑」同一種問法:在這裡直接問,拿到的是 conftest 改過的暫存路徑
+    asked = "import morning_report as mr; print('\\n'.join(map(str, (*mr._state_push_paths(), mr.DELIVERY_RECEIPT_QUARANTINE))))"
+    said = _subprocess.run([sys.executable, "-X", "utf8", "-c", asked], cwd=STATE.parent, capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
+    paths = [line.strip().replace("\\", "/").removeprefix("state/") for line in said.stdout.splitlines() if line.strip()]
+    assert len(paths) >= 20 and "week_watch.json" in paths, paths
+    naked = [p for p in paths if p not in STATE_CONTRACTS and p not in STATE_EXEMPTIONS
+             and not any(fnmatch.fnmatch(p, pat) or pat.startswith(p + "/") for pat, _ in STATE_PATTERNS)]
+    assert not naked, f"會發佈、但沒有契約的 state 檔:{naked}"
+
+
+def test_the_ledgers_written_for_the_first_time_pass_their_rules(tmp_path):
+    """用正式的寫入函式產生內容再驗:規則寫錯和沒有規則一樣會擋下整批 state。"""
+    import claim_ledger
+    import guidance
+    import week_watch
+    now = _dt.datetime(2027, 1, 3, 6, 20, tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
+    evidence = {"version": 2, "status": "attributed", "direction": "bullish", "quote": "我看好"}
+    rows: list = []
+    claim_ledger.collect(rows, {"show": {"episodes": [{"guid": "1", "digest": {"tickers": [
+        {"market": "US", "code": "AMD", "name": "AMD", "direction_evidence": evidence}]}}]}}, now)
+    saved = tmp_path / "guidance.json"
+    guidance.save(saved, {"guidance": {"due": {"TSM": "2027-01-14T14:00+08:00"}, "new": []}},
+                  lambda path, text: path.write_text(text, encoding="utf-8"))
+    watch = week_watch.record([], [{"code": "NFP", "title": "美國非農", "at": "2027-01-08T21:30+08:00", "watch": {"lo": 1, "hi": 5}}],
+                              [("聽證會", "看誰出席")], now.date())
+    made = {"claim_ledger.json": json.loads(claim_ledger.dump(rows)), "guidance_ledger.json": json.loads(saved.read_text(encoding="utf-8")),
+            "week_watch.json": watch, "week_risk.json": [{"key": "oil", "written": "2027-01-03", "due": "2027-01-11"}]}
+    for rel, data in made.items():
+        contract = STATE_CONTRACTS[rel]
+        assert data and type(data) is contract.root, rel
+        contract.validate(data)
+    for rel in ("claim_ledger.json", "week_watch.json", "week_risk.json"):
+        STATE_CONTRACTS[rel].validate([])          # 還沒有內容、或全部到期
 
 
 def _state_files():

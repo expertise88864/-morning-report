@@ -34,11 +34,23 @@ _TEAMS = re.compile("老鷹|塞爾提克|籃網|黃蜂|公牛|騎士|獨行俠|�
                     "|道奇|洋基|大都會|紅襪|藍鳥|光芒|金鶯|守護者|老虎|皇家|雙城|白襪|太空人|水手|遊騎兵|運動家|天使|勇士|費城人|馬林魚|國民|釀酒人|小熊|紅雀|海盜|紅人|教士|巨人|響尾蛇|落磯")
 
 
+_ONCE = re.compile(r"退休|引退|高掛球[鞋衣]|過世|辭世|病逝|禁賽|開刀|動手術|季後賽報銷|賽季報銷")
+_COMMON = re.compile(r"中華職棒|職業棒球|大聯盟|小聯盟|明星賽|自由球員|總冠軍|職棒|球員|球星|球隊|球迷|生涯|元旦|宣布|確定|告別|台灣大賽|中信兄弟|樂天桃猿|統一7-ELEVEn獅|統一獅|富邦悍將|味全龍|台鋼雄鷹|" + _TEAMS.pattern)
+
+
+def _people(title: str) -> set:
+    """退休、受傷這類一個人只發生一次的事:標題裡可能是人名的連續三個中文字。"""
+    if not _ONCE.search(title):
+        return set()
+    text = _COMMON.sub(" ", _ONCE.sub(" ", re.sub(r"\s+-\s+.*$", "", title)))
+    return {run[i:i + 3] for run in re.findall(r"[\u4e00-\u9fff]{3,}", text) for i in range(len(run) - 2)}
+
+
 def one_deal(rows: list[dict[str, str]]) -> list[dict[str, str]]:
-    """同一隊的同一筆交易只留寫得最完整的一則,其餘排到最後,別的消息不夠時才用(12-30:三則都是勇士換戴維斯)。"""
+    """同一隊的同一筆交易、同一個人的退休或受傷,只留寫得最完整的一則,其餘排到最後,別的消息不夠時才用(12-30:三則都是勇士換戴維斯;1-1:兩則都是吳明鴻退休)。"""
     told, spare = [], []
     for row in sorted(rows, key=lambda r: -len(re.sub(r"\s+-\s+.*$", "", r["title"]))):
-        teams = set(_TEAMS.findall(row["title"])) if _DEAL.search(row["title"]) else set()
+        teams = (set(_TEAMS.findall(row["title"])) if _DEAL.search(row["title"]) else set()) | _people(row["title"])
         if any(teams & old for old in told):
             spare.append(row)
         else:                # 只記留下來的:備用那則順帶提到的球隊,不可擋掉別的交易(外審 PR #149)

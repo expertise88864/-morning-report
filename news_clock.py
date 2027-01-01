@@ -42,6 +42,23 @@ _EDITIONS = ((re.compile(r"三大法人|買超|賣超|買賣超|融資餘額|收
 _PREVIEW = re.compile(r"即將|將公[布佈]|將於|公[布佈]在即|揭曉|前瞻|倒數|本週|下週|預覽")
 
 
+#: 內文寫的公布日:「聯準會 12/30 公布…會議紀要」。前情、下一次的日子不算
+_ISSUED = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?!\s*(?:[至到~～\-－—/]|的報導|會議))[^。；，,、\d/]{0,8}?(?:公[布佈]|發[布佈]|宣[布佈]|公告|發表)")
+
+
+def _issued_before(happened: str, first: dt.datetime) -> bool:
+    """內文說的公布日比第一則相關報導還早:本報收到得晚,不能拿報導時間說「還沒交易過」(2027-01-01:紀要 12/30 公布,寫成美股還沒交易)。
+
+    內文的日期可能是美東日期,所以和報導的美東日期比。
+    """
+    seen = first.astimezone(_NEW_YORK).date()
+    for month, day in _ISSUED.findall(happened.split("前情")[0]):
+        late = [(seen - dt.timedelta(days=n)) for n in range(1, 8)]          # 更早的日期是背景,不是這則消息
+        if (int(month), int(day)) in {(d.month, d.day) for d in late}:
+            return True
+    return False
+
+
 def _sessions(days: list[str], first: dt.datetime, now: dt.datetime, us: bool) -> tuple[list[str], bool]:
     """(消息之後開盤而且已收盤的日子, 見報時是不是正在交易)。`days` 是有收盤價的日子,美股用美東日期。"""
     zone, opens = (_NEW_YORK, dt.time(9, 30)) if us else (_TPE, dt.time(9))
@@ -178,6 +195,8 @@ def _lines(items: list[dict], quotes: dict, now: dt.datetime) -> list[str]:
         found = _same_edition(item, asked[at]["excerpt"], index.nearest(at), now)
         if found and any(day <= f"{found[0][1].astimezone(_TPE):%Y-%m-%d}" for day in lost):
             found = []                                       # 讀不到的那天可能有更早的報導,不能說「最早」
+        if found and _issued_before(asked[at]["excerpt"], found[0][1]):
+            found = []
         chips = bool(_CHIPS.search(item["title"] + asked[at]["excerpt"]))
         out.append(line(found[0][1], now, quotes.get("MARKET_HISTORY") or {}, str(quotes.get("LAST_TRADING_SESSION") or ""), item["title"], chips, at)
                    if found else "")

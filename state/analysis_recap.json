@@ -281,54 +281,6 @@
  ],
  "watch": [
   {
-   "trigger": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
-   "trigger_full": "川普是否在 1 月 1 日前簽署 ECMA，以及中國是否同步公告稀土出口新限制（觀察期：5 天內）",
-   "trigger_key": "t6eeb65980b537a9a",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w233",
-   "status": "open",
-   "created": "2026-12-28",
-   "last_reviewed": "2026-12-31",
-   "deadline": "2027-01-02"
-  },
-  {
-   "trigger": "外資台指期淨未平倉是否由 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_full": "外資台指期淨未平倉是否由 -99,484 口收斂回 -9 萬口以內（觀察期：5 天內）",
-   "trigger_key": "t6874859debdb3836",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w235",
-   "status": "open",
-   "created": "2026-12-28",
-   "last_reviewed": "2026-12-31",
-   "deadline": "2027-01-02"
-  },
-  {
-   "trigger": "費城半導體指數能否站上 10,050 點，帶動半導體類股回穩（觀察期：5 天內）",
-   "trigger_full": "費城半導體指數能否站上 10,050 點，帶動半導體類股回穩（觀察期：5 天內）",
-   "trigger_key": "tdc3d4fa5280c8930",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w238",
-   "status": "open",
-   "created": "2026-12-29",
-   "last_reviewed": "2026-12-31",
-   "deadline": "2027-01-03"
-  },
-  {
-   "trigger": "外資現貨賣超是否再放大超過 164 億元，若連 2 日擴大代表前日單點作價失效(觀察期:5 天內)",
-   "trigger_full": "外資現貨賣超是否再放大超過 164 億元，若連 2 日擴大代表前日單點作價失效(觀察期:5 天內)",
-   "trigger_key": "t11188709603f8917",
-   "why": "",
-   "horizon": "1-5d",
-   "watch_id": "w239",
-   "status": "open",
-   "created": "2026-12-31",
-   "last_reviewed": "",
-   "deadline": "2027-01-05"
-  },
-  {
    "trigger": "費城半導體指數能否收復 9,700 點，站上才代表半導體賣壓緩和(觀察期:5 天內)",
    "trigger_full": "費城半導體指數能否收復 9,700 點，站上才代表半導體賣壓緩和(觀察期:5 天內)",
    "trigger_key": "t4e7ab76255a46a33",
@@ -337,33 +289,74 @@
    "watch_id": "w240",
    "status": "open",
    "created": "2026-12-31",
-   "last_reviewed": "",
+   "last_reviewed": "2027-01-04",
    "deadline": "2027-01-05"
   },
   {
-   "trigger": "VIX 是否站上 17.5，若是風險偏好轉弱會壓抑高評價電子股(觀察期:5 天內)",
-   "trigger_full": "VIX 是否站上 17.5，若是風險偏好轉弱會壓抑高評價電子股(觀察期:5 天內)",
-   "trigger_key": "tfe90ac596c300a51",
+   "trigger": "加權指數 1/4 收盤是否跌破 38,000 點；跌破代表夜盤 -1.31% 的偏空延續(觀察期:5 天內)",
+   "trigger_full": "加權指數 1/4 收盤是否跌破 38,000 點；跌破代表夜盤 -1.31% 的偏空延續(觀察期:5 天內)",
+   "trigger_key": "tddcbf84e8c84743b",
    "why": "",
    "horizon": "1-5d",
-   "watch_id": "w241",
+   "watch_id": "w242",
    "status": "open",
-   "created": "2026-12-31",
+   "created": "2027-01-04",
    "last_reviewed": "",
-   "deadline": "2027-01-05"
+   "deadline": "2027-01-09"
+  },
+  {
+   "trigger": "台積電（2330）1/4 收盤是否站上 2,185 元；站上才代表 ADR 弱勢沒有傳導到現貨(觀察期:5 天內)",
+   "trigger_full": "台積電（2330）1/4 收盤是否站上 2,185 元；站上才代表 ADR 弱勢沒有傳導到現貨(觀察期:5 天內)",
+   "trigger_key": "t6904c5859ab980c2",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w243",
+   "status": "open",
+   "created": "2027-01-04",
+   "last_reviewed": "",
+   "deadline": "2027-01-09"
+  },
+  {
+   "trigger": "美債 10 年期殖利率是否升破 5.25%；升破會壓抑高評價科技股(觀察期:4 週內)",
+   "trigger_full": "美債 10 年期殖利率是否升破 5.25%；升破會壓抑高評價科技股(觀察期:4 週內)",
+   "trigger_key": "t24e6c997962c26fb",
+   "why": "",
+   "horizon": "1-4w",
+   "watch_id": "w244",
+   "status": "open",
+   "created": "2027-01-04",
+   "last_reviewed": "",
+   "deadline": "2027-02-01"
   }
  ],
- "watch_seq": 241,
+ "watch_seq": 244,
  "legacy_report": {
-  "date": "2026-12-31",
+  "date": "2027-01-04",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**第一季被動元件合約價漲幅分歧，集中在 AI 規格**：TrendForce 指出 2027 年第一季 MLCC（積層陶瓷電容）合約價漲幅從持平到季增逾 30%，日韓廠以控量取代漲價，產能優先保留給 AI 與長約客戶。 消費規 MLCC 已出現價格警訊，漲勢集中在 AI 規格而非全面上揚。 12/30 我們寫 MLCC 接棒漲價，現在確立漲價範圍較當時窄。接下來看：2027 年第一季合約價議價結果中，消費規是否出現下跌。 **[A 級・信心:中高]**　[鉅亨網](https://news.cnyes.com/news/id/6709575) [科技新報](https://technews.tw/2026/12/30/1q27-mlcc-contract-pricing-divergence-consumer-spot-price-warning/)",
+    "statement": "**晶片管制法生效，中國設備維修受限**：美國現代化出口管制法 1 月 1 日上路，鎖定出口中國的先進晶片設備及其維修、轉售；路透檢視 50 多份中企紀錄，中芯一台浸潤式微影機重置成本 8.21 億元人民幣，比原始成本高近 60%。這對 2330 先進製程不是直接轉單利多，而是中國擴產放慢、競爭壓力減輕；轉單要看中國客戶是否實際改投台積電。接下來看：1 月 1 日新法上路後，中芯等中國晶圓廠的設備維護是否出現中斷公告。[A級・信心:中]　[中央社](https://www.cna.com.tw/news/aopl/202612310225.aspx)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6709575",
-     "https://technews.tw/2026/12/30/1q27-mlcc-contract-pricing-divergence-consumer-spot-price-warning/"
+     "https://www.cna.com.tw/news/aopl/202612310225.aspx"
+    ]
+   },
+   {
+    "statement": "**日月光上修先進封裝目標，明年拚翻倍**：日月光（3711，封測龍頭）把今年 LEAP（先進封裝與測試）營收目標由 37 億美元上修至逾 40 億美元，財務長說產能仍不夠，明年可再翻倍；全製程 CoWoS 今年 3 億美元、明年看逾 10 億美元。台積電正擴大與安可及矽品合作，以增加先進封裝產能。接下來看：日月光下一季法說揭露的 LEAP 實際營收與 CPO 量產進度。[A級・信心:中高]　[鉅亨台股](https://news.cnyes.com/news/id/6710386)",
+    "source_urls": [
+     "https://news.cnyes.com/news/id/6710386"
+    ]
+   },
+   {
+    "statement": "**美超微走私案指輝達員工遭收買**：美超微股東訴訟的修正起訴狀稱，輝達一名查核亞太資料中心的員工遭收買，對走私中國的證據視而不見；訴狀指涉走私金額25億美元與5萬至10萬美元現金獎勵。訴狀提到晶片經台灣或日本重新包裝，但未點名台系代工廠，若稽查擴到台灣轉運，伺服器鏈合規成本會升高。接下來看：檢方是否擴大調查台灣辦公室。 **[B級・信心:中低]**　[科技新報](https://technews.tw/2026/12/31/smugglers-paid-off-nvidia-inspector-in-scheme-to-allow-2-5-billion-worth-of-chips-to-reach-china-lawsuit-claims/)",
+    "source_urls": [
+     "https://technews.tw/2026/12/31/smugglers-paid-off-nvidia-inspector-in-scheme-to-allow-2-5-billion-worth-of-chips-to-reach-china-lawsuit-claims/"
+    ]
+   },
+   {
+    "statement": "【金融｜台灣】**壽險淨值單月減4,195億元，連2月虧損**：台股11月大跌9.05%拖累投資部位，壽險業11月稅前虧損117億元，已連2個月虧損，金管會指主因是投資獲利微幅下滑。股票評價損失讓11月底淨值降到4兆356億元，單月大減4,195億元。前11月稅前盈餘3,294億元仍是史上同期次高。接下來看：金管會1月公布的12月壽險業獲利與淨值。[A 級・信心:中]　[中央社財經](https://www.cna.com.tw/news/afe/202612310306.aspx)",
+    "source_urls": [
+     "https://www.cna.com.tw/news/afe/202612310306.aspx"
     ]
    }
   ]

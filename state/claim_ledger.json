@@ -1,0 +1,4 @@
+[
+{"id": "8278cb503b9d4541", "rule": 1, "recorded": "2027-01-01T06:20:49+08:00", "published": "Thu, 31 Dec 2026 05:51:16 GMT", "show": "mviewpoint", "speaker": "host", "type": "direction", "horizon": "", "condition": "", "name": "AMD", "code": "AMD", "market": "US", "side": "bullish", "quote": "我就像AMD。就會是一個很大的受惠者。原本AMD的這個GPU。沒有人要。不太有人要買。因為我要把我的軟體Porting到AMD的GPU。真的要花很多工程師。", "skip": "", "symbol": null, "entry": null, "r5": null, "r20": null},
+{"id": "ad6b8e7fa3b30532", "rule": 1, "recorded": "2027-01-01T06:20:49+08:00", "published": "Thu, 31 Dec 2026 05:51:16 GMT", "show": "mviewpoint", "speaker": "host", "type": "condition", "horizon": "", "condition": "若 Intel 將消費級 CPU 改為伺服器級產品", "name": "Intel", "code": "INTC", "market": "US", "side": "bullish", "quote": "Intel應該要想辦法。把他們消費者級的CPU。想辦法。弄。變成稍微。小修改一下。弄做成那個。伺服器級的CPU。我覺得一樣會賣。因為現在是太缺了。", "skip": "有前提", "symbol": null, "entry": null, "r5": null, "r20": null}
+]

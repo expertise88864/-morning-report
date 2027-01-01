@@ -17,6 +17,7 @@ import pytest
 
 import fixtures_analysis as fx
 import json_contract as jc
+import llm_pricing
 import morning_report as mr
 
 
@@ -179,6 +180,8 @@ def test_repair_rounds_are_capped_and_every_attempt_is_billed(
         return _response({"壞": "的"} if len(calls) == 1 else _GOOD)
 
     monkeypatch.setattr(mr, "_call_deepseek_responses", _fake)
+    # 計價用「現在」查假日表;跨到還沒登記的年份,白天跑這條就會紅(2027-01-01 實際發生)
+    monkeypatch.setattr(llm_pricing, "is_offpeak_day", lambda _day: True)
     monkeypatch.setattr(mr, "_call_llm_text",
                         lambda p: pytest.fail("不該落回 —— 修補成功了"))
     mr._RUN_MANIFEST.pop("llm", None)

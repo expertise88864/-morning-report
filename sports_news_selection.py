@@ -43,11 +43,14 @@ _BEFORE_NAME = re.compile(r"[^\u4e00-\u9fff]+|\d歲|歲|中信兄弟|樂天桃�
 def _people(title: str) -> set:
     """{(事件, 人名)}:退休、受傷這類一個人只發生一次的事。
 
-    只認「句首、或接在球隊與守備位置後面、以常見姓氏開頭」的三個字;認不出來就不算,寧可兩則都留(外審 PR #164)。
+    只認標題裡第一個「句首、或接在球隊與守備位置後面、以常見姓氏開頭」的三個字;認不出來就不算,寧可兩則都留(外審 PR #164)。
     """
     events = {name for name, said in _ONCE.items() if said.search(title)}
-    parts = _BEFORE_NAME.split(re.sub(r"\s+-\s+.*$", "", title)) if events else []
-    return {(event, part[:3]) for event in events for part in parts if len(part) >= 3 and part[0] in _SURNAMES}
+    text = re.sub(r"\s+-\s+.*$", "", title)
+    for said in _ONCE.values():
+        text = said.sub(" ", text)                      # 「高掛球鞋」的高不是姓
+    name = next((part[:3] for part in _BEFORE_NAME.split(text) if len(part) >= 3 and part[0] in _SURNAMES), "")
+    return {(event, name) for event in events if name}
 
 
 def one_deal(rows: list[dict[str, str]]) -> list[dict[str, str]]:

@@ -55,6 +55,8 @@ def test_the_year_ends_on_the_exchanges_last_close(monkeypatch):
     assert out["0050"][-2:] == [("2026-12-30", 91.5), ("2026-12-31", 90.9)]
     assert out["2330"] == [("2026-12-30", 2160.0), ("2026-12-31", 2150.0)] and out["SOX"] == rows
     assert quotes["MARKET_HISTORY"]["0050"][-1] == ("2026-12-30", 91.5)          # 原本那份不動
+    oq.ensure([feed[1], {**feed[0], "Date": "1151230", "ClosingPrice": "91.50"}], None, [])      # 整批是 12/31,0050 那列卻還是前一天的
+    assert oq.close_on("2026-12-31", "0050") is None and oq.close_on("2026-12-31", "2330") == 2150.0
     monkeypatch.setattr(oq, "VERIFIED", "2026-12-30")                             # 證交所那份其實是前一天的
     out = pc._official(quotes)
     assert "0050" not in out                                                      # 不知道就少一列
@@ -81,7 +83,8 @@ def test_one_retirement_takes_one_place():
 
 def test_different_people_keep_their_places():
     third = "富邦新洋投？前韓華右投 - DAZN"
-    for pair in (("王威晨宣布退休震撼彈 - A", "周思齊引退震撼彈 - B"), ("吳明鴻退休 - A", "吳明鴻遭禁賽十場 - B"), ("中信兄弟王威晨宣布退休 - A", "中信兄弟周思齊引退賽登場 - B"), ("大谷翔平動手術 - A", "山本由伸動手術 - B"),
+    for pair in (("王威晨宣布退休震撼彈 - A", "周思齊引退震撼彈 - B"), ("王威晨宣布退休！高掛球鞋 - A", "周思齊告別球場！高掛球鞋 - B"),
+                 ("王威晨宣布退休！高層表示遺憾 - A", "周思齊引退！高層表示遺憾 - B"), ("吳明鴻退休 - A", "吳明鴻遭禁賽十場 - B"), ("中信兄弟王威晨宣布退休 - A", "中信兄弟周思齊引退賽登場 - B"), ("大谷翔平動手術 - A", "山本由伸動手術 - B"),
                  ("吳明鴻退休 - A", "吳明鴻開轟 - B"), ("中華職棒球員退休潮 - A", "中華職棒今年退休球員名單 - B")):
         for rows in (_rows(*pair, third), _rows(*pair[::-1], third)):       # 第三則在後面,被降到備用才看得出來
             assert one_deal(rows) == rows, pair

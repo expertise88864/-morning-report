@@ -153,7 +153,8 @@ def close_on(session: str, code: str) -> Optional[float]:
     """已核對是 `session` 那天的證交所收盤;日期沒核對到就是 None,不拿別天的價格充數。"""
     if not session or VERIFIED != session:
         return None
-    return next((_num(row.get("ClosingPrice")) for row in _ROWS if str(row.get("Code") or "").strip() == code), None) or None
+    mine = [row for row in _ROWS if str(row.get("Code") or "").strip() == code and feed_session([row]) == session]      # 同一批裡個別檔可能是舊的
+    return (_num(mine[0].get("ClosingPrice")) or None) if mine else None
 
 
 def _ensure(rows, get: Callable, degraded: list) -> list:

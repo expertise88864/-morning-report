@@ -238,7 +238,7 @@ MODULE_CEILINGS = {
     "taifex_open.py": 95,   # 期交所官網擋程式時改用官方開放資料(2026-12-26 實信)
     "econ_dates.py": 200,   # 下週以後的美國與台灣經濟數據日程、前值(2026-12-25 使用者同意)
     "t86_archive.py": 84,   # 壓縮或格式壞掉都當讀不動(外審 PR #151);前值 78; 三大法人買賣超逐日存檔(2026-12-30)
-    "official_quotes.py": 316,   # 核對過日期的收盤給年終檢討用(2027-01-01);前值 310;個股行情的日期核對與歷史修復(2026-12-22)
+    "official_quotes.py": 317,   # 核對過日期的收盤給年終檢討用(2027-01-01);前值 310;個股行情的日期核對與歷史修復(2026-12-22)
     "tw_holidays.py": 120,   # OpenAPI 缺當年時改查證交所網站、信頭休市說明(2026-12-25 實信);前值 60;   # 證交所休市日表(2026-10-26);上一個交易日(2026-11-18 連假累計)
     "conclusion_guard.py": 45,
     "local_news_routing.py": 68,   # 媒體名重複只留一次(2027-01-01);前值 64;同一篇掛兩個版面只留一則(2026-12-30);前值 55;+分類尾綴去重(2026-10-26)
@@ -628,7 +628,7 @@ MODULE_CEILINGS = {
     "payload_compact.py": 215,   # 2026-08-08:top_events dict 形狀修正 + 註解(外審 P1-3)
     "repair_contract_context.py": 70,
     "quality_rejection_detail.py": 30,
-    "sports_news_selection.py": 98,   # 同一個人退休只佔一則(2027-01-01);前值 85;同一筆交易只佔一則(2026-12-30);前值 75
+    "sports_news_selection.py": 101,   # 同一個人退休只佔一則(2027-01-01);前值 85;同一筆交易只佔一則(2026-12-30);前值 75
     "tennis_news_context.py": 45,
     "fallback_recap.py": 100,
     "fallback_recap_runtime.py": 65,

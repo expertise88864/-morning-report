@@ -109871,7 +109871,8 @@
     "actual_open_taiex": 38718.55,
     "actual_taiex_prev_close": 38774.44,
     "actual_0901_taiex": 38576.43,
-    "prev_close_2330": 2140.0
+    "prev_close_2330": 2140.0,
+    "prev_close_00662": 23.73
   },
   {
     "date": "2026-12-31",
@@ -110720,6 +110721,891 @@
     "taifex_top10_concentration_pct": 78.8,
     "txo_pc_oi_ratio": 45.84,
     "taifex_chip_source_date": "20261230",
-    "txo_pcr_source_date": "20261230"
+    "txo_pcr_source_date": "20261230",
+    "actual_open_2330": 2140.0,
+    "actual_open_00662": 23.45,
+    "actual_open_0050": 90.3,
+    "actual_open_taiex": 38903.94,
+    "actual_taiex_prev_close": 39075.91,
+    "actual_0901_taiex": 38532.08,
+    "prev_close_2330": 2175.0
+  },
+  {
+    "date": "2027-01-01",
+    "stance_label": "偏空",
+    "stance_score": -7,
+    "stance_label_llm": "偏空",
+    "stance_score_llm": -7,
+    "stance_score_py": -7,
+    "stance_label_py": "偏空",
+    "stance_components_py": {
+      "qqq": -1,
+      "sox": -1,
+      "vix": 1,
+      "tsm_adr": -1,
+      "foreign_top10": -1,
+      "taifex_foreign_oi": -1,
+      "10y": -1,
+      "nq": -1,
+      "vix_term": 0,
+      "wti": -1,
+      "breadth": 0
+    },
+    "stance_coverage_py": 1.0,
+    "stance_missing_py": [],
+    "generated_at": "2027-01-01T06:06:27.591650+08:00",
+    "target_session_date": "2027-01-04",
+    "weekday": "Fri",
+    "qqq_pct": -1.06,
+    "tsm_pct": -0.67,
+    "spy_pct": -0.85,
+    "vix": 17.69,
+    "sox_pct": -1.6,
+    "us_closes": {
+      "QQQ": [
+        "2026-12-31",
+        662.52
+      ],
+      "SPY": [
+        "2026-12-31",
+        723.41
+      ],
+      "TSM": [
+        "2026-12-31",
+        339.09
+      ],
+      "SOX": [
+        "2026-12-31",
+        9339.921
+      ],
+      "VIX": [
+        "2026-12-31",
+        17.69
+      ]
+    },
+    "headline": "川普考慮再打伊朗、夜盤台指跌 1.31%，週一半導體先承壓，擴散還不明",
+    "calls": [
+      {
+        "on": "2026-12-29",
+        "t": "現貨籌碼未確認反彈，1 月看半導體止穩",
+        "m": "2330",
+        "op": "below",
+        "lv": 2105.0,
+        "due": "2027-01-04",
+        "px": 2120.0
+      },
+      {
+        "on": "2026-12-30",
+        "t": "電子資金集中，擴散不足則上檔有限",
+        "m": "2330",
+        "op": "above",
+        "lv": 2175.0,
+        "due": "2027-01-04",
+        "px": 2140.0
+      },
+      {
+        "on": "2027-01-01",
+        "t": "週一開盤承壓，2330 參考 2,142 元",
+        "m": "TAIEX",
+        "op": "above",
+        "lv": 39500.0,
+        "due": "2027-01-04",
+        "px": 38835.27
+      },
+      {
+        "on": "2027-01-01",
+        "t": "單日外資轉賣 215 億元，中期還沒轉空",
+        "m": "2330",
+        "op": "above",
+        "lv": 2185.0,
+        "due": "2027-01-04",
+        "px": 2150.0
+      }
+    ],
+    "data_watch": [],
+    "fed_odds": [
+      {
+        "day": "2026-12-31",
+        "meeting": "2027-01-27",
+        "bp": 22.5
+      },
+      {
+        "day": "2026-12-31",
+        "meeting": "2027-03-17",
+        "bp": 20.7
+      }
+    ],
+    "terms": [
+      "NAND"
+    ],
+    "corrected": [],
+    "guidance": {
+      "due": {
+        "TSM": "2027-01-14T14:00+08:00"
+      },
+      "new": []
+    },
+    "repeats": [
+      {
+        "text": "台積電先進製程傳再漲，公司未證實：經濟日報報導，台積電已與客戶洽談2026至2029年連續調價，2027年先進製程漲幅約5%至10%，2奈米家族產能傳滿載到2028年後。台積電回應",
+        "day": "2026-12-30",
+        "old": "IC 設計廠第 4 季起陸續接到台積電（2330，全球晶圓代工龍頭）通知明年調漲代工價，市場傳先進製程漲幅 5% 至 10%，依客戶與下單量而異。台積電不評論價格，稱定價依策略導向",
+        "same": [
+          "10%",
+          "5%"
+        ],
+        "new": [
+          "1/14",
+          "2028",
+          "2029",
+          "證實"
+        ]
+      },
+      {
+        "text": "騰訊低價模型上架，與Claude價差百倍：OpenRouter 12 月 24 日上架騰訊 hy4.1-flash，每百萬 token 輸入最低價 0.035 美元、輸出 0.14",
+        "day": "2026-12-30",
+        "old": "OpenRouter 12 月 21 日上架 Claude Opus 5.6 與 Sonnet 5.6，最低價分別是每百萬 token 輸入 4 美元與 2 美元；12 月 24 ",
+        "same": [
+          "0.035美元",
+          "4美元"
+        ],
+        "new": [
+          "142倍"
+        ]
+      }
+    ],
+    "usdtwd": 33.123,
+    "usdtwd_stale": false,
+    "fair_00662": 23.24,
+    "model_00662_version": 3,
+    "fair_00662_v2": 23.24,
+    "model1_2330": 2135.58,
+    "model2_2330": 2029.83,
+    "model3_2330": 2142.66,
+    "model4_2330": 2172.12,
+    "momentum_5d_pct_2330": 4.12,
+    "weighted_final_2330": 2142.24,
+    "foreign_top10_total": -48386.0,
+    "pred_taiex": 38577.55,
+    "pred_0050": 90.38,
+    "last_0050": 90.9,
+    "model_0050_version": 2,
+    "night_txf_pct": -1.31,
+    "range_0050": {
+      "mid": 1.8,
+      "low": 1.08,
+      "high": 3.4,
+      "level": "普通",
+      "through": "2026-12-31"
+    },
+    "revenue_table": null,
+    "shadow_2330": 2118.52,
+    "shadow_0050": 89.79,
+    "shadow_TAIEX": 38359.29,
+    "shadow_version": 2,
+    "shadow_adr": [
+      -0.671,
+      0.0
+    ],
+    "taifex_foreign_oi": -102910,
+    "critical_news": [
+      "China rehearsed keeping U.S. forces out of a Taiwan conflict, Pentagon says",
+      "Iran warns it is ready for return to war as Trump said to mull resuming strikes",
+      "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
+      "China's factory activity contracts for a third straight month",
+      "Stocks Slide as Oil Surges on Fresh War Worries"
+    ],
+    "earnings_proximity": "normal",
+    "ex_div_today": {},
+    "breakout_candidates": [
+      {
+        "code": "2379",
+        "name": "瑞昱",
+        "score": 60,
+        "attention_score": 39.42,
+        "ranking_score": 39.42,
+        "ranking_components": {
+          "structure": 39.67,
+          "news_event": 0.0,
+          "industry_neutral": 6.0,
+          "beat_market": 0.0,
+          "expected_return": 0.0,
+          "quality_penalty": 0.0,
+          "liquidity_penalty": -0.25,
+          "feature_drift_penalty": -0.0,
+          "source_health_penalty": -0.0,
+          "model_monitor_penalty": -3.0,
+          "overheat_penalty": -3.0
+        },
+        "attention_rank": 1,
+        "news_catalyst_score": 0.0,
+        "close": 959.0,
+        "price_forecast": {
+          "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
+          "regime": "risk_off",
+          "confidence": "低",
+          "1d_open": {
+            "label": "隔日開盤",
+            "horizon_days": 1,
+            "expected_price": 962.49,
+            "expected_return_pct": 0.36,
+            "lower": 951.47,
+            "upper": 972.25,
+            "interval_pct": 1.08,
+            "conformal_adj_pct": -1.64,
+            "beat_market_probability": 0.482,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 12.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "1d_close": {
+            "label": "隔日收盤",
+            "horizon_days": 1,
+            "expected_price": 961.65,
+            "expected_return_pct": 0.28,
+            "lower": 901.48,
+            "upper": 1008.53,
+            "interval_pct": 5.58,
+            "conformal_adj_pct": 1.44,
+            "beat_market_probability": 0.482,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 7.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "3d": {
+            "label": "3日收盤",
+            "horizon_days": 3,
+            "expected_price": 958.12,
+            "expected_return_pct": -0.09,
+            "lower": 874.25,
+            "upper": 1017.88,
+            "interval_pct": 7.49,
+            "conformal_adj_pct": 2.43,
+            "beat_market_probability": 0.488,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23999,
+              "recent_direction_hit_pct": 26.2,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "5d": {
+            "label": "5日收盤",
+            "horizon_days": 5,
+            "expected_price": 979.74,
+            "expected_return_pct": 2.16,
+            "lower": 840.82,
+            "upper": 1046.03,
+            "interval_pct": 10.7,
+            "conformal_adj_pct": 4.98,
+            "beat_market_probability": 0.472,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23769,
+              "recent_direction_hit_pct": 48.8,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          }
+        }
+      },
+      {
+        "code": "3044",
+        "name": "健鼎",
+        "score": 53,
+        "attention_score": 37.75,
+        "ranking_score": 37.75,
+        "ranking_components": {
+          "structure": 35.04,
+          "news_event": 0.0,
+          "industry_neutral": 6.0,
+          "beat_market": 0.0,
+          "expected_return": 0.0,
+          "quality_penalty": 0.0,
+          "liquidity_penalty": -0.29,
+          "feature_drift_penalty": -0.0,
+          "source_health_penalty": -0.0,
+          "model_monitor_penalty": -3.0,
+          "overheat_penalty": -0.0
+        },
+        "attention_rank": 2,
+        "news_catalyst_score": 0.0,
+        "close": 499.5,
+        "price_forecast": {
+          "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
+          "regime": "risk_off",
+          "confidence": "低",
+          "1d_open": {
+            "label": "隔日開盤",
+            "horizon_days": 1,
+            "expected_price": 499.89,
+            "expected_return_pct": 0.08,
+            "lower": 492.85,
+            "upper": 507.93,
+            "interval_pct": 1.51,
+            "conformal_adj_pct": -1.64,
+            "beat_market_probability": 0.482,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 12.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "1d_close": {
+            "label": "隔日收盤",
+            "horizon_days": 1,
+            "expected_price": 497.58,
+            "expected_return_pct": -0.39,
+            "lower": 468.55,
+            "upper": 527.69,
+            "interval_pct": 5.92,
+            "conformal_adj_pct": 1.44,
+            "beat_market_probability": 0.482,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 7.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "3d": {
+            "label": "3日收盤",
+            "horizon_days": 3,
+            "expected_price": 493.55,
+            "expected_return_pct": -1.19,
+            "lower": 456.88,
+            "upper": 537.81,
+            "interval_pct": 8.1,
+            "conformal_adj_pct": 2.43,
+            "beat_market_probability": 0.492,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23999,
+              "recent_direction_hit_pct": 26.2,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "5d": {
+            "label": "5日收盤",
+            "horizon_days": 5,
+            "expected_price": 499.87,
+            "expected_return_pct": 0.07,
+            "lower": 441.17,
+            "upper": 552.93,
+            "interval_pct": 11.19,
+            "conformal_adj_pct": 4.98,
+            "beat_market_probability": 0.479,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23769,
+              "recent_direction_hit_pct": 48.8,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          }
+        }
+      },
+      {
+        "code": "2345",
+        "name": "智邦",
+        "score": 53,
+        "attention_score": 35.24,
+        "ranking_score": 35.24,
+        "ranking_components": {
+          "structure": 35.04,
+          "news_event": -0.01,
+          "industry_neutral": 5.22,
+          "beat_market": 0.0,
+          "expected_return": 0.0,
+          "quality_penalty": 0.0,
+          "liquidity_penalty": -0.33,
+          "feature_drift_penalty": -0.0,
+          "source_health_penalty": -0.0,
+          "model_monitor_penalty": -3.0,
+          "overheat_penalty": -1.68
+        },
+        "attention_rank": 3,
+        "news_catalyst_score": -0.06,
+        "close": 1875.0,
+        "price_forecast": {
+          "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
+          "regime": "risk_off",
+          "confidence": "低",
+          "1d_open": {
+            "label": "隔日開盤",
+            "horizon_days": 1,
+            "expected_price": 1889.22,
+            "expected_return_pct": 0.76,
+            "lower": 1836.39,
+            "upper": 1926.85,
+            "interval_pct": 2.41,
+            "conformal_adj_pct": -1.64,
+            "beat_market_probability": 0.473,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 12.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "1d_close": {
+            "label": "隔日收盤",
+            "horizon_days": 1,
+            "expected_price": 1875.41,
+            "expected_return_pct": 0.02,
+            "lower": 1727.04,
+            "upper": 1993.43,
+            "interval_pct": 7.1,
+            "conformal_adj_pct": 1.44,
+            "beat_market_probability": 0.473,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 7.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "3d": {
+            "label": "3日收盤",
+            "horizon_days": 3,
+            "expected_price": 1870.53,
+            "expected_return_pct": -0.24,
+            "lower": 1667.93,
+            "upper": 2007.34,
+            "interval_pct": 9.05,
+            "conformal_adj_pct": 2.43,
+            "beat_market_probability": 0.47,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23999,
+              "recent_direction_hit_pct": 26.2,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "5d": {
+            "label": "5日收盤",
+            "horizon_days": 5,
+            "expected_price": 1896.6,
+            "expected_return_pct": 1.15,
+            "lower": 1601.05,
+            "upper": 2058.12,
+            "interval_pct": 12.19,
+            "conformal_adj_pct": 4.98,
+            "beat_market_probability": 0.457,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23769,
+              "recent_direction_hit_pct": 48.8,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          }
+        }
+      },
+      {
+        "code": "2360",
+        "name": "致茂",
+        "score": 48,
+        "attention_score": 32.62,
+        "ranking_score": 32.62,
+        "ranking_components": {
+          "structure": 31.73,
+          "news_event": 0.0,
+          "industry_neutral": 4.23,
+          "beat_market": 0.0,
+          "expected_return": 0.0,
+          "quality_penalty": 0.0,
+          "liquidity_penalty": -0.34,
+          "feature_drift_penalty": -0.0,
+          "source_health_penalty": -0.0,
+          "model_monitor_penalty": -3.0,
+          "overheat_penalty": -0.0
+        },
+        "attention_rank": 4,
+        "news_catalyst_score": 0.0,
+        "close": 958.0,
+        "price_forecast": {
+          "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
+          "regime": "risk_off",
+          "confidence": "低",
+          "1d_open": {
+            "label": "隔日開盤",
+            "horizon_days": 1,
+            "expected_price": 960.23,
+            "expected_return_pct": 0.23,
+            "lower": 940.47,
+            "upper": 979.59,
+            "interval_pct": 2.04,
+            "conformal_adj_pct": -1.64,
+            "beat_market_probability": 0.477,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 12.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "1d_close": {
+            "label": "隔日收盤",
+            "horizon_days": 1,
+            "expected_price": 953.09,
+            "expected_return_pct": -0.51,
+            "lower": 891.92,
+            "upper": 1014.98,
+            "interval_pct": 6.42,
+            "conformal_adj_pct": 1.44,
+            "beat_market_probability": 0.477,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 7.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "3d": {
+            "label": "3日收盤",
+            "horizon_days": 3,
+            "expected_price": 943.83,
+            "expected_return_pct": -1.48,
+            "lower": 868.01,
+            "upper": 1031.04,
+            "interval_pct": 8.51,
+            "conformal_adj_pct": 2.43,
+            "beat_market_probability": 0.478,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23999,
+              "recent_direction_hit_pct": 26.2,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "5d": {
+            "label": "5日收盤",
+            "horizon_days": 5,
+            "expected_price": 951.35,
+            "expected_return_pct": -0.69,
+            "lower": 837.56,
+            "upper": 1059.09,
+            "interval_pct": 11.56,
+            "conformal_adj_pct": 4.98,
+            "beat_market_probability": 0.466,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23769,
+              "recent_direction_hit_pct": 48.8,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          }
+        }
+      },
+      {
+        "code": "3017",
+        "name": "奇鋐",
+        "score": 46,
+        "attention_score": 31.4,
+        "ranking_score": 31.4,
+        "ranking_components": {
+          "structure": 30.41,
+          "news_event": -0.0,
+          "industry_neutral": 4.3,
+          "beat_market": 0.0,
+          "expected_return": 0.0,
+          "quality_penalty": 0.0,
+          "liquidity_penalty": -0.31,
+          "feature_drift_penalty": -0.0,
+          "source_health_penalty": -0.0,
+          "model_monitor_penalty": -3.0,
+          "overheat_penalty": -0.0
+        },
+        "attention_rank": 5,
+        "news_catalyst_score": -0.03,
+        "close": 2385.0,
+        "price_forecast": {
+          "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
+          "regime": "risk_off",
+          "confidence": "低",
+          "1d_open": {
+            "label": "隔日開盤",
+            "horizon_days": 1,
+            "expected_price": 2391.98,
+            "expected_return_pct": 0.29,
+            "lower": 2336.16,
+            "upper": 2443.91,
+            "interval_pct": 2.26,
+            "conformal_adj_pct": -1.64,
+            "beat_market_probability": 0.473,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 12.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "1d_close": {
+            "label": "隔日收盤",
+            "horizon_days": 1,
+            "expected_price": 2372.53,
+            "expected_return_pct": -0.52,
+            "lower": 2211.51,
+            "upper": 2529.4,
+            "interval_pct": 6.66,
+            "conformal_adj_pct": 1.44,
+            "beat_market_probability": 0.473,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 24199,
+              "recent_direction_hit_pct": 7.5,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "3d": {
+            "label": "3日收盤",
+            "horizon_days": 3,
+            "expected_price": 2351.32,
+            "expected_return_pct": -1.41,
+            "lower": 2148.85,
+            "upper": 2564.27,
+            "interval_pct": 8.71,
+            "conformal_adj_pct": 2.43,
+            "beat_market_probability": 0.475,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23999,
+              "recent_direction_hit_pct": 26.2,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          },
+          "5d": {
+            "label": "5日收盤",
+            "horizon_days": 5,
+            "expected_price": 2373.8,
+            "expected_return_pct": -0.47,
+            "lower": 2070.71,
+            "upper": 2632.51,
+            "interval_pct": 11.78,
+            "conformal_adj_pct": 4.98,
+            "beat_market_probability": 0.465,
+            "model_method": "time-decayed ridge + regime blend + Platt + quantile",
+            "quality": {
+              "model_version": "tw-top100-decay-regime-ridge-platt-quantile-v4",
+              "training_rows": 23769,
+              "recent_direction_hit_pct": 48.8,
+              "probability_calibrated": true,
+              "fallback_enabled": false,
+              "model_monitoring_status": "error",
+              "model_monitoring_penalty": 3.0,
+              "interval_method": "quantile regression"
+            }
+          }
+        }
+      }
+    ],
+    "tdcc_snapshot": {
+      "1101": 55.05,
+      "1216": 90.39,
+      "1301": 75.4,
+      "1303": 84.74,
+      "1326": 83.82,
+      "1402": 89.06,
+      "1504": 70.99,
+      "1519": 73.77,
+      "1590": 72.1,
+      "1605": 73.58,
+      "1802": 76.42,
+      "2002": 53.82,
+      "2027": 80.07,
+      "2049": 71.62,
+      "2059": 65.14,
+      "2207": 89.88,
+      "2301": 79.87,
+      "2303": 68.12,
+      "2308": 79.31,
+      "2313": 59.45,
+      "2317": 69.54,
+      "2327": 62.69,
+      "2330": 86.86,
+      "2337": 35.29,
+      "2344": 65.96,
+      "2345": 71.21,
+      "2347": 88.19,
+      "2356": 72.93,
+      "2357": 74.26,
+      "2360": 69.95,
+      "2368": 75.72,
+      "2376": 71.94,
+      "2379": 74.29,
+      "2382": 85.15,
+      "2383": 65.51,
+      "2395": 84.02,
+      "2404": 54.09,
+      "2408": 80.61,
+      "2409": 45.09,
+      "2412": 80.93,
+      "2449": 55.09,
+      "2451": 78.08,
+      "2454": 71.13,
+      "2603": 78.18,
+      "2609": 68.56,
+      "2610": 77.55,
+      "2615": 90.13,
+      "2618": 86.38,
+      "2633": 87.12,
+      "2801": 77.69,
+      "2834": 60.14,
+      "2880": 82.07,
+      "2881": 86.84,
+      "2882": 86.01,
+      "2883": 69.3,
+      "2884": 74.78,
+      "2885": 83.29,
+      "2886": 83.54,
+      "2887": 75.81,
+      "2890": 80.8,
+      "2891": 81.84,
+      "2892": 72.9,
+      "2912": 83.23,
+      "3008": 53.19,
+      "3017": 67.91,
+      "3034": 72.99,
+      "3036": 85.74,
+      "3037": 74.86,
+      "3044": 80.77,
+      "3045": 92.67,
+      "3189": 69.15,
+      "3231": 68.68,
+      "3443": 62.27,
+      "3481": 36.46,
+      "3533": 67.82,
+      "3653": 68.6,
+      "3661": 29.86,
+      "3665": 59.8,
+      "3702": 81.35,
+      "3711": 85.85,
+      "4904": 93.38,
+      "4938": 81.38,
+      "4958": 69.94,
+      "5871": 67.71,
+      "5876": 89.49,
+      "5880": 76.38,
+      "6139": 61.33,
+      "6213": 60.08,
+      "6239": 59.73,
+      "6285": 67.85,
+      "6415": 80.26,
+      "6446": 57.92,
+      "6505": 96.4,
+      "6526": 81.14,
+      "6669": 73.89,
+      "6770": 42.0,
+      "6919": 73.42,
+      "7750": 72.15,
+      "7769": 68.92,
+      "8046": 83.05
+    },
+    "taifex_top10_net": 15843,
+    "taifex_spec_top10_net": 12382,
+    "taifex_top10_concentration_pct": 79.8,
+    "txo_pc_oi_ratio": 54.12,
+    "taifex_chip_source_date": "20261231",
+    "txo_pcr_source_date": "20261231"
   }
 ]

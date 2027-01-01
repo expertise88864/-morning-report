@@ -39,8 +39,18 @@ def test_weekends_and_chinese_public_holidays_are_offpeak_all_day():
     assert lp.price_of("deepseek-flash", _at(9, 25))["output"] == 0.60
 
 
+def test_the_2027_holidays_are_offpeak_and_ordinary_days_are_not():
+    def at(m, d):
+        return _dt.datetime(2027, m, d, 10, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=8)))
+
+    for m, d in ((1, 1), (2, 5), (2, 12), (4, 5), (5, 3), (6, 9), (9, 15), (10, 1), (10, 7), (2, 14)):      # 最後一天是補班的週日
+        assert lp.deepseek_window(at(m, d)) == "offpeak", (m, d)
+    for m, d in ((1, 4), (2, 4), (2, 15), (4, 6), (5, 6), (6, 10), (9, 16), (10, 8)):
+        assert lp.deepseek_window(at(m, d)) == "peak", (m, d)
+
+
 def test_unverified_future_holidays_do_not_silently_use_peak_or_old_rates():
-    at = _dt.datetime(2027, 1, 1, 2, 0, tzinfo=_dt.timezone.utc)
+    at = _dt.datetime(2100, 1, 1, 2, 0, tzinfo=_dt.timezone.utc)
     assert lp.price_of("deepseek-flash", at) is None
     assert lp.estimate_cost("deepseek-flash", {
         "prompt_tokens": 1000, "completion_tokens": 1000}, at=at)["usd"] is None

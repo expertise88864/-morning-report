@@ -8,6 +8,7 @@ import mail_design
 import mail_figures
 import mail_wide
 import news_clock as nc
+import official_quotes as oq
 import period_card as pc
 import record_words as rw
 from email_inline import parse
@@ -40,16 +41,24 @@ def test_a_story_first_seen_after_it_was_issued_makes_no_claim_about_trading(hap
     assert nc._issued_before(happened, dt.datetime(2027, 1, 1, 5, 48, tzinfo=TPE)) is late
 
 
-def test_the_year_ends_on_the_exchanges_last_close():
+def test_the_year_ends_on_the_exchanges_last_close(monkeypatch):
+    feed = [{"Date": "1151231", "Code": "0050", "ClosingPrice": "90.90"}, {"Date": "1151231", "Code": "2330", "ClosingPrice": "2,150.00"}]
+    for name in ("EXPECTED", "VERIFIED", "_ROWS"):
+        monkeypatch.setattr(oq, name, getattr(oq, name))
+    monkeypatch.setattr(oq.tw_holidays, "CLOSED", frozenset({"2027-01-01"}))      # 正式那一班由 target_session 先填好
+    oq.expect(dt.date(2027, 1, 4))
+    oq.ensure(feed, None, [])
     rows = [("2026-12-30", 91.5)]
     quotes = {"MARKET_HISTORY": {"0050": [("2026-12-29", 90.8), *rows], "2330": [("2026-12-30", 2160.0), ("2026-12-31", 2155.0)], "SOX": rows},
-              "LAST_TRADING_SESSION": "2026-12-31", "TW0050_PRED": {"last": 90.9}}
-    out = pc._official(quotes, 2150)
+              "LAST_TRADING_SESSION": "2026-12-31", "TW0050_PRED": {"last": 91.5}}          # 預估的基準可能退回舊價,不可以拿來當年底
+    out = pc._official(quotes)
     assert out["0050"][-2:] == [("2026-12-30", 91.5), ("2026-12-31", 90.9)]
     assert out["2330"] == [("2026-12-30", 2160.0), ("2026-12-31", 2150.0)] and out["SOX"] == rows
     assert quotes["MARKET_HISTORY"]["0050"][-1] == ("2026-12-30", 91.5)          # 原本那份不動
-    assert "0050" not in pc._official({**quotes, "TW0050_PRED": {}}, None)        # 不知道就少一列
-    assert pc._official({**quotes, "TW0050_PRED": {}}, None)["2330"][-1][1] == 2155.0
+    monkeypatch.setattr(oq, "VERIFIED", "2026-12-30")                             # 證交所那份其實是前一天的
+    out = pc._official(quotes)
+    assert "0050" not in out                                                      # 不知道就少一列
+    assert out["2330"][-1] == ("2026-12-31", 2155.0)                              # 日線自己就有那天
 
 
 def test_one_source_name_is_enough():
@@ -71,10 +80,11 @@ def test_one_retirement_takes_one_place():
 
 
 def test_different_people_keep_their_places():
-    for pair in (("中信兄弟王威晨宣布退休 - A", "中信兄弟周思齊引退賽登場 - B"), ("大谷翔平動手術 - A", "山本由伸動手術 - B"),
+    third = "富邦新洋投？前韓華右投 - DAZN"
+    for pair in (("王威晨宣布退休震撼彈 - A", "周思齊引退震撼彈 - B"), ("吳明鴻退休 - A", "吳明鴻遭禁賽十場 - B"), ("中信兄弟王威晨宣布退休 - A", "中信兄弟周思齊引退賽登場 - B"), ("大谷翔平動手術 - A", "山本由伸動手術 - B"),
                  ("吳明鴻退休 - A", "吳明鴻開轟 - B"), ("中華職棒球員退休潮 - A", "中華職棒今年退休球員名單 - B")):
-        rows = _rows(*pair)
-        assert one_deal(rows) == rows
+        for rows in (_rows(*pair, third), _rows(*pair[::-1], third)):       # 第三則在後面,被降到備用才看得出來
+            assert one_deal(rows) == rows, pair
 
 
 def test_every_change_of_view_is_counted():

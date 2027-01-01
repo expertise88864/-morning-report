@@ -1,6 +1,8 @@
 """require_quote / safe_float 與 build_data_quality 的邊界測試。"""
 import time
 
+import pytest
+
 import morning_report as mr
 import run_quality as rq
 
@@ -1672,23 +1674,27 @@ def test_macro_vintage_first_release_vs_revision(monkeypatch):
     assert "首次公布增加 18.0 萬人；5 月由增加 16.5 萬人下修為增加 14.0 萬人" in html
 
 
-def test_a_series_that_is_rarely_revised_still_shows(monkeypatch):
-    """CPI 一年只修一次季節因子,平常每期只有一列;起始日各不相同就是真的首值(2027-01-01 因此缺席)。"""
+@pytest.mark.parametrize("missing, shown", [(None, True), ("2026-08-01", True), ("2026-10-01", False)])
+def test_a_series_that_is_rarely_revised_still_shows(monkeypatch, missing, shown):
+    """CPI 一年只修一次季節因子,平常每期只有一列;起始日各不相同就是真的首值(2027-01-01 因此缺席)。
+
+    缺值(".")的那期不可以連累整個序列;缺在最近三期裡就不寫,跨兩個月的變動不是月增減(外審 PR #164)。
+    """
     monkeypatch.setattr(mr, "FRED_API_KEY", "test-key")
+    rows = [("2026-08-01", "2026-09-11", "329"), ("2026-09-01", "2026-10-14", "330"),
+            ("2026-10-01", "2026-11-13", "331"), ("2026-11-01", "2026-12-10", "330.67")]
 
     class R:
         def raise_for_status(self):
             pass
         def json(self):
-            return {"observations": [
-                {"date": "2026-09-01", "realtime_start": "2026-10-14", "value": "330"},
-                {"date": "2026-10-01", "realtime_start": "2026-11-13", "value": "331"},
-                {"date": "2026-11-01", "realtime_start": "2026-12-10", "value": "330.67"},
-            ]}
+            return {"observations": [{"date": d, "realtime_start": s, "value": "." if d == missing else v} for d, s, v in rows]}
     monkeypatch.setattr(mr, "_http_get", lambda *a, **k: R())
-    row = next(r for r in mr.fetch_macro_vintage() if r["series"] == "CPIAUCSL")
-    assert row["first_change"] == -0.1 and not row["prev_revised"]
-    assert "首次公布月減 0.1%<" in mr._render_macro_vintage_html([row])
+    row = next((r for r in mr.fetch_macro_vintage() if r["series"] == "CPIAUCSL"), None)
+    assert bool(row) is shown
+    if shown:
+        assert row["first_change"] == -0.1 and not row["prev_revised"]
+        assert "首次公布月減 0.1%<" in mr._render_macro_vintage_html([row])
 
 
 def test_macro_vintage_singleton_only_fails_closed(monkeypatch):

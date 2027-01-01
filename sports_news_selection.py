@@ -34,16 +34,20 @@ _TEAMS = re.compile("老鷹|塞爾提克|籃網|黃蜂|公牛|騎士|獨行俠|�
                     "|道奇|洋基|大都會|紅襪|藍鳥|光芒|金鶯|守護者|老虎|皇家|雙城|白襪|太空人|水手|遊騎兵|運動家|天使|勇士|費城人|馬林魚|國民|釀酒人|小熊|紅雀|海盜|紅人|教士|巨人|響尾蛇|落磯")
 
 
-_ONCE = re.compile(r"退休|引退|高掛球[鞋衣]|過世|辭世|病逝|禁賽|開刀|動手術|季後賽報銷|賽季報銷")
-_COMMON = re.compile(r"中華職棒|職業棒球|大聯盟|小聯盟|明星賽|自由球員|總冠軍|職棒|球員|球星|球隊|球迷|生涯|元旦|宣布|確定|告別|台灣大賽|中信兄弟|樂天桃猿|統一7-ELEVEn獅|統一獅|富邦悍將|味全龍|台鋼雄鷹|" + _TEAMS.pattern)
+_ONCE = {"退休": re.compile(r"退休|引退|高掛球[鞋衣]"), "過世": re.compile(r"過世|辭世|病逝"), "禁賽": re.compile("禁賽"),
+         "受傷": re.compile(r"開刀|動手術|季後賽報銷|賽季報銷")}
+_SURNAMES = frozenset("王李張劉陳楊黃趙吳周徐孫馬朱胡郭何高林羅鄭梁謝宋唐許韓馮鄧曹彭曾蕭田董潘袁蔡蔣余于杜葉程魏蘇呂丁任盧姚沈鍾姜崔譚陸范汪廖石金賈韋夏傅方鄒熊白孟秦邱侯江尹薛閻段雷龍陶賀顧毛郝龔邵萬錢嚴賴洪武莫孔湯溫莊施翁詹柯簡游凌岳")
+_BEFORE_NAME = re.compile(r"[^\u4e00-\u9fff]+|\d歲|歲|中信兄弟|樂天桃猿|統一獅|富邦悍將|味全龍|台鋼雄鷹|金手套|金刺蝟|[投捕]手|[內外]野手|球星|球員|教頭|總教練|" + _TEAMS.pattern)
 
 
 def _people(title: str) -> set:
-    """退休、受傷這類一個人只發生一次的事:標題裡可能是人名的連續三個中文字。"""
-    if not _ONCE.search(title):
-        return set()
-    text = _COMMON.sub(" ", _ONCE.sub(" ", re.sub(r"\s+-\s+.*$", "", title)))
-    return {run[i:i + 3] for run in re.findall(r"[\u4e00-\u9fff]{3,}", text) for i in range(len(run) - 2)}
+    """{(事件, 人名)}:退休、受傷這類一個人只發生一次的事。
+
+    只認「句首、或接在球隊與守備位置後面、以常見姓氏開頭」的三個字;認不出來就不算,寧可兩則都留(外審 PR #164)。
+    """
+    events = {name for name, said in _ONCE.items() if said.search(title)}
+    parts = _BEFORE_NAME.split(re.sub(r"\s+-\s+.*$", "", title)) if events else []
+    return {(event, part[:3]) for event in events for part in parts if len(part) >= 3 and part[0] in _SURNAMES}
 
 
 def one_deal(rows: list[dict[str, str]]) -> list[dict[str, str]]:

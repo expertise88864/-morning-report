@@ -42,6 +42,7 @@ PAUSE_SECONDS = 2.0
 #: 本班應該用哪一天的行情(`expect` 填)與實際核對到的日期(`ensure` 填)。
 EXPECTED: Optional[str] = None
 VERIFIED: Optional[str] = None
+_ROWS: list = []
 
 
 def _num(value) -> Optional[float]:
@@ -53,8 +54,8 @@ def _num(value) -> Optional[float]:
 
 def expect(target_session_day: dt.date) -> None:
     """本班的行情應屬於目標交易日的上一個交易日。"""
-    global EXPECTED, VERIFIED
-    EXPECTED, VERIFIED = tw_holidays.previous_session(target_session_day).isoformat(), None
+    global EXPECTED, VERIFIED, _ROWS
+    EXPECTED, VERIFIED, _ROWS = tw_holidays.previous_session(target_session_day).isoformat(), None, []
 
 
 def feed_session(rows) -> Optional[str]:
@@ -142,6 +143,20 @@ def _as_feed(payload: dict, session: str) -> list[dict]:
 
 
 def ensure(rows, get: Callable, degraded: list) -> list:
+    """`_ensure` 的結果另外留一份,給 `close_on` 用。"""
+    global _ROWS
+    _ROWS = _ensure(rows, get, degraded)
+    return _ROWS
+
+
+def close_on(session: str, code: str) -> Optional[float]:
+    """已核對是 `session` 那天的證交所收盤;日期沒核對到就是 None,不拿別天的價格充數。"""
+    if not session or VERIFIED != session:
+        return None
+    return next((_num(row.get("ClosingPrice")) for row in _ROWS if str(row.get("Code") or "").strip() == code), None) or None
+
+
+def _ensure(rows, get: Callable, degraded: list) -> list:
     """每日檔不是應有的那一天時,改抓證交所該日的盤後行情。
 
     該日查無資料代表那天沒開盤(颱風等臨時休市不在休市日表),每日檔就是最近一個交易日。

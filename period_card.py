@@ -15,6 +15,7 @@ import time
 
 import call_ledger
 import forecast_review
+import official_quotes
 import tw_holidays
 from brief_theme import SUB
 from econ_dates import FRED
@@ -217,24 +218,24 @@ def keep(rows: dict) -> None:
     _SEEN.update(rows)
 
 
-def _official(quotes: dict, tsmc: float | None) -> dict:
-    """台積電、0050 的最後一天改用信頭那個證交所收盤:日線可能還停在前一天(2027-01-01 把 0050 的 12/30 收盤 91.50 寫成年底,應為 90.90)。"""
+def _official(quotes: dict) -> dict:
+    """台積電、0050 的最後一天改用核對過日期的證交所收盤:日線可能還停在前一天(2027-01-01 把 0050 的 12/30 收盤 91.50 寫成年底,應為 90.90)。"""
     closes, day = dict(quotes.get("MARKET_HISTORY") or {}), str(quotes.get("LAST_TRADING_SESSION") or "")[:10]
-    for key, value in (("0050", (quotes.get("TW0050_PRED") or {}).get("last")), ("2330", tsmc)):
-        rows = closes.get(key)
+    for key in ("2330", "0050"):
+        rows, value = closes.get(key), official_quotes.close_on(day, key)
         if not rows or not day:
             continue
         if value:
-            closes[key] = [r for r in rows if r[0] < day] + [(day, float(value))]
+            closes[key] = [r for r in rows if r[0] < day] + [(day, value)]
         elif rows[-1][0] < day:
             del closes[key]                     # 不知道最後一天收多少:少一列,不拿前一天的當年底
     return closes
 
 
-def new_year(quotes: dict, day: str, tsmc: float | None = None) -> str:
+def new_year(quotes: dict, day: str) -> str:
     """平日信用:不是 1/1 就什麼都不印。"""
     today = dt.date.fromisoformat(day)
-    return year_end(_official(quotes, tsmc), quotes.get("YEAR_FACTS") or {}, quotes.get("HISTORY"), today.year - 1) if is_year_end(today) else ""
+    return year_end(_official(quotes), quotes.get("YEAR_FACTS") or {}, quotes.get("HISTORY"), today.year - 1) if is_year_end(today) else ""
 
 
 def is_year_end(day: dt.date) -> bool:

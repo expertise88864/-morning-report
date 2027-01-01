@@ -17363,8 +17363,8 @@ def _fred_vintages(series_id: str) -> dict[str, list]:
     by_date: dict[str, list] = {}
     for o in (r.json() or {}).get("observations") or []:
         try:
-            by_date.setdefault(str(o["date"]), []).append(
-                (str(o["realtime_start"]), float(o["value"])))
+            seen = (str(o["realtime_start"]), float(o["value"]))     # 缺值是 ".":先轉數字,不留空的一期
+            by_date.setdefault(str(o["date"]), []).append(seen)
         except (KeyError, TypeError, ValueError):
             continue
     for v in by_date.values():
@@ -17405,6 +17405,8 @@ def fetch_macro_vintage() -> list[dict]:
             if len(dates) < 3:
                 continue
             d, p, p2 = dates[-1], dates[-2], dates[-3]
+            if [int(x[:4]) * 12 + int(x[5:7]) - int(d[:4]) * 12 - int(d[5:7]) for x in (p, p2)] != [-1, -2]:
+                continue                     # 中間缺一個月:跨兩個月的變動不能寫成月增減
 
             def _chg(a: float, b: float) -> float:
                 return (a / b - 1) * 100 if mode == "pct" else a - b
@@ -22162,7 +22164,7 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
                   + _bb.calls(_stance_parts["calls"], base_rates.sentence(quotes.get("HISTORY"), quotes.get("TAIEX_SESSION_PCT")),
                               _safe_block("上次的判斷", _judged.others, quotes.get("CALL_REVIEW"), _reasons)
                               + _data_watch.render(_big.others(quotes), (quotes.get("NOWCAST") or {}).get("after")))
-                  + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10], _p_last)
+                  + _safe_block("年終檢討", _period.new_year, quotes, str(report_date)[:10])
                   + deep_html)
 
     truncation_notice = ""

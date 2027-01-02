@@ -20,6 +20,7 @@ import tw_holidays
 from brief_theme import SUB
 from econ_dates import FRED
 from market_table import _cell, _under, change, fetch, table
+from session_calendar import with_replaced
 
 TWSE = "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json"
 #: 年終檢討的列:(鍵, 顯示名, 小數位, 是否為利率)
@@ -159,8 +160,8 @@ def _accuracy(history: list | None, start: str, end: str, least: int, title: str
 def _judged(history: list | None, closes: dict, monday: str, sunday: str) -> list:
     """這週信上寫下的判斷各自的結果;同一條只算寫下的那天。"""
     seen, judged = set(), []
-    for r in history or []:
-        for c in (r or {}).get("calls") or []:
+    for r in with_replaced(history):
+        for c in r.get("calls") or []:
             key = (c.get("on"), c.get("t")) if isinstance(c, dict) else None
             if key and c.get("t") and monday <= str(c.get("on")) < sunday and key not in seen:
                 seen.add(key)

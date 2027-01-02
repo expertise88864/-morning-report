@@ -13,6 +13,8 @@ import json
 import re
 from pathlib import Path
 
+from session_calendar import with_replaced
+
 FILE = Path(__file__).resolve().parent / "news_corrections.json"
 FIELDS = ("mail", "wrong", "right", "source", "confirmed")
 MOST, FRESH_DAYS = 2, 14
@@ -29,7 +31,7 @@ def _key(row: dict) -> str:
 def load(today: str, archive, history: list | None, path=FILE) -> list[dict]:
     """今天要印的更正。登錄不完整、原句找不到、已經印過的都不印。"""
     day = dt.date.fromisoformat(today)
-    printed = {k for r in history or [] if isinstance(r, dict) and str(r.get("date") or "") < today for k in r.get("corrected") or []}
+    printed = {k for r in with_replaced(history) if str(r.get("date") or "") < today for k in r.get("corrected") or []}
     out = []
     for row in json.loads(Path(path).read_text(encoding="utf-8")):
         if not all(isinstance(row.get(k), str) and row[k].strip() for k in FIELDS):

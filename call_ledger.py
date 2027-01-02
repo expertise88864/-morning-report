@@ -21,6 +21,7 @@ import data_watch
 import fed_odds
 import news_corrections
 from brief_theme import NAVY, SUB
+from session_calendar import with_replaced
 
 #: 鍵 → (顯示名, 認得的寫法, 單位, 價位的最小刻度)。鍵與 `MARKET_HISTORY` 相同。
 MARKETS = {
@@ -238,7 +239,7 @@ def _reached(call: dict, quotes: dict, today: str) -> str:
 
 def previous(history: list | None, today: str) -> dict:
     """上一封信的紀錄(同一天重跑不算上一封);兩週以前的不算。"""
-    rows = [r for r in history or [] if isinstance(r, dict) and str(r.get("date") or "")[:10] < today]
+    rows = [r for r in with_replaced(history) if str(r.get("date") or "")[:10] < today]
     last = max(rows, key=lambda r: str(r["date"]), default={})
     old = (dt.date.fromisoformat(today) - dt.timedelta(days=14)).isoformat()
     return last if str(last.get("date") or "") >= old else {}
@@ -363,8 +364,8 @@ def prompt_block(quotes: dict, clean) -> str:
         table = _menu(quotes, today)
         if table:
             parts.append("【看錯條件可用的價位（由過去一年的波動算出,五個交易日內有機會發生;請在範圍內挑,太遠或已經成立的會被程式換掉）】\n" + table)
-        titles = [f"{r['date']} {clean(r['headline'], 60)}" for r in (quotes.get("HISTORY") or [])[-5:]
-                  if isinstance(r, dict) and r.get("headline") and "資料不足" not in r["headline"] and str(r.get("date")) < today]
+        titles = [f"{r['date']} {clean(r['headline'], 60)}" for r in with_replaced(quotes.get("HISTORY"))[-5:]
+                  if r.get("headline") and "資料不足" not in r["headline"] and str(r.get("date")) < today]
         if titles:
             parts.append("【最近幾封的標題（今天的標題要寫出和它們不同的變化,不可換個日期就能用）】\n" + _quoted(titles))
         return ("\n" + "\n\n".join(parts) + "\n" if parts else "") + data_watch.prompt_block(quotes)

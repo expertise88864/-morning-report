@@ -186,6 +186,7 @@ from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。
     _target_session_date,
     _normalize_history_entries,
     _resolved_prediction_history,
+    replaced_letters,
     evaluate_breakout_forecasts,
     build_breakout_tracking,
 )
@@ -10561,6 +10562,8 @@ def save_history_state(entry: dict, days_to_keep: int = 90,
         entry.setdefault("target_session_date", _infer_target_session_date(date_str))
         target_date = _target_session_date(entry)
         existing = _normalize_history_entries(existing)
+        if said_before := replaced_letters([d for d in existing if _target_session_date(d) == target_date], entry):
+            entry["replaced"] = said_before   # 被取代的較早信件說過的話:補寄與之後的信還要對答案
         existing = [d for d in existing if _target_session_date(d) != target_date]
         existing.append(entry)
 

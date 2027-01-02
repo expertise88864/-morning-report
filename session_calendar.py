@@ -62,6 +62,33 @@ def _normalize_history_entries(history: list[dict]) -> list[dict]:
     return sorted(by_target.values(), key=lambda h: (_target_session_date(h), h.get("date", "")))
 
 
+#: 一封信留給後面的信對照的欄位;預測值不在裡面,才不會重複計入準確度
+_LETTER_FIELDS = ("date", "headline", "calls", "data_watch", "fed_odds", "terms", "corrected", "sox_pct", "tsm_pct", "us_closes")
+
+
+def replaced_letters(dropped: list[dict], entry: dict) -> list[dict]:
+    """同一個目標交易日只留最後一筆,被取代的較早信件在這裡留下它說過的話。
+
+    2027-01-02 補寄:1/1 那筆已被當天第一封取代,第二封只好拿 12/31 對答案,1/1 的判斷沒人再追。
+    """
+    kept: dict[str, dict] = {}
+    for row in dropped:
+        for letter in [*(row.get("replaced") or []), row]:
+            day = str(letter.get("date") or "") if isinstance(letter, dict) else ""
+            if day and day < str(entry.get("date") or ""):
+                kept[day] = {k: letter[k] for k in _LETTER_FIELDS if k in letter}
+    return [kept[day] for day in sorted(kept)]
+
+
+def with_replaced(history: list | None) -> list[dict]:
+    """歷史紀錄加回被取代的信,依日期排列;那天本來就有紀錄時以紀錄為準。"""
+    rows = [r for r in history or [] if isinstance(r, dict)]
+    days = {str(r.get("date") or "") for r in rows}
+    extra = {str(x["date"]): x for r in rows for x in r.get("replaced") or []
+             if isinstance(x, dict) and x.get("date") and str(x["date"]) not in days}
+    return sorted([*rows, *extra.values()], key=lambda r: str(r.get("date") or "")) if extra else rows
+
+
 def _actual_open_date_for(target_date: str,
                           opens_map: dict[str, float],
                           before_date: Optional[str] = None) -> Optional[str]:

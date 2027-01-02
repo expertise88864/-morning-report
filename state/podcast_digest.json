@@ -3,6 +3,63 @@
     "name": "股癌",
     "episodes": [
       {
+        "guid": "3aed1fb0-41c1-4ef9-97c3-36bf501f3259",
+        "title": "EP728 | 🎆",
+        "title_key": "",
+        "published": "Sat, 02 Jan 2027 07:59:24 GMT",
+        "processed_at": "2027-01-02T08:56:07Z",
+        "digest": {
+          "headline": "主持人估2027投資要垂直整合與回到人，AI瓶頸在電力與許可",
+          "brief": [
+            "主持人估2027投資主軸是「垂直整合＋人」：AI讓內容廉價，付錢與信任回到人的業務能力。",
+            "主持人推估Agentic AI 2026下半年轉強，地端模型可望2028下半年於個人電腦落地、脫離閉源模型。",
+            "成熟製程偏好世界先進：承接台積電轉單、東南亞新廠滿載，但股價不保證反應。"
+          ],
+          "summary_points": [
+            "主持人認為2027年投資方向必須「牽扯到人」與「垂直整合」：付款的是人，AI讓產出與智慧廉價，瓶頸在於人能否吸收、表達與取得信任，因此業務能力與垂直整合是關鍵。",
+            "主持人指出AI時代的實體瓶頸在電力與人的相關環節，例如各州資料中心的許可（Permit）、誰能開門讓大家蓋資料中心，會是影響世界的關鍵瓶頸。",
+            "主持人以自身測試推估：Agentic AI產品要到2026下半年才明顯轉強，因此開源/地端模型有機會在2028下半年或2028上半年進入個人電腦，脫離閉源模型掌控；但通用智慧（大腦）目前仍無法直接複製。",
+            "主持人相對偏好成熟製程中的世界先進，理由是其承接台積電轉移的成熟製程訂單、有大哥帶，且東南亞新廠尚未完工就已滿載；但強調不評論股價是否反應。",
+            "主持人推測若中國因最新機台封鎖導致供給中斷，成熟製程可能出現轉單，但預期轉單量不會太多。"
+          ],
+          "tickers": [
+            {
+              "name": "世界先進",
+              "code": "5347",
+              "market": "TW",
+              "direction": "unknown",
+              "reason": "主持人相對偏好世界先進，因承接台積電成熟製程轉單、有大哥帶，東南亞新廠未完工已滿載；但不評論股價。",
+              "stance_basis": "investment_view",
+              "claim_type": "description",
+              "speaker": "host",
+              "horizon": "",
+              "condition": "",
+              "direction_evidence": {
+                "version": 2,
+                "status": "non_investment",
+                "quote": "成熟製程的話,我自己相對喜歡的是世界先進,也不是說我不喜歡連點,就是我喜歡世界先進的理由,在過去有聊到,就我們純產業面的一個剖析,我們不是在講股價,就一直以來大家一般聽到我在講成熟製程的時候,我就會講說可能世界先進比較喜歡,為什麼?因為它就直接是,台積電的東西就是pass給它,所以在我看來就是有大哥帶",
+                "direction": ""
+              }
+            }
+          ],
+          "market_view": "主持人認為2027年投資主軸是垂直整合與人，實體瓶頸在電力和資料中心許可；AI讓智慧與內容廉價，瓶頸回到人類吸收與信任。",
+          "action_view": "",
+          "notable_quote": "經過了這一切之後,我現在再回頭再去看,因為畢竟我們進入2027,所以勢必是要思考,就是在2027的一些投資方向,那我就會覺得,一定要牽扯到人,一定要垂直整合,垂直整合在過去幾集就跟大家聊到,那再來就是一定要牽扯到人,這個非常重要",
+          "quote_evidence": {
+            "version": 1,
+            "status": "verbatim",
+            "quote": "經過了這一切之後,我現在再回頭再去看,因為畢竟我們進入2027,所以勢必是要思考,就是在2027的一些投資方向,那我就會覺得,一定要牽扯到人,一定要垂直整合,垂直整合在過去幾集就跟大家聊到,那再來就是一定要牽扯到人,這個非常重要"
+          },
+          "direction_quality": {
+            "attributed": 0,
+            "conditional": 0,
+            "non_investment": 1,
+            "unverified": 0,
+            "invalid": 0
+          }
+        }
+      },
+      {
         "guid": "2b2a1583-1f43-4d9b-8235-1c297be21ea6",
         "title": "EP727 | 🏈",
         "title_key": "",
@@ -845,108 +902,6 @@
           }
         },
         "shown_at": "2026-11-26T01:38:55Z"
-      },
-      {
-        "guid": "9518e365-fb3b-498b-a7f7-fc1c56b33371",
-        "title": "EP716 | 🍒",
-        "published": "Sat, 21 Nov 2026 06:39:15 GMT",
-        "processed_at": "2026-11-21T09:21:45Z",
-        "digest": {
-          "summary_points": [
-            "主持人認為本波不是AI泡沫破裂，而是供應鏈錯配與事件催化引發的流動性危機；市場核心問題是「沒有錢」，只要流動性恢復就可能出現暴力反彈。",
-            "主持人自述先前抄底過早、已承受損失，現在連仍有現金的人也害怕，他選擇不再追買，等流動性解決與反轉訊號（如爆量、大量漲停、長下影線）出現才行動。",
-            "主持人具體建議主管機關在流動性凍結時不要再用「2分鐘處置」關廁所，可改採T+0（有錢才能買）以保留市場救命線；下週需要爆大量消化賣壓。",
-            "主持人產業判斷：2027年AI需求仍確定，2028年只是小dip而非長期反轉；記憶體與關鍵零組件仍缺貨，現貨價下滑反而可能啟動消費性復甦。",
-            "主持人警告槓桿風險：連1.6倍槓桿都可能被掃出場，市場會重設槓桿上限；他強調風控要親身經歷「Never Again」時刻，慢慢來反而比較快。"
-          ],
-          "tickers": [
-            {
-              "name": "輝達",
-              "code": "NVDA",
-              "market": "US",
-              "direction": "bullish",
-              "reason": "主持人認為輝達跌深後仍便宜，SEC調查若查無不法可能是催化事件，且不認為AI泡沫。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "我覺得NVIDIA還是很便宜,因為它整個都刷爛掉",
-                "direction": "bullish"
-              }
-            },
-            {
-              "name": "台積電ADR",
-              "code": "TSM",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人認為台積電基本面未變，但市場出現更跌深標的，他不再認為台積電是最優先選擇。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "在TSM這邊其實基本面沒有太多的改變,可是它還是那個TSM,但是現在有一堆東西可能是掉到,甚至是八倍七倍以下",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "甲骨文",
-              "code": "ORCL",
-              "market": "US",
-              "direction": "bearish",
-              "reason": "主持人擔心甲骨文在資料中心投入大量資金、槓桿高，且公司盤後先否認融資傳聞，推測後續可能有利空報導。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "Oracle也算是尻了很多錢在這些電腦center裡面,他已經提早出來自清了啦,我在想說後面應該是有一些報導會丟出來",
-                "direction": "bearish"
-              }
-            },
-            {
-              "name": "Applied Optoelectronics",
-              "code": "AAOI",
-              "market": "US",
-              "direction": "neutral",
-              "reason": "主持人已不再持有AOI，認為公司因需求強勁而頻繁籌資、舉債合理，但風險較高，投資人可自行調整。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "attributed",
-                "quote": "因為就是真的很缺啊,所以他們會有這樣的做法,是完全是合情合理的",
-                "direction": "neutral"
-              }
-            },
-            {
-              "name": "元大台灣50",
-              "code": "0050",
-              "market": "TW",
-              "direction": "unknown",
-              "reason": "主持人建議一般投資人買大盤指數如0050，把台灣看作長期持有，不要因股災停損。",
-              "stance_basis": "investment_view",
-              "direction_evidence": {
-                "version": 1,
-                "status": "unverified",
-                "quote": "",
-                "direction": ""
-              }
-            }
-          ],
-          "market_view": "",
-          "action_view": "",
-          "notable_quote": "我還是傾向不相信是Bubble",
-          "quote_evidence": {
-            "version": 1,
-            "status": "verbatim",
-            "quote": "我還是傾向不相信是Bubble"
-          },
-          "direction_quality": {
-            "attributed": 4,
-            "non_investment": 0,
-            "unverified": 1,
-            "invalid": 0
-          }
-        },
-        "shown_at": "2026-11-21T22:11:08Z"
       }
     ]
   },

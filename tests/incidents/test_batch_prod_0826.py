@@ -29,11 +29,11 @@ def test_the_advice_matches_the_actual_cause():
     """訊息要能分開**處置不同**的原因。"""
     def _tip(code, msg):
         t = mr._fallback_analysis_text([], _HTTPErr(code, msg))
-        return t[t.index("## 二、提示"):]
+        return t[t.index("怎麼恢復"):]
 
     pay = _tip(402, 'HTTP 402: {"message":"Insufficient Balance"}')
     assert "重跑不會好" in pay and "儲值" in pay, pay
-    assert "暫時性故障多在數小時內恢復" not in pay, pay
+    assert "暫時性故障" not in pay, pay
 
     auth = _tip(401, "HTTP 401: invalid key")
     assert "重跑不會好" in auth and "DEEPSEEK_API_KEY" in auth, auth
@@ -41,7 +41,7 @@ def test_the_advice_matches_the_actual_cause():
 
     # 分不出原因時保留原本的通用建議(不確定就不要亂指方向)
     other = _tip(500, "HTTP 500: upstream oops")
-    assert "暫時性故障多在數小時內恢復" in other, other
+    assert "多半是暫時性故障" in other, other
     assert "重跑不會好" not in other, other
 
 
@@ -125,10 +125,10 @@ def test_the_refusal_classifier_still_separates_the_two_causes():
 
 
 def test_the_fallback_still_carries_the_raw_news():
-    """降級信的核心價值是「原始新聞清單給你自己判讀」—— 換掉提示那段
+    """降級信的核心價值是「新聞標題給你自己判讀」—— 換掉提示那段
     不可以把它一起換掉。"""
     t = mr._fallback_analysis_text(
         [{"source": "CNBC", "title": "Oil drops more than 3%"}],
         _HTTPErr(402, "HTTP 402: Insufficient Balance"))
-    assert "原始新聞清單" in t and "Oil drops more than 3%" in t
-    assert "LLM 服務暫時不可用" in t
+    assert "新聞標題：" in t and "Oil drops more than 3%" in t
+    assert "今天沒有分析文字" in t

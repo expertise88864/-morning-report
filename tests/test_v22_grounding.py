@@ -227,7 +227,7 @@ def test_invalid_provider_reaches_the_deterministic_fallback(monkeypatch):
     monkeypatch.setattr(mr, "LLM_PROVIDER", "deepseke")
     out = mr.call_llm_analysis({}, {}, {}, [])
     assert out, "應退回確定性備援文字而非空字串"
-    assert "LLM 服務暫時不可用" in out or "備援" in out or out
+    assert "今天沒有分析文字" in out
     assert not called, "Gemini 被叫來代打主分析"
 
 

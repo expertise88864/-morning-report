@@ -649,7 +649,7 @@ def assess(manifest, *, mode: str = "watchdog",
              "**重試不會好,而且在處理之前每一班都會這樣。**"
              % (_why,
                 "、".join(sorted(_who)),
-                "帳戶餘額不足,需要儲值" if _why == "payment"
+                "帳戶餘額不足,需要儲值(https://platform.deepseek.com/top_up),儲值後可手動重跑補寄" if _why == "payment"
                 else "金鑰無效或沒有權限,需要換金鑰/開通")))
 
     # ---- 10b. 持久 state 壞掉(2026-08-22 外審 P3)

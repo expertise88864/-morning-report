@@ -218,7 +218,7 @@ def test_call_llm_analysis_falls_back_when_retry_still_truncated(monkeypatch):
     monkeypatch.setattr(mr, "_call_llm_text", fake_call)
     out = mr.call_llm_analysis(_empty_quotes(), {"error": "x"}, {"error": "x"}, [])
     assert calls["n"] == 2
-    assert "LLM 服務暫時不可用" in out
+    assert "今天沒有分析文字" in out
 
 
 def test_redact_secret_text_removes_configured_secrets_and_query_keys(monkeypatch):

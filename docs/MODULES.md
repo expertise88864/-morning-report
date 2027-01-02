@@ -246,6 +246,7 @@
 | 模組 | 負責什麼 |
 |---|---|
 | [`call_ledger`](../call_ledger.py) | 判斷帳本:記住每天信上的兩個判斷,到期前用收盤價對答案,看錯就在下一封的前段寫「看錯了」和原因 |
+| [`headlines_only`](../headlines_only.py) | AI 寫不出分析的那一天,信裡改放什麼 |
 | [`news_corrections`](../news_corrections.py) | 新聞寫錯時公開更正 |
 | [`data_watch`](../data_watch.py) | 重大美國數據:公布前一定列出三種情況,公布後隔天一定對照結果 |
 | [`legacy_watch`](../legacy_watch.py) | 備援路徑的觀察點跨日追蹤 |

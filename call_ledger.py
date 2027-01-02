@@ -364,7 +364,7 @@ def prompt_block(quotes: dict, clean) -> str:
         if table:
             parts.append("【看錯條件可用的價位（由過去一年的波動算出,五個交易日內有機會發生;請在範圍內挑,太遠或已經成立的會被程式換掉）】\n" + table)
         titles = [f"{r['date']} {clean(r['headline'], 60)}" for r in (quotes.get("HISTORY") or [])[-5:]
-                  if isinstance(r, dict) and r.get("headline") and str(r.get("date")) < today]
+                  if isinstance(r, dict) and r.get("headline") and "資料不足" not in r["headline"] and str(r.get("date")) < today]
         if titles:
             parts.append("【最近幾封的標題（今天的標題要寫出和它們不同的變化,不可換個日期就能用）】\n" + _quoted(titles))
         return ("\n" + "\n\n".join(parts) + "\n" if parts else "") + data_watch.prompt_block(quotes)

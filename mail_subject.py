@@ -40,7 +40,7 @@ def first_clause(title: str) -> str:
 def event(headline: str, titles: list | None = None) -> str:
     """大標寫了發生什麼事就用大標;只講盤勢或操作時,改用第一則重點的標題。都不能用回空字串。"""
     def fits(text: str) -> bool:
-        return _SHORT <= width(text) <= _LONG and not ACTION.search(text)
+        return _SHORT <= width(text) <= _LONG and not ACTION.search(text) and "資料不足" not in text
     lead = first_clause(headline)
     rest = [t for t in map(first_clause, titles or []) if fits(t)]
     if fits(lead) and not (_TONE.match(lead) and rest):

@@ -120,7 +120,7 @@ def _section(name: str, b: list) -> list:
         i = next(i for i, x in enumerate(b) if x.name == "h3")
         j = next((i for i, x in enumerate(b) if x.name == "h4"), len(b))
         return row(b[:i], b[i:j]) + b[j:]
-    if name.startswith("今天的判斷"):
+    if name.startswith(("今天的判斷", "上次的判斷")):
         j = next((i for i, x in enumerate(b) if x.name == "h4"), len(b))
         t = next((i for i, x in enumerate(b) if i > j and x.name == "table"), len(b))
         return text(b[:j]) + (row(b[j:t], b[t:]) if t < len(b) else text(b[j:]))
@@ -196,7 +196,7 @@ def _slim(cell: Node) -> None:
 
 
 #: 放不下時先保留誰:每天一定看的在前。沒排到的段落維持今天的 680px 一欄
-FIRST = ("天氣", "先看這裡", "市場數字", "今天的判斷", "接下來的日子", "世界大事", "科技", "其他類股", "台灣", "台股關注", "預測市場", "體育", "在地", "醫學", "Podcast")
+FIRST = ("天氣", "先看這裡", "市場數字", "今天的判斷", "上次的判斷", "接下來的日子", "世界大事", "科技", "其他類股", "台灣", "台股關注", "預測市場", "體育", "在地", "醫學", "Podcast")
 
 
 def _said(cell: Node) -> Counter:

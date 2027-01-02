@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quality_alert  # noqa: E402
 
-_WHAT = {"payment": ("餘額不足", "到 DeepSeek 平台儲值"),
+_WHAT = {"payment": ("餘額不足", "到 DeepSeek 平台儲值(https://platform.deepseek.com/top_up)"),
          "auth": ("金鑰無效或沒有權限", "檢查或更換 DEEPSEEK_API_KEY")}
 
 

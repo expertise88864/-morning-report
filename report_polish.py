@@ -246,13 +246,13 @@ def written(raw: str) -> list:
 def load_previous(directory, today: dt.date, lookback_days: int = 4) -> dict:
     """前一封信寫過什麼:連結 + 分析段落(不含行情表與個股卡,那些數字每天都會再出現)。
     週日綜合信沒有分析段落:連結留著,再往前找到週六那封,不然週一會重寫週六寫過的新聞。"""
+    import headlines_only
     seen: dict = {}
     for back in range(1, lookback_days + 1):
         path = directory / f"{today - dt.timedelta(days=back)}.html.gz"
         if not path.exists():
             continue
-        raw = gzip.open(path, "rt", encoding="utf-8").read()
-        raw = _without_tables(raw)
+        raw = _without_tables(headlines_only.without(gzip.open(path, "rt", encoding="utf-8").read()))
         links = [htmllib.unescape(u) for u in re.findall(r'href="([^"]+)"', raw)]
         seen = {"links": seen.get("links", []) + links, "paragraphs": written(raw)}
         if seen["paragraphs"]:

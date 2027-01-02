@@ -176,7 +176,7 @@ import model_history_store as _mhs   # 每日股票池歷史:讀取、完整性�
 import official_quotes as _oq   # 個股行情的日期核對與歷史修復(2026-12-22)
 import tw_holidays   # 2026-10-26:國定假日事先跳過(證交所休市日表)
 import ahead, base_rates, deep_read, derm_papers, econ_dates, news_corrections, plain_terms, same_facts, us_earnings   # noqa: E401 - 接下來的日子、歷史對照、深度解讀(2026-12-25 閱讀樣張)
-import call_ledger as _judged, data_watch as _data_watch   # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
+import call_ledger as _judged, data_watch as _data_watch, headlines_only as _headlines_only  # noqa: E401 - 判斷隔天對答案、數據情境與結果(2026-12-27)
 import claim_ledger as _claims, guidance as _guide   # noqa: E401 - Podcast 主張紀錄、公司財測上次對這次(2026-12-31)
 import week_themes as _week_themes  # 星期日回顧的主題與事件日期(2026-12-27)
 from session_calendar import (  # A5-B4:交易日/預測日期工具已抽出。只 re-export 本體/測試引用者;
@@ -12804,8 +12804,8 @@ def _analysis_origin() -> str:
     return _ao.normalize((_RUN_MANIFEST.get("llm") or {}).get("analysis_origin"))
 
 
-def _fallback_analysis_text(news: list[dict], err: Exception) -> str:
-    """LLM 完全失敗時的備援文字。仍提供原始新聞清單與錯誤說明。
+def _fallback_analysis_text(news: list[dict], err: Exception, extra: dict | None = None) -> str:
+    """LLM 完全失敗時的備援文字:少了什麼、怎麼恢復,再依主題列新聞標題(`headlines_only`)。錯誤原文只進執行紀錄。
 
     第十四輪 P0-1:**出處在這裡標記,不在四個 return 各補一行。**
     `_call_llm_analysis_impl` 有四條路走到備援(prompt 組裝失敗、Gemini 截斷、
@@ -12813,51 +12813,8 @@ def _fallback_analysis_text(news: list[dict], err: Exception) -> str:
     而漏掉的症狀是帳本把一封沒有模型判斷的信記成某條路徑的成功。
     """
     _set_analysis_origin(_ao.EMERGENCY_FALLBACK)
-    top_news = "\n".join(
-        f"- [{n['source']}] {n['title']}"
-        for n in news[:20]
-    )
-    return f"""## LLM 服務暫時不可用
-
-今日早晨 LLM API 多次重試均失敗，已自動降級寄出基本版報告。錯誤訊息：
-`{type(err).__name__}: {_redact_secret_text(str(err))[:200]}`
-
-## 一、原始新聞清單（供你自行判讀）
-
-{top_news}
-
-## 二、提示
-
-請直接看上方「預測與檢討」「跨市場表現」兩個區塊做判斷。
-{_fallback_next_step(err)}
-"""
-
-
-#: 失敗原因 → **該做什麼**。2026-08-26 生產:DeepSeek 402 餘額不足,而信裡
-#: 寫的是「稍後手動重跑(暫時性故障多在數小時內恢復)」—— 那句話對這個原因
-#: 是**錯的**,重跑幾次都一樣,使用者照著做只是浪費一個早上。訊息要能分開
-#: **處置不同**的原因(這個 repo 的既定規約),而分類器
-#: (`llm_telemetry.refusal_reason`)本來就有,只是沒有人拿它寫這段字。
-_FALLBACK_NEXT_STEP = {
-    "payment": ("**這不是暫時性故障,重跑不會好。** LLM 供應商回「餘額不足」"
-                "(HTTP 402):" + chr(10) + ""
-                "- 到 DeepSeek 帳戶儲值,額度恢復後再手動重跑 workflow" + chr(10) + ""
-                "- 儲值前重跑只會再收到同一封降級信"),
-    "auth": ("**這不是暫時性故障,重跑不會好。** LLM 供應商回「認證失敗」"
-             "(HTTP 401/403):" + chr(10) + ""
-             "- 檢查 `DEEPSEEK_API_KEY` 是否過期或被撤銷(GitHub Secrets)" + chr(10) + ""
-             "- 金鑰換過之後再手動重跑 workflow"),
-}
-
-
-def _fallback_next_step(err: Exception) -> str:
-    """降級信的「接下來該做什麼」。分不出原因時給原本那段通用建議。"""
-    step = _FALLBACK_NEXT_STEP.get(_lt.refusal_reason(err))
-    if step:
-        return step
-    return ("若情況持續，可考慮：" + chr(10) + ""
-            "- 稍後手動重跑 workflow（供應商的暫時性故障多在數小時內恢復）" + chr(10) + ""
-            "- 檢查 DEEPSEEK_API_KEY / DEEPSEEK_BASE_URL 設定與服務狀態頁")
+    print(f"[llm] 備援文字,原因:{type(err).__name__}: {_redact_secret_text(str(err))[:300]}", file=sys.stderr)
+    return _headlines_only.text(news, _lt.refusal_reason(err), extra, _external_text)
 
 
 def _analysis_complete_enough(text: str) -> bool:
@@ -14859,7 +14816,7 @@ def _call_llm_analysis_impl(quotes: dict, fair: dict, predictions: dict,
                 print(f"[llm] Luna 被拒({_refused})—— 跳過 legacy"
                       "(同一個帳號,再打一次也是同樣結果)", file=sys.stderr)
                 _DEGRADED_STEPS.append(f"llm:provider_refused:{_refused}")
-                return _fallback_analysis_text(news, e)
+                return _fallback_analysis_text(news, e, quotes.get("EXTRA_NEWS"))
     # 第十四輪 P0-1:走到這裡就是 legacy 這一條。**分成兩種**:根本沒開特化
     # (legacy_primary),與特化試過才落回(legacy_fallback_after_luna_failure)。
     # 後者的寫信模型仍可能是 Luna,是最容易被讀成「Luna 成功」的那一種。
@@ -14878,9 +14835,9 @@ def _call_llm_analysis_impl(quotes: dict, fair: dict, predictions: dict,
     except Exception as e:
         # prompt 組裝崩了（例：歷史記憶欄位格式化錯誤）—— 仍寄信，但用備援文字
         print(f"[llm] prompt 組裝失敗，改用備援文字: {type(e).__name__}: {e}", file=sys.stderr)
-        return _fallback_analysis_text(news, e)   # 出處在該函式內標記
+        return _fallback_analysis_text(news, e, quotes.get("EXTRA_NEWS"))   # 出處在該函式內標記
     desk = _open_newsroom(prompt, quotes)      # 分工寫稿同時進行;沒開、失敗或驗收不過就用現行版
-    text, usable = _write_in_one_call(prompt, news)
+    text, usable = _write_in_one_call(prompt, news, quotes.get("EXTRA_NEWS"))
     return _pick_draft(desk, text, usable) if desk else text
 
 
@@ -14916,7 +14873,7 @@ def _pick_draft(desk, text: str, usable: bool) -> str:
     return chosen
 
 
-def _write_in_one_call(prompt: str, news: list[dict]) -> tuple[str, bool]:
+def _write_in_one_call(prompt: str, news: list[dict], extra: dict | None = None) -> tuple[str, bool]:
     """現行版:一次呼叫寫完整封信;回 (文字, 是不是模型寫成的)。"""
     try:   # 11-14:供應商以內容風險拒收時,拿掉可能觸發的新聞再送;之後的短版重試沿用實際送出的那份
         text, prompt = _content_risk.call(_call_llm_text, prompt, _DEGRADED_STEPS.append)
@@ -14949,7 +14906,7 @@ def _write_in_one_call(prompt: str, news: list[dict]) -> tuple[str, bool]:
         # 看得到原因。
         print(f"[llm] 主供應商失敗，使用備援文字: {_redact_secret_text(str(e))}",
               file=sys.stderr)
-        return _fallback_analysis_text(news, e), False
+        return _fallback_analysis_text(news, e, extra), False
 
 
 # 向後相容別名（test_with_mock.py 等舊程式仍可運作）
@@ -22115,8 +22072,9 @@ def render_html(quotes: dict, fair: dict, predictions: dict, analysis: str,
     # ===== 4. LLM 分析（Markdown → HTML 後加樣式;過長先在段落邊界截斷） =====
     # 七段照標籤寫時排成深度解讀與「先看這裡」的三件事;沒照格式寫就留在下面,照一般段落顯示。
     analysis_for_render, _top = deep_read.take(plain_terms.apply(analysis_for_render, quotes))
-    summary_text = _bb.headline(summary_text, _top[0]["title"] if _top else "")
-    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, summary_text, _said, dt.datetime.now(TPE)) | _guide.note(quotes) | same_facts.note(
+    _no_analysis = _headlines_only.is_it(analysis_for_render)      # 缺的是分析,不是資料(2027-01-02)
+    summary_text = _headlines_only.LEAD if _no_analysis else _bb.headline(summary_text, _top[0]["title"] if _top else "")
+    quotes["SAID"], quotes["TOP_TITLES"] = _judged.said(quotes, "" if _no_analysis else summary_text, _said, dt.datetime.now(TPE)) | _guide.note(quotes) | same_facts.note(
         quotes.get("TOLD_BEFORE"), analysis_for_render, *(row for t in _top for _, row in t["rows"])), [t["title"] for t in _top]
     _trusted = collected_urls(quotes)
     deep_html = _safe_block("深度解讀", lambda: _link_source_citations(_dim_source_citations(

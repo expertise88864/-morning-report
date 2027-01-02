@@ -172,7 +172,9 @@ def calls(items: list, history: str = "", before: str = "") -> str:
                  + deep_read.labelled([(name, text + ("。" if re.search(r"[\u4e00-\u9fff\w%）]$", text) else "")) for name, text in (
                      ("根據", why), ("反面證據", against), ("歷史對照", _inline(history) if i == 1 else ""), ("看錯的條件", wrong)) if text])
                  + _source_line([n for _, names in cut for n in names]) + "</div>")
-    return f"<h2>今天的判斷</h2>{before}{rows}" if rows or before else ""
+    if before and not rows:      # 沒有新判斷的日子,段名就是「上次的判斷」,不再重複小標
+        return "<h2>上次的判斷</h2>" + re.sub(r"<div\b[^>]*>上次的判斷</div>", "", before, count=1)
+    return f"<h2>今天的判斷</h2>{before}{rows}" if rows else ""
 
 
 _SCENE_SECTION = re.compile(r"(?ms)^#{1,3}\s*七之三、[^\n]*\n(.*?)(?=^#{1,3}\s|\Z)")
@@ -212,7 +214,7 @@ _ITEM = re.compile(r"<(p|li)\b[^>]*>(.*?)</\1>", re.S)
 _LEAD = re.compile(r"\s*<strong\b[^>]*>(.*?)</strong>\s*[：:，,。]?\s*", re.S)
 _ABOUT = re.compile(r"（((?:\d{4,6}[A-Z]?|[A-Z][A-Z.]{0,5}))，([^（）<>]{4,}(?:（[^（）<>]*）[^（）<>]*)*)）")
 _GRADE = re.compile(r"(?:<strong\b[^>]*>\s*)?\[([A-D] ?級[^<\]]*)\]\s*(?:</strong>|\*\*)?")   # 粗體沒配對時也收得起來
-_SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；　]{1,16}|\s)+)$")
+_SOURCES = re.compile(r"　((?:<a\b[^>]*>[^<]*</a>|[^<。，：；])+)$")   # 一次一個字:「1～16 個字」再重複會比對到停不下來(2027-01-02)
 _TOKEN = re.compile(r"</?[a-zA-Z][^>]*>|[^<]+|<")   # 單獨的「<」(VIX < 15)是文字,不可丟掉
 #: 手機一行約 20 個中文字;一段最多約 5 行(國際財經電子報多為 2～6 行)。單句超過 _LONG 才在分號處斷。
 _PARA_MAX, _PARA_MIN, _LONG = 96, 24, 130
@@ -359,7 +361,7 @@ def reading(html: str) -> str:
            f"font-size:17px;line-height:1.7;color:{INK};")
 
     def swap(match: re.Match) -> str:
-        if _visible(match[2]) < 60:         # 短句(清單、說明)照原樣
+        if _visible(match[2]) < 60 or match[2].startswith("<a "):      # 短句與整行連結的標題照原樣
             return match[0].replace("font-size:14px", "font-size:17px")
         kind = "li" if match[1] == "li" else "div"
         plain = "list-style:none;" if kind == "li" else ""

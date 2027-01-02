@@ -283,7 +283,7 @@ def test_a_refused_request_is_not_recorded_as_billable(luna_on, monkeypatch):
     mr._RUN_MANIFEST.pop("llm", None)
     out = mr._call_llm_analysis_impl(*_ARGS)
     assert not _legacy_called, "402 之後又用同一個帳號打了一次 legacy"
-    assert "原始新聞清單" in out and "重跑不會好" in out, out[:200]
+    assert "新聞標題：" in out and "重跑不會好" in out, out[:200]
 
     attempts = [a for a in ((mr._RUN_MANIFEST.get("llm") or {}).get("attempts") or [])
                 if a.get("role") == "primary"]

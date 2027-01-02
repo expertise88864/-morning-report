@@ -206,7 +206,7 @@ def test_an_account_refusal_does_not_trigger_a_second_same_account_call(
         {"QQQ": {"close": 1.0}}, {}, {},
         [{"source": "CNBC", "title": "Oil drops more than 3%"}], [], {})
     # 緊急備援,而且提示是「儲值」不是「稍後重跑」
-    assert "原始新聞清單" in out and "重跑不會好" in out, out[:300]
+    assert "新聞標題：" in out and "重跑不會好" in out, out[:300]
     assert "Oil drops more than 3%" in out
     # **只打一次**:不重試、不換模型、不落 legacy 再打一次
     assert len(posts) == 1, posts

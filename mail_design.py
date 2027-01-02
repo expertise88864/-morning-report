@@ -265,6 +265,21 @@ def _links(rows: list, media: bool = True) -> list:
     return out
 
 
+def _titles(blocks: list) -> list:
+    """只有標題的日子(`headlines_only`):標題一行、媒體小字一行,和在地快訊同一種排法。"""
+    out: list = []
+    for block in blocks:
+        for item in block.tags() if block.name == "ul" else []:
+            links, said = item.all("a"), "".join(k if isinstance(k, str) else k.text() for k in item.kids if isinstance(k, str) or k.name != "a").strip()
+            title = links[0].kids if links else []
+            small = [Node("br"), Node("small", f"font-size:13px;color:{SUB}", _underlined(said))] if links and said else []
+            out.append(Node("div", f"padding:6px 0;border-bottom:1px solid {LINE}",
+                            [Node("a", f"color:{INK};text-decoration:none" if small else f"color:{INK}", [*title, *small], href=links[0].attrs["href"])] if links else item.kids))
+        if block.name != "ul":
+            out.append(block)
+    return _close(out)
+
+
 def _tag(kids: list) -> Node:
     return _h4(kids, NAVY, "18px 0 0")
 
@@ -601,7 +616,7 @@ def _section(name: str, blocks: list, date: str, later: list) -> list:
         return _market(blocks)
     if name.startswith("接下來的日子"):
         return [_table(b, today=date) if b.name == "table" else _note(b.kids, "margin:0 0 6px") if _px(b) == "13px" else b for b in blocks]
-    for start, build in (("預測市場", _polymarket), ("台股關注", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
+    for start, build in (("新聞標題", _titles), ("預測市場", _polymarket), ("台股關注", _ranking), ("Podcast", _podcast), ("體育", _sports), ("在地", _local), ("醫學", lambda b: _local(b, media=False))):
         if name.startswith(start):
             return build(blocks)
     return _news(name, blocks)

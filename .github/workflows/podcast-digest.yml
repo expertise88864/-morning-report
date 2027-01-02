@@ -103,3 +103,17 @@ jobs:
           PODCAST_REFUSED: ${{ steps.digest.outputs.refused }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python tools/podcast_alert.py
+
+      # 還沒用完就先提醒(2027-01-02:夜間三班沒有新集數、沒有呼叫 DeepSeek,餘額用完到晨報寄出才知道)。
+      # 只查帳戶餘額,不呼叫模型、不收費;查不到只印警告,不讓這一班變紅。
+      - name: DeepSeek 餘額預警
+        if: ${{ always() && steps.digest.outputs.refused == '' }}
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT: ${{ secrets.RECIPIENT }}
+          QUALITY_RECIPIENT: ${{ secrets.QUALITY_RECIPIENT || vars.QUALITY_RECIPIENT }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python tools/balance_alert.py

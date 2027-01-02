@@ -295,7 +295,7 @@ def carried(result: dict, today_calls: list) -> list:
 def corrections(quotes: dict, today: str) -> list[dict]:
     """前一封信寫錯的費半、台積電 ADR 單日漲跌。要連續兩個交易日的收盤都在,而且和本報存過的收盤不衝突才說。"""
     import bar_gaps
-    history, out = quotes.get("HISTORY") or [], []
+    history, out = with_replaced(quotes.get("HISTORY")), []
     last = previous(history, today)
     said_on = _date(last.get("date"))
     if not said_on:

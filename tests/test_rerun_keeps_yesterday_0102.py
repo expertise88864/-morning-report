@@ -11,6 +11,8 @@ import morning_report as mr
 import call_ledger as cl
 import news_corrections
 import period_card
+import plain_terms
+import second_source
 from session_calendar import replaced_letters, with_replaced
 
 OLD = {"on": "2026-12-31", "t": "今早開低", "m": "TAIEX", "op": "above", "lv": 39750.0, "due": "2026-12-31"}
@@ -82,6 +84,21 @@ def test_the_weekly_card_and_corrections_see_the_replaced_letter(monkeypatch, tm
     assert len(news_corrections.load("2027-01-02", tmp_path, history, log)) == 1
     history[-1]["replaced"][0]["corrected"] = ["2026-12-30:甲"]
     assert news_corrections.load("2027-01-02", tmp_path, history, log) == []
+
+
+def test_terms_and_closes_of_the_replaced_letter_are_read(monkeypatch, tmp_path):
+    """台股放假、美股有開盤的日子(228 前後):被取代的信存過前一個美股交易日的收盤(外審 PR #166)。"""
+    history = _save(monkeypatch, tmp_path,
+                    _letter("2027-02-26", "2027-03-01", terms=["HBM"], us_closes={"SOX": ["2027-02-25", 9000.0]}),
+                    _letter("2027-02-27", "2027-03-01", sox_pct=1.0, us_closes={"SOX": ["2027-02-26", 9450.0]}))
+    assert plain_terms.recent(history, "2027-02-27") == {"HBM"}
+    live = {"MACRO": {"SOX": {"close": 9450.0, "prev_close": 9356.4, "change_pct": 1.0, "session": "2027-02-26"}}}
+    assert second_source.recall(live, history) == ["SOX"] and live["MACRO"]["SOX"]["change_pct"] == 5.0
+    # 現在抓到的 2/25 收盤和當時存的不同:不能拿它說前一封寫錯
+    rows = {"MARKET_HISTORY": {"SOX": [["2027-02-25", 9130.0], ["2027-02-26", 9450.0]]}}
+    assert cl.corrections({"HISTORY": history, **rows}, "2027-03-01") == []
+    del history[-1]["replaced"]
+    assert [f["real"] for f in cl.corrections({"HISTORY": history, **rows}, "2027-03-01")] == [3.5]
 
 
 def test_the_prompt_lists_yesterdays_headline(monkeypatch, tmp_path):

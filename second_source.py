@@ -14,6 +14,8 @@ import concurrent.futures as cf
 import datetime as dt
 import re
 
+from session_calendar import with_replaced
+
 #: 我們的代號 → CNBC 代號;費半與 VIX 在總經資料裡,其餘是美股報價。
 SYMBOLS = {"QQQ": "QQQ", "SPY": "SPY", "TSM": "TSM", "SOX": ".SOX", "VIX": ".VIX"}
 MACRO = {"SOX", "VIX"}
@@ -136,7 +138,7 @@ def recall(quotes: dict, history: list | None) -> list:
             shut = {d.date() for d in bar_gaps._NYSE.holidays(last - dt.timedelta(days=10), last)}
             days = [d.date() for d in bdate_range(last - dt.timedelta(days=10), last - dt.timedelta(days=1))]
             before = [d for d in days if d not in shut][-1].isoformat()
-            known = [c[1] for c in ((r.get("us_closes") or {}).get(key) for r in history or [])
+            known = [c[1] for c in ((r.get("us_closes") or {}).get(key) for r in with_replaced(history))
                      if isinstance(c, list) and len(c) == 2 and c[0] == before and c[1]]
             if not known or (key not in MACRO and row.get("prev_close") and abs(known[-1] / row["prev_close"] - 1) > 0.2):
                 continue        # 個股與 ETF 差兩成以上是分割或減資,不是漏一天

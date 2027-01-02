@@ -8,6 +8,8 @@ from __future__ import annotations
 import datetime as dt
 import re
 
+from session_calendar import with_replaced
+
 TERMS = {
     "HBM": "疊在 AI 晶片旁的高速記憶體", "DRAM": "電腦與伺服器的主記憶體", "NAND": "存檔用的快閃記憶體",
     "SCFI": "上海出口貨櫃運價指數", "TEU": "20 呎貨櫃", "FEU": "40 呎貨櫃", "ASIC": "替單一客戶設計的晶片",
@@ -34,7 +36,7 @@ def recent(history: list | None, today: str) -> set:
         since = (dt.date.fromisoformat(today) - dt.timedelta(days=QUIET_DAYS)).isoformat()
     except (TypeError, ValueError):
         return set()
-    return {t for r in history or [] if isinstance(r, dict) and since <= str(r.get("date") or "") < today
+    return {t for r in with_replaced(history) if since <= str(r.get("date") or "") < today
             for t in r.get("terms") or [] if isinstance(t, str)}
 
 

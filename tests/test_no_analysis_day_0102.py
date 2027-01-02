@@ -92,6 +92,22 @@ def test_titles_are_links_with_the_publisher_below(capsys):
     assert "葉門胡塞組織在紅海南部布雷<br>" in shown and "中央社</u>" in shown and "•" not in shown and "<li" not in shown
 
 
+def test_resolved_and_late_headlines_stay_clickable():
+    """外審 PR #165:還原過的網址不在來源索引裡,索引也只收前 600 則,最重要的標題反而不能點。"""
+    from render_utils import build_news_link_index
+    from source_link_policy import collected_urls
+    filler = [_n(f"填充新聞第{i}則") for i in range(620)]
+    resolved = {**_n("聯準會宣布緊急升息一碼", importance="critical"), "link": "https://news.google.com/rss/articles/CBMi" + "a" * 60, "resolved_url": "https://news.example/fed"}
+    late = _n("美國國會通過晶片出口管制法案", importance="critical")
+    news = [resolved, *filler, late]
+    text = ho.text(news, "payment", {}, CLEAN)
+    quotes = {"NEWS_LINK_INDEX": build_news_link_index(news), "CITED_URLS": ho.links(text)}
+    page = bb.reading(_dim_source_citations(_style_analysis_html(_md_to_html(text, trusted_urls=collected_urls(quotes)))))
+    assert 'href="https://news.example/fed"' in page and f'href="{late["link"]}"' in page
+    wired = Path(mr.__file__).read_text(encoding="utf-8")
+    assert 'quotes["CITED_URLS"] = _headlines_only.links(analysis)' in wired
+
+
 def test_headlines_listed_today_are_still_news_tomorrow(tmp_path):
     """只列過標題不算寫過:不然儲值後第一封會把前一天的大新聞整批略過。"""
     page = _page(ho.text(NEWS, "payment", EXTRA, CLEAN)) + '<h2>台股關注名單</h2><a href="https://example.com/kept">x</a>'

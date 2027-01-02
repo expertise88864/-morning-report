@@ -25034,6 +25034,8 @@ def _phase_render(ctx) -> Optional[int]:
     # 從已抓好的 news 建好塞進 quotes;失敗只代表沒有連結,不得影響寄信。
     try:
         quotes["NEWS_LINK_INDEX"] = build_news_link_index(news)
+        if _analysis_origin() == _ao.EMERGENCY_FALLBACK:      # 標題是程式從抓到的新聞列的,還原過的網址與 600 則以後的不在索引裡
+            quotes["CITED_URLS"] = _headlines_only.links(analysis)
     except Exception as e:      # noqa: BLE001 — 晨報不可斷
         print(f"[render] 來源連結索引建置失敗(改無連結): {e}", file=sys.stderr)
         quotes["NEWS_LINK_INDEX"] = []

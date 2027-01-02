@@ -111,6 +111,11 @@ def is_it(analysis: str) -> bool:
     return f"## {TITLE}" in str(analysis or "")
 
 
+def links(analysis: str) -> list:
+    """`text` 列出的網址,給 `source_link_policy` 當可信來源;只在確定是備援文字時呼叫。"""
+    return re.findall(r"(?m)^- \[[^\[\]\n]+\]\((https?://[^ ()<>\n]+)\)", str(analysis or ""))
+
+
 def without(raw: str) -> str:
     """存檔信拿掉標題清單:只列過標題不算寫過,隔天要能好好寫(不然整批連結會被當成昨天寫過而略過)。"""
     return re.sub(rf"<h2\b[^>]*>\s*{_LIST}.*?(?=<h2\b|\Z)", "", raw, flags=re.S)

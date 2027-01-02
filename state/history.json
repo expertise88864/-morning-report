@@ -110735,8 +110735,8 @@
     "date": "2027-01-02",
     "stance_label": "資料不足",
     "stance_score": -1,
-    "stance_label_llm": null,
-    "stance_score_llm": null,
+    "stance_label_llm": "資料不足",
+    "stance_score_llm": -1,
     "stance_score_py": -1,
     "stance_label_py": "資料不足",
     "stance_components_py": {
@@ -110756,7 +110756,7 @@
     "stance_missing_py": [
       "taifex_foreign_oi"
     ],
-    "generated_at": "2027-01-02T06:06:25.777880+08:00",
+    "generated_at": "2027-01-02T10:25:04.323661+08:00",
     "target_session_date": "2027-01-04",
     "weekday": "Sat",
     "qqq_pct": -1.06,
@@ -110786,17 +110786,8 @@
         17.69
       ]
     },
-    "headline": "目前資料不足，暫不提供方向性結論；請留意後續資料更新",
+    "headline": "川普下令空襲伊朗、油價溢價回歸：週一台股半導體先承壓，現貨廣度還缺確認",
     "calls": [
-      {
-        "on": "2026-12-29",
-        "t": "現貨籌碼未確認反彈，1 月看半導體止穩",
-        "m": "2330",
-        "op": "below",
-        "lv": 2105.0,
-        "due": "2027-01-04",
-        "px": 2120.0
-      },
       {
         "on": "2026-12-30",
         "t": "電子資金集中，擴散不足則上檔有限",
@@ -110807,7 +110798,16 @@
         "px": 2140.0
       },
       {
-        "on": "2027-01-01",
+        "on": "2026-12-31",
+        "t": "指數漲幅幾乎只靠 2330，擴散不足，上檔有限",
+        "m": "2330",
+        "op": "above",
+        "lv": 2210.0,
+        "due": "2027-01-04",
+        "px": 2175.0
+      },
+      {
+        "on": "2027-01-02",
         "t": "週一開盤承壓，2330 參考 2,142 元",
         "m": "TAIEX",
         "op": "above",
@@ -110816,11 +110816,11 @@
         "px": 38835.27
       },
       {
-        "on": "2027-01-01",
-        "t": "單日外資轉賣 215 億元，中期還沒轉空",
+        "on": "2027-01-02",
+        "t": "外資單日轉賣，中期還沒轉空",
         "m": "2330",
-        "op": "above",
-        "lv": 2185.0,
+        "op": "below",
+        "lv": 2135.0,
         "due": "2027-01-04",
         "px": 2150.0
       }
@@ -110838,7 +110838,10 @@
         "bp": 20.2
       }
     ],
-    "terms": [],
+    "terms": [
+      "NAND",
+      "HBM"
+    ],
     "corrected": [],
     "guidance": {
       "due": {
@@ -110846,6 +110849,49 @@
       },
       "new": []
     },
+    "repeats": [
+      {
+        "text": "1/1 本報寫的先進製程漲價，現在多了需求面的數字。台積電傳出今年第 1 季先進製程價格將調漲 5% 至 10%，台經院產經資料庫總監劉佩真分析，2 奈米至 5 奈米產能供不應求、",
+        "day": "2026-12-31",
+        "old": "摩根士丹利維持台積電（2330，全球晶圓代工龍頭）「優於大盤」評等與目標價 3,088 元，並把先進製程漲價 5% 至 10% 納入獲利預估。",
+        "same": [
+          "10%",
+          "5%"
+        ],
+        "new": [
+          "1/1",
+          "5奈米",
+          "90%"
+        ]
+      },
+      {
+        "text": "台積電 1 月 14 日法說會將公布第 4 季毛利率與 2027 年展望，公司第 4 季毛利率財測是 65% 至 67%。漲價與否看毛利率指引，若低於這個區間或指引下修，今天的判斷",
+        "day": "2026-12-26",
+        "old": "1 月 14 日法說會前，公司第四季財測為營收 523 至 543 億美元、毛利率 65% 至 67%，法人估單季 EPS 首度挑戰 30 元。這是法說前的市場預估，不是新指引。",
+        "same": [
+          "65%",
+          "67%"
+        ],
+        "new": [
+          "2027",
+          "公布",
+          "推翻"
+        ]
+      },
+      {
+        "text": "通用型記憶體報價轉跌，會直接砍台股記憶體模組與零售商的營收與毛利預期。TrendForce 把 2027 年第一季 PC DRAM 合約價季增預測從 3% 至 8% 下修到 0% ",
+        "day": "2027-01-01",
+        "old": "TrendForce估首季NAND（存檔用的快閃記憶體）合約季跌3%至8%、傳統DRAM季漲3%至8%，手機DRAM傳漲30%。",
+        "same": [
+          "3%",
+          "8%"
+        ],
+        "new": [
+          "0%",
+          "2027"
+        ]
+      }
+    ],
     "usdtwd": 33.0668,
     "usdtwd_stale": false,
     "fair_00662": 23.2,
@@ -110881,11 +110927,11 @@
     ],
     "taifex_foreign_oi": null,
     "critical_news": [
-      "Will the Iran war end in 2027? Why experts see a prolonged standoff",
-      "China rehearsed keeping U.S. forces out of a Taiwan conflict, Pentagon says",
+      "美以再度聯手攻擊　伊朗軍方警告將面臨嚴重後果",
+      "英相柏南籲川普勿重啟伊朗戰爭　敦促考慮所有替代方案",
+      "川普控伊朗策劃暗殺美官員　民主黨將推立法終結戰爭",
       "台股狂震後的2027 投資多元配置不只看台灣",
-      "台股2026全年大漲近萬點、龔明鑫估今年GDP保6衝7、景氣燈號連12紅 本周大事回顧",
-      "萬元紅包搶先領！第一批458萬人1/26先入帳 莊翠雲曝5大領取管道時程"
+      "台股2026全年大漲近萬點、龔明鑫估今年GDP保6衝7、景氣燈號連12紅 本周大事回顧"
     ],
     "earnings_proximity": "normal",
     "ex_div_today": {},
@@ -110921,10 +110967,10 @@
             "horizon_days": 1,
             "expected_price": 963.75,
             "expected_return_pct": 0.5,
-            "lower": 952.84,
-            "upper": 975.36,
-            "interval_pct": 1.17,
-            "conformal_adj_pct": -1.61,
+            "lower": 952.55,
+            "upper": 975.65,
+            "interval_pct": 1.2,
+            "conformal_adj_pct": -1.58,
             "beat_market_probability": 0.483,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -110943,10 +110989,10 @@
             "horizon_days": 1,
             "expected_price": 961.57,
             "expected_return_pct": 0.27,
-            "lower": 904.73,
-            "upper": 1008.01,
-            "interval_pct": 5.38,
-            "conformal_adj_pct": 1.13,
+            "lower": 907.78,
+            "upper": 1004.96,
+            "interval_pct": 5.07,
+            "conformal_adj_pct": 0.81,
             "beat_market_probability": 0.483,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -110965,10 +111011,10 @@
             "horizon_days": 3,
             "expected_price": 957.51,
             "expected_return_pct": -0.16,
-            "lower": 881.41,
-            "upper": 1025.22,
-            "interval_pct": 7.5,
-            "conformal_adj_pct": 2.22,
+            "lower": 883.48,
+            "upper": 1023.15,
+            "interval_pct": 7.28,
+            "conformal_adj_pct": 2.0,
             "beat_market_probability": 0.495,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -110987,10 +111033,10 @@
             "horizon_days": 5,
             "expected_price": 977.77,
             "expected_return_pct": 1.96,
-            "lower": 846.89,
-            "upper": 1054.76,
-            "interval_pct": 10.84,
-            "conformal_adj_pct": 4.83,
+            "lower": 848.31,
+            "upper": 1053.34,
+            "interval_pct": 10.69,
+            "conformal_adj_pct": 4.68,
             "beat_market_probability": 0.471,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111037,10 +111083,10 @@
             "horizon_days": 1,
             "expected_price": 500.73,
             "expected_return_pct": 0.25,
-            "lower": 494.52,
-            "upper": 509.2,
-            "interval_pct": 1.47,
-            "conformal_adj_pct": -1.61,
+            "lower": 494.37,
+            "upper": 509.34,
+            "interval_pct": 1.5,
+            "conformal_adj_pct": -1.58,
             "beat_market_probability": 0.481,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111059,10 +111105,10 @@
             "horizon_days": 1,
             "expected_price": 499.8,
             "expected_return_pct": 0.06,
-            "lower": 472.34,
-            "upper": 527.92,
-            "interval_pct": 5.56,
-            "conformal_adj_pct": 1.13,
+            "lower": 473.93,
+            "upper": 526.34,
+            "interval_pct": 5.25,
+            "conformal_adj_pct": 0.81,
             "beat_market_probability": 0.481,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111081,10 +111127,10 @@
             "horizon_days": 3,
             "expected_price": 499.33,
             "expected_return_pct": -0.04,
-            "lower": 462.4,
-            "upper": 541.62,
-            "interval_pct": 7.93,
-            "conformal_adj_pct": 2.22,
+            "lower": 463.48,
+            "upper": 540.54,
+            "interval_pct": 7.71,
+            "conformal_adj_pct": 2.0,
             "beat_market_probability": 0.501,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111103,10 +111149,10 @@
             "horizon_days": 5,
             "expected_price": 509.38,
             "expected_return_pct": 1.98,
-            "lower": 444.52,
-            "upper": 557.36,
-            "interval_pct": 11.3,
-            "conformal_adj_pct": 4.83,
+            "lower": 445.26,
+            "upper": 556.62,
+            "interval_pct": 11.15,
+            "conformal_adj_pct": 4.68,
             "beat_market_probability": 0.489,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111126,12 +111172,12 @@
         "code": "2345",
         "name": "智邦",
         "score": 53,
-        "attention_score": 37.31,
-        "ranking_score": 37.31,
+        "attention_score": 37.4,
+        "ranking_score": 37.4,
         "ranking_components": {
           "structure": 37.1,
-          "news_event": -0.01,
-          "industry_neutral": 5.23,
+          "news_event": 0.07,
+          "industry_neutral": 5.24,
           "beat_market": 0.0,
           "expected_return": 0.0,
           "quality_penalty": 0.0,
@@ -111142,7 +111188,7 @@
           "overheat_penalty": -1.68
         },
         "attention_rank": 3,
-        "news_catalyst_score": -0.04,
+        "news_catalyst_score": 0.55,
         "close": 1875.0,
         "price_forecast": {
           "method": "收縮動能 + 結構分數 + 已驗證新聞催化 + 歷史偏誤",
@@ -111151,12 +111197,12 @@
           "1d_open": {
             "label": "隔日開盤",
             "horizon_days": 1,
-            "expected_price": 1898.3,
-            "expected_return_pct": 1.24,
-            "lower": 1845.35,
-            "upper": 1940.43,
-            "interval_pct": 2.54,
-            "conformal_adj_pct": -1.61,
+            "expected_price": 1898.75,
+            "expected_return_pct": 1.27,
+            "lower": 1844.79,
+            "upper": 1940.99,
+            "interval_pct": 2.57,
+            "conformal_adj_pct": -1.58,
             "beat_market_probability": 0.488,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111173,12 +111219,12 @@
           "1d_close": {
             "label": "隔日收盤",
             "horizon_days": 1,
-            "expected_price": 1893.31,
-            "expected_return_pct": 0.98,
-            "lower": 1743.19,
-            "upper": 2003.5,
-            "interval_pct": 6.94,
-            "conformal_adj_pct": 1.13,
+            "expected_price": 1893.76,
+            "expected_return_pct": 1.0,
+            "lower": 1749.16,
+            "upper": 1997.54,
+            "interval_pct": 6.62,
+            "conformal_adj_pct": 0.81,
             "beat_market_probability": 0.488,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111195,12 +111241,12 @@
           "3d": {
             "label": "3日收盤",
             "horizon_days": 3,
-            "expected_price": 1903.11,
-            "expected_return_pct": 1.5,
-            "lower": 1694.47,
-            "upper": 2036.36,
-            "interval_pct": 9.12,
-            "conformal_adj_pct": 2.22,
+            "expected_price": 1903.89,
+            "expected_return_pct": 1.54,
+            "lower": 1698.52,
+            "upper": 2032.31,
+            "interval_pct": 8.9,
+            "conformal_adj_pct": 2.0,
             "beat_market_probability": 0.499,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111217,12 +111263,12 @@
           "5d": {
             "label": "5日收盤",
             "horizon_days": 5,
-            "expected_price": 1933.84,
-            "expected_return_pct": 3.14,
-            "lower": 1622.82,
-            "upper": 2086.26,
-            "interval_pct": 12.36,
-            "conformal_adj_pct": 4.83,
+            "expected_price": 1934.84,
+            "expected_return_pct": 3.19,
+            "lower": 1625.6,
+            "upper": 2083.49,
+            "interval_pct": 12.21,
+            "conformal_adj_pct": 4.68,
             "beat_market_probability": 0.474,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111269,10 +111315,10 @@
             "horizon_days": 1,
             "expected_price": 963.0,
             "expected_return_pct": 0.52,
-            "lower": 945.0,
-            "upper": 982.8,
-            "interval_pct": 1.97,
-            "conformal_adj_pct": -1.61,
+            "lower": 944.72,
+            "upper": 983.09,
+            "interval_pct": 2.0,
+            "conformal_adj_pct": -1.58,
             "beat_market_probability": 0.483,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111291,10 +111337,10 @@
             "horizon_days": 1,
             "expected_price": 960.8,
             "expected_return_pct": 0.29,
-            "lower": 901.63,
-            "upper": 1016.47,
-            "interval_pct": 5.99,
-            "conformal_adj_pct": 1.13,
+            "lower": 904.68,
+            "upper": 1013.42,
+            "interval_pct": 5.68,
+            "conformal_adj_pct": 0.81,
             "beat_market_probability": 0.483,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111313,10 +111359,10 @@
             "horizon_days": 3,
             "expected_price": 961.57,
             "expected_return_pct": 0.37,
-            "lower": 880.34,
-            "upper": 1041.4,
-            "interval_pct": 8.41,
-            "conformal_adj_pct": 2.22,
+            "lower": 882.41,
+            "upper": 1039.33,
+            "interval_pct": 8.19,
+            "conformal_adj_pct": 2.0,
             "beat_market_probability": 0.493,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111335,10 +111381,10 @@
             "horizon_days": 5,
             "expected_price": 975.92,
             "expected_return_pct": 1.87,
-            "lower": 846.45,
-            "upper": 1068.44,
-            "interval_pct": 11.59,
-            "conformal_adj_pct": 4.83,
+            "lower": 847.86,
+            "upper": 1067.02,
+            "interval_pct": 11.44,
+            "conformal_adj_pct": 4.68,
             "beat_market_probability": 0.48,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111385,10 +111431,10 @@
             "horizon_days": 1,
             "expected_price": 2399.18,
             "expected_return_pct": 0.59,
-            "lower": 2346.26,
-            "upper": 2453.6,
-            "interval_pct": 2.25,
-            "conformal_adj_pct": -1.61,
+            "lower": 2345.55,
+            "upper": 2454.31,
+            "interval_pct": 2.28,
+            "conformal_adj_pct": -1.58,
             "beat_market_probability": 0.48,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111407,10 +111453,10 @@
             "horizon_days": 1,
             "expected_price": 2391.68,
             "expected_return_pct": 0.28,
-            "lower": 2233.93,
-            "upper": 2533.11,
-            "interval_pct": 6.27,
-            "conformal_adj_pct": 1.13,
+            "lower": 2241.52,
+            "upper": 2525.52,
+            "interval_pct": 5.95,
+            "conformal_adj_pct": 0.81,
             "beat_market_probability": 0.48,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111429,10 +111475,10 @@
             "horizon_days": 3,
             "expected_price": 2394.96,
             "expected_return_pct": 0.42,
-            "lower": 2179.18,
-            "upper": 2591.44,
-            "interval_pct": 8.64,
-            "conformal_adj_pct": 2.22,
+            "lower": 2184.33,
+            "upper": 2586.29,
+            "interval_pct": 8.43,
+            "conformal_adj_pct": 2.0,
             "beat_market_probability": 0.491,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {
@@ -111451,10 +111497,10 @@
             "horizon_days": 5,
             "expected_price": 2433.1,
             "expected_return_pct": 2.02,
-            "lower": 2096.95,
-            "upper": 2659.17,
-            "interval_pct": 11.79,
-            "conformal_adj_pct": 4.83,
+            "lower": 2100.48,
+            "upper": 2655.64,
+            "interval_pct": 11.64,
+            "conformal_adj_pct": 4.68,
             "beat_market_probability": 0.477,
             "model_method": "time-decayed ridge + regime blend + Platt + quantile",
             "quality": {

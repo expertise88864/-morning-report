@@ -327,36 +327,60 @@
    "created": "2027-01-04",
    "last_reviewed": "",
    "deadline": "2027-02-01"
+  },
+  {
+   "trigger": "WTI 原油站上 85 美元（12/31 收 80.87）才算戰爭溢價擴大，週一半導體賣壓會續增(觀察期:5 天內)",
+   "trigger_full": "WTI 原油站上 85 美元（12/31 收 80.87）才算戰爭溢價擴大，週一半導體賣壓會續增(觀察期:5 天內)",
+   "trigger_key": "t9ea21f241aeac141",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w245",
+   "status": "open",
+   "created": "2027-01-04",
+   "last_reviewed": "",
+   "deadline": "2027-01-09"
+  },
+  {
+   "trigger": "北京在 1/4 前是否宣布減少台海軍演；歐盟已點名中國在台灣以東活動，未見緩和(觀察期:5 天內)",
+   "trigger_full": "北京在 1/4 前是否宣布減少台海軍演；歐盟已點名中國在台灣以東活動，未見緩和(觀察期:5 天內)",
+   "trigger_key": "t8e0cbb92e75676e1",
+   "why": "",
+   "horizon": "1-5d",
+   "watch_id": "w246",
+   "status": "open",
+   "created": "2027-01-04",
+   "last_reviewed": "",
+   "deadline": "2027-01-09"
+  },
+  {
+   "trigger": "台積電 1/14 法說會的先進製程漲價與毛利率指引，決定 AI 需求這個反證能否落地(觀察期:4 週內)",
+   "trigger_full": "台積電 1/14 法說會的先進製程漲價與毛利率指引，決定 AI 需求這個反證能否落地(觀察期:4 週內)",
+   "trigger_key": "te148f45b8dea55d1",
+   "why": "",
+   "horizon": "1-4w",
+   "watch_id": "w247",
+   "status": "open",
+   "created": "2027-01-04",
+   "last_reviewed": "",
+   "deadline": "2027-02-01"
   }
  ],
- "watch_seq": 244,
+ "watch_seq": 247,
  "legacy_report": {
   "date": "2027-01-04",
   "analysis_origin": "legacy_primary",
   "status": "unvalidated_model_opinion",
   "items": [
    {
-    "statement": "**晶片管制法生效，中國設備維修受限**：美國現代化出口管制法 1 月 1 日上路，鎖定出口中國的先進晶片設備及其維修、轉售；路透檢視 50 多份中企紀錄，中芯一台浸潤式微影機重置成本 8.21 億元人民幣，比原始成本高近 60%。這對 2330 先進製程不是直接轉單利多，而是中國擴產放慢、競爭壓力減輕；轉單要看中國客戶是否實際改投台積電。接下來看：1 月 1 日新法上路後，中芯等中國晶圓廠的設備維護是否出現中斷公告。[A級・信心:中]　[中央社](https://www.cna.com.tw/news/aopl/202612310225.aspx)",
+    "statement": "**大摩估 2027 年 AI 晶片融資規模年增 135%**：摩根士丹利預測 2027 年全球 AI 晶片融資達 3,500 億美元，比前一年 1,490 億美元增 135%；高盛估 3,200 億美元，已超過資料中心建設融資的 2,250 億美元。以 GPU 為抵押的融資變多，等於雲端業者買晶片的資金來源擴張，對台積電（2330，全球最大晶圓代工廠）先進製程訂單是遠處的支撐。反面是租金若下滑、抵押品估值下修，價格波動會被放大。 [B 級・信心:低-中]　[鉅亨網](https://news.cnyes.com/news/id/6711315)",
     "source_urls": [
-     "https://www.cna.com.tw/news/aopl/202612310225.aspx"
+     "https://news.cnyes.com/news/id/6711315"
     ]
    },
    {
-    "statement": "**日月光上修先進封裝目標，明年拚翻倍**：日月光（3711，封測龍頭）把今年 LEAP（先進封裝與測試）營收目標由 37 億美元上修至逾 40 億美元，財務長說產能仍不夠，明年可再翻倍；全製程 CoWoS 今年 3 億美元、明年看逾 10 億美元。台積電正擴大與安可及矽品合作，以增加先進封裝產能。接下來看：日月光下一季法說揭露的 LEAP 實際營收與 CPO 量產進度。[A級・信心:中高]　[鉅亨台股](https://news.cnyes.com/news/id/6710386)",
+    "statement": "**歐盟 CRA 年底全面上路，網通廠提早驗證**：歐盟網路韌性法案（CRA）將於 2027 年 12 月 11 日全面實施，路由器、交換器與防火牆都納管，製造商原則上須提供至少 5 年資安支援。友訊（2332，網通品牌廠）2027 年將啟動銷歐產品的第三方驗證，東擎（7710，工業電腦廠）已取得合規驗證，啟碁（6285，網通廠）則已推出支援後量子密碼的企業級基地台。驗證時程成為進歐盟市場的新成本。 [A 級・信心:中]　[鉅亨網](https://news.cnyes.com/news/id/6711465)",
     "source_urls": [
-     "https://news.cnyes.com/news/id/6710386"
-    ]
-   },
-   {
-    "statement": "**美超微走私案指輝達員工遭收買**：美超微股東訴訟的修正起訴狀稱，輝達一名查核亞太資料中心的員工遭收買，對走私中國的證據視而不見；訴狀指涉走私金額25億美元與5萬至10萬美元現金獎勵。訴狀提到晶片經台灣或日本重新包裝，但未點名台系代工廠，若稽查擴到台灣轉運，伺服器鏈合規成本會升高。接下來看：檢方是否擴大調查台灣辦公室。 **[B級・信心:中低]**　[科技新報](https://technews.tw/2026/12/31/smugglers-paid-off-nvidia-inspector-in-scheme-to-allow-2-5-billion-worth-of-chips-to-reach-china-lawsuit-claims/)",
-    "source_urls": [
-     "https://technews.tw/2026/12/31/smugglers-paid-off-nvidia-inspector-in-scheme-to-allow-2-5-billion-worth-of-chips-to-reach-china-lawsuit-claims/"
-    ]
-   },
-   {
-    "statement": "【金融｜台灣】**壽險淨值單月減4,195億元，連2月虧損**：台股11月大跌9.05%拖累投資部位，壽險業11月稅前虧損117億元，已連2個月虧損，金管會指主因是投資獲利微幅下滑。股票評價損失讓11月底淨值降到4兆356億元，單月大減4,195億元。前11月稅前盈餘3,294億元仍是史上同期次高。接下來看：金管會1月公布的12月壽險業獲利與淨值。[A 級・信心:中]　[中央社財經](https://www.cna.com.tw/news/afe/202612310306.aspx)",
-    "source_urls": [
-     "https://www.cna.com.tw/news/afe/202612310306.aspx"
+     "https://news.cnyes.com/news/id/6711465"
     ]
    }
   ]

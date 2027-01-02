@@ -1,48 +1,47 @@
 {
- "date": "2027-01-02 06:06",
+ "date": "2027-01-02 10:25",
  "manifest_schema": 2,
  "report_kind": "morning_report",
- "git_sha": "900f0d3374715ae83f9e3654875eef6dc74197cf",
- "github_run_id": "53206723460",
- "run_nonce": "f156505971164684b74d307a91298e01",
- "total_seconds": 553.5,
+ "git_sha": "1441358fc162e8a6a885eb4d25703c66d1dc53e1",
+ "github_run_id": "53235461925",
+ "run_nonce": "898be4caa6514182b7c8592a6dc4c61d",
+ "total_seconds": 760.7,
  "budget_seconds": 3060.0,
  "news_workers": 8,
  "degraded_steps": [
   "gazette",
   "chips:large_site_fallback",
   "chips:pcr_site_fallback",
-  "recap:not_previous_session:2026-10-30",
-  "newsroom:fallback"
+  "recap:not_previous_session:2026-10-30"
  ],
  "phases": [
   {
    "label": "行情/總經/FX",
-   "seconds": 12.2
+   "seconds": 10.7
   },
   {
    "label": "新聞+政策+體育",
-   "seconds": 177.1
+   "seconds": 186.3
   },
   {
    "label": "TAIFEX/籌碼/預測",
-   "seconds": 13.0
+   "seconds": 9.9
   },
   {
    "label": "TWSE universe/候選新聞",
-   "seconds": 93.0
+   "seconds": 42.8
   },
   {
    "label": "事件抽取/模型/walk-forward",
-   "seconds": 207.9
+   "seconds": 185.4
   },
   {
    "label": "LLM 主分析",
-   "seconds": 33.9
+   "seconds": 305.2
   },
   {
    "label": "渲染",
-   "seconds": 16.4
+   "seconds": 20.4
   }
  ],
  "feeds": {
@@ -107,7 +106,7 @@
    "fail": 0
   },
   "news.google.com": {
-   "ok": 134,
+   "ok": 132,
    "fail": 0
   }
  },
@@ -115,11 +114,11 @@
  "d1_samples": 105,
  "d1_ready": true,
  "stance_dual": {
-  "llm": null,
-  "llm_label": null,
+  "llm": -1,
+  "llm_label": "資料不足",
   "py": -1,
   "py_label": "資料不足",
-  "agree": false,
+  "agree": true,
   "coverage": 0.667,
   "missing": [
    "taifex_foreign_oi"
@@ -148,16 +147,16 @@
     "check": "fill_rate:taifex_top10_net",
     "severity": "warn",
     "passed": true,
-    "detail": "`taifex_top10_net` 填充率 93%(28/30)",
-    "observed": 0.933
+    "detail": "`taifex_top10_net` 填充率 90%(27/30)",
+    "observed": 0.9
    },
    {
     "source": "model_history",
     "check": "fill_rate:txo_pc_oi_ratio",
     "severity": "warn",
     "passed": true,
-    "detail": "`txo_pc_oi_ratio` 填充率 100%(30/30)",
-    "observed": 1.0
+    "detail": "`txo_pc_oi_ratio` 填充率 97%(29/30)",
+    "observed": 0.967
    },
    {
     "source": "model_history",
@@ -238,8 +237,8 @@
  "llm_extractor": {
   "called": true,
   "items": 35,
-  "parsed": 13,
-  "valid": 13,
+  "parsed": 29,
+  "valid": 29,
   "dropped": 0,
   "retried": false,
   "outcome": "ok",
@@ -248,57 +247,50 @@
    {
     "batch": 0,
     "items": 12,
-    "parsed": 5,
-    "valid": 5,
+    "parsed": 15,
+    "valid": 15,
     "dropped": 0,
     "retried": false,
     "outcome": "ok",
     "parse": {
-     "chars": 1065,
-     "head": "```json\n[\n  {\n    \"entity\": \"2330\",\n    \"event_type\": \"export_controls\",\n    \"direction\": -1,\n    \"confidence\": 0.85,\n  ",
+     "chars": 3255,
+     "head": "[\n  {\n    \"entity\": \"台積電\",\n    \"event_type\": \"general\",\n    \"direction\": 0,\n    \"confidence\": 0.55,\n    \"lifecycle\": \"co",
      "kind": "ok_array"
     }
    },
    {
     "batch": 1,
     "items": 12,
-    "parsed": 3,
-    "valid": 3,
+    "parsed": 8,
+    "valid": 8,
     "dropped": 0,
     "retried": false,
     "outcome": "ok",
     "parse": {
-     "chars": 673,
-     "head": "```json\n[\n  {\n    \"entity\": \"美國\",\n    \"event_type\": \"export_controls\",\n    \"direction\": -1,\n    \"confidence\": 0.9,\n    \"",
+     "chars": 1836,
+     "head": "[\n  {\n    \"entity\": \"伊朗\",\n    \"event_type\": \"geopolitical\",\n    \"direction\": -1,\n    \"confidence\": 0.85,\n    \"lifecycle\"",
      "kind": "ok_array"
     }
    },
    {
     "batch": 2,
     "items": 11,
-    "parsed": 5,
-    "valid": 5,
+    "parsed": 6,
+    "valid": 6,
     "dropped": 0,
     "retried": false,
     "outcome": "ok",
     "parse": {
-     "chars": 1094,
-     "head": "```json\n[\n  {\n    \"entity\": \"中國半導體產業\",\n    \"event_type\": \"export_controls\",\n    \"direction\": -1,\n    \"confidence\": 0.85,",
+     "chars": 1268,
+     "head": "[\n  {\n    \"entity\": \"聯準會\",\n    \"event_type\": \"general\",\n    \"direction\": 0,\n    \"confidence\": 0.55,\n    \"lifecycle\": \"ru",
      "kind": "ok_array"
     }
    }
   ],
-  "circuit": {
-   "open_after_batch": 0,
-   "reason": "HTTPError",
-   "primary_attempts_skipped": 2
-  },
-  "fallback_from": "deepseek",
-  "fallback_to": "gemini",
-  "survived": 12,
+  "survived": 29,
   "merged_away": 0,
   "provenance": {
-   "source_item_id": 12
+   "source_item_id": 29
   }
  },
  "capability_health": {
@@ -339,81 +331,29 @@
   "pcr_matched": false
  },
  "llm": {
-  "attempts": [
-   {
-    "role": "extractor",
-    "provider": "deepseek",
-    "model": "deepseek-v4-flash",
-    "requested_effort": null,
-    "applied_effort": null,
-    "elapsed_seconds": 0.8,
-    "error": "HTTPError: 402 Client Error: Payment Required for url: https://api.deepseek.com/v1/chat/completions",
-    "fallback_to": "openai"
-   },
-   {
-    "role": "extractor",
-    "provider": "openai",
-    "model": "gpt-5.6-terra",
-    "requested_effort": "low",
-    "applied_effort": "low",
-    "elapsed_seconds": 1.1,
-    "error": "HTTP 429: {\n    \"error\": {\n        \"message\": \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/orga",
-    "prompt_chars": 8938,
-    "fallback_to": "gemini"
-   },
-   {
-    "role": "newsroom",
-    "provider": "deepseek",
-    "model": "deepseek-v4-flash",
-    "requested_effort": "high",
-    "applied_effort": "high",
-    "elapsed_seconds": 1.1,
-    "error": "HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: 4940f360-97cb-4399-98a6-9d6f06d2004c)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":",
-    "prompt_chars": 267814
-   },
-   {
-    "role": "primary",
-    "provider": "deepseek",
-    "model": "deepseek-v4-flash",
-    "requested_effort": "high",
-    "applied_effort": "high",
-    "elapsed_seconds": 1.1,
-    "error": "HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: c24cdb20-ce7f-45d8-9f58-d2987fece635)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":",
-    "prompt_chars": 266626
-   },
-   {
-    "role": "newsroom",
-    "provider": "deepseek",
-    "model": "deepseek-v4-flash",
-    "requested_effort": "high",
-    "applied_effort": "high",
-    "elapsed_seconds": 1.0,
-    "error": "HTTP 402: {\"error\":{\"message\":\"Insufficient Balance (request_id: 9c8b6975-f023-4954-b9ee-0786976bc0cf)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":",
-    "prompt_chars": 267814
-   }
-  ],
   "extractor": {
-   "provider": "gemini",
-   "model": "gemini-3.8-flash",
+   "provider": "deepseek",
+   "model": "deepseek-v4-flash",
    "requested_effort": null,
-   "applied_effort": null,
-   "prompt_tokens": 13638,
-   "completion_tokens": 1280,
-   "total_tokens": 14918,
+   "applied_effort": "none",
+   "prompt_tokens": 13027,
+   "completion_tokens": 2707,
+   "total_tokens": 15734,
    "reasoning_tokens": 0,
-   "cached_tokens": 0,
-   "estimated_cost_usd": 0.030057,
-   "cost_basis": "官方牌價(aistudio.google.com/docs/pricing 2026-11-24);推理以 output 計價",
-   "pricing_tier": "standard",
+   "cached_tokens": 384,
+   "estimated_cost_usd": 0.003522,
+   "cost_basis": "官方牌價(developers.openai.com + api-docs.deepseek.com 2026-09-24);推理以 output 計價;DeepSeek 峰谷計價:offpeak(尖峰為北京 09-12、14-18);快取命中 128 tok 以 $0.003/M 計",
+   "pricing_tier": "deepseek_offpeak",
    "pricing_schema": 6,
-   "effective_input_rate": 1.5,
-   "effective_cached_rate": 0.15,
-   "effective_output_rate": 7.5,
-   "pricing_source": "aistudio.google.com/docs/pricing 2026-11-24",
-   "elapsed_seconds": 11.4,
+   "effective_input_rate": 0.15,
+   "effective_cached_rate": 0.003,
+   "effective_output_rate": 0.6,
+   "pricing_source": "api-docs.deepseek.com/quick_start/pricing",
+   "elapsed_seconds": 8.5,
+   "finish_reason": "stop",
    "calls": 3,
    "cost_by_tier": {
-    "standard": 0.030057
+    "deepseek_offpeak": 0.003522
    }
   },
   "watch_due_at_start": {
@@ -496,41 +436,230 @@
     }
    }
   },
-  "analysis_origin": "emergency_fallback",
+  "analysis_origin": "legacy_primary",
+  "newsroom": {
+   "provider": "deepseek",
+   "model": "deepseek-v4-flash",
+   "requested_effort": "high",
+   "applied_effort": "high",
+   "prompt_tokens": 1026500,
+   "completion_tokens": 99948,
+   "total_tokens": 1126448,
+   "reasoning_tokens": 84743,
+   "cached_tokens": 458240,
+   "estimated_cost_usd": 0.146583,
+   "cost_basis": "官方牌價(developers.openai.com + api-docs.deepseek.com 2026-09-24);推理以 output 計價;DeepSeek 峰谷計價:offpeak(尖峰為北京 09-12、14-18);快取命中 75264 tok 以 $0.003/M 計",
+   "pricing_tier": "deepseek_offpeak",
+   "pricing_schema": 6,
+   "effective_input_rate": 0.15,
+   "effective_cached_rate": 0.003,
+   "effective_output_rate": 0.6,
+   "pricing_source": "api-docs.deepseek.com/quick_start/pricing",
+   "elapsed_seconds": 391.2,
+   "finish_reason": "stop",
+   "served_model": "deepseek-flash",
+   "fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+   "thinking_mode": "enabled",
+   "canonical_effort": "high",
+   "calls": 10,
+   "cost_by_tier": {
+    "deepseek_offpeak": 0.146583
+   }
+  },
+  "primary": {
+   "provider": "deepseek",
+   "model": "deepseek-v4-flash",
+   "requested_effort": "high",
+   "applied_effort": "high",
+   "prompt_tokens": 148302,
+   "completion_tokens": 42602,
+   "total_tokens": 190904,
+   "reasoning_tokens": 36479,
+   "cached_tokens": 0,
+   "estimated_cost_usd": 0.047807,
+   "cost_basis": "官方牌價(developers.openai.com + api-docs.deepseek.com 2026-09-24);推理以 output 計價;DeepSeek 峰谷計價:offpeak(尖峰為北京 09-12、14-18)",
+   "pricing_tier": "deepseek_offpeak",
+   "pricing_schema": 6,
+   "effective_input_rate": 0.15,
+   "effective_cached_rate": 0.003,
+   "effective_output_rate": 0.6,
+   "pricing_source": "api-docs.deepseek.com/quick_start/pricing",
+   "elapsed_seconds": 172.7,
+   "finish_reason": "stop",
+   "served_model": "deepseek-flash",
+   "fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+   "thinking_mode": "enabled",
+   "canonical_effort": "high",
+   "calls": 1
+  },
   "editorial": {
-   "status": "failed",
+   "status": "used",
    "steps": {
-    "plan": 2.1
+    "plan": 60.4,
+    "fetch": 0.6,
+    "chapters": 4.8,
+    "write": 72.1,
+    "check": 59.0,
+    "polish": 40.9,
+    "close": 18.4,
+    "close_check": 22.2
    },
-   "skipped": {
-    "plan:retry": "RuntimeError"
+   "line": "川普下令重啟空襲伊朗，油價戰爭溢價回歸，週一半導體開盤先承壓",
+   "reasons": "",
+   "passed": [],
+   "proof": 4,
+   "topics": {
+    "七": 3,
+    "七之二": 8,
+    "八": 6,
+    "九": 9,
+    "十": 2
    },
-   "reason": "RuntimeError"
+   "fetched": 5,
+   "graphics": [
+    {
+     "kind": "比",
+     "title": "AI 伺服器電源市場規模五年從 9.3 億衝到 880.7 億美元",
+     "rows": [
+      [
+       "2023 年",
+       "9.3",
+       "億美元",
+       "N98"
+      ],
+      [
+       "2028 年（估）",
+       "880.7",
+       "億美元",
+       "N98"
+      ]
+     ],
+     "ok": false,
+     "why": "標題 33 字，太長"
+    },
+    {
+     "kind": "比",
+     "title": "豐原土地單價最高比最低貴 6 成",
+     "rows": [
+      [
+       "大華建設一心段",
+       "101",
+       "萬元/坪",
+       "N137"
+      ],
+      [
+       "寶佳機構中山路",
+       "63",
+       "萬元/坪",
+       "N137"
+      ]
+     ],
+     "ok": false,
+     "why": "原句沒有「101萬元/坪」"
+    },
+    {
+     "kind": "比",
+     "title": "台積電一家占全球晶圓代工營收近四分之三",
+     "rows": [
+      [
+       "全球專業晶圓代工市場",
+       "2,360",
+       "億美元",
+       "N23"
+      ],
+      [
+       "台積電",
+       "1,760",
+       "億美元",
+       "N23"
+      ]
+     ],
+     "ok": true
+    }
+   ],
+   "chapters": {
+    "candidates": 8,
+    "used": 3,
+    "refused": 0
+   },
+   "model_issues": 15,
+   "issues": 25,
+   "rewritten": 24,
+   "refused": 1,
+   "closing_fixed": 1,
+   "closing_refused": 0,
+   "units": 26,
+   "unsupported": 0,
+   "old_units": 25,
+   "old_unsupported": 1,
+   "chars": 6117,
+   "old_chars": 5753
+  },
+  "top_title_only": 0,
+  "legacy_evidence": {
+   "checked": 25,
+   "failed": 0,
+   "dropped": 0,
+   "marked": 0,
+   "corrected": 0,
+   "autocited": 0,
+   "examples": [],
+   "observe_only": true,
+   "registered": 238
+  },
+  "one_event": {
+   "dropped": 0,
+   "shortened": 0
   },
   "writer": {
-   "source": "deterministic_fallback",
-   "reason": "報告驗收未通過(缺立場或總結)"
+   "source": "newsroom",
+   "provider": "deepseek",
+   "model": "deepseek-v4-flash"
   },
   "email_html": {
    "styles": "inline",
-   "expected_sections": [],
+   "expected_sections": [
+    "七之二、世界大事速覽",
+    "八、科技板塊脈動",
+    "九、其他類股資訊",
+    "十、台灣本地動態"
+   ],
    "missing_sections": [],
-   "chain_counts": {},
+   "chain_counts": {
+    "七之二、世界大事速覽": {
+     "expected": 0,
+     "html": 0
+    },
+    "八、科技板塊脈動": {
+     "expected": 0,
+     "html": 0
+    },
+    "九、其他類股資訊": {
+     "expected": 0,
+     "html": 0
+    },
+    "十、台灣本地動態": {
+     "expected": 0,
+     "html": 0
+    }
+   },
    "lost_cards": 0,
-   "stored_bytes": 65265,
-   "html_bytes": 73133,
-   "gmail_safety_margin_bytes": 24147,
-   "gmail_clipping_headroom_bytes": 31315,
+   "stored_bytes": 94412,
+   "html_bytes": 97177,
+   "gmail_safety_margin_bytes": 103,
+   "gmail_clipping_headroom_bytes": 7271,
    "gmail_clipping_possible": false
   },
   "cost_summary": {
-   "total_usd": 0.030057,
-   "measured_calls": 3,
+   "total_usd": 0.197912,
+   "measured_calls": 14,
    "failed_attempt_cost_usd": 0.0,
    "unmeasured_billable_calls": 0,
    "pricing_as_of": "2026-09-24",
    "pricing_schema": 6
-  }
+  },
+  "fallback_recap_saved": "saved",
+  "fallback_recap_items": 2
  },
  "state_writes": {
   "attempted": 17,
@@ -539,165 +668,168 @@
  },
  "event_identity": {
   "schema": 14,
-  "keyed_by_action": 4,
-  "keyed_by_action_object": 3,
+  "keyed_by_action": 8,
+  "keyed_by_action_object": 7,
   "adopted_legacy": 0,
   "superseded_legacy": 0,
-  "split_incidents": 1,
+  "split_incidents": 5,
   "legacy_remaining": 0,
   "previous_legacy_remaining": 0
  },
  "state_migrations": {
-  "misattributed_points": {
-   "dropped": 5,
+  "story_action_event_types": {
+   "renamed": 2,
    "examples": [
-    "e:聯發科|l:earnings|2026q4|鉅亨速報 - Factset 最新調查：PETROLEO BRASI(PBR.A",
-    "e:美光|l:export_controls|7ffbbde77f|代子公司BizLink Technology, Inc. 公告合併OptiWor",
-    "e:meta|l:general|1345706f98|分析師預估特斯拉汽車銷量將結束連續兩年下滑美股US Stocks Quote -",
-    "e:qcom|l:general|4df1221c49|納斯達克(NDAQ)討論區- 股票評論- 股吧交流社區 - Moomoo",
-    "e:2891|l:general|3c33f2319c|台灣人壽莊中慶榮退 葉栢宏接任總經理 - 中華新聞雲／中華日報"
+    "e:clusterd045b310fa|l:export_controls",
+    "e:歐盟|l:general|14850f3797"
+   ]
+  },
+  "misattributed_points": {
+   "dropped": 1,
+   "examples": [
+    "e:萬海|l:general|aaa26dbf49|《台北股市》三大法人31日賣超股：彰銀、兆豐金、中信金 - 富聯網"
    ]
   }
  },
  "news": {
   "research_funnel": {
    "fetched": {
-    "articles": 842,
+    "articles": 858,
     "fulltext": 0,
-    "summary_only": 832,
-    "title_only": 10,
+    "summary_only": 847,
+    "title_only": 11,
     "undated": 10,
-    "known_source_groups": 16,
-    "aggregator_only": 88,
-    "unverified_publishers": 84,
+    "known_source_groups": 17,
+    "aggregator_only": 90,
+    "unverified_publishers": 88,
     "buckets": {
-     "finance:ctbc": 35,
-     "finance:cathay": 27,
-     "sector:金融": 53,
-     "sector:航運": 11,
+     "finance:ctbc": 36,
+     "finance:cathay": 26,
+     "sector:金融": 50,
+     "sector:航運": 10,
      "sector:生技": 9,
-     "sector:汽車": 9,
-     "sector:傳產": 6,
-     "sector:營建": 10,
-     "sector:中彰投建設": 6,
-     "sector:重電": 2,
+     "sector:汽車": 7,
+     "sector:傳產": 7,
+     "sector:營建": 9,
+     "sector:中彰投建設": 7,
+     "sector:重電": 6,
      "sector:能源": 10,
      "world:國際大事": 10,
-     "world:國際政局": 6,
+     "world:國際政局": 8,
      "world:國際外交": 10,
      "world:災難極端": 10,
      "world:科學太空": 10,
-     "world:AI大事": 10,
+     "world:AI大事": 7,
      "world:中央社國際": 20
     }
    },
    "deduplicated": {
-    "articles": 675,
+    "articles": 684,
     "fulltext": 0,
-    "summary_only": 665,
-    "title_only": 10,
+    "summary_only": 673,
+    "title_only": 11,
     "undated": 10,
-    "known_source_groups": 16,
-    "aggregator_only": 82,
-    "unverified_publishers": 82,
+    "known_source_groups": 17,
+    "aggregator_only": 76,
+    "unverified_publishers": 88,
     "buckets": {
-     "finance:ctbc": 13,
+     "finance:ctbc": 11,
      "finance:cathay": 7,
-     "sector:金融": 22,
-     "sector:航運": 10,
+     "sector:金融": 18,
+     "sector:航運": 9,
      "sector:生技": 8,
-     "sector:汽車": 8,
-     "sector:傳產": 4,
-     "sector:營建": 10,
-     "sector:中彰投建設": 5,
-     "sector:重電": 2,
+     "sector:汽車": 7,
+     "sector:傳產": 5,
+     "sector:營建": 9,
+     "sector:中彰投建設": 6,
+     "sector:重電": 6,
      "sector:能源": 10,
      "world:國際大事": 10,
-     "world:國際政局": 6,
-     "world:國際外交": 9,
+     "world:國際政局": 8,
+     "world:國際外交": 10,
      "world:災難極端": 10,
      "world:科學太空": 10,
-     "world:AI大事": 10,
+     "world:AI大事": 7,
      "world:中央社國際": 20
     }
    },
    "analysis_input": {
-    "articles": 717,
-    "fulltext": 124,
-    "summary_only": 583,
-    "title_only": 10,
+    "articles": 726,
+    "fulltext": 123,
+    "summary_only": 592,
+    "title_only": 11,
     "undated": 10,
     "known_source_groups": 18,
-    "aggregator_only": 81,
-    "unverified_publishers": 82,
+    "aggregator_only": 73,
+    "unverified_publishers": 88,
     "buckets": {
-     "finance:ctbc": 15,
+     "finance:ctbc": 13,
      "finance:cathay": 7,
-     "sector:金融": 24,
-     "sector:航運": 10,
+     "sector:金融": 20,
+     "sector:航運": 9,
      "sector:生技": 8,
-     "sector:汽車": 8,
-     "sector:傳產": 4,
-     "sector:營建": 10,
-     "sector:中彰投建設": 5,
-     "sector:重電": 2,
+     "sector:汽車": 7,
+     "sector:傳產": 5,
+     "sector:營建": 9,
+     "sector:中彰投建設": 6,
+     "sector:重電": 6,
      "sector:能源": 10,
      "world:國際大事": 10,
-     "world:國際政局": 6,
-     "world:國際外交": 9,
+     "world:國際政局": 8,
+     "world:國際外交": 10,
      "world:災難極端": 10,
      "world:科學太空": 10,
-     "world:AI大事": 10,
+     "world:AI大事": 7,
      "world:中央社國際": 20
     }
    }
   },
   "fulltext_plan": {
    "targets": 120,
-   "clusters": 668,
+   "clusters": 680,
    "uncovered_clusters": [
-    "cluster:n9cab10640dd",
-    "cluster:n9f2595a4078",
-    "cluster:na4d31f9dc3e",
-    "cluster:na809b8e61d7",
-    "cluster:nad7d9f8464b",
-    "cluster:nb4c81cad451",
-    "cluster:nb4dfadb8855",
-    "cluster:nb4f55516e73",
-    "cluster:nb7dcc35fe38",
-    "cluster:nbc715370737"
+    "cluster:n0fcaed4395e",
+    "cluster:n147c48c75d3",
+    "cluster:n162362c3ccb",
+    "cluster:n167ec345a4a",
+    "cluster:n229f0ce8e75",
+    "cluster:n2b4f5e456e4",
+    "cluster:n30b920a8063",
+    "cluster:n41c43d21375",
+    "cluster:n4a4da181b73",
+    "cluster:n4c3008f81e2"
    ],
    "basis": "逐事件群分配:官方 → 獨立群組數 → 延燒中 → 群內最高重要性;先每群一篇再補第二篇(涵蓋的事件數優先於單一事件深度)",
-   "available_news": 675,
-   "fetchable_candidates": 476,
+   "available_news": 684,
+   "fetchable_candidates": 466,
    "already_fulltext": 0,
-   "no_fetch_link": 199,
-   "links_asked": 89,
-   "links_resolved": 89
+   "no_fetch_link": 218,
+   "links_asked": 85,
+   "links_resolved": 85
   },
   "research": {
    "unreadable_partitions": [],
    "memory_status": "available",
-   "historical_observations": 45153,
-   "queries_attempted": 4,
+   "historical_observations": 45835,
+   "queries_attempted": 2,
    "queries_failed": 0,
-   "queries_planned": 4,
-   "search_seconds": 1.25,
-   "archived_new": 682,
+   "queries_planned": 2,
+   "search_seconds": 0.42,
+   "archived_new": 284,
    "rejected_observations": {
     "undated": 10,
     "future": 0,
     "no_source": 0
    },
-   "supplementary_articles": 16,
-   "current_supplementary": 3
+   "supplementary_articles": 1,
+   "current_supplementary": 0
   }
  },
  "sports": null,
  "delivery": {
   "attempted": true,
   "success": true,
-  "delivered_at": "2027-01-02T06:15:44+08:00",
+  "delivered_at": "2027-01-02T10:37:50+08:00",
   "first_delivered_at": "2027-01-02T06:15:44+08:00",
   "run_kind": "workflow_dispatch",
   "receipt_publish": "deferred"
